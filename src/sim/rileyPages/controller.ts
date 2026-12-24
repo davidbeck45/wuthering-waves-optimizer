@@ -312,6 +312,8 @@ const readNames = (key: string): string[] | null => {
 export interface OwnedState { source: OwnedSource; line: string; /** something is tried, or left out: "Clear what I am trying" */ trying: boolean }
 /** Owned, and unticked in this visit. */
 let leftOut: string[] = [];
+/** The ticks on this tab's screen: null = his default, after his Reset Account; undefined = nothing of plus's (no account). */
+let onScreen: string[] | null | undefined;
 let lastAccount: AccountRegistration | null = null;
 let ownedListener: ((s: OwnedState) => void) | null = null;
 /** The Vue page's line over his table. */
@@ -328,13 +330,20 @@ function publishOwned(source: OwnedSource): void {
 /** Apply the rule before his `prepare()` reads `wuwa.owned.v1`. */
 function applyOwned(): void {
   const account = accountSet();
+  onScreen = undefined;
   if (!account) { publishOwned({ kind: "none" }); return; }
   const tries = triesOnOpen(account, readNames(TRIES_KEY), readNames(OWNED_KEY), readNames(APPLIED_KEY));
   const ticks = ticksFor(account, tries, leftOut);
   writeList(TRIES_KEY, tries);
   writeList(OWNED_KEY, ticks);
+  onScreen = ticks;
   writeList(APPLIED_KEY, null);
   publishOwned(readTicks(account, ticks));
+}
+/** His page reads his key again at every solve, and another tab may have written its own ticks there since: the ones on
+ *  this screen, or his default after a Reset Account, are put back first. */
+function keepTicks(): void {
+  if (onScreen !== undefined) writeList(OWNED_KEY, onScreen);
 }
 /** "Clear what I am trying": the account's set back in his ticks, the page re-packed. */
 export function clearTries(): void {
@@ -348,7 +357,7 @@ let stopFollowing: (() => void) | null = null;
 function followTries(): void {
   stopFollowing?.();
   stopFollowing = followStorage(TRIES_KEY, () => {
-    if (current !== "value" || !pages.get("value")?.booted || !accountSet()) return;
+    if (current !== "value" || !pages.get("value")?.booted || onScreen === null || !accountSet()) return;
     applyOwned();
     rerun("value");
   });
@@ -362,7 +371,8 @@ function afterTick(name: string, on: boolean): void {
     const others = (readNames(TRIES_KEY) ?? []).filter((n) => n !== name);
     writeList(TRIES_KEY, on ? [...others, name].sort() : others);
   }
-  const source = readTicks(account, readNames(OWNED_KEY) ?? account);
+  onScreen = readNames(OWNED_KEY) ?? account;
+  const source = readTicks(account, onScreen);
   leftOut = source.kind === "account" ? source.out : [];
   publishOwned(source);
 }
@@ -370,6 +380,7 @@ function afterTick(name: string, on: boolean): void {
 function afterReset(): void {
   if (!accountSet()) { publishOwned({ kind: "none" }); return; }
   leftOut = [];
+  onScreen = null;
   writeList(TRIES_KEY, []);
   publishOwned({ kind: "reset" });
 }
@@ -430,6 +441,7 @@ function publishCost(): void {
 }
 function onCostChange(e: Event): void {
   const id = (e.target as Element).id;
+  if (id === "cost" && current === "value") keepTicks(); // his solve reads them when it ends
   if (id === "cost") publishCost();
   if (id === "cost") void syncRouter(); // (his Matrix switch is a click since 87afee7: buildRoot's click listener)
 }

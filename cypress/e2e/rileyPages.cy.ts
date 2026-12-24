@@ -305,6 +305,41 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get("[data-test-riley-owned-line]").should("contain.text", "2 you are trying: Phoebe and Phrolova.");
   });
 
+  it("a Team Cost change keeps this tab's ticks, whatever another tab wrote into Riley's list meanwhile", () => {
+    const otherTab = () => cy.window().then((win) => win.localStorage.setItem("wuwa.owned.v1", JSON.stringify(["Cartethyia", "Aalto"])));
+    cy.viewport(1280, 900);
+    cy.visit("/roster-value", seed());
+    loaded();
+    box("Cartethyia").uncheck({ force: true });
+    cy.get("[data-test-riley-owned-line]").should("contain.text", "Left out for this visit: Cartethyia.");
+    otherTab();
+    cy.get("[data-test-riley-tier]").select("r0");
+    cy.location("hash").should("eq", "#tc=r0");
+    cy.get(".wt-riley-host").should("not.have.class", "is-working");
+    loaded();
+    box("Sanhua").should("be.checked");
+    box("Cartethyia").should("not.be.checked");
+    // ticked beside Riley's default: a Team Cost change drops none of that default
+    cy.get(".wt-riley-value .resetlink").click();
+    box("Phoebe").check({ force: true });
+    cy.get("[data-test-riley-tier]").select("s6r5");
+    cy.location("hash").should("eq", "#tc=s6r5");
+    cy.get(".wt-riley-host").should("not.have.class", "is-working");
+    loaded();
+    box("Phoebe").should("be.checked");
+    box("Verina").should("be.checked");
+    // and after a Reset Account Riley's default stays, as the line says
+    cy.get(".wt-riley-value .resetlink").click();
+    otherTab();
+    cy.get("[data-test-riley-tier]").select("");
+    cy.location("hash").should("eq", "");
+    cy.get(".wt-riley-host").should("not.have.class", "is-working");
+    loaded();
+    cy.get("[data-test-riley-owned-line]").should("contain.text", "Riley's default roster is ticked (Reset Account)");
+    box("Verina").should("be.checked");
+    box("Cartethyia").should("not.be.checked");
+  });
+
   // the page's first screen: three names a side, the figures the table's own, each with its team and its kit brief
   it("answers who would add the most, as the table under it says, and opens their kit brief", () => {
     cy.viewport(1280, 900);
