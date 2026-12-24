@@ -34,7 +34,7 @@ import { mountRotationLink } from "../rotation/rankingsLink";
 import type { BuildRolls } from "./myBuilds";
 import type { RileyAccountEntry } from "../account/accountState";
 import { useToast } from "../../composables/useToast";
-import { importTeamFromRankings, notInApp, type ImportResult } from "./importFromRankings";
+import { importTeamFromRankings, notInApp, preparedOf, savedCopyOf, type ImportResult } from "./importFromRankings";
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
 import { spreadOf } from "../display/numberBasis";
 import { rosterOf, type RosterEntry } from "./filterChips";
@@ -411,7 +411,38 @@ async function ensureBestPicks(
 let importBusy = false;
 export const UNRELEASED_IMPORT_TEXT = "Not released yet: this team can be read here, not imported.";
 /** the Import button's label: in full on a desktop, "Import team" on a phone (skittle-theme.css), so it shares Back's line */
+const IMPORT_TITLE = "Import team into Wuthering Tools+";
 const IMPORT_LABEL = `<span class="wt-import__long">Import team into Wuthering Tools+</span><span class="wt-import__short">Import team</span>`;
+/** ...and once the team is saved with this rotation */
+const OPEN_LABEL = `<span class="wt-import__long">Open in Teams</span><span class="wt-import__short">Open in Teams</span>`;
+/** The open team as the import would save it, prepared once a run: his page draws again at every tab. */
+let preparedMemo: { run: unknown; prepared: ReturnType<typeof preparedOf> } | null = null;
+/** Points the Import button at the saved copy of the open team where there is one: a second press used to save the team a
+ *  second time, and the cue cards then knew neither of the two. */
+async function markSaved(box: HTMLElement, key: string): Promise<void> {
+  const run = mods?.model.results.get(key);
+  if (!mods || !run || isUnreleasedTeam(unreleased, key)) return;
+  if (preparedMemo?.run !== run) preparedMemo = { run, prepared: preparedOf(mods, run) };
+  let id = "";
+  try {
+    const prepared = await preparedMemo.prepared;
+    const { useTeamRotationsStore } = await import("../../stores/teamRotations");
+    id = savedCopyOf(prepared, useTeamRotationsStore().teams as unknown as TeamLike[])?.id ?? "";
+  } catch {
+    /* a team the import refuses: the button says why when pressed */
+  }
+  // the reader has opened another team meanwhile, or this one is being imported
+  if (box.dataset.team !== key || importBusy) return;
+  showSaved(box, id);
+}
+function showSaved(box: HTMLElement, id: string): void {
+  const button = box.querySelector<HTMLButtonElement>("[data-test-rankings-import-team]")!;
+  box.dataset.saved = id;
+  const label = id ? OPEN_LABEL : IMPORT_LABEL;
+  if (button.innerHTML !== label) button.innerHTML = label;
+  button.title = id ? "This team is saved with this rotation" : IMPORT_TITLE;
+  box.querySelector<HTMLElement>(".wt-import__opt")!.hidden = !!id;
+}
 function mountImportControls(key: string): void {
   const topbar = root?.querySelector<HTMLElement>("#topbar");
   if (!topbar) return;
@@ -421,10 +452,13 @@ function mountImportControls(key: string): void {
     box.className = "wt-import";
     box.innerHTML = `
       <label class="wt-import__opt" title="also save each member's rotation to that character"><input type="checkbox" data-test-rankings-import-rotations checked> <span class="wt-import__long">also save each member's rotation</span><span class="wt-import__short">+ rotations</span></label>
-      <button type="button" class="btn btn-primary btn-xs" title="Import team into Wuthering Tools+" data-test-rankings-import-team>${IMPORT_LABEL}</button>
+      <button type="button" class="btn btn-primary btn-xs" title="${IMPORT_TITLE}" data-test-rankings-import-team>${IMPORT_LABEL}</button>
       ${BUILD_TEAM_LINK}`;
     topbar.appendChild(box);
-    box.querySelector("button")!.addEventListener("click", () => void runImport());
+    box.querySelector("button")!.addEventListener("click", () => {
+      if (box!.dataset.saved) void router?.push(`/teams?team=${encodeURIComponent(box!.dataset.saved)}`);
+      else void runImport();
+    });
     // Wuthering Tools+ build-my-team: these three, re-geared from the player's echoes (src/sim/buildTeam/)
     box.querySelector<HTMLAnchorElement>("[data-test-rankings-build-team]")!.addEventListener("click", (e) => {
       e.preventDefault();
@@ -432,7 +466,10 @@ function mountImportControls(key: string): void {
       if (href) void router?.push(href);
     });
   }
+  // the button of the team before this one says nothing about this one
+  if (box.dataset.team !== key) showSaved(box, "");
   box.dataset.team = key;
+  void markSaved(box, key);
   // a team with an unreleased member (the switch is on, or it would not be open): the app has no character to import
   // them as, to build, or to play on /rotation, so the controls give way to one line that says so
   const locked = isUnreleasedTeam(unreleased, key);
@@ -532,11 +569,12 @@ async function runImport(): Promise<void> {
     if (result.notPorted.length) message += ` Not ported: ${result.notPorted.join(", ")}.`;
     showToast(message, "success", 9000);
     box?.setAttribute("data-test-rankings-import-done", result.teamId);
+    if (box?.dataset.team === key) showSaved(box, result.teamId);
   } catch (err) {
     showToast(err instanceof Error ? err.message : String(err), "error", 8000);
   } finally {
     importBusy = false;
-    if (button) { button.disabled = false; button.innerHTML = IMPORT_LABEL; }
+    if (button) { button.disabled = false; button.innerHTML = box?.dataset.saved ? OPEN_LABEL : IMPORT_LABEL; }
   }
 }
 

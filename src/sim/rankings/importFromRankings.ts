@@ -541,6 +541,29 @@ export const toCharacterRotation = (r: PreparedTeam["rotations"][number], order:
   actions: r.actions.map((a) => ({ ...cleanAction(a), id: randomString() })),
 });
 
+/** A character's loops with this one in: over the loop of the same name (its id and place kept), else at the end. A
+ *  team imported again used to append a second copy of every member's loop. */
+export function withLoop(rotations: readonly any[], r: PreparedTeam["rotations"][number]): any[] {
+  const at = rotations.findIndex((x) => x?.name === r.rotationName);
+  if (at < 0) return [...rotations, toCharacterRotation(r, rotations.length)];
+  return rotations.map((x, i) => (i === at ? { ...toCharacterRotation(r, x.order ?? i), id: x.id } : x));
+}
+
+/** An action as the engine presses it: what a saved team keeps of it besides the player's own marks (ids, buffs, notes). */
+const pressOf = (a: any): string => JSON.stringify([a.slot, a.key, a.count, a.mainEcho ?? null, a.negativeStatusStacks ?? null, a.electroRageStacks ?? null]);
+
+/** The saved team this one would be a second copy of: the same three resonators pressing the same rotation, whatever it is
+ *  called now; null where there is none (another tier's or an older engine's rotation of the three is another team). */
+export function savedCopyOf<T extends { characterIds?: Array<string | null> | null; actions?: any[] | null }>(prepared: PreparedTeam, teams: readonly T[]): T | null {
+  return (
+    teams.find((t) => {
+      if (t.actions?.length !== prepared.actions.length) return false;
+      const own = reslotActions(prepared, t.characterIds ?? []);
+      return !!own && own.every((a, i) => pressOf(a) === pressOf(t.actions![i]));
+    }) ?? null
+  );
+}
+
 /** What a Sync rewrites of a saved team, as one string: its members' keys (a Rover's form), its actions (without their ids, fresh on every import), enemy
  *  settings, rotation time and handoffs. */
 export const syncedContent = (team: any): string =>
@@ -548,6 +571,10 @@ export const syncedContent = (team: any): string =>
 
 /** Did a Sync move what the team scores? (`before` = `syncedContent` ahead of the write) */
 export const syncMoved = (before: string, team: any): boolean => before !== syncedContent(team);
+
+/** A run of the page, traced where the table's was not, as plain import data. */
+export const preparedOf = async (mods: RankingsMods, run: any): Promise<PreparedTeam> =>
+  prepareTeamImport(mods, run.rotationLines ? run : runTeamOrRefuse(mods.teamrun, run.teamKey, run.members, run.combo, true));
 
 /** The browser path: resolve the run from the page model, prepare it, write the stores. */
 export async function importTeamFromRankings(mods: RankingsMods, key: string, options: ImportOptions = {}): Promise<ImportResult> {
@@ -560,8 +587,7 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
     run = runTeamOrRefuse(mods.teamrun, row.teamKey, row.members, row.combo, true);
     mods.model.results.set(key, run);
   }
-  const traced = run.rotationLines ? run : runTeamOrRefuse(mods.teamrun, run.teamKey, run.members, run.combo, true);
-  let prepared = await prepareTeamImport(mods, traced);
+  let prepared = await preparedOf(mods, run);
 
   // the stores load here, not at the top: they pull lodash through a CJS named import that tsx cannot resolve,
   // and the headless CLI shares this module for `prepareTeamImport` (syncTeamsHeadless.ts)
@@ -621,7 +647,7 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
         skipped.push(r.name);
         continue;
       }
-      characterStore.setCharacterRotations(key, [...(existing.rotations ?? []), toCharacterRotation(r, (existing.rotations ?? []).length)]);
+      characterStore.setCharacterRotations(key, withLoop(existing.rotations ?? [], r));
       saved.push(r.name);
     }
   }

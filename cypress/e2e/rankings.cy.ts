@@ -67,6 +67,19 @@ describe("Team Rankings (wuwa_calc)", () => {
       expect(team.characterIds.filter(Boolean)).to.have.length(3);
       expect(team.actions.length).to.be.greaterThan(10);
     });
+    // saved now: the button leads to it instead of saving a second copy, after a tab press and after Back too
+    cy.get(".toast .alert-success", { timeout: 15000 }).should("not.exist");
+    cy.get("[data-test-rankings-import-team]").should("contain.text", "Open in Teams");
+    cy.get(".wt-import__opt").should("not.be.visible");
+    cy.get("#backLink").click();
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
+    cy.get("[data-test-rankings-import-team]", { timeout: 60000 }).should("contain.text", "Open in Teams").click();
+    cy.location("pathname").should("eq", "/teams");
+    cy.window().should((win) => {
+      const teams = (JSON.parse(win.localStorage.getItem("teamRotations") ?? "{}") as { teams: Array<{ id: string }> }).teams;
+      expect(teams).to.have.length(1);
+      expect(new URLSearchParams(win.location.search).get("team")).to.eq(teams[0]!.id);
+    });
   });
 
   it("survives leaving and returning to the page", () => {
