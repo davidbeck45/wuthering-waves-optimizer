@@ -23,6 +23,39 @@
         </button>
       </div>
     </div>
+    <div v-if="time" class="mat-time" data-test-cost-time>
+      <p class="mat-time__days">
+        <b data-test-cost-days>{{ daysText(time.days) }}</b> <span class="mat-time__of">of Waveplates{{ from === "scratch" ? ", from level 1" : "" }}</span>
+      </p>
+      <p class="mat__note" data-test-cost-waveplates>
+        About {{ waveplatesText(time.waveplates) }} Waveplates at {{ WAVEPLATES_A_DAY }} a day, not counting what is in your bag{{ weeklyText(time) ? ` · ${weeklyText(time)}` : "" }}
+      </p>
+      <Fold title="By activity" data-test-cost-activities>
+        <div class="plus-table-wrap">
+          <table class="plus-table">
+            <thead>
+              <tr>
+                <th scope="col">Activity</th>
+                <th scope="col" class="plus-table__num">Claims</th>
+                <th scope="col" class="plus-table__num">Waveplates</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in time.rows" :key="r.activity" :data-test-cost-activity="r.activity">
+                <td>{{ ACTIVITY_LABEL[r.activity] }}</td>
+                <td class="plus-table__num">{{ Math.ceil(r.claims) }}</td>
+                <td class="plus-table__num">{{ waveplatesText(r.waveplates) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Enemy drops and plants cost no Waveplates. Supply packs and event gifts make it shorter. The Shell Credits and EXP that come with the other claims are taken off the Simulation runs.</p>
+        <p>Yields: {{ YIELDS_SOURCE.text }}</p>
+      </Fold>
+      <p class="mat__source" data-test-cost-time-source>
+        <template v-if="notCounted">Not counted: {{ notCounted }}. </template>Average claims at SOL3 Phase 8, logged by players in 2025 (<a :href="YIELDS_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ YIELDS_SOURCE.name }}</a>).
+      </p>
+    </div>
     <p class="mat__intro">
       Shell Credits, EXP and materials to take {{ name }} to level 90 with all five Forte skills at 10<template v-if="from === 'scratch'">, both inherent skills and all 8 stat bonuses</template><template v-if="weaponName">, and {{ weaponName }} to level {{ weaponMax }}</template>.
     </p>
@@ -96,7 +129,9 @@ import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { fmtDate } from "../display/format";
 import { weaponDisplayName } from "../display/names";
+import Fold from "../ui/Fold.vue";
 import { costToMax, count, hasSavedProgress, levelOneNote, savedProgressOf, unsavedWords, type CostPart, type MaterialsData } from "./costToMax";
+import { ACTIVITY_LABEL, daysText, farmTime, needsOf, notCountedText, waveplatesText, WAVEPLATES_A_DAY, weeklyText, YIELDS_SOURCE } from "./farmTime";
 import { loadMaterials } from "./materialsData";
 
 const props = defineProps<{ characterKey: string; name: string }>();
@@ -124,6 +159,9 @@ watch(
 );
 
 const cost = computed(() => (data.value ? costToMax(data.value, props.characterKey, saved.value, { from: from.value }) : null));
+/** how long the total takes; nothing when it takes no Waveplates */
+const time = computed(() => (cost.value ? farmTime(needsOf(cost.value)) : null));
+const notCounted = computed(() => (cost.value && time.value ? notCountedText(cost.value, time.value) : ""));
 const unsaved = computed(() => (cost.value ? unsavedWords(cost.value, saved.value) : ""));
 const weapon = computed(() => (saved.value.weapon && data.value?.weapons[saved.value.weapon] ? saved.value.weapon : null));
 const weaponName = computed(() => (weapon.value ? weaponDisplayName(weapon.value) : ""));
@@ -176,7 +214,7 @@ function notes(p: CostPart): string[] {
 }
 .mat__h4 {
   margin-top: 0.2rem;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   color: oklch(var(--bc) / 0.8);
 }
@@ -202,7 +240,7 @@ function notes(p: CostPart): string[] {
   background: color-mix(in oklab, oklch(var(--wa)) 8%, oklch(var(--b1)));
 }
 .mat__source {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.78);
 }
 .mat-seg {
@@ -234,6 +272,23 @@ function notes(p: CostPart): string[] {
   outline: 2px solid oklch(var(--p));
   outline-offset: 2px;
 }
+.mat-time {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.mat-time__days {
+  line-height: 1.25;
+}
+.mat-time__days b {
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+.mat-time__of {
+  font-size: var(--plus-fs-small, 0.8rem);
+  font-weight: 600;
+  color: oklch(var(--bc) / 0.8);
+}
 .mat-total {
   display: flex;
   flex-wrap: wrap;
@@ -246,7 +301,7 @@ function notes(p: CostPart): string[] {
 }
 .mat-total__label {
   flex-basis: 100%;
-  font-size: 0.6rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   color: oklch(var(--bc) / 0.8);
 }
@@ -334,7 +389,7 @@ function notes(p: CostPart): string[] {
   margin-left: 0.25rem;
   padding: 0 0.35rem;
   border-radius: 9999px;
-  font-size: 0.62rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
   white-space: nowrap;
   color: oklch(var(--bc) / 0.88);
