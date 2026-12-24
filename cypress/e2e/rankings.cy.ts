@@ -802,11 +802,8 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
     cy.get(".skittle-root #topbar [data-test-rankings-import-team]").should("be.visible");
     cy.get(".skittle-root #topbar [data-test-rankings-import-team] .wt-import__short").should("be.visible").and("have.text", "Import team");
     cy.get(".skittle-root #topbar [data-test-rankings-import-team] .wt-import__long").should("not.be.visible");
-    // Back first, then Rotation, "+ rotations", Import and Build from my echoes together on one line of their own, whole
-    // on the screen, and the strip under both. Until Ryan's 3.8 (#685) this test read "Back and Import on one line":
-    // the top row's team had Lily, a kit the app lacked, so the build link was hidden and the three controls left fit
-    // beside Back. Every other team already had the four of them on the next line (production, 2026-11-16); with Lily
-    // released the top row is like the rest
+    // Build from my echoes stands on Back's line since batch 36 (its picture alone did not say what it was); Rotation,
+    // "+ rotations" and Import share the next one, all four whole on the screen, and the strip under them
     cy.get("#backLink").then(($back) => {
       const back = $back[0]!.getBoundingClientRect();
       cy.get(".skittle-root #topbar .wt-import").should(($box) => {
@@ -815,10 +812,15 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
         const controls = [...box.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
         expect(controls, "Rotation, + rotations, Import, Build from my echoes").to.have.length(4);
         const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
-        for (const r of controls) expect(Math.abs(mid(r) - mid(controls[0]!)), "the import controls on one line").to.be.lessThan(16);
+        const build = box.querySelector("[data-test-rankings-build-team]")!.getBoundingClientRect();
+        const others = controls.filter((r) => r.top !== build.top || r.left !== build.left);
+        expect(others, "Rotation, + rotations, Import").to.have.length(3);
+        for (const r of others) expect(Math.abs(mid(r) - mid(others[0]!)), "the import controls on one line").to.be.lessThan(16);
+        expect(Math.abs(mid(build) - mid(back)), "Build from my echoes on Back's line").to.be.lessThan(16);
+        expect(build.left, "clear of Back").to.be.at.least(back.right);
+        for (const r of others) expect(r.top, "under Back").to.be.at.least(back.bottom - 1);
         expect(group.left, "whole on the screen").to.be.at.least(0);
         expect(group.right, "whole on the screen").to.be.at.most(box.ownerDocument.documentElement.clientWidth);
-        expect(group.left >= back.right || group.top >= back.bottom - 1, "clear of Back").to.eq(true);
       });
       cy.get("[data-test-rankings-strip]").should(($s) => {
         const top = $s[0]!.getBoundingClientRect().top;
