@@ -284,6 +284,50 @@ describe("useAssistant", () => {
       await settle();
     });
 
+    it("follows the box: deleted there it is given up, changed there it is kept as changed", async () => {
+      lost();
+      const a = useAssistant();
+      a.ask("Who should I pull for?");
+      await settle();
+      a.state.draft = "Who should I pull for next patch?";
+      await settle();
+      expect(sessionStorage.getItem(KEPT)).toBe("Who should I pull for next patch?");
+      a.state.draft = "";
+      await settle();
+      expect(sessionStorage.getItem(KEPT), "it came back with a reload, for good").toBeNull();
+      a.state.draft = "Something else";
+      await settle();
+      expect(sessionStorage.getItem(KEPT)).toBeNull();
+    });
+
+    it("stays kept behind other words in the box, which go along", async () => {
+      lost();
+      const a = useAssistant();
+      a.ask("Who should I pull for?");
+      a.state.draft = "And with";
+      await settle();
+      expect(a.state, "Try again still asks the first").toMatchObject({ busy: false, draft: "And with" });
+      a.state.draft = "And with which weapon?";
+      await settle();
+      expect(sessionStorage.getItem(KEPT)).toBe("Who should I pull for?\n\nAnd with which weapon?");
+    });
+
+    it("is not brought back by the reload after New chat", async () => {
+      vi.spyOn(chunkReload, "reloadUnderWay").mockReturnValue(true);
+      let stays = (): void => undefined;
+      vi.spyOn(chunkReload, "ifCalledOff").mockImplementation((then) => void (stays = then));
+      lost();
+      const a = useAssistant();
+      a.ask("Who should I pull for?");
+      await settle();
+      a.newChat();
+      window.dispatchEvent(new Event("pagehide"));
+      expect(sessionStorage.getItem(KEPT)).toBeNull();
+      vi.restoreAllMocks();
+      stays();
+      await settle();
+    });
+
     it("is not kept with a page's numbers attached: its words alone would ask about nothing", async () => {
       lost();
       const a = useAssistant();

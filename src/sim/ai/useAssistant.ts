@@ -11,7 +11,7 @@
 //
 // State is module-level (one assistant per tab, like the conversation in sessionStorage); the panel renders it.
 /* eslint-disable no-unused-vars -- parameter names in function types; vue-tsc (noUnusedParameters) guards real unused code */
-import { computed, reactive, shallowRef } from "vue";
+import { computed, reactive, shallowRef, watch } from "vue";
 import type { BetaContentBlockParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { AgentStatus, AgentTurnResult, ConfirmRequest } from "./agentLoop";
 import type { AiError } from "./client";
@@ -135,14 +135,27 @@ function storedChatExists(): boolean {
  *  tab until the code is there or the player closes Ask. Words only: a question with a page's numbers attached is asked
  *  again from that page. */
 const QUESTION_KEY = "wtplus:ai:question";
-function keepQuestion(text: string | null): void {
+/** the part of what is kept that is not in the box; null: nothing is kept */
+let owed: string | null = null;
+/** Keeps `question` and, behind it, what is typed in the box. "": the box alone, null: nothing any more. */
+function keepQuestion(question: string | null): void {
+  const words = question === null ? "" : [question, state.draft.trim()].filter(Boolean).join("\n\n");
+  owed = words ? question : null;
   try {
-    if (text) sessionStorage.setItem(QUESTION_KEY, text);
+    if (words) sessionStorage.setItem(QUESTION_KEY, words);
     else sessionStorage.removeItem(QUESTION_KEY);
   } catch {
     // no storage: then no reload by itself either
   }
 }
+// Changed or deleted in the box: what is kept follows, or a question given up there came back with the next reload.
+// Not during an answer: Send has emptied the box.
+watch(
+  () => state.draft,
+  () => {
+    if (owed !== null && !state.busy) keepQuestion(owed);
+  },
+);
 
 function ensureConversationLoaded(): void {
   if (conversationLoaded) return;
@@ -323,7 +336,9 @@ async function run(job: QueuedAsk | null): Promise<void> {
     keepQuestion(words); // stopped or not: Stop puts a question back in the box too
     if (loading && reloadUnderWay()) {
       // the page is about to go: nothing to say on it, and what is typed in the box meanwhile goes along
-      const alsoTyped = (): void => keepQuestion([words, state.draft.trim()].filter(Boolean).join("\n\n"));
+      const alsoTyped = (): void => {
+        if (owed !== null) keepQuestion(owed); // else New chat was pressed since
+      };
       addEventListener("pagehide", alsoTyped, { once: true });
       await new Promise<void>((resolve) => ifCalledOff(resolve));
       removeEventListener("pagehide", alsoTyped);
@@ -334,7 +349,10 @@ async function run(job: QueuedAsk | null): Promise<void> {
     let described: AiError = rt ? rt.describeError(error, null) : loadFailed;
     if (loading && described.kind === "unknown") described = { ...loadFailed, detail: described.detail }; // a chunk that didn't load
     state.notice = described.kind === "aborted" ? { kind: "stopped", canContinue: false } : { kind: "error", error: described, canContinue: false };
-    if (job && (loading || described.kind === "aborted") && typeof job.content === "string" && !state.draft.trim()) state.draft = job.display.text;
+    if (job && (loading || described.kind === "aborted") && typeof job.content === "string" && !state.draft.trim()) {
+      state.draft = job.display.text;
+      if (owed !== null) keepQuestion(""); // it is in the box now
+    }
   } finally {
     state.busy = false;
     state.live = null;
