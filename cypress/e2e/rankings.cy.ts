@@ -304,6 +304,35 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.then(() => expect(jobs, "teams solved again after the reload").to.eq(0));
   });
 
+  it("keeps the teams solved so far when the page is reloaded in the middle", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    // every team of the list at My account: long enough to be left in the middle
+    cy.visit("/rankings#tc=mine&own=0");
+    cy.get(".skittle-root.wt-sofar", { timeout: 180000 }).should("exist");
+    const kept = (win: Window): string[] => [...new Set((win.localStorage.getItem("wuwa.solves.v1") ?? "").match(/(?<=")[^"|]+(?=\|mine\.)/g) ?? [])];
+    cy.window().then((win) => expect(kept(win), "nothing is saved while the pass runs").to.have.length(0));
+    let saved: string[] = [];
+    const asked: string[] = [];
+    cy.then(() => {
+      cy.on("window:before:load", (win) => {
+        saved = kept(win);
+        const post = win.Worker.prototype.postMessage;
+        win.Worker.prototype.postMessage = function (this: Worker, msg: { teamKey?: string }, ...rest: unknown[]) {
+          if (msg?.teamKey) asked.push(msg.teamKey);
+          return (post as (...a: unknown[]) => void).call(this, msg, ...rest);
+        } as typeof post;
+      });
+    });
+    cy.reload();
+    cy.get(".skittle-root .tgrid .trow[data-team]", { timeout: 180000 }).should("exist");
+    cy.wrap(asked, { timeout: 60000 }).should("have.length.at.least", 1);
+    cy.then(() => {
+      expect(saved.length, "teams kept over the reload").to.be.greaterThan(0);
+      expect(asked.filter((t) => saved.includes(t)), "kept teams solved again").to.deep.eq([]);
+    });
+  });
+
   it("saves the current filters as a named view and applies it again", () => {
     cy.visit("/rankings#tc=mine&own=0&m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");

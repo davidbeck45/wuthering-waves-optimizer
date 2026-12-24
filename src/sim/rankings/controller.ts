@@ -34,6 +34,7 @@ import { mountRotationLink } from "../rotation/rankingsLink";
 import type { BuildRolls } from "./myBuilds";
 import type { RileyAccountEntry } from "../account/accountState";
 import { useToast } from "../../composables/useToast";
+import { ACCOUNT_DELETED_KEY } from "../storage/deleteAccount";
 import { importTeamFromRankings, notInApp, preparedOf, savedCopyOf, type ImportResult } from "./importFromRankings";
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
 import { spreadOf } from "../display/numberBasis";
@@ -1814,6 +1815,24 @@ export function pruneOtherAccounts(): number {
   return dropped;
 }
 
+/** The teams solved so far, kept when the page goes while the rest still solve: they were saved at the end of the pass
+ *  alone, so a reload in the middle began again at the first team. A phone may drop a hidden page without another word,
+ *  hence at `visibilitychange` too. His `saveSolves()` does nothing where nothing new was solved. */
+function keepSolved(e: Event): void {
+  if (e.type !== "pagehide" && !document.hidden) return;
+  // the account was deleted in another tab, which is why this one reloads: nothing of it is written back
+  if (deleteStamp() !== deletedBefore) return;
+  mods?.model.saveSolves();
+}
+let deletedBefore: string | null = null;
+function deleteStamp(): string | null {
+  try {
+    return localStorage.getItem(ACCOUNT_DELETED_KEY);
+  } catch {
+    return null;
+  }
+}
+
 /** What the team page says when the build on it is not the one the reader left (reopenAtAccount). */
 export const ACCOUNT_MOVED_TEXT = "Your account changed: this is the team as you have it now.";
 
@@ -2065,6 +2084,10 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   phoneMedia ??= matchMedia(PHONE_QUERY);
   phoneMedia.addEventListener("change", onPhoneChange);
   observeRenders();
+  // for as long as the tab lives: a pass goes on under another page of the app
+  deletedBefore = deleteStamp();
+  addEventListener("pagehide", keepSolved);
+  document.addEventListener("visibilitychange", keepSolved);
   if (solvesAhead()) workerPool();
   if (!booted) rankingsRun.value = { busy: true, teams: 0 };
   try {
