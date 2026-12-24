@@ -37,7 +37,7 @@
       <!-- ===================================================================== signatures -->
       <section v-show="prefs.tab === 'signatures'" class="wv-sig" data-test-weapons-signatures>
         <div class="wv-kpis" data-test-weapons-kpis>
-          <div class="wv-kpi wv-kpi--hero">
+          <div class="wv-kpi wv-kpi--hero" tabindex="-1">
             <span class="wv-kpi__label">Adds most to your account, {{ scopeWord }}</span>
             <span v-if="kpis.top" class="wv-kpi__body">
               <CharacterAvatar :id="kpis.top.id" :size="32" dot title="" />
@@ -58,10 +58,10 @@
             </span>
             <span v-else class="wv-kpi__none" data-test-weapons-kpi-empty="top">
               <span class="wv-kpi__sub">{{ emptyText("top") }}</span>
-              <button v-if="offerOwn === 'top'" type="button" class="plus-btn" data-test-weapons-kpi-own @click="prefs.scope = 'own'">See the gain on their own</button>
+              <button v-if="offerOwn === 'top'" type="button" class="plus-btn" data-test-weapons-kpi-own @click="showOwn">See the gain on their own</button>
             </span>
           </div>
-          <div class="wv-kpi">
+          <div class="wv-kpi" tabindex="-1">
             <span class="wv-kpi__label">Best next refinement, {{ scopeWord }}</span>
             <span v-if="kpis.topRefine" class="wv-kpi__body">
               <CharacterAvatar :id="kpis.topRefine.id" :size="32" dot title="" />
@@ -81,7 +81,7 @@
             </span>
             <span v-else class="wv-kpi__none" data-test-weapons-kpi-empty="refine">
               <span class="wv-kpi__sub">{{ emptyText("refine") }}</span>
-              <button v-if="offerOwn === 'refine'" type="button" class="plus-btn" data-test-weapons-kpi-own @click="prefs.scope = 'own'">See the gain on their own</button>
+              <button v-if="offerOwn === 'refine'" type="button" class="plus-btn" data-test-weapons-kpi-own @click="showOwn">See the gain on their own</button>
             </span>
           </div>
           <!-- while scoring: "…" until a row is in (it read "0 held · 0 at R5 · 0 not held" for seconds), then "so far" -->
@@ -370,6 +370,11 @@ const emptyText = (tile: "top" | "refine"): string => {
   return why === "no-figure" ? (prefs.scope === "team" ? "No team figure yet" : "No figure yet") : EMPTY_KPI[why];
 };
 const offerOwn = computed(() => (prefs.scope !== "team" ? null : !kpis.value.top && empty.value.top === "no-figure" ? "top" : !kpis.value.topRefine && empty.value.refine === "no-figure" ? "refine" : null));
+/** the button goes with the press: focus stays on its tile, where the figure comes, and does not fall back to the page's top */
+function showOwn(e: MouseEvent): void {
+  (e.currentTarget as HTMLElement).closest<HTMLElement>(".wv-kpi")?.focus({ preventScroll: true });
+  prefs.scope = "own";
+}
 const scopeWord = computed(() => (prefs.scope === "team" ? "in their team" : "on their own"));
 const unscoredCount = computed(() => unscored(result.value));
 
