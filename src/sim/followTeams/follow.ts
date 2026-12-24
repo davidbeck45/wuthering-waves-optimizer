@@ -18,6 +18,7 @@ import { ENGINE_UPDATES, updateDayText } from "../syncNotice/syncNotice";
 import { contentHash } from "../syncNotice/teamOrigin";
 import { syncState } from "../syncNotice/syncState";
 import { accountMoved, accountStampOf, keptTeams, type StampedTeam, type TeamState } from "../syncNotice/teamState";
+import { holdTeams } from "./hold";
 import { changedHistory, history, readHistory, refreshHistory, saveHistory, withChange, HISTORY_KEY, type FollowHistory } from "./history";
 import { openTeamIds } from "./openTeams";
 import type { SyncClient } from "./runSync";
@@ -42,14 +43,14 @@ const needsAWord = (t: StampedTeam, state: TeamState, chars: Record<string, any>
 export function followable(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
   const kept = keptTeams(teams, chars);
   return kept.teams
-    .filter(({ team, state }) => (state === "behind-engine" || state === "behind-account") && !needsAWord(team, state, chars) && !rec.teams[team.id]?.held && rec.teams[team.id]?.tried !== triedAt(team, chars))
+    .filter(({ team, state }) => (state === "behind-engine" || state === "behind-account") && !needsAWord(team, state, chars) && !team.held && rec.teams[team.id]?.tried !== triedAt(team, chars))
     .map(({ team }) => team);
 }
 
 /** The teams to ask about, once: saved before the stamps, from a file, or another tier's. */
 export function toAskAbout(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
   const asked = new Set(rec.asked);
-  return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state, chars) && !asked.has(team.id)).map(({ team }) => team);
+  return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state, chars) && !team.held && !asked.has(team.id)).map(({ team }) => team);
 }
 
 /** Teams this visit could not bring up to date, as "id@state": no room in the browser, or no engine. The next page that
@@ -61,7 +62,7 @@ const stateKey = (t: StampedTeam, chars: Record<string, any>): string => `${t.id
  *  were undone. One that could not be brought up to date is not among them. */
 export function takenCareOf(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): Set<string> {
   const follows = followable(teams, chars, rec).filter((t) => !couldNot.value.has(stateKey(t, chars)));
-  return new Set([...follows, ...toAskAbout(teams, chars, rec)].map((t) => t.id).concat(Object.keys(rec.teams).filter((id) => rec.teams[id]!.held)));
+  return new Set([...follows, ...toAskAbout(teams, chars, rec)].map((t) => t.id).concat(teams.filter((t) => t.held === "undone").map((t) => t.id)));
 }
 
 /** What the last pass did, said once on the next page that lists teams. */
@@ -166,9 +167,13 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
 /** The player's answer about teams from before the stamps or from a file. */
 export async function answerAsk(ids: readonly string[], yes: boolean, client?: SyncClient): Promise<string[]> {
   if (!isBetaOn("followTeams")) return [];
+  if (!yes) {
+    await holdTeams(ids, "no");
+    return [];
+  }
   const rec = readHistory();
   saveHistory({ ...changedHistory(rec, existing(), () => {}), asked: [...new Set([...rec.asked, ...ids])] });
-  return yes ? followNow({ ids, client }) : [];
+  return followNow({ ids, client });
 }
 
 export type UndoAnswer = "undone" | "gone" | "edited" | "full";

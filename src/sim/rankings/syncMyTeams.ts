@@ -8,7 +8,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { spreadLabel } from "../display/numberBasis";
 import { isBetaOn } from "../beta/useBeta";
-import { holdTeams, liftHolds } from "../followTeams/history";
+import { holdTeams, liftHolds } from "../followTeams/hold";
 import { commitStaged, oneAtATime, stageTeams, type SyncClient } from "../followTeams/runSync";
 import { parsePresetName } from "../presets/presetName";
 import { markHandledNow, markPutBack } from "../syncNotice/keptNotice";
@@ -160,7 +160,7 @@ export async function undoLastSync(): Promise<void> {
   S.undone.value = { restored: out.restored.length, kept: out.kept, loops: unfillLoopTimes(fillsToUndo(fills, rec, out)) };
   S.report.value ??= emptyReport(rec.at);
   // behind again by the player's own choice: the notice does not say so, and with the beta on they do not follow by themselves
-  if (isBetaOn("followTeams")) holdTeams(out.restored);
+  if (isBetaOn("followTeams")) await holdTeams(out.restored, "undone");
   markPutBack((teamStore().teams as any[]).filter((t) => out.restored.includes(t.id)), characters());
 }
 

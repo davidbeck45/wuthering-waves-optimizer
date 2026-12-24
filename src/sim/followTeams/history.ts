@@ -1,9 +1,8 @@
 // Wuthering Tools+: the record of the teams that keep up by themselves (batch 36, beta "followTeams"), under one name in
 // the browser. Per team: the last five times it was brought up to date (when, why, what moved), a copy of the team as it
-// was before the newest of them, and the player's word: an undone team is held, a team from before the stamps may follow
-// once the player said so. Only the newest change keeps its copy: one of each of eight teams
-// is 70 KB, and the browser gives the whole site 5 MB.
-// Nothing here is read or written while the switch is off, but for a hold a sync by hand lifts.
+// was before the newest of them. Only the newest change keeps its copy: one of each of eight teams is 70 KB, and the
+// browser gives the whole site 5 MB. The player's word, that a team is to stay as it is, is on the team itself (`held`,
+// syncNotice/teamOrigin.ts): this record goes with neither a backup nor an export.
 import { shallowRef } from "vue";
 import type { TeamLike } from "../rankings/syncTeams";
 
@@ -25,8 +24,6 @@ export interface TeamHistory {
    *  later pass that moved nothing does not take the undo away); gone once undone */
   before?: TeamLike;
   after?: string;
-  /** undone by the player: stays as it is until they sync it by hand */
-  held?: true;
   /** the engine and account it was last tried at without coming out: not tried again until one moves */
   tried?: string;
 }
@@ -34,7 +31,7 @@ export interface TeamHistory {
 export interface FollowHistory {
   v: 1;
   teams: Record<string, TeamHistory>;
-  /** teams the player was asked about ("let them follow your account?") */
+  /** teams the player let follow: not asked about again when they did not come out */
   asked: string[];
 }
 
@@ -82,22 +79,13 @@ export const withChange = (was: TeamHistory | undefined, change: TeamChange, bef
   after,
 });
 
-/** These teams were put back by hand (Undo of Sync my teams): they stay so until the next sync by hand, as after an Undo
- *  here. Without it a team is behind again at once and would be brought up to date a moment later. */
-export function holdTeams(ids: readonly string[]): void {
-  if (!ids.length) return;
+/** A sync by hand: these teams are tried again. Writes only where there is something to lift. */
+export function liftTried(ids: readonly string[]): void {
   const rec = readHistory();
-  for (const id of ids) rec.teams[id] = { changes: rec.teams[id]?.changes ?? [], held: true };
-  saveHistory(rec);
-}
-
-/** A sync by hand: these teams follow again. Writes only where there is something to lift. */
-export function liftHolds(ids: readonly string[]): void {
-  const rec = readHistory();
-  const held = ids.filter((id) => rec.teams[id]?.held || rec.teams[id]?.tried);
-  if (!held.length) return;
-  for (const id of held) {
-    const { held: _h, tried: _t, ...rest } = rec.teams[id]!;
+  const tried = ids.filter((id) => rec.teams[id]?.tried);
+  if (!tried.length) return;
+  for (const id of tried) {
+    const { tried: _t, ...rest } = rec.teams[id]!;
     rec.teams[id] = rest;
   }
   saveHistory(rec);

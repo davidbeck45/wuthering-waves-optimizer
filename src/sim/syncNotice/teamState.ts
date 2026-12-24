@@ -79,6 +79,7 @@ export function stampOrigin(team: Record<string, any>, characters: Characters, a
   if (atAccount) team.accountStamp = accountStampOf(team, characters);
   else delete team.accountStamp;
   delete team.fromFile;
+  delete team.held;
 }
 
 export const isEdited = (team: StampedTeam): boolean => Boolean(team.generatedAs) && team.generatedAs !== contentHash(team);

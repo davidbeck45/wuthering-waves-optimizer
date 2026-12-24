@@ -239,8 +239,8 @@ describe("the way back", () => {
     await followNow({ client: fakeClient() });
     byId("a").buildIds = ["pinned since", null, null];
     expect(await undoFollow("a")).toBe("undone");
-    expect(JSON.parse(JSON.stringify(byId("a")))).toEqual({ ...before, buildIds: ["pinned since", null, null] });
-    expect(readHistory().teams.a).toMatchObject({ held: true, changes: [{}] });
+    expect(JSON.parse(JSON.stringify(byId("a")))).toEqual({ ...before, buildIds: ["pinned since", null, null], held: "undone" });
+    expect(readHistory().teams.a).toMatchObject({ changes: [{}] });
     expect(readHistory().teams.a!.before).toBeUndefined();
     expect(await followNow({ client: fakeClient() })).toEqual([]);
     move("Aemeath", 2);
@@ -250,9 +250,28 @@ describe("the way back", () => {
     await vi.waitFor(() => expect(syncState.question.value).not.toBeNull());
     syncState.question.value!.answer(["a"]);
     await run;
+    expect("held" in byId("a"), "a sync by hand lifts it").toBe(false);
     move("Aemeath", 1);
     mark = "Newer";
     expect(await followNow({ client: fakeClient() })).toEqual(["a"]);
+  });
+
+  it("the player's word goes with the team to another browser: put back or left out, it stays so there", async () => {
+    move("Aemeath", 3);
+    await followNow({ client: fakeClient() });
+    await undoFollow("a");
+    teamStore().$patch((s: any) => void s.teams.push(savedTeam("old", "t2", { wuwaCalcCommit: "e95d4e6" })));
+    await answerAsk(["old"], false, fakeClient());
+    // an account export is the stores' own text; the record of the changes stays behind
+    const file = localStorage.getItem("teamRotations")!;
+    localStorage.removeItem(HISTORY_KEY);
+    openBrowser(JSON.parse(file).teams, false);
+    setBeta("followTeams", true);
+    move("Aemeath", 3);
+    expect(await followNow({ client: fakeClient() })).toEqual([]);
+    expect([keyOf("a"), keyOf("old")]).toEqual(["Old", "Old"]);
+    expect(toAskAbout(teamStore().teams, chars(), readHistory())).toEqual([]);
+    expect(takenCareOf(teamStore().teams, chars(), readHistory()).has("a"), "nobody says it is behind").toBe(true);
   });
 
   it("Undo of a sync by hand stands too: those teams do not follow a moment later", async () => {

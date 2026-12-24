@@ -7,7 +7,9 @@
 //                    tier than the player's account (a stock team, a row of the S6 table), which the account cannot outdate
 //
 // and one a file import sets, `fromFile`: the team may be a friend's, so nothing brings it up to date by itself until the
-// player says so (src/sim/followTeams).
+// player says so (src/sim/followTeams). And one the player's word sets, `held`: this team stays as it is until they sync it
+// by hand, "undone" when they put it back, "no" when they said so to the question. It stands on the team, so a backup, an
+// account export and the next browser keep it; the file of a single team does not carry it, the friend has said nothing.
 //
 // In here only what the team store needs, so the store's chunk gains the hash and nothing else; the states made of the
 // fields are teamState.ts.
@@ -20,6 +22,7 @@ export interface TeamOriginFields {
   generatedAs?: string | null;
   accountStamp?: string | null;
   fromFile?: boolean;
+  held?: "undone" | "no";
 }
 
 /** A field that says nothing: a switch left off, no stacks, an empty list. The screens write some of these out. */

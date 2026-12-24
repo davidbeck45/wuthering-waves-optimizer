@@ -35,15 +35,14 @@ export async function putTeamBack(id: string): Promise<UndoAnswer> {
       const t = s.teams.find((x) => x.id === id);
       if (t) writeFields(t, from);
     });
-  // a name the player typed since is theirs
   const back = inTodaysSlots(entry.before, now);
-  put(isWrittenTeamName(now.name, now.characterIds) ? back : { ...back, name: now.name });
+  // it stays so until a sync by hand; a name the player typed since is theirs
+  put({ ...back, name: isWrittenTeamName(now.name, now.characterIds) ? back.name : now.name, held: "undone" } as TeamLike);
   await nextTick();
-  const held = changedHistory(rec, new Set(store.teams.map((t) => t.id)), (teams) => {
-    teams[id] = { changes: entry.changes, held: true };
+  const done = changedHistory(rec, new Set(store.teams.map((t) => t.id)), (teams) => {
+    teams[id] = { changes: entry.changes };
   });
-  // both or neither: a team put back without its hold would be brought up to date again
-  if (accountStoresRefused() || !saveHistory(held)) {
+  if (accountStoresRefused() || !saveHistory(done)) {
     put(now);
     await nextTick();
     return "full";

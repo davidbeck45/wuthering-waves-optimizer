@@ -114,7 +114,7 @@ function inOrder(reports: readonly SyncReport[], teams: readonly TeamLike[]): Sy
 }
 
 /** What a sync writes of a team; its pins, its status and its place in the list stay the player's. */
-const FIELDS = ["characterIds", "actions", "enemyConfig", "duration", "name", "description", "handoffs", "syncedAt", "followedAt", "wuwaCalcCommit", "generatedAs", "accountStamp", "fromFile"] as const;
+const FIELDS = ["characterIds", "actions", "enemyConfig", "duration", "name", "description", "handoffs", "syncedAt", "followedAt", "wuwaCalcCommit", "generatedAs", "accountStamp", "fromFile", "held"] as const;
 
 export function writeFields(target: Record<string, any>, from: Record<string, any>): void {
   for (const key of FIELDS) {
