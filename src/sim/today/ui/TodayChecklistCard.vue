@@ -18,7 +18,7 @@
         <span v-if="g.resetsAt" class="td-meta td-num">resets {{ fmtIn(g.resetsAt, t.now.value) }}</span>
       </h3>
       <ul class="td-list">
-        <li v-for="s in g.items" :key="s.rule.id" class="td-ck" :class="{ 'td-ck--done': s.done, 'td-ck--counter': s.max > 1 && !editing }" :data-test-today-check="s.rule.id" :data-done="s.done">
+        <li v-for="s in g.items" :key="s.rule.id" class="td-ck" :class="{ 'td-ck--done': s.done }" :data-test-today-check="s.rule.id" :data-done="s.done">
           <button
             v-if="s.max === 1"
             type="button"
@@ -49,7 +49,8 @@
             </button>
           </div>
           <div v-else-if="s.max > 1" class="td-ck__ctrl">
-            <button type="button" class="td-ck__step" :disabled="s.count <= 0" :aria-label="`One fewer ${s.rule.label}`" :data-test-today-check-dec="s.rule.id" @click="t.setTick(s.rule, s.count - 1)">−</button>
+            <!-- nothing to take back at 0: no minus, and the label has its room (batch 36, account-08) -->
+            <button v-if="s.count > 0" type="button" class="td-ck__step" :aria-label="`One fewer ${s.rule.label}`" :data-test-today-check-dec="s.rule.id" @click="takeOne(s, $event)">−</button>
             <span class="td-ck__n td-num" :data-test-today-check-count="s.rule.id">{{ s.count }}<span>/{{ s.max }}</span></span>
             <button type="button" class="td-ck__step" :disabled="s.done" :aria-label="`One more ${s.rule.label}`" :data-test-today-check-inc="s.rule.id" @click="t.setTick(s.rule, s.count + 1)">+</button>
           </div>
@@ -66,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref } from "vue";
+import { computed, inject, nextTick, ref } from "vue";
 import type { ItemState } from "../checklist";
 import { fmtIn } from "../format";
 import { sourceUrl } from "../rules";
@@ -74,6 +75,15 @@ import { TODAY_KEY, type TodayModel } from "../useToday";
 
 const t = inject(TODAY_KEY) as TodayModel;
 const editing = ref(false);
+
+/** one fewer; at 0 the minus goes, so the focus it had moves to the plus beside it */
+async function takeOne(s: ItemState, e: MouseEvent): Promise<void> {
+  const ctrl = (e.currentTarget as HTMLElement).parentElement;
+  t.setTick(s.rule, s.count - 1);
+  if (s.count > 1) return;
+  await nextTick();
+  ctrl?.querySelector<HTMLElement>("[data-test-today-check-inc]")?.focus({ preventScroll: true });
+}
 
 const groups = computed(() => {
   const items = t.checklist.value;
@@ -211,18 +221,10 @@ const groups = computed(() => {
   font-weight: 600;
   color: oklch(var(--bc) / 0.45);
 }
-/* phones: a counter's stepper goes under its text, so labels keep their width */
-@media (max-width: 480px) {
-  .td-ck--counter {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-  }
-  .td-ck--counter > .td-ck__ring {
-    margin-top: 0.1rem;
-  }
-  .td-ck--counter > .td-ck__ctrl {
-    grid-column: 2;
-    margin-top: 0.15rem;
+/* phones: a ring takes the room of a box (phone.css makes that a finger's size), so every label starts at one line */
+@media (max-width: 767px) {
+  .td-ck__ring {
+    margin-inline: calc((max(44px, 2rem) - 1.5rem) / 2);
   }
 }
 .td-ck__hidden {
