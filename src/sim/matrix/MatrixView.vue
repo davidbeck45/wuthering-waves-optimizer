@@ -257,11 +257,11 @@
     </p>
     <p v-else-if="gamePhase.error.value" class="mx-note" data-test-matrix-phase-error>This phase's bosses and buffs: {{ gamePhase.error.value }}</p>
 
-    <Fold card title="New in 4.0" note="stage rewards, 56,000 points, Computational Support" data-test-matrix-new-rules>
+    <Fold card title="New in 4.0" note="three rules" data-test-matrix-new-rules>
       <ul class="mx-help list-disc pl-5">
         <li>Stage rewards count the enemy waves you defeat in total. Up to 3.8 they counted points.</li>
         <li>Reach 56,000 points in Singularity Expansion during Nightmare's End, and you can skip Stability Accords in the next phase of this cycle: its rewards unlock at once.</li>
-        <li>Computational Support, in Singularity Expansion, twice per phase: choose three 5★ resonators you own with full Vigor. It uses up all their Vigor, and enemies take 45% more damage.<template v-if="hasAccount && plan?.bench.length && !benchAtLimit"> The ones under "Vigor left" with full Vigor can do this.</template> This plan does not count it.</li>
+        <li>Computational Support, in Singularity Expansion, twice per phase: choose three 5★ resonators you own with full Vigor. It uses up all their Vigor, and enemies take 45% more damage.<template v-if="supporters >= 3"> Under "Vigor left" you have {{ supporters }} of them.</template> This plan does not count it.</li>
       </ul>
       <p class="mx-help">From <a :href="KURO_NOTICE_URL(MATRIX_4_0_ARTICLE)" target="_blank" rel="noopener noreferrer" class="plus-link">Kuro's notice on Endstate Matrix in version 4.0</a>, read on Dec 24, 2026.</p>
     </Fold>
@@ -303,7 +303,7 @@ import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
-import { characterShortName, teamLabel } from "../display/names";
+import { characterMeta, characterShortName, teamLabel } from "../display/names";
 import WorkStatus from "../display/WorkStatus.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EmptyState from "../ui/EmptyState.vue";
@@ -323,7 +323,7 @@ import { fmtCompact, fmtInt, fmtPct, MINUS } from "../display/format";
 import { SOLVE_AGAIN } from "../display/terms";
 import { accountKeyOf } from "../rankings/rileyNames";
 import MatrixTeamCard from "./MatrixTeamCard.vue";
-import { matrixBuffsOf, vigorPool, type BenchEntry, type MatrixTeam, type PinDrop } from "./matrixPlan";
+import { matrixBuffsOf, supportReady, vigorPool, type BenchEntry, type MatrixTeam, type PinDrop } from "./matrixPlan";
 import { MATRIX_CIRCUIT, MATRIX_ROTATIONS } from "./matrixScore";
 import { STABILITY_TEAMS, useMatrix } from "./useMatrix";
 import MatrixPhaseCard from "./MatrixPhaseCard.vue";
@@ -458,6 +458,9 @@ const BENCH_WHY: Record<BenchEntry["reason"], string> = {
 
 // at the limit everyone not fielded is left over, whatever else is true of them
 const benchAtLimit = computed(() => !!plan.value && plan.value.maxTeams !== null && plan.value.teams.length >= plan.value.maxTeams);
+
+/** three are needed; at the team limit the bench is one line and names nobody */
+const supporters = computed(() => (hasAccount.value && plan.value && !benchAtLimit.value ? supportReady(plan.value.bench, (key) => characterMeta(key)?.rarity ?? 0).length : 0));
 
 const worthOpen = ref(false);
 const worthRows = computed(() => {
