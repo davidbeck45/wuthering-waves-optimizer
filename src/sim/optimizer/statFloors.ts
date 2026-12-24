@@ -19,3 +19,14 @@ export function isStatFloor(row: any): boolean {
 export function appliedStatFloors<T>(rows: readonly T[] | null | undefined): T[] {
   return Array.isArray(rows) ? rows.filter(isStatFloor) : [];
 }
+
+/** The minimums that are also a target the optimizer offers (CalculatorOptimizerTarget.vue), and the ones the calculator
+ *  shows the build's own figure for. Another one is not named. */
+export const FLOOR_STATS: Record<string, { name: string; percent: boolean }> = {
+  totalAtk: { name: "ATK", percent: false },
+  totalHp: { name: "HP", percent: false },
+  totalDef: { name: "DEF", percent: false },
+  totalCritRate: { name: "Crit Rate", percent: true },
+  totalCritDMG: { name: "Crit DMG", percent: true },
+  energyRegen: { name: "Energy Regen", percent: true },
+};

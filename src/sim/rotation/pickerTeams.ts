@@ -9,6 +9,7 @@ import type { TeamRotationPreset } from "../../teamRotations/presets";
 import { teamLabel } from "../display/names";
 import { teamPresetForAccount } from "../presets";
 import { isBehind, isWuwaCalcTeam, type TeamOrigin } from "../syncNotice/syncNotice";
+import { isEdited, type StampedTeam } from "../syncNotice/teamState";
 
 export interface PickerEntry {
   /** the composition, whoever sits where */
@@ -22,11 +23,12 @@ export interface PickerEntry {
 }
 
 /** Where a saved team came from, in the row's words: "rankings" for a copy of a Team rankings team, "older" for such a
- *  copy read before the engine's last update while the sync notice is up, null for a team the player made. (Every
- *  generated name read "synced" whatever its age: batch 31, journeys-04.) */
+ *  copy read before the engine's last update while the sync notice is up, null for a team the player made. One the
+ *  player edited is not "older": a sync leaves it alone. (Every generated name read "synced" whatever its age: batch 31,
+ *  journeys-04.) */
 export function originOf(team: TeamOrigin, syncDue: boolean, current?: string): "older" | "rankings" | null {
   if (!isWuwaCalcTeam(team)) return null;
-  return syncDue && isBehind(team, current) ? "older" : "rankings";
+  return syncDue && isBehind(team, current) && !isEdited(team as StampedTeam) ? "older" : "rankings";
 }
 
 /** How the list says that saved teams are older versions: a tag on each while they are few, one line over the list

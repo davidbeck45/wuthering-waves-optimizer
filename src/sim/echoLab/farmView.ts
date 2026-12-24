@@ -1,17 +1,17 @@
 // Wuthering Tools+ Echo Lab — the "Farm next" tab's view model: the ranking order, the character filter, and the words
 // for a farm target (Sonata, cost, main stat) and a blocked alternative. Pure, and no engine imports (the numbers all
 // come from the worker's farmNext.ts), so the page can sort and filter without loading the engine.
-import { ECHO_LEVEL_EXP, ECHO_MAX_LEVEL, FEED_EXP_REFUND, FEED_TUNER_REFUND, LEVELS_PER_TUNE, TUNERS_PER_TUNE } from "../../echoes/levelingCost";
 import { YIELDS } from "../materials/farmTime";
 import type { FarmAlternative, FarmRow, FarmTarget } from "./farmNext";
 import { mainLabel, setLabel } from "./echoLabView";
 import { LINE_MODEL_NOTE } from "./lineModelNote";
+import { costToTheEnd } from "./stopRule";
 
 export const FARM_ASSUMPTIONS = [
   "Every gain is for an echo that drops with the main stat named; how often one does stands beside it and is not in the gain.",
-  "A fresh echo is a 5★ copy levelled to +25: five substat lines, five different types drawn uniformly from all thirteen (the game does not publish type odds), each at Kuro's published tier odds.",
+  "A fresh echo is a 5★ copy levelled to +25: five substat lines, five different types, every type equally likely, each value by its own chance: Kuro's published odds.",
   LINE_MODEL_NOTE,
-  "You keep the new echo only when it beats the one there now; the Tuners and EXP of a try are spent either way, and feeding a failed try back (75% of its EXP, 30% of its Tuners) is not counted.",
+  "You keep the new echo only when it beats the one there now; the Tuners and EXP of a try are spent either way. The gain per try does not count what feeding a failed one back returns; the cost of one that beats yours does.",
   "The build's cost layout and set bonuses stay: the farmed echo has the slot's cost, the main slot takes another copy of the main echo, and the Sonata keeps every bonus the build has.",
   "Team figures re-score the resonator's strongest team you can field, as My account does; the team engine scores damage only, so Energy Regen and healing count for nothing there.",
 ] as const;
@@ -54,9 +54,7 @@ export function littleLeft<T extends Pick<FarmRow, "key" | "characterId" | "expe
 /** Waveplates to level tries until one wins, at Tacet Field yields: the Tuners and the EXP, whichever takes more claims,
  *  every failed try fed back at the game's rates. Finding the echoes to try comes on top. */
 export function levellingWaveplates(tries: number): number {
-  const failed = Math.max(0, tries - 1);
-  const exp = ECHO_LEVEL_EXP[ECHO_MAX_LEVEL] * (1 + failed * (1 - FEED_EXP_REFUND));
-  const tuners = (ECHO_MAX_LEVEL / LEVELS_PER_TUNE) * TUNERS_PER_TUNE * (1 + failed * (1 - FEED_TUNER_REFUND));
+  const { exp, tuners } = costToTheEnd(1 / Math.max(1, tries))!;
   return Math.max(exp / YIELDS.tacet.echoExp, tuners / YIELDS.tacet.tuners) * YIELDS.tacet.waveplates;
 }
 

@@ -21,7 +21,7 @@
  *             switchTo()         → switchTo() (his `reopenDetail()` → reopenDetail(): a router push over the table)
  *             backLink click     → goBack() (router.back() when we pushed the team page, else the table's hash)
  *             `came` / `moved`   → detailPushed / tableStale
- *   loading.ts ensureBestPicks() → ensureBestPicks() (+ a sync's `keep`, the rows-so-far `onTeam`); the rest called as is
+ *   loading.ts ensureBestPicks() → ensureBestPicks() (+ the rows-so-far `onTeam`); the rest called as is
  *   pool.ts   (all of it)        → rileyPool.ts
  * The engine, kits and page modules themselves come straight from the submodule via `@skittle/*`.
  */
@@ -353,7 +353,7 @@ export function updateAccountState(next: AccountRegistration | null): void {
 
 /* ------------------------------------------------------------------- the solver worker pool */
 // His page/pool.ts is rileyPool.ts in the app (vitePlugin.ts resolves his `./pool.js` there): the same queue, on the
-// app's solver.worker.ts. `ensureBestPicks` below is his loading.ts one with two plus options (a sync's `keep`, the
+// app's solver.worker.ts. `ensureBestPicks` below is his loading.ts one with one plus option (the
 // rows-so-far `onTeam`); his own still serves his detail page's pick menus (`solveQuiet`).
 const { workerPool, cancelQueued, solveAll } = pool;
 
@@ -361,7 +361,7 @@ const { workerPool, cancelQueued, solveAll } = pool;
  *  where a newer pass has started. `onTeam(done, total)` counts teams as they land. @returns whether anything was solved. */
 async function ensureBestPicks(
   inPlay: [string, Member[]][], f: any, stale: () => boolean = () => false,
-  options: { keep?: boolean; onTeam?: (done: number, total: number) => void } = {},
+  options: { onTeam?: (done: number, total: number) => void } = {},
 ): Promise<boolean> {
   const { bestPicks, loadShipped, estimatedRowCount } = mods!.model;
   const { hasBuild, bestKey } = mods!.solver;
@@ -394,7 +394,7 @@ async function ensureBestPicks(
   };
   let teamsDone = 0;
   const onTeam = options.onTeam ? (): void => { teamsDone++; if (!stale()) options.onTeam!(teamsDone, solvable.length); } : undefined;
-  await solveAll(solvable, f, share, options.keep ?? false, onTeam);
+  await solveAll(solvable, f, share, false, onTeam);
   if (stale()) return false;
   await paint();
   return true;

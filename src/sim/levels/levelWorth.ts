@@ -135,11 +135,9 @@ export function compareWorth(basis: Basis, perCredit = false): (a: LevelRow, b: 
   };
 }
 
-/** "not used in this rotation" for a Forte skill, "changes nothing on this rotation" for a level. */
-export function inertText(row: Pick<LevelRow, "track">, rotation: string | null): string {
-  const where = rotation ? ` (${rotation})` : "";
-  return isForteTrack(row.track) ? `not used in this rotation${where}` : `changes nothing on this rotation${where}`;
-}
+/** What stands at a level that moves no figure. A Forte skill read "not used in this rotation" until batch 36: a
+ *  Liberation that is pressed and deals nothing is used, only its level changes nothing. */
+export const inertText = (rotation: string | null, many = false): string => `${many ? "change" : "changes"} nothing on this rotation${rotation ? ` (${rotation})` : ""}`;
 
 /** Which values the calculator has not saved, for the note under the head: "level, weapon level or Forte levels",
  *  "Intro Skill level", "weapon level or Resonance Skill and Intro Skill levels". */

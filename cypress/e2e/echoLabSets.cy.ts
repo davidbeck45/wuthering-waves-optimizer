@@ -174,6 +174,13 @@ describe("Echo Lab: Set lab", () => {
       expect($row.attr("data-test-echo-lab-farm-row")).to.match(/^Cartethyia\|/);
     });
 
+    // asked for once: someone else picked there is still picked after another tab
+    cy.get("[data-test-echo-lab-farm-character]").select("Zani");
+    cy.get('[data-test-echo-lab-tab="sets"]').click();
+    cy.get("[data-test-echo-lab-farm]").should("not.exist");
+    cy.get('[data-test-echo-lab-tab="farm"]').click();
+    cy.get("[data-test-echo-lab-farm-character]").should("have.value", "Zani");
+
     // any other layout replaces the optimizer's set filter with its sets and opens the optimizer on this character
     cy.get('[data-test-echo-lab-tab="sets"]').click();
     cy.get('[data-test-echo-lab-sets-shape="3+2"]').click();

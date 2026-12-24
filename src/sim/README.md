@@ -4745,8 +4745,8 @@ twelve steps are on show; the rest sit behind "Show all".
   `characterLevel` and `talents`) and the weapon step has none, with the invest plan's own reason ("the team runs
   Camellya's "Team build" build"). "All of it" for that team leaves the weapon step out.
 - **A step that moves nothing** (no damage, healing, shield or team change, to the last bit) is not shown as "+0.0%":
-  "not used in this rotation (<rotation>)" for a Forte skill, "changes nothing on this rotation" for a level. It keeps
-  its cost, goes last in the list and is left out of the order, which names it.
+  "changes nothing on this rotation (<rotation>)", for a Forte skill and a level alike: a skill can be cast in the
+  rotation and still move no figure. It keeps its cost, goes last in the list and is left out of the order, which names it.
 - **Nothing saved is most accounts.** The calculator saves a level only when its picker is touched, and runs level 90,
   Forte 10 and the weapon's last level otherwise: on David's account all 39 characters read as fully levelled. So the
   section opens on *From level 1* for a character with nothing saved below the top (as Cost to max does), the saved view

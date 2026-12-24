@@ -23,6 +23,9 @@ type Show = (typeof SHOWS)[number];
 
 const subsText = (subs: EchoVerdict["subs"]): string => subs.map((s) => `${statLabel(s.key)} ${round(s.value, 1)}`).join(", ");
 
+/** a chance with the places the page shows it with: 0.13, 2.1, 24 */
+const chancePct = (p: number): number | null => round(p * 100, p < 0.01 ? 2 : p < 0.1 ? 1 : 0);
+
 function echoRow(r: EchoVerdict): Record<string, unknown> {
   return {
     echo: echoName(r.echo),
@@ -39,7 +42,9 @@ function echoRow(r: EchoVerdict): Record<string, unknown> {
     ...(r.best && r.best.gain > 0
       ? { bestFor: { character: characterName(r.best.characterId), slot: r.best.slot + 1, replaces: echoName(r.best.replacedEcho), damageGainPct: pct(r.best.gain) } }
       : {}),
-    ...(r.potential ? { ifTuned: { chanceToBeatSlotPct: round(r.potential.pBeat * 100, 0), expectedGainPct: pct(r.potential.expectedGain) } } : {}),
+    ...(r.potential
+      ? { ifTuned: { chanceToBeatSlotPct: chancePct(r.potential.pBeat), ...(r.potential.pNew !== null ? { newEchoChancePct: chancePct(r.potential.pNew) } : {}), expectedGainPct: pct(r.potential.expectedGain) } }
+      : {}),
   };
 }
 
@@ -54,7 +59,7 @@ export const echoLabTool = defineTool<{ show: Show; character?: string }>({
     "the feed list grouped as the game filters echoes (Sonata · Cost · Main Stat) with each echo; keep / spare list those " +
     "echoes; reroll gives Transducer advice for one character's equipped five-line echoes (lock or re-roll each line, the " +
     "chance a re-roll improves it, expected gain) and which echo to re-roll first. character narrows keep / spare to " +
-    "upgrades for that character and is required for reroll. Damage gains are % of that character's rotation damage; tuning " +
+    "upgrades for that character and is required for reroll. ifTuned: this echo's chance to beat the one worn, and a brand-new echo's (feed it when it falls well below that). Damage gains are % of that character's rotation damage; tuning " +
     "costs are approximate; a Transducer try costs 1 with up to two lines locked, 2 with three, 3 with four (the game's rule).",
   input_schema: {
     type: "object",

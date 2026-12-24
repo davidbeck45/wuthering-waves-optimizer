@@ -280,8 +280,8 @@ describe("the edges", () => {
     expect(forte.own).toMatchObject({ gain: 0 });
     expect(plan.rows.at(-1)).toBe(forte); // inert rows last
     expect(plan.inert.map((r) => r.label)).toEqual(["Forte Circuit 6 → 10"]);
-    expect(inertText(forte, plan.rotation!.name)).toBe("not used in this rotation (No Forte loop)");
-    expect(inertText(row(plan, "level"), null)).toBe("changes nothing on this rotation");
+    expect(inertText(plan.rotation!.name)).toBe("changes nothing on this rotation (No Forte loop)");
+    expect(inertText(null)).toBe("changes nothing on this rotation");
     expect(plan.path.some((s) => s.track === "forte")).toBe(false);
     expect(plan.path).toHaveLength(13 - 4);
     // the path's bill plus the skipped track's is everything's

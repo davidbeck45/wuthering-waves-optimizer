@@ -163,13 +163,12 @@ export function smallTeamLine(plan: Pick<LevelPlan, "everything" | "basis">, nam
   return `Every level-up here together moves this team's damage by ${gainText(team.gain)}: ${name}'s own hits are a small part of what the team deals.`;
 }
 
-/** The tracks the path leaves out: "Intro Skill 1 → 10 and Normal Attack 6 → 10: not used in this rotation". */
+/** The tracks the path leaves out: "Intro Skill 1 → 10 and Normal Attack 6 → 10 change nothing on this rotation". */
 export function inertLine(plan: Pick<LevelPlan, "inert">, rotation: string | null): string | null {
-  if (!plan.inert.length) return null;
-  const forte = plan.inert.filter((r) => r.track !== "level" && r.track !== "weapon");
-  const levels = plan.inert.filter((r) => r.track === "level" || r.track === "weapon");
-  const list = (rows: LevelRow[]): string => (rows.length > 1 ? `${rows.slice(0, -1).map((r) => r.label).join(", ")} and ${rows.at(-1)!.label}` : rows[0]!.label);
-  return [forte.length ? `${list(forte)}: ${inertText(forte[0]!, rotation)}` : "", levels.length ? `${list(levels)}: ${inertText(levels[0]!, rotation)}` : ""].filter(Boolean).join(". ");
+  const names = plan.inert.map((r) => r.label);
+  if (!names.length) return null;
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)!}` : names[0]!;
+  return `${list} ${inertText(rotation, names.length > 1)}`;
 }
 
 /** What the order does not know: said under it, so a locked step is no surprise. A statement about this tool only;

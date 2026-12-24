@@ -57,8 +57,13 @@ describe("New since the last import", { defaultCommandTimeout: 30000 }, () => {
     cy.get("[data-test-echo-lab-row]", { timeout: 90000 }).should("have.length.above", 4);
     cy.get(CHIP, slow).click();
     cy.get("[data-test-echo-lab-row]").should("have.length", 4);
+    cy.location("search").should("eq", "?new=1");
+    cy.reload();
+    cy.get(CHIP, slow).should("have.attr", "aria-pressed", "true");
+    cy.get("[data-test-echo-lab-row]", { timeout: 90000 }).should("have.length", 4);
     cy.get("[data-test-filter-clear]").click();
     cy.get("[data-test-echo-lab-row]").should("have.length.above", 4);
+    cy.location("search").should("eq", "");
     cy.get(CHIP).should("have.attr", "aria-pressed", "false");
   });
 

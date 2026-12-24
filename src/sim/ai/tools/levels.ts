@@ -62,7 +62,7 @@ export async function levelsAnswer(id: string, levels: string | null | undefined
   const small = smallTeamLine(plan, name);
   const row = (r: LevelRow): Record<string, unknown> => ({
     step: r.label,
-    ...(r.inert ? { note: inertText(r, plan.rotation?.name ?? null) } : gainsOf(r)),
+    ...(r.inert ? { note: inertText(plan.rotation?.name ?? null) } : gainsOf(r)),
     ...(plan.team && !r.team && r.teamNote && !r.inert ? { noTeamFigure: r.teamNote } : {}),
     ...costOf(r.cost),
   });

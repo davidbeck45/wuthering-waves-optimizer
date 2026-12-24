@@ -72,7 +72,7 @@ export function printLevels(plan: LevelPlan): string {
         ...(plan.noGain ? [] : gainCells(r, plan)),
         costText(r.cost),
         materialsText(r.cost) || "-",
-        r.inert ? inertText(r, null) : plan.team && !r.team && r.teamNote ? `no team figure: ${r.teamNote}` : "",
+        r.inert ? inertText(null) : plan.team && !r.team && r.teamNote ? `no team figure: ${r.teamNote}` : "",
       ]),
     ]),
   );

@@ -11,6 +11,8 @@
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
+        <EchoLabOddsSource />
+        <EchoLabCostSource />
       </EchoLabPopover>
     </div>
 
@@ -127,7 +129,7 @@
                   </template>
                   <template v-else-if="teamState(row) === 'running'">
                     <span class="inline-flex items-center gap-1.5 text-xs"><span class="loading loading-spinner loading-xs"></span>Working it out</span>
-                    <span class="block text-xs text-base-content/75">on their strongest team</span>
+                    <span class="block text-xs text-base-content/75">on the strongest team</span>
                   </template>
                   <template v-else-if="row.teamPending && teamError(row)">
                     <button type="button" class="btn btn-xs" :data-test-echo-lab-farm-team-run="row.key" @click="emit('team', row.characterId, row.slot)">{{ TRY_AGAIN }}</button>
@@ -135,7 +137,7 @@
                   </template>
                   <template v-else-if="row.teamPending">
                     <button type="button" class="btn btn-xs" :data-test-echo-lab-farm-team-run="row.key" @click="emit('team', row.characterId, row.slot)">Work it out</button>
-                    <span class="block text-xs text-base-content/75">on their strongest team (a few seconds)</span>
+                    <span class="block text-xs text-base-content/75">on the strongest team (a few seconds)</span>
                   </template>
                   <template v-else>
                     <span class="font-semibold opacity-70">No figure</span>
@@ -162,7 +164,7 @@
                 <dd>
                   <template v-if="row.triesPerWin !== null">
                     <span class="font-mono font-bold tabular-nums" data-test-echo-lab-farm-cost>{{ winCost(row).tuners }} Tuners</span>
-                    <span class="block text-xs text-base-content/75">and {{ compact(winCost(row).exp) }} EXP, on average, every try levelled to +25</span>
+                    <span class="block text-xs text-base-content/75">and {{ compact(winCost(row).exp) }} EXP, on average: every try to +25, failed ones fed back</span>
                   </template>
                   <template v-else>
                     <span class="font-semibold opacity-70" data-test-echo-lab-farm-cost>—</span>
@@ -237,11 +239,15 @@ import type { JobStatus } from "./useEchoLab";
 import { rotationTitle } from "../anatomy/anatomyView";
 import { teamTitle } from "../display/teamName";
 import { fmtDate } from "../display/format";
+import EchoLabCostSource from "./EchoLabCostSource.vue";
 import EchoLabFarmPlaces from "./EchoLabFarmPlaces.vue";
+import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import { MAIN_STATS_SOURCE, PLACES_SOURCE, mainShareText, whereOf } from "./echoSources";
 import { placesFor } from "./farmFields";
 import { YIELDS } from "../materials/farmTime";
+import { costToTheEnd } from "./stopRule";
+import { aboutTuners } from "./tunerBudget";
 import Fold from "../ui/Fold.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import { characterName, compact, echoName, fmtInt, mainLabel, pct, phaseLabel, portrait, progressName, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
@@ -344,10 +350,11 @@ function chanceText(row: Pick<FarmRow, "pBeat" | "mainOnlyGain">): string {
 /** the same for every row: one fresh 5★ echo, +0 to +25 */
 const tryCost = computed(() => props.result?.rows[0]?.resources ?? { tuners: 50, exp: 0, shellCredits: 0 });
 
-/** what an echo that beats yours costs on average: one try's Tuners and EXP times the tries it takes */
-function winCost(row: FarmRow): { tuners: number; exp: number } {
-  const tries = row.triesPerWin ?? 0;
-  return { tuners: Math.round(row.resources.tuners * tries), exp: row.resources.exp * tries };
+/** what an echo that beats yours costs on average, what feeding the failed tries back returns taken off ("Tuning one
+ *  now?" in Level next prices a slot the same way, and what stopping early saves on it) */
+function winCost(row: FarmRow): { tuners: string; exp: number } {
+  const cost = costToTheEnd(row.pBeat);
+  return { tuners: aboutTuners(cost?.tuners ?? 0), exp: cost?.exp ?? 0 };
 }
 
 /** the Sonata of an alternative, when it is not the target's */

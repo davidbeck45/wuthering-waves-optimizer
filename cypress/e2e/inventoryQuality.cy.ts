@@ -132,6 +132,7 @@ describe("Echo Lab in the inventory", () => {
       const feed = Number(text.trim());
       expect(feed).to.be.within(1, 20);
       cy.get("[data-test-inventory-quality-feed]").click().should("have.attr", "aria-pressed", "true");
+      cy.location("search").should("eq", "?feed=1");
       cy.get("[data-test-inventory-echo-tile]").should("have.length", feed);
       cy.get("[data-test-inventory-quality-chip]").each(($chip) => expect($chip.attr("data-verdict")).to.eq("feed"));
       cy.get("[data-test-inventory-quality-feed]").click().should("have.attr", "aria-pressed", "false");

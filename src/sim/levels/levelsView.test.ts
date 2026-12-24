@@ -110,8 +110,8 @@ describe("sentences", () => {
 
   it("names the tracks the order leaves out, and why", () => {
     const inert = [{ ...row("Resonance Skill 6 → 10", "skill", 0, 0), inert: true }, { ...row("Resonance Liberation 6 → 10", "liberation", 0, 0), inert: true }];
-    expect(inertLine({ inert }, "Shorekeeper · Lynae + Aemeath")).toBe("Resonance Skill 6 → 10 and Resonance Liberation 6 → 10: not used in this rotation (Shorekeeper · Lynae + Aemeath)");
-    expect(inertLine({ inert: [{ ...row("Weapon level 80 → 90", "weapon", 0, null), inert: true }] }, null)).toBe("Weapon level 80 → 90: changes nothing on this rotation");
+    expect(inertLine({ inert }, "Shorekeeper · Lynae + Aemeath")).toBe("Resonance Skill 6 → 10 and Resonance Liberation 6 → 10 change nothing on this rotation (Shorekeeper · Lynae + Aemeath)");
+    expect(inertLine({ inert: [{ ...row("Weapon level 80 → 90", "weapon", 0, null), inert: true }] }, null)).toBe("Weapon level 80 → 90 changes nothing on this rotation");
     expect(inertLine({ inert: [] }, null)).toBeNull();
   });
 

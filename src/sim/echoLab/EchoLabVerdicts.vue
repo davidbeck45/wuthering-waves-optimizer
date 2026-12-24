@@ -224,7 +224,7 @@
                 Finished where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}): {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
               </template>
               <template v-else-if="row.potential">
-                {{ pct(row.potential.pBeat, 0) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
+                {{ oddsText(row.potential.pBeat) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
               </template>
             </p>
             <EchoLabRollQuality :row="row" :characters="result.characters" />
@@ -284,7 +284,6 @@ import {
   lineText,
   lineTier,
   mainLabel,
-  pct,
   portrait,
   reasonText,
   referenceCharacter,
@@ -301,6 +300,7 @@ import {
   type VerdictShow,
   type VerdictSortKey,
 } from "./echoLabView";
+import { oddsText } from "./tuneNow";
 
 const props = defineProps<{ /** the one echo asked for is an empty inventory entry */ emptyEntry?: boolean; result: BestOwnerResult }>();
 const filters = defineModel<VerdictFilters>("filters", { required: true });
@@ -318,7 +318,7 @@ const byId = computed(() => new Map<string, LabCharacterSummary>(props.result.ch
 const rows = computed(() => props.result.echoes);
 /** "New since the last import" (beta): stands aside for one echo opened from the inventory */
 const since = useNewSince();
-const newOnly = ref(false);
+const newOnly = defineModel<boolean>("newOnly", { default: false });
 const freshIds = computed(() => (newOnly.value && !filters.value.echo ? since.value?.ids : undefined));
 const filtered = computed(() => {
   const list = applyFilters(rows.value, filters.value);

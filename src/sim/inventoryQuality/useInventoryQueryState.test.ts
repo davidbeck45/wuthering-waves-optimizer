@@ -27,6 +27,7 @@ const plain = (): InventoryQueryValues => ({
   rvMax: 300,
   page: 1,
   fresh: false,
+  feed: false,
 });
 
 describe("inventory query state", () => {
@@ -48,10 +49,11 @@ describe("inventory query state", () => {
     v.rvMax = 200;
     v.page = 3;
     v.fresh = true;
+    v.feed = true;
     const query = inventoryQueryFor(v, LIMITS);
-    expect(query).toEqual({ q: "drake", set: "MoltenRift", cost: "4", main: "CritRate", sub: "CritRate,CritDMG", only: "locked,unfinished", cv: "20-50", rv: "0-200", page: "3", new: "1" });
+    expect(query).toEqual({ q: "drake", set: "MoltenRift", cost: "4", main: "CritRate", sub: "CritRate,CritDMG", only: "locked,unfinished", cv: "20-50", rv: "0-200", page: "3", new: "1", feed: "1" });
     const back = parseInventoryQuery(query, LIMITS);
-    expect(back).toEqual({ q: "drake", set: "MoltenRift", cost: 4, main: "CritRate", sub: ["CritRate", "CritDMG"], flags: v.flags, cvMin: 20, cvMax: 50, rvMin: 0, rvMax: 200, page: 3, fresh: true });
+    expect(back).toEqual({ q: "drake", set: "MoltenRift", cost: 4, main: "CritRate", sub: ["CritRate", "CritDMG"], flags: v.flags, cvMin: 20, cvMax: 50, rvMin: 0, rvMax: 200, page: 3, fresh: true, feed: true });
   });
 
   it("drops what the inventory does not have, so a shared link opens the plain inventory", () => {
@@ -88,7 +90,7 @@ describe("opening the inventory", () => {
     const Page = defineComponent({
       setup() {
         useInventoryQueryState(
-          { q: ref(""), set: ref(null), cost: ref(null), main: ref(null), sub: ref([]), cvMin: ref(0), cvMax: ref(50), rvMin: ref(0), rvMax: ref(200), page, fresh: ref(false), ...flags },
+          { q: ref(""), set: ref(null), cost: ref(null), main: ref(null), sub: ref([]), cvMin: ref(0), cvMax: ref(50), rvMin: ref(0), rvMax: ref(200), page, fresh: ref(false), feed: ref(false), ...flags },
           { sets: ref([]), mainStats: ref([]), substats: [], cvMax: 50, rvMax: 200, shown: ref([1]), all: ref([1]), totalPages },
         );
         return () => null;
@@ -104,8 +106,10 @@ describe("opening the inventory", () => {
     expect([page.value, router.currentRoute.value.query]).toEqual([1, { new: "1" }]);
   });
 
-  it("a link without New turns it off, though it was left on: the link says what is shown", async () => {
-    const fresh = ref(true); // lives longer than the page (useInventoryQuality.ts), the other filters do not
+  it("a link without New and Feed candidates turns them off, though they were left on: the link says what is shown", async () => {
+    // these two live longer than the page (useInventoryQuality.ts), the other filters do not
+    const fresh = ref(true);
+    const feed = ref(true);
     const flags = Object.fromEntries(INVENTORY_FLAGS.map((f) => [f, ref(false)])) as Record<(typeof INVENTORY_FLAGS)[number], Ref<boolean>>;
     const set = ref<string | null>(null);
     const Page = defineComponent({
@@ -113,7 +117,7 @@ describe("opening the inventory", () => {
         const all = ref([{ set: "MoltenRift", isNew: false }, { set: "Other", isNew: true }]);
         const shown = computed(() => all.value.filter((e) => (!set.value || e.set === set.value) && (!fresh.value || e.isNew)));
         useInventoryQueryState(
-          { q: ref(""), set, cost: ref(null), main: ref(null), sub: ref([]), cvMin: ref(0), cvMax: ref(50), rvMin: ref(0), rvMax: ref(200), page: ref(1), fresh, ...flags },
+          { q: ref(""), set, cost: ref(null), main: ref(null), sub: ref([]), cvMin: ref(0), cvMax: ref(50), rvMin: ref(0), rvMax: ref(200), page: ref(1), fresh, feed, ...flags },
           { sets: ref(["MoltenRift"]), mainStats: ref([]), substats: [], cvMax: 50, rvMax: 200, shown, all, totalPages: ref(1) },
         );
         return () => h("p", shown.value.length);
@@ -123,12 +127,12 @@ describe("opening the inventory", () => {
     await router.push("/inventory?set=MoltenRift");
     const page = mount(Page, { global: { plugins: [router] } });
     await flushPromises();
-    expect([page.text(), fresh.value, router.currentRoute.value.query]).toEqual(["1", false, { set: "MoltenRift" }]);
+    expect([page.text(), fresh.value, feed.value, router.currentRoute.value.query]).toEqual(["1", false, false, { set: "MoltenRift" }]);
     page.unmount();
     set.value = null;
-    await router.push("/inventory?new=1");
+    await router.push("/inventory?new=1&feed=1");
     mount(Page, { global: { plugins: [router] } });
     await flushPromises();
-    expect([fresh.value, router.currentRoute.value.query]).toEqual([true, { new: "1" }]);
+    expect([fresh.value, feed.value, router.currentRoute.value.query]).toEqual([true, true, { new: "1", feed: "1" }]);
   });
 });

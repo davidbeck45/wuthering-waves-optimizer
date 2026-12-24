@@ -76,7 +76,7 @@
           <ul class="lw-rows" data-test-levels-rows>
             <li v-for="r in plan.rows" :key="r.track" class="lw-row" :data-test-levels-row="r.track">
               <span class="lw-row__label">{{ r.label }}</span>
-              <span v-if="r.inert" class="lw-row__inert" data-test-levels-inert>{{ inertText(r, titles.rotation) }}</span>
+              <span v-if="r.inert" class="lw-row__inert" data-test-levels-inert>{{ inertText(titles.rotation) }}</span>
               <span v-else-if="r.own" class="lw-row__gains">
                 <span v-for="c in gainChips(r, plan.basis)" :key="c.scope" class="lw-gain">
                   <b :class="c.gain >= 0 ? 'acc-gain-up' : 'acc-gain-down'">{{ c.text }}</b>

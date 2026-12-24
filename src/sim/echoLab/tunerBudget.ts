@@ -202,14 +202,14 @@ export function whenText(when: StepWhen): string {
 }
 
 /** A cost told in round numbers: it is an average. */
-const about = (n: number): string => {
+export const aboutTuners = (n: number): string => {
   const step = n >= 10_000 ? 100 : n >= 200 ? 10 : 5;
   return (Math.round(n / step) * step).toLocaleString("en-US");
 };
 
 /** What one better echo costs a slot on average, with the stopping rule and without (tuneSlot.ts). */
 export const stopCostText = (cost: { early: TuneCost; toTheEnd: TuneCost }): string => {
-  const [early, toTheEnd] = [about(cost.early.tuners), about(cost.toTheEnd.tuners)];
+  const [early, toTheEnd] = [aboutTuners(cost.early.tuners), aboutTuners(cost.toTheEnd.tuners)];
   // where half the new echoes win, stopping early saves next to nothing
   return early === toTheEnd ? `About ${early} Tuners for a better one, whether you stop early or not.` : `About ${early} Tuners for a better one if you stop early, ${toTheEnd} if every try goes to +25.`;
 };

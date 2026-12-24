@@ -5,33 +5,23 @@
 // equipped echoes were never in the running. One line above the rows says both. It reads Ryan's own comparison (the
 // tone of row 1's percentage, the best of the list), so it can never disagree with the rows under it.
 import { fmtInt } from "../display/format";
-import { appliedStatFloors } from "../optimizer/statFloors";
+import { appliedStatFloors, FLOOR_STATS } from "../optimizer/statFloors";
 import { meetsMinStatThreshold } from "../../calculator/meetsMinStatThreshold";
 
 export const RESULTS = "[data-test-optimizer-workspace-results]";
 const ROW = "[data-test-optimizer-workspace-leaderboard-row]";
 export const VERDICT = "plus-opt-verdict";
 
-/** The minimums the page knows the build's own figure for, with their names. The figures are the command bar's. */
-const KNOWN: Record<string, { name: string; percent: boolean }> = {
-  totalAtk: { name: "ATK", percent: false },
-  totalHp: { name: "HP", percent: false },
-  totalDef: { name: "DEF", percent: false },
-  totalCritRate: { name: "Crit Rate", percent: true },
-  totalCritDMG: { name: "Crit DMG", percent: true },
-  energyRegen: { name: "Energy Regen", percent: true },
-};
-
 export interface BuildNow {
   minStats: unknown;
   stats: Record<string, number>;
 }
 
-/** "Energy Regen 110.0% of 111%" for each minimum the equipped build misses. */
+/** "Energy Regen 110.0% of 111%" for each minimum the equipped build misses. The figures are the command bar's. */
 export function missedMinimums({ minStats, stats }: BuildNow): string[] {
   const rows = appliedStatFloors(minStats as Array<{ stat: string; minValue: number | string }>);
   return rows.flatMap((row) => {
-    const known = KNOWN[row.stat];
+    const known = FLOOR_STATS[row.stat];
     const have = stats[row.stat];
     if (!known || !Number.isFinite(have) || meetsMinStatThreshold(have, row.minValue, row.stat)) return [];
     // rounded down, so 110.96% is never shown as 111.0% beside a minimum of 111%

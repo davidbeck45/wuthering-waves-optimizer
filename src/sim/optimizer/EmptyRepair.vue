@@ -26,7 +26,8 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vu
 import type { OptimizerLoadoutFormat } from "../../calculator/optimizer";
 import { useCharacterStore } from "../../stores/character";
 import { announce } from "../a11y/announcer";
-import { FLOOR_STATS, applyOffer, findUnreachable, floorText, searchLike, type EmptyFinding, type Offer } from "./emptyRepair";
+import { applyOffer, findUnreachable, floorText, searchLike, type EmptyFinding, type Offer } from "./emptyRepair";
+import { FLOOR_STATS } from "./statFloors";
 import { lastRun, setupKey, type OptimizeArgs } from "./lastRun";
 
 /** a check can take as long as the run did, so after a run longer than this it waits for a press */

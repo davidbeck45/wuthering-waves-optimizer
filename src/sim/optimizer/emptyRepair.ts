@@ -6,17 +6,7 @@
 import { runOptimizerWorkers, type OptimizerRunInput } from "../../workers/optimizerRun";
 import { meetsMinStatThreshold } from "../../calculator/meetsMinStatThreshold";
 import { fmtInt } from "../display/format";
-import { appliedStatFloors } from "./statFloors";
-
-/** The minimums that are also a target the optimizer offers (CalculatorOptimizerTarget.vue). Another one is not named. */
-export const FLOOR_STATS: Record<string, { name: string; percent: boolean }> = {
-  totalAtk: { name: "ATK", percent: false },
-  totalHp: { name: "HP", percent: false },
-  totalDef: { name: "DEF", percent: false },
-  totalCritRate: { name: "Crit Rate", percent: true },
-  totalCritDMG: { name: "Crit DMG", percent: true },
-  energyRegen: { name: "Energy Regen", percent: true },
-};
+import { appliedStatFloors, FLOOR_STATS } from "./statFloors";
 
 export interface StatRow {
   id?: string;

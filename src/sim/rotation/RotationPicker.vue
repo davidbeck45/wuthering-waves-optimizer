@@ -93,7 +93,8 @@ import { savedRotationOf } from "../teamLinks/teamLinks";
 import TeamRow from "../teamLinks/TeamRow.vue";
 import { useTeamRows } from "../teamLinks/useTeamRows";
 import { rotationPath } from "./hash";
-import { SYNC_HASH, SYNC_QUERY, behindTeams, readHandled, showSyncNotice, type TeamOrigin } from "../syncNotice/syncNotice";
+import { keptNotice } from "../syncNotice/keptNotice";
+import { SYNC_HASH, SYNC_QUERY, readHandled, type TeamOrigin } from "../syncNotice/syncNotice";
 import { olderShown, originOf, stockEntries, type PickerEntry as Entry } from "./pickerTeams";
 
 const props = defineProps<{ teams: RileyTeamInfo[]; blocked: string[]; loading: boolean; error: string | null }>();
@@ -110,7 +111,7 @@ const { teams: savedTeams } = storeToRefs(useTeamRotationsStore()) as unknown as
 const saved = computed(() => savedTeams.value ?? []);
 const hasSaved = computed(() => saved.value.length > 0);
 /** the "your saved teams are behind" notice is up (My account, Teams): the rows say which teams it means */
-const syncDue = computed(() => showSyncNotice(behindTeams(saved.value), readHandled()));
+const syncDue = computed(() => keptNotice(saved.value, useCharacterStore().characters, readHandled()) !== null);
 const { rows } = useTeamRows({ keep: (t) => runnable(t.characterIds ?? []), ready: () => !props.loading && !props.error });
 const mine = computed(() =>
   // a typed name keeps its members below it

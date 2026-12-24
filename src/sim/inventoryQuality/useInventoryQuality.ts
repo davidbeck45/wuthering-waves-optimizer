@@ -340,15 +340,16 @@ export function plusInventoryView<T extends { echoId: string }>(whole: T[], keep
   // batch 21 (inventory-09): the orders that read the echo itself need no verdicts; "Feed candidates" still does
   if (!VERDICT_SORTS.has(sort) && sort !== "default") {
     const q = useInventoryQuality();
-    const narrowed = view.feedOnly && !q.unavailable.value ? applyInventoryView(list, { sort: "default", feedOnly: true }, q.lookup) : list;
+    const narrowed = view.feedOnly && !q.unavailable.value && q.verdicts.value.size ? applyInventoryView(list, { sort: "default", feedOnly: true }, q.lookup) : list;
     return sortByEcho(narrowed as unknown as SortableEcho[], sort, getEchoSetLabelByType) as unknown as T[];
   }
   const q = useInventoryQuality();
   // no verdicts to go by (no build to judge against, a failed or cancelled pass): his list as it is. "Feed candidates"
   // left on would otherwise empty it, with the bar's controls hidden (no builds) or the toggle waiting on counts
   if (q.unavailable.value) return list;
-  return applyInventoryView(list, { sort, feedOnly: view.feedOnly }, q.lookup);
+  // and none yet (a reload with the filter on): every echo until the pass is in, not an empty page
+  return applyInventoryView(list, { sort, feedOnly: view.feedOnly && q.verdicts.value.size > 0 }, q.lookup);
 }
 
-// batch 21 (inventory-02): here so Ryan's inventory reaches it through the plus import line it already has; "New" is this page's own filter
-export const useInventoryQueryState = (refs: Omit<InventoryQueryRefs, "fresh">, o: InventoryQueryOptions): void => queryState({ ...refs, fresh: toRef(view, "newOnly") } as InventoryQueryRefs, o);
+// batch 21 (inventory-02): here so Ryan's inventory reaches it through the plus import line it already has; "New" and "Feed candidates" are this page's own filters
+export const useInventoryQueryState = (refs: Omit<InventoryQueryRefs, "fresh" | "feed">, o: InventoryQueryOptions): void => queryState({ ...refs, fresh: toRef(view, "newOnly"), feed: toRef(view, "feedOnly") } as InventoryQueryRefs, o);

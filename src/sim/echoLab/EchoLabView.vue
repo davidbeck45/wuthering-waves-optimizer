@@ -61,7 +61,7 @@
 
         <Notice v-if="floorsMissing" tone="warn" role="status" title="These scores can read high." :summary="`The Energy check did not finish, so the Energy Regen some builds need is left out. Press ${RUN_AGAIN}.`" data-test-echo-lab-floors-missing />
         <Notice v-if="askedNote" role="status" :summary="askedNote" data-test-echo-lab-left-out />
-        <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="judged" :empty-entry="pass?.bestOwner.echoes.some((e) => e.echoId === filters.echo && isBlank(e))" />
+        <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" v-model:new-only="newOnly" :result="judged" :empty-entry="pass?.bestOwner.echoes.some((e) => e.echoId === filters.echo && isBlank(e))" />
         <template v-else-if="view === 'level'">
           <EchoLabTuneNow v-if="judged.characters.length" :characters="judged.characters" :preferred="activeCharacter" />
           <EchoLabPlan :result="levelPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'">
@@ -213,6 +213,9 @@ const rerollCharacter = ref<string | null>(typeof route.query.character === "str
 /** `?show=feed`: the list a tile opens, so Back and a reload keep it */
 const queryShow = (): VerdictShow => (VERDICT_SHOWS.includes(route.query.show as VerdictShow) ? (route.query.show as VerdictShow) : "all");
 const filters = ref<VerdictFilters>({ ...DEFAULT_FILTERS, echo: queryEcho(), verdict: queryEcho() ? "all" : queryShow() });
+/** `?new=1`: only what the last import brought (beta), as the inventory's address says it */
+const queryNew = (): boolean => route.query.new === "1";
+const newOnly = ref(queryNew());
 /** the Transducers tab's filters, budget and switches (all in the address, transducerView.ts) */
 const transducerView = ref<TransducerView>(viewFromQuery(queryTab() === "transducers" ? route.query : {}));
 /** the Transducers tab's "on the Re-roll tab" link: that resonator, line by line */
@@ -238,12 +241,13 @@ function showFarm(characterId: string): void {
   farmFocus.value = characterId;
   tab.value = "farm";
 }
-watch([tab, rerollCharacter, () => filters.value.echo, transducerView, () => filters.value.verdict], ([t, c, e, v, show]) => {
+watch([tab, rerollCharacter, () => filters.value.echo, transducerView, () => filters.value.verdict, newOnly], ([t, c, e, v, show, fresh]) => {
   const query: Record<string, string> = {};
   if (t !== "verdicts") query.tab = t;
   if ((t === "reroll" || t === "sets") && c) query.character = c;
   if (t === "verdicts" && e) query.echo = e;
   if (t === "verdicts" && show !== "all") query.show = show;
+  if (t === "verdicts" && fresh && !e) query.new = "1";
   if (t === "transducers") Object.assign(query, viewToQuery(v));
   const now = Object.fromEntries(Object.entries(route.query).filter(([, x]) => typeof x === "string")) as Record<string, string>;
   const same = Object.keys(query).length === Object.keys(now).length && Object.entries(query).every(([k, x]) => now[k] === x);
@@ -276,6 +280,10 @@ watch(
     filters.value = { ...DEFAULT_FILTERS, echo: queryEcho(), verdict: queryShow() };
   },
 );
+// Back to the list with "New" on or off, or a link to it
+watch(queryNew, (on) => {
+  if (queryTab() === "verdicts" && !queryEcho()) newOnly.value = on;
+});
 // a link to another character while the page is open (a second Re-roll advisor link) shows that character: it was read
 // once at setup, so the tab moved and the character stayed (journeys J9)
 watch(
@@ -293,6 +301,7 @@ watch(
   },
 );
 watch(tab, (t) => {
+  if (t !== "farm") farmFocus.value = null; // asked for once: coming back shows the resonator picked last
   if (t === "benchmark") void lab.runBenchmarks();
   if (viewOf(t) === "level") void lab.runTunerPlan();
   if (t === "farm") void lab.runFarm();

@@ -140,7 +140,7 @@
                 <dd>
                   <template v-if="teamOf(row) === 'running'">
                     <span class="inline-flex items-center gap-1.5 text-xs"><span class="loading loading-spinner loading-xs"></span>Working it out</span>
-                    <span class="block text-xs text-base-content/75">on their strongest team</span>
+                    <span class="block text-xs text-base-content/75">on the strongest team</span>
                   </template>
                   <template v-else-if="row.team">
                     <span class="font-mono font-bold tabular-nums" :class="gainClass(row.team.gain)" data-test-echo-lab-sets-team-gain>{{ signedPct(row.team.gain, 2) }}</span>
@@ -148,7 +148,7 @@
                   </template>
                   <template v-else-if="row.teamPending">
                     <button type="button" class="btn btn-xs" :data-test-echo-lab-sets-team-run="row.key" @click="emitTeams([row.key])">{{ teamError(row) ? TRY_AGAIN : "Work it out" }}</button>
-                    <span class="block text-xs text-base-content/75" data-test-echo-lab-sets-team-note>{{ teamError(row) ?? "on their strongest team" }}</span>
+                    <span class="block text-xs text-base-content/75" data-test-echo-lab-sets-team-note>{{ teamError(row) ?? "on the strongest team" }}</span>
                   </template>
                   <template v-else>
                     <span class="font-semibold opacity-70">No figure</span>
