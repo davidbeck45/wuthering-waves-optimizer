@@ -82,6 +82,12 @@ describe("a piece wuwa_calc has no entry for", () => {
   it("gets a sentence that names it", async () => {
     const noSet = await edited(mixSets);
     expect(noSet.text).toBe("wuwa_calc has no such set for Aemeath");
+    const four = await edited((g) => {
+      const slot = g.record.echoes[4];
+      delete g.worn[slot.echoId];
+      slot.echoId = null;
+    });
+    expect(four.text).toBe("wuwa_calc cannot run Aemeath with an empty echo slot");
     const bare = await edited((g) => {
       g.record.echoes = {};
       g.worn = {};

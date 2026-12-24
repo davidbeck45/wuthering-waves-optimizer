@@ -112,6 +112,10 @@ export function notModelled(character: string, before: { account: RileyAccount; 
   const offNow = offIn(now.figure);
   const offBefore = offIn(before.figure);
   const name = characterShortName(character);
+  // an echo taken off and none put on: the engine's lists are full sets of five, so it would say "no such set"
+  const echoesOn = (account: RileyAccount): number => account.gear?.[rileyNameOf(character)]?.echoes ?? 0;
+  const left = echoesOn(now.account);
+  if (left && left < 5 && left < echoesOn(before.account)) return `wuwa_calc cannot run ${name} with an empty echo slot`;
   const moved = (Object.keys(NO_SUCH) as Array<keyof typeof NO_SUCH>).filter((part) => was[part] !== is[part]);
   const gone = moved.find((part) => offNow.has(part));
   if (gone) return NO_SUCH[gone](name);
