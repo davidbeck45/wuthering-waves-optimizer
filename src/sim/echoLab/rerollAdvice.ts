@@ -229,7 +229,7 @@ export async function echoLockSets(session: LabSession, characterId: string, slo
   const own = lab.slots[slot];
   if (!own) throw new Error(`${lab.name} has no echo in slot ${slot}`);
   const lines = echoLines(own.record);
-  if (lines.length < 5) throw new Error(`${own.species ?? "This echo"} has ${lines.length} of 5 lines: finish tuning it first (Tune or Feed)`);
+  if (lines.length < 5) throw new Error(`${own.species ?? "This echo"} has ${lines.length} of 5 lines: finish tuning it first (Level next)`);
   const canRepeat = options.canRepeat ?? true;
   // with an ER need every score is damage × (1 − ER deficit): `base` below is the build's score on that scale
   const erNeed = options.erNeed != null && Number.isFinite(options.erNeed) && options.erNeed > 0 ? options.erNeed : null;

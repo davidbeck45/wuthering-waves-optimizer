@@ -1,6 +1,6 @@
 <template>
   <template v-if="lines.length < 5">
-    <p class="rounded-lg bg-base-200 px-3 py-2 text-sm opacity-80">{{ lines.length }} of 5 lines: finish tuning it first (see Tune or Feed).</p>
+    <p class="rounded-lg bg-base-200 px-3 py-2 text-sm opacity-80">{{ lines.length }} of 5 lines: finish tuning it first (see Level next).</p>
   </template>
   <template v-else-if="advice && 'error' in advice">
     <p class="rounded-lg bg-base-200 px-3 py-2 text-sm text-error">{{ errorWords((advice as { error: string }).error) }}</p>

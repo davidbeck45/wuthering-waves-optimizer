@@ -26,7 +26,7 @@
       <span class="opacity-70">The plan has not been worked out for this account yet.</span>
       <button type="button" class="btn btn-sm" data-test-echo-lab-plan-run @click="emit('run', false)">Work it out</button>
     </div>
-    <WorkFailed v-if="status.error" what="The Tuner plan" :error="status.error" data-test-echo-lab-plan-error @again="emit('run', true)" />
+    <WorkFailed v-if="status.error" what="Level next" :error="status.error" data-test-echo-lab-plan-error @again="emit('run', true)" />
 
     <template v-if="result">
       <!-- what the budget buys -->

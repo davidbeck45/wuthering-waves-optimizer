@@ -13,7 +13,7 @@ const status = { running: false, cancelled: false, progress: null, error: RAW, m
 
 describe("Echo Lab's work that failed", () => {
   it.each([
-    ["The Tuner plan could not run.", EchoLabPlan, {}],
+    ["Level next could not run.", EchoLabPlan, {}],
     ["Farm next could not run.", EchoLabFarm, { teamOf: () => null }],
     ["The build benchmark could not run.", EchoLabBenchmark, {}],
   ])("%s", async (title, component, props) => {
@@ -29,7 +29,7 @@ describe("Echo Lab's work that failed", () => {
   });
 
   it("keeps a sentence meant for a player, and replaces a crash's", () => {
-    expect(errorWords("This echo has 3 of 5 lines: finish tuning it first (Tune or Feed)")).toContain("finish tuning it first");
+    expect(errorWords("This echo has 3 of 5 lines: finish tuning it first (Level next)")).toContain("finish tuning it first");
     expect(errorWords(RAW)).toBe("This could not be worked out. Reload the page to try again.");
     expect(errorWords("No echo 3f2a-99 in the inventory")).toBe("This echo is not in your inventory any more.");
   });

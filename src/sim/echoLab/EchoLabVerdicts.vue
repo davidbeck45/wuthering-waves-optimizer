@@ -219,10 +219,10 @@
               <template v-if="row.blocked.er"> Would cost {{ row.blocked.er }} resonator{{ row.blocked.er === 1 ? "" : "s" }} more than one Energy Regen roll.</template>
               <template v-if="row.blocked.heal"> Would cost {{ row.blocked.heal }} healer{{ row.blocked.heal === 1 ? "" : "s" }} their Healing Bonus.</template>
               <template v-if="row.potential && row.potential.replacedEchoId === row.echoId">
-                Tune or Feed: tuned where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}), {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
+                Finished where it sits ({{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }}): {{ signedPct(row.potential.expectedGain, 2) }} damage expected.
               </template>
               <template v-else-if="row.potential">
-                Tune or Feed: {{ pct(row.potential.pBeat, 0) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
+                {{ pct(row.potential.pBeat, 0) }} chance to beat {{ characterName(row.potential.characterId) }}'s {{ slotLabel(row.potential.slot).toLowerCase() }} echo once tuned.
               </template>
             </p>
             <EchoLabRollQuality :row="row" :characters="result.characters" />
