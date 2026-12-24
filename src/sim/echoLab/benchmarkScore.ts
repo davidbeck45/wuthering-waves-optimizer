@@ -67,7 +67,8 @@ export interface BenchmarkResult {
   B: number;
   R: number;
   P: number;
-  /** the perfect build's 25 lines at their middle value instead of their best: "every line useful" */
+  /** the perfect build's 25 lines at their middle value instead of their best, with as many of them on Energy Regen as its
+   *  need then takes: "every line useful" */
   M: number;
   /** 0–2 (0–200 %); null when substats do not move this rotation */
   score: number | null;
@@ -205,8 +206,27 @@ export async function benchmarkScore(session: LabSession, characterId: string, o
     P = pickScore;
   }
 
-  // M: the same 25 lines, each at its middle value. Good rolls can beat it: more useful lines are not better ones
-  const M = await score(placeSpread(perfect, medianRoll));
+  // M: the same 25 lines, each at its middle value. Good rolls can beat it: more useful lines are not better ones. The
+  // Energy Regen lines that meet the need at their best value can fall short of it at the middle one: the line that adds
+  // least then makes way for another, until the need is met and as long as that helps
+  let useful = perfect;
+  const underNeed = async (counts: Counts): Promise<boolean> => {
+    if (!erFactor) return false;
+    const clone = withEchoLines(session, lab, placeSpread(counts, medianRoll));
+    return (await erFactor(clone.characters, clone.echoes)) < 1;
+  };
+  let M = await score(placeSpread(useful, medianRoll));
+  while ((useful.get("EnergyRegen") ?? 0) < 5 && (await underNeed(useful))) {
+    let better: Counts | null = null;
+    for (const [key, n] of useful) {
+      if (key === "EnergyRegen" || n < 1) continue;
+      const trial: Counts = new Map(useful).set(key, n - 1).set("EnergyRegen", (useful.get("EnergyRegen") ?? 0) + 1);
+      const s = await score(placeSpread(trial, medianRoll));
+      if (s > M + 1e-9) [better, M] = [trial, s];
+    }
+    if (!better) break;
+    useful = better;
+  }
 
   // D: your build as it is
   const D = erFactor ? lab.base * (await erFactor(session.account.characters, session.account.echoes)) : lab.base;
@@ -237,7 +257,7 @@ export async function benchmarkScore(session: LabSession, characterId: string, o
     reference: spreadLines(refCounts, medianRoll),
     perfect: spreadLines(perfect, maxRoll),
     yours: spreadLines(yoursCounts, (key) => (yoursTotals.get(key) ?? 0) / (yoursCounts.get(key) || 1)),
-    marks: { solid: placeSpread(refCounts, medianRoll), useful: placeSpread(perfect, medianRoll), perfect: placeSpread(perfect, maxRoll) },
+    marks: { solid: placeSpread(refCounts, medianRoll), useful: placeSpread(useful, medianRoll), perfect: placeSpread(perfect, maxRoll) },
     notes: erFactor ? [...BENCHMARK_NOTES.slice(0, 3), erBenchmarkNote(erNeed, refCounts.get("EnergyRegen") ?? 1)] : BENCHMARK_NOTES,
     scorings: session.scorings - startScorings,
     erNeed,

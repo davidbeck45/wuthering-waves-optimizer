@@ -389,6 +389,28 @@ describe("benchmark score", () => {
   }, T);
 });
 
+describe("the mark for every line useful", () => {
+  it("meets the Energy Regen need at middle values, where the perfect build's lines would fall short of it", async () => {
+    const session = createLabSession(account);
+    const lab = (await prepareCharacter(session, "Galbrena"))!;
+    const erOf = (perEcho: Array<Array<{ key: string; value: number }>>) => {
+      const clone = withEchoLines(session, lab, perEcho);
+      return menuEnergyRegen("Galbrena", clone.characters, clone.echoes);
+    };
+    // one best line covers this need, one middle line does not
+    const need = ((await erOf([[], [], [], [], []])) as number) + 12;
+    const bench = await benchmarkScore(session, "Galbrena", { erNeeds: { Galbrena: need } }, quiet);
+    expect(bench.perfect.find((l) => l.key === "EnergyRegen")?.rolls).toBe(1);
+    expect(await erOf(bench.marks.solid)).toBeGreaterThanOrEqual(need);
+    expect(await erOf(bench.marks.useful)).toBeGreaterThanOrEqual(need);
+    expect(bench.marks.useful.flat()).toHaveLength(25);
+    // no more of them than the need takes
+    expect(bench.marks.useful.flat().filter((l) => l.key === "EnergyRegen")).toHaveLength(2);
+    expect(bench.M).toBeGreaterThan(bench.R);
+    expect(bench.M).toBeLessThan(bench.P);
+  }, T);
+});
+
 describe("worker host and client", () => {
   it("runs jobs, answers an unchanged account from cache and honours cancel", async () => {
     const messages: EchoLabResponse[] = [];
