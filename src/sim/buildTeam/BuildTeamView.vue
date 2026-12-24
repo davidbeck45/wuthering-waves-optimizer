@@ -159,7 +159,7 @@
             </span>
             <span v-if="rileyAfter != null && !standIns.length" class="bt-delta" :class="`bt-delta--${deltaTone(plans.dpsMine, rileyAfter)}`">{{ deltaText(plans.dpsMine, rileyAfter) }}</span>
             <span class="bt-kpi__s">team DPS with the ticked builds</span>
-            <span v-if="standIns.length" class="bt-kpi__s" data-test-build-team-riley-stand-in>No DPS from today to compare with. {{ standIns.join(" ") }}</span>
+            <span v-if="standIns.length" class="bt-kpi__s" data-test-build-team-riley-stand-in>Today's DPS is left out. In it, {{ standIns.join(" ") }}</span>
           </div>
           <div v-if="plans?.dpsHigh" class="bt-kpi" data-test-build-team-high>
             <span class="bt-kpi__k">Gap to High Invest</span>

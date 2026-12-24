@@ -203,7 +203,7 @@ describe("build my team", () => {
     cy.focused().should("have.text", "Your team's new builds");
     cy.get("[data-test-work-status]").should("have.text", "Your team's builds are ready");
     cy.window().then((win) => expect((win as unknown as { __said: string[] }).__said.length, "times a screen reader is told something").to.be.at.most(2));
-    cy.get("[data-test-build-team-riley-stand-in]", RUN).should("contain.text", "Cartethyia wears no echoes: counted with");
+    cy.get("[data-test-build-team-riley-stand-in]", RUN).should("contain.text", "Today's DPS is left out. In it, ").and("contain.text", "Cartethyia wears no echoes: counted with");
     cy.get("[data-test-build-team-riley-dps]").should("not.contain.text", "→").find(".bt-delta").should("not.exist");
     cy.get("[data-test-build-team-make-active-bare]").should("be.checked");
     cy.contains("label", "Make active: Cartethyia").should("be.visible");
