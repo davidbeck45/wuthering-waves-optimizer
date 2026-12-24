@@ -611,3 +611,11 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
     font-size: 0.8rem;
   }
 }
+
+/* 25. home-10 (batch 36), the Weapon panel on a phone: about 300 px of the weapon's story stood between the weapon and what it does (its
+      passive began at 857 px of 915). The story follows it (their parent is a flex column). */
+@media (max-width: 767px) {
+  .calculations__screens p:has(+ [data-test-workspace-weapon-passives]) {
+    order: 1;
+  }
+}
