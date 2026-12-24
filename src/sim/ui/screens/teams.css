@@ -138,10 +138,10 @@
 }
 /* the first saved team on the first screen of a phone (batch 31, second check: it stood well under the fold at 130 % text,
    under a title the phone header already shows, four lines of intro and three to five cards in a column). With teams
-   saved the title and intro stay for a screen reader only (an empty page keeps them), and the cards are one row that
+   saved, whether or not a filter finds one, the title and intro stay for a screen reader only (an empty page keeps them), and the cards are one row that
    scrolls sideways, the next one showing at the edge. */
 @media (max-width: 767px) {
-  .page-team-rotations:has([data-test-team-rotations-summary]) > header {
+  .page-team-rotations:not(:has(> [data-test-team-rotations-empty])) > header {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -212,5 +212,186 @@
   }
   .page-team-rotations [data-test-team-rotation-summary-stuck="true"] > .flex > .flex-1 {
     min-width: 40px;
+  }
+}
+
+/* home-05 (batch 36), the list of teams: a title, a bar that said "Teams", a filter bar, a second filter bar and a summary whose three
+   cards left its right third empty put the first team at 617 px of 900 on a desktop, 826 of 915 on a phone. From 768 px: the
+   title with New Team on its line, one bar for the view and the filters, cards as wide as the row allows. On a phone the view,
+   Filters, New Team and "…" are one row and the summary has no box; what the row and the cards say without words stays for a
+   screen reader. */
+.page-team-rotations > .teams__header {
+  padding: 0;
+  background: none;
+}
+.page-team-rotations > .teams__header > h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.page-team-rotations:has(> .teams__header) > header > h1 {
+  margin-bottom: 0.25rem;
+  font-size: var(--plus-fs-title);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.page-team-rotations > header > p {
+  font-size: 0.875rem;
+}
+@media (min-width: 768px) {
+  .page-team-rotations:has(> .teams__header) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 1.25rem 1.5rem;
+  }
+  .page-team-rotations:has(> .teams__header) > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .page-team-rotations:has(> .teams__header) > header {
+    grid-area: 1 / 1;
+    margin-bottom: 0.75rem;
+  }
+  .page-team-rotations:has(> .teams__header) > .teams__header {
+    grid-area: 1 / 2;
+    align-self: start;
+    margin: 0;
+  }
+  .page-team-rotations > .app-filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    border-radius: 0.5rem;
+    background: oklch(var(--b2));
+  }
+  .page-team-rotations > .app-filter-panel > .app-filter-panel__collapse--open {
+    flex: 1 1 30rem;
+  }
+  .page-team-rotations > .app-filter-panel .app-filter-panel__body {
+    margin: 0;
+    padding: 0.375rem 0.5rem;
+    background: none;
+  }
+  .page-team-rotations > .app-filter-panel [data-test-filter-panel-clear]:disabled {
+    display: none;
+  }
+  .page-team-rotations .teams__summary {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+  }
+  .page-team-rotations .teams__summary > :first-child {
+    margin-bottom: 0.5rem;
+  }
+  .page-team-rotations .teams__summary > .grid {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .page-team-rotations:has(> .teams__header) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.25rem;
+    padding-top: 0.5rem;
+  }
+  .page-team-rotations:has(> .teams__header) > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .page-team-rotations:has(> .teams__header) > .teams__header {
+    grid-area: 1 / 2;
+    align-self: start;
+    margin: 0;
+  }
+  .page-team-rotations > .teams__header > div {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .page-team-rotations > .app-filter-panel {
+    display: contents;
+  }
+  .page-team-rotations > .app-filter-panel > .app-filter-panel__bar {
+    grid-area: 1 / 1;
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    background: none;
+  }
+  .page-team-rotations > .app-filter-panel > .app-filter-panel__bar .btn,
+  .page-team-rotations > .teams__header [data-test-team-rotations-new].btn {
+    min-height: 44px;
+    padding-inline: 0.4rem;
+    font-size: 0.8rem;
+  }
+  .page-team-rotations > .app-filter-panel > .app-filter-panel__bar [data-test-filter-panel-clear].btn {
+    padding-inline: 0.15rem;
+  }
+  .page-team-rotations > .app-filter-panel > .app-filter-panel__collapse {
+    grid-area: 2 / 1 / auto / -1;
+  }
+  /* no team yet: the title and the intro show above the row */
+  .page-team-rotations:has(> [data-test-team-rotations-empty]) > header {
+    grid-row: 1;
+    margin-bottom: 0.75rem;
+  }
+  .page-team-rotations:has(> [data-test-team-rotations-empty]) > .teams__header,
+  .page-team-rotations:has(> [data-test-team-rotations-empty]) > .app-filter-panel > .app-filter-panel__bar {
+    grid-row: 2;
+  }
+  .page-team-rotations:has(> [data-test-team-rotations-empty]) > .app-filter-panel > .app-filter-panel__collapse {
+    grid-row: 3;
+  }
+  .page-team-rotations > .app-filter-panel .app-filter-panel__body {
+    margin: 0 0 0.75rem;
+  }
+  .page-team-rotations .teams__summary {
+    padding: 0;
+    background: none;
+  }
+  .page-team-rotations .teams__summary > :first-child > div > span:first-child,
+  .page-team-rotations .teams__summary > :first-child > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .page-team-rotations .teams__summary > .grid {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .page-team-rotations .teams__summary > .grid > .card {
+    background: oklch(var(--b2));
+  }
+  .page-team-rotations [data-test-team-rotations-list] .size-16 {
+    width: 3rem;
+    height: 3rem;
+  }
+  .page-team-rotations [data-test-team-rotations-list] .card-body {
+    gap: 0.4rem;
+    padding: 0.75rem;
+  }
+}
+/* 360 px at 130 % text: Filters fell to a row of its own */
+@media (max-width: 379px) {
+  .page-team-rotations:has(> .teams__header) {
+    column-gap: 0;
+    padding-inline: 0.75rem;
+  }
+  .page-team-rotations > .app-filter-panel > .app-filter-panel__bar .btn,
+  .page-team-rotations > .teams__header [data-test-team-rotations-new].btn {
+    padding-inline: 0.25rem;
+    font-size: 0.74rem;
+  }
+  .page-team-rotations > .app-filter-panel > .app-filter-panel__bar {
+    gap: 0.1rem;
+  }
+  .page-team-rotations > .app-filter-panel > .app-filter-panel__bar [data-test-team-rotations-view-toggle] .btn {
+    padding-inline: 0.55rem;
   }
 }

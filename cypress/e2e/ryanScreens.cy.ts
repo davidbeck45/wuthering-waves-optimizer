@@ -62,6 +62,31 @@ describe("Teams", () => {
       expect($h[0]!.previousElementSibling!.getBoundingClientRect().top, "the mark that folds the header").to.be.greaterThan(80);
     });
   });
+
+  it("shows the first team on the first screen, with the view, the filters and New Team in one row", () => {
+    for (const [width, height, firstBy, scale] of [[412, 915, 500, 1.3], [360, 780, 560, 1.3], [1440, 900, 420, 1]] as const) {
+      cy.viewport(width, height);
+      cy.visit("/teams", seeded(scale));
+      cy.get("[data-test-team-rotations-item]").first().should(($card) => expect($card[0]!.getBoundingClientRect().top, `first team at ${width}`).to.be.lessThan(firstBy));
+      noSidewaysScroll(`teams at ${width}`);
+      if (width < 768) {
+        cy.get("[data-test-filter-panel-toggle]").should(($filters) => {
+          const add = Cypress.$("[data-test-team-rotations-new]")[0]!.getBoundingClientRect();
+          expect(Math.abs($filters[0]!.getBoundingClientRect().top - add.top), "one row").to.be.lessThan(4);
+          expect(add.height, "New Team takes a finger").to.be.at.least(44);
+        });
+        // a filter that finds nothing keeps the row where it was
+        cy.get("[data-test-filter-panel-toggle]").click();
+        cy.get("[data-test-team-rotations-favorites-filter]").should(($fav) => {
+          const row = Cypress.$("[data-test-filter-panel-toggle]")[0]!.getBoundingClientRect();
+          expect($fav[0]!.getBoundingClientRect().top, "the filters open under their button").to.be.greaterThan(row.bottom);
+        }).click();
+        cy.get("[data-test-team-rotations-no-matches]").should("be.visible");
+        cy.get("[data-test-filter-panel-clear]").should("be.visible").click();
+        cy.get("[data-test-team-rotations-item]").should("have.length", 2);
+      }
+    }
+  });
 });
 
 describe("Inventory", () => {
