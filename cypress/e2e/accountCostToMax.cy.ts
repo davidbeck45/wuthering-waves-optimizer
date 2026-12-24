@@ -6,6 +6,7 @@
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 import * as tableModule from "../../src/sim/materials/data/materials.json";
 import { costToMax, count, savedProgressOf, type MaterialsData } from "../../src/sim/materials/costToMax";
+import { daysText, farmTime, needsOf, waveplatesText } from "../../src/sim/materials/farmTime";
 
 // (webpack hands a JSON module over as the namespace; vite as `default`)
 const data = ((tableModule as { default?: unknown }).default ?? tableModule) as unknown as MaterialsData;
@@ -115,6 +116,9 @@ describe("cost to max in the account drawer", () => {
     cy.get("[data-test-cost-to-max] h3").should("have.text", "Cost to max");
     cy.get('[data-test-cost-from="saved"]').should("have.attr", "aria-pressed", "true");
     cy.get("[data-test-cost-to-max] .mat__intro").should("contain.text", "Defier's Thorn to level 90").and("not.contain.text", "stat bonuses");
+    // how long that takes stands first, and says so when it counts from level 1
+    const savedTime = farmTime(needsOf(fromSaved))!;
+    cy.get("[data-test-cost-time]").should("contain.text", daysText(savedTime.days)).and("contain.text", `About ${waveplatesText(savedTime.waveplates)} Waveplates at 240 a day`).and("not.contain.text", "from level 1");
     cy.get("[data-test-cost-total-credits]").should("have.text", `${count(fromSaved.total.credits)} Shell Credits`);
     cy.get('[data-test-cost-part="level"] summary').should("contain.text", "Level 50+ → 90").and("not.contain.text", "not saved");
     cy.get('[data-test-cost-part="forte"] summary').should("contain.text", "Forte 6 / 10 / 10 / 8 / 10 → 10").and("not.contain.text", "not saved");
@@ -128,6 +132,11 @@ describe("cost to max in the account drawer", () => {
     cy.get('[data-test-cost-from="scratch"]').click();
     cy.get('[data-test-cost-from="scratch"]').should("have.attr", "aria-pressed", "true");
     cy.get("[data-test-cost-total-credits]").should("have.text", "4,460,260 Shell Credits");
+    cy.get("[data-test-cost-days]").should("have.text", "About 30 days");
+    cy.get("[data-test-cost-time]").should("contain.text", "of Waveplates, from level 1").and("contain.text", "9 Weekly Challenge claims, 3 weekly resets");
+    cy.get("[data-test-cost-activities] summary").click();
+    cy.get("[data-test-cost-activity]").should("have.length", 6);
+    cy.get("[data-test-cost-time-source] a").should("be.visible");
     cy.get("[data-test-cost-to-max] .mat__intro").should("contain.text", "both inherent skills and all 8 stat bonuses");
     expect(fromScratch.total.credits).to.eq(4_460_260);
     cy.get("[data-test-cost-total]").should("contain.text", "122 × Premium Resonance Potion").and("contain.text", "135 × Premium Energy Core");
@@ -148,6 +157,7 @@ describe("cost to max in the account drawer", () => {
     cy.get('[data-test-cost-from="saved"]').click();
     cy.get("[data-test-cost-assumed]").should("contain.text", "has not saved Ciaccona's level");
     cy.get("[data-test-cost-total]").should("contain.text", "Nothing left to pay");
+    cy.get("[data-test-cost-time]").should("not.exist");
     cy.get('[data-test-cost-part="level"] summary').should("contain.text", "not saved");
     cy.get('[data-test-cost-part="weapon"] summary').should("contain.text", "not saved");
   });
@@ -199,6 +209,7 @@ describe("cost to max in the account drawer", () => {
     cy.visit("/account", seed({ fontScale: 1.3 }).visit);
     openDrawer("Cartethyia");
     cy.get('[data-test-cost-from="scratch"]').click();
+    cy.get("[data-test-cost-activities] summary").click();
     cy.get("[data-test-cost-part]").each(($d) => {
       ($d[0] as HTMLDetailsElement).open = true;
     });
