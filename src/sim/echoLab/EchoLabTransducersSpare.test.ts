@@ -291,7 +291,7 @@ describe("Transducers tab: spare echoes", () => {
     expect(view.find("[data-test-tdx-spare-why]").text()).toContain("1 already better than what their best resonator wears (equip it instead)");
     const link = view.findComponent(RouterLinkStub);
     expect(link.props("to")).toEqual({ path: "/echo-lab", query: { tab: "verdicts" } });
-    expect(link.text()).toBe("The 1 to equip as they are: the Verdicts tab ›");
+    expect(link.text()).toBe("The 1 to equip as they are, in the verdicts ›");
     await view.find("[data-test-tdx-spare-read]").trigger("click");
     await flushPromises();
     expect(view.findComponent(RouterLinkStub).exists()).toBe(true);
@@ -308,7 +308,7 @@ describe("Transducers tab: spare echoes", () => {
     // s1 would have been the first row: it is no row now
     expect(view.findAll("[data-test-tdx-spare-row]").map((r) => r.attributes("data-test-tdx-spare-row"))).toEqual(["s3"]);
     expect(view.find("[data-test-tdx-spare-er-loss]").text()).toBe(
-      '1 spare would cost its resonator Energy Regen the app knows no need for, whatever is kept (Phrolova 10.8 points): mark the team you play that resonator in ("Which team do you play them in?" above) and the app will know, or turn off "Keep Energy Regen where the app knows no need" to see it.',
+      '1 spare would cost its resonator Energy Regen the app knows no need for, whatever is locked (Phrolova 10.8 points): mark the team you play that resonator in ("Which team do you play them in?" above) and the app will know, or turn off "Lock Energy Regen where the app knows no need" to see it.',
     );
     view.unmount();
   });

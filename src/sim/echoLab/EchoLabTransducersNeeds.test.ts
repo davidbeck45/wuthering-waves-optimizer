@@ -75,7 +75,7 @@ describe("Which team do you play them in?", () => {
     checked.value = [team(["Galbrena", "Qiuyuan", "Phrolova"], 300_000, { Galbrena: 118.2 }), team(["Galbrena", "Lupa", "Shorekeeper"], 410_000, { Galbrena: 125 })];
     const view = mountWith([advice("Galbrena", 0, true), advice("Galbrena", 3, true)]);
     const row = view.find('[data-test-tdx-needs-row="Galbrena"]');
-    expect(row.text()).toContain("Energy Regen kept on 2 echoes");
+    expect(row.text()).toContain("Energy Regen locked on 2 echoes");
     expect(row.find("[data-test-tdx-needs-team]").text()).toContain("Strongest measured team");
     expect(row.find("[data-test-tdx-needs-team]").text()).toContain("410,000");
     expect(row.find("[data-test-tdx-needs-need]").text()).toMatch(/needs 125\.0\s?% Energy Regen; the build has 105\.0\s?%/);

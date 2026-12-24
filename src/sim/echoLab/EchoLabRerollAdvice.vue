@@ -154,7 +154,7 @@ const erNote = computed<string | null>(() => {
   const r = result.value;
   const line = r?.lines.find((l) => l.erFloor);
   if (!r || !line) return null;
-  const keep = `Lock ${lineText(line.key, line.value)}`;
+  const keep = `${lineText(line.key, line.value)} stays`;
   // no need the app knows: the line is kept because nothing says the build can lose it
   if (r.erNeed == null)
     return `${keep}: the app knows no Energy Regen need for ${characterName(r.characterId)} (in no saved team and no team you play), so it never advises re-rolling this line. Mark the team you play them in under "Whole account" or on the Energy check (or save it) and the app will know; "Whole account" can also read the echoes without this rule.`;
