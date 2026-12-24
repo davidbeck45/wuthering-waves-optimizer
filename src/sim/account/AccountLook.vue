@@ -59,7 +59,7 @@ const titles = computed<Record<Row, string>>(() => {
   return {
     sync: `${behind} saved ${behind === 1 ? "team is" : "teams are"} behind`,
     conflicts: clash.length === 1 ? `Two buffs clash on ${characterShortName(clash[0]!)}` : `Buffs clash on ${clash.length} resonators`,
-    backup: readOutside() ? "Your last copy is a month old" : "No copy outside this browser",
+    backup: readOutside() ? "Your last copy is over a month old" : "No copy outside this browser",
   };
 });
 
