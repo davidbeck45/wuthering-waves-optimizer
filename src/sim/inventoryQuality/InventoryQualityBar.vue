@@ -94,7 +94,7 @@ const added = computed(() => {
 const addedText = computed(() => {
   const row = added.value;
   if (!row) return "";
-  return row.best && row.best.gain > 0 ? `best for ${characterName(row.best.characterId)}, ${signedPct(row.best.gain, 1)} damage.` : `${reasonText(row).toLowerCase()}.`;
+  return row.best && row.upgradeFor.length ? `best for ${characterName(row.best.characterId)}, ${signedPct(row.best.gain, 1)} damage.` : `${reasonText(row).toLowerCase()}.`;
 });
 
 const PASS_PHASES = ["characters", "weights", "echoes"];

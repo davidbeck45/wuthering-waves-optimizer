@@ -94,7 +94,7 @@
           <Fold title="Options" :note="`${[options.useSets, options.useMainStats, options.keepMainEcho].filter(Boolean).length} of 3 on`" card>
           <div class="bt-options__grid">
             <label class="bt-opt"><input v-model="options.useSets" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>The plans' sets</b><small>Only echoes of each member's planned Sonata sets.</small></span></label>
-            <label class="bt-opt"><input v-model="options.useMainStats" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>The plans' main stats</b><small>Per cost, only the main stats the plan wears; relaxed when your echoes can't fill it.</small></span></label>
+            <label class="bt-opt"><input v-model="options.useMainStats" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>The plans' main stats</b><small>Per cost, only the main stats the plan wears; eased when your echoes can't fill it.</small></span></label>
             <label class="bt-opt"><input v-model="options.keepMainEcho" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>Keep current main echoes</b><small>Each member keeps the main echo they wear.</small></span></label>
           </div>
           <p class="ba-hint">Echoes worn by resonators outside these teams stay where they are. Each member's Energy Regen need comes from wuwa_calc; to change one, build that team on its own.</p>

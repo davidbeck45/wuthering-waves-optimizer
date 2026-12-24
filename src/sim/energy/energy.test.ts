@@ -17,7 +17,7 @@ import { ENERGY_CACHE_KEY, energyCacheKey, keepable, loadEnergyCache, saveEnergy
 import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
 import { engineOfHeadless } from "./energyCli";
 import { teamTitle } from "../display/teamName";
-import { kpiReading, measureNote, nameOf, needLabel, spareText, unmeasuredDetail } from "./energyFormat";
+import { kpiReading, measureNote, nameOf, needLabel, spareText, unmeasuredDetail, verdictOf } from "./energyFormat";
 import { erSignature, KIT_CONSTANT_ER, memoMenuEr, menuEnergyRegen } from "./energyHave";
 import {
   bandOf,
@@ -498,6 +498,16 @@ describe.skipIf(!existsSync(ORACLE))("oracle soft report (local only)", () => {
     console.info(`ER needs vs community figures (${oracle.date}):\n${lines.join("\n")}`);
     expect(lines.length).toBe(oracle.characters.length);
   }, 120_000);
+});
+
+describe("a team's line says who is short, or how little is to spare", () => {
+  const c = (characterId: string, status: "short" | "tight" | "ok" | "unknown", n = 0) => ({ characterId, status, short: status === "short" ? n : 0, margin: status === "short" ? -n : n });
+  it("the worst first, then a member without a build, then the smallest margin in figures", () => {
+    expect(verdictOf([c("Aemeath", "tight", 3.2), c("Lupa", "short", 2.1), c("Anna", "short", 15.3)]).text).toBe("Anna 15.3% short, 1 more");
+    expect(verdictOf([c("Aemeath", "tight", 3.2), c("Lupa", "unknown")]).text).toBe("Lupa has no build yet");
+    expect(verdictOf([c("Aemeath", "tight", 3.2), c("Lupa", "tight", 1.2), c("Anna", "ok", 40)])).toEqual({ text: "Lupa 1.2% to spare, 1 more", tone: "plus-tag--warn" });
+    expect(verdictOf([c("Anna", "ok", 40)]).text).toBe("all OK");
+  });
 });
 
 describe("a summary tile says only what was measured", () => {

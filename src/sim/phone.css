@@ -1414,7 +1414,7 @@ html[data-theme-style="light"] .stats-breakdown-v3 .text-accent {
   .calculations__screens .flex:has(> input.max-w-xs + button.size-12) {
     flex-wrap: wrap;
   }
-  .calculations__screens .flex:has(> input.max-w-xs + button.size-12) > :first-child {
+  .calculations__screens .flex > .max-w-xs:has(+ input.max-w-xs + button.size-12) {
     flex: 1 1 100%;
     max-width: none;
   }
@@ -1430,10 +1430,10 @@ html[data-theme-style="light"] .stats-breakdown-v3 .text-accent {
   .calculations__screens .custom-buffs-workspace .grid > .flex:has(input ~ input) {
     flex-wrap: wrap;
   }
-  .calculations__screens .custom-buffs-workspace .grid > .flex:has(input ~ input) > .flex-1 {
+  .calculations__screens .custom-buffs-workspace .grid > .flex > .flex-1:has(+ .shrink-0 > input ~ input) {
     flex: 1 1 auto;
   }
-  .calculations__screens .custom-buffs-workspace .grid > .flex:has(input ~ input) > .shrink-0 {
+  .calculations__screens .custom-buffs-workspace .grid > .flex > .shrink-0:has(> input ~ input) {
     margin-inline-start: auto;
   }
   .calculations__screens [data-test-optimizer-workspace-target-tabs] > .tab {

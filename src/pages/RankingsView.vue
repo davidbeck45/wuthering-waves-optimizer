@@ -1,6 +1,6 @@
 <template>
   <Nav cur-page="rankings" :disable-mobile-nav="true"></Nav>
-  <div class="rankings-page">
+  <div class="rankings-page" :class="{ 'rankings-page--team': rankingsTeamOpen }">
     <RankingsAccountBar :account="account" :built-count="myBuilds.length" />
     <div ref="host" class="skittle-host"></div>
     <!-- Wuthering Tools+: all three teleport into Riley's page (a phone's card list, the detail's member strip, and a
@@ -28,7 +28,7 @@ import { useDocumentTitle } from "../composables/useDocumentTitle";
 import { useCharacterStore } from "../stores/character";
 import { useInventoryStore } from "../stores/inventory";
 import { useTeamRotationsStore } from "../stores/teamRotations";
-import { mountRankings, onLocationChange, openedBefore, unmountRankings, updateAccountState, updateMyBuilds } from "../sim/rankings/controller";
+import { mountRankings, onLocationChange, openedBefore, rankingsTeamOpen, unmountRankings, updateAccountState, updateMyBuilds } from "../sim/rankings/controller";
 import { buildRollsOf } from "../sim/rankings/myBuilds";
 import { accountKeyOf, accountStateOf, rileyAccountEntries } from "../sim/account/accountState";
 import { initialTierHash } from "../sim/rankings/tierMemory";
@@ -120,13 +120,13 @@ watch(() => route.fullPath, (_now, was) => {
   }
 }
 /* the bar's Search button opens Riley's aside, which a detail page does not have */
-.rankings-page:has(.skittle-root.wt-detail) [data-test-rankings-search] {
+.rankings-page.rankings-page--team [data-test-rankings-search] {
   display: none;
 }
 /* (2026-12-01) on a phone a team's page drops the chip row too: Main DPS / With / Without filter the list, not this team,
    and the row took 50 px of a page that had a 315 px window for its log */
 @media (max-width: 767px) {
-  .rankings-page:has(.skittle-root.wt-detail) .wt-chiprow {
+  .rankings-page.rankings-page--team .wt-chiprow {
     display: none;
   }
 }

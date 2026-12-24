@@ -91,7 +91,7 @@ describe("Echo Lab: Farm next", () => {
     cy.get("@first").find("[data-test-echo-lab-farm-set]").should("contain.text", "Windward Pilgrimage");
     // where it drops, and how often with this main stat
     cy.get("@first").find("[data-test-echo-lab-farm-where]").should("have.text", "Mournfell Canyon Tacet Field");
-    cy.get("@first").find("[data-test-echo-lab-farm-share]").should("contain.text", "60 Waveplates a claim, about 1 Cost 1 echo in 3 drops with");
+    cy.get("@first").find("[data-test-echo-lab-farm-share]").should("contain.text", "60 Waveplates a claim, about 1 in 3 Cost 1 echoes has");
     // by place: one closed line that names the first row's field; open, at most five
     cy.get("[data-test-echo-lab-farm-places]").should("not.have.attr", "open");
     cy.get("[data-test-echo-lab-farm-places] summary").should("contain.text", "first: Mournfell Canyon").click();

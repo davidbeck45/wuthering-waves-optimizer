@@ -23,7 +23,7 @@ describe("a build at a glance", () => {
     expect(other.weapon).toEqual({ ok: false, text: "Static Mist R2" });
     expect(other.set!.text).toMatch(/^Molten Rift/);
     expect(other.echo!.text).toMatch(/^Nightmare: Inferno Rider/);
-    expect(other.mains).toEqual({ ok: false, text: "4: Crit Rate · 3: Fusion DMG" });
+    expect(other.mains).toEqual({ ok: false, text: "Crit Rate on a 4-cost, Fusion DMG on a 3-cost" });
   });
 
   it("compares nothing for a resonator the account lacks, and only the weapon where no echoes are on", () => {
@@ -43,7 +43,8 @@ describe("a build at a glance", () => {
   it("writes main stats by cost, and names only the ones that differ", () => {
     expect(shortMains(mains)).toBe("4: Crit DMG · 3: ATK%, Fusion DMG · 1: ATK% ×2");
     expect(otherMains(mains, [[4, "CritDMG"], [3, "Fusion"], [3, "ATK"], [1, "ATK"], [1, "ATK"]])).toBe("");
-    expect(otherMains(mains, [[4, "HealingBonus"], [3, "EnergyRegen"], [3, "ATK"], [1, "HP"], [1, "ATK"]])).toBe("4: Healing Bonus · 3: Energy Regen · 1: HP%");
+    expect(otherMains(mains, [[4, "HealingBonus"], [3, "EnergyRegen"], [3, "ATK"], [1, "HP"], [1, "ATK"]])).toBe("Healing Bonus on a 4-cost, Energy Regen on a 3-cost, HP% on a 1-cost");
+    expect(otherMains(mains, [[4, "CritDMG"], [3, "Fusion"], [3, "ATK"], [1, "HP"], [1, "HP"]])).toBe("HP% on two 1-costs");
   });
 
   it("every stat of the shipped builds is one this app knows, and every build has its lines", () => {

@@ -330,7 +330,7 @@ function toggle(key: string): void {
 
 /** where the target drops; nothing for a Cost 4 echo (it comes from its boss) or a slot any Sonata fills */
 const whereFor = (row: FarmRow) => (row.target.cost === 4 || row.target.anySet ? null : whereOf(row.target.set));
-/** "60 Waveplates a claim, about 1 Cost 3 echo in 16 drops with Energy Regen" */
+/** "60 Waveplates a claim, about 1 in 16 Cost 3 echoes has Energy Regen" */
 function oddsText(row: FarmRow): string {
   const text = [whereFor(row)?.cost, mainShareText(row.target.cost, row.target.main, mainLabel(row.target.main))].filter(Boolean).join(", ");
   return text.charAt(0).toUpperCase() + text.slice(1);

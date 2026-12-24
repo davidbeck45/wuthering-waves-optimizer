@@ -9,7 +9,7 @@
           <span class="plus-beta__title">{{ f.title }}</span>
           <input type="checkbox" role="switch" class="toggle toggle-primary plus-beta__switch" :checked="stored(f.id)" :aria-describedby="`beta-${f.id}-text`" :data-test-lab-toggle="betaKey(f.id)" @change="setBeta(f.id, ($event.target as HTMLInputElement).checked)" />
         </label>
-        <p :id="`beta-${f.id}-text`" class="plus-beta__text">{{ f.details }}<template v-if="gapsOf(f)"> Not there yet: {{ gapsOf(f) }}</template></p>
+        <p :id="`beta-${f.id}-text`" class="plus-beta__text">{{ f.details }}<template v-if="gapsOf(f)"> Good to know: {{ gapsOf(f) }}</template></p>
         <p class="plus-beta__foot">
           <RouterLink v-if="stored(f.id)" :to="f.to" class="plus-beta__go" :data-test-beta-try="f.id">{{ f.toLabel }}</RouterLink>
           <span>On trial until {{ fmtDate(f.until) }}</span>
@@ -17,7 +17,7 @@
       </li>
     </ul>
     <div class="plus-beta__report">
-      <p>Found something wrong? Copy the details and send them with what you saw: version, what is on, your last page, screen and browser. Nothing from your account is in them.</p>
+      <p>Found something wrong? Copy the details and send them, with what you saw, to whoever showed you this site: version, what is on, your last page, screen and browser. Nothing from your account is in them.</p>
       <button type="button" class="plus-btn" data-test-beta-note @click="copyNote">Copy the details</button>
       <textarea v-if="byHand" class="textarea plus-beta__note" readonly rows="10" aria-label="The details, to copy by hand" :value="byHand" data-test-beta-note-text @focus="($event.target as HTMLTextAreaElement).select()"></textarea>
     </div>

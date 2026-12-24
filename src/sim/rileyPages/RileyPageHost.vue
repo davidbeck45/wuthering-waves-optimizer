@@ -1,6 +1,6 @@
 <template>
   <Nav :cur-page="kind === 'tierlist' ? 'tier-list' : 'roster-value'" :disable-mobile-nav="true"></Nav>
-  <div class="plus-page plus-page--wide wt-riley-page" :class="{ 'wt-riley-page--board': boardOn, 'wt-riley-page--options': optionsOpen }" :data-test-riley-page="kind">
+  <div class="plus-page plus-page--wide wt-riley-page" :class="{ 'wt-riley-page--board': boardOn, 'wt-riley-page--options': optionsOpen, 'wt-riley-page--keyed': $slots['table-key'] && !boardOn }" :data-test-riley-page="kind">
     <PlusPageHeader :title="title" class="wt-riley-head">
       <span data-test-riley-lead><slot name="lead" /></span>
       <template #actions>
@@ -294,7 +294,7 @@ onBeforeUnmount(() => {
 }
 /* a phone's Table: its key stands in for the page's lead, so the first row stays on the first screen */
 @media (max-width: 767px) {
-  .wt-riley-page:has(.wt-riley-table-key) [data-test-riley-lead] {
+  .wt-riley-page--keyed [data-test-riley-lead] {
     display: none;
   }
   .wt-riley-table-key {

@@ -780,7 +780,7 @@ of his model's `visibleRows` / `results`, the strip reads the run his detail pag
 | `phoneCards.ts` (+ test) | pure: `tableOrder` (his `table.ts` row order — one row per team best first; a compare's rows nested inside their team by substat spread, chain, weapon, rank, sonata, each group where its best row would stand, ties to the deeper chain then the higher rank), `cardMemberOf` (slot numbered from the end, a Resonance Mode as "(Unison)", the weapon without its rank, `free` = his `Tier.Free`), `rankToken` / `investmentToken` (his `rankToken`: a standard or 4★ weapon at R1 reads R0 = no signature, unless refines are compared), `mainFirst` (the main DPS first — his slots are support-first), `teamCards` (rank, figure, last loop's seconds in DPR mode, share / width / strength off `compareColumn.ts`; `error`: a team whose fight his engine stopped, his errored row since f63d70a, reads "Could not run" with his sentence instead of a 0), `ownStatus` (the member against the account: under My account only a missing resonator says anything; under Riley's tiers ✓ / ✓ S6R3 / "you S2" / "no sig" / "not owned", with `weaponGap`; a free resonator never set up is owned at S6, his `accountOf()`), `buildStatus` (five echoes on the build the calculator runs = "build"), `ownByRileyName` (both Rover genders are his one form: the owned one wins) |
 | `controller.ts` — `cardsPass` | a post-render pass (with `comparePass` / `stickyLogPass`): when `RankingsCards.vue` has claimed the list (`claimCards`) and `(max-width: 767px)` matches, it re-attaches one host element inside his `.tcbody` after each of his draws (he rewrites `#app` wholesale; the host and the Vue DOM in it survive the move), puts `wt-cards` on the root (his grid and "N teams" label hidden) and publishes `rankingsCards` — memoised on his `visibleRows` array, the DPR / DPS mode, the run count, the pin and the tier, so his scroll redraws cost nothing. `openRankingsTeam` = his "view rotation" navigation (`goToDetail`, vue-router), remembering the list's scroll for the way back; `setRankingsTeamMode` clicks his own (hidden) DPR / DPS heading. `cardsHeadHost()` sits in the phone toolbar beside the Filters button |
 | `RankingsCards.vue` | teleports into the host: one card per row — rank, the share pill on the Compare column's heat, the figure big (and the loop's seconds in DPR), three portraits main DPS first with each member's S/R token and badge (Riley's tiers: where the account stands; My account: "no build" / "3/5" when a set-up member lacks echoes, "not owned" with Teams I can field off), a hairline bar of the share. **50 at a time**: "Show 50 more" plus an `IntersectionObserver` that loads the next 50 as the end nears; the count resets when the listed rows change. Each card is a real link (`#…&team=<key>`) whose click goes through the router. The toolbar heading: "N teams", "% of top" / "% of pinned", a DPR · DPS switch. Empty states for no match and for an account with nothing set up |
-| `RankingsMemberStrip.vue` | teleports into a host the controller keeps in his `#topbar` right after Back (`mountImportControls` → `mountMemberStrip`, publishing `rankingsDetail`): per member, main DPS first — portrait (DPS tag on it), the weapon's icon and name, "runs S6R1" under Riley's tiers, the account's own S/R chip ("Own S2R1", amber with "· no sig" when it wears another weapon than the row's signature, "4★ · S6", "not owned") and the build chip ("✓ build", "3/5 echoes", "no build"; none for a resonator not set up). The Import controls stay beside it. The same component teleports the team bar (`teamLinks/TeamBar.vue`, `bare`: Play, Energy, Gear, More, nothing measured) into a second host, `teamToolsHost()`: Play is this very row's cue card, Gear plans for this row's rotation (`key=`). On a phone Back and Import share the first line, the bar takes the next, the strip its own, each member stacked (portrait over its lines) |
+| `RankingsMemberStrip.vue` | teleports into a host the controller keeps in his `#topbar` right after Back (`mountImportControls` → `mountMemberStrip`, publishing `rankingsDetail`): per member, main DPS first — portrait (DPS tag on it), the weapon's icon and name, "runs S6R1" under Riley's tiers, the account's own S/R chip ("Own S2R1", amber with "· no sig" when it wears another weapon than the row's signature, "4★ · S6", "not owned") and the build chip ("✓ build", "3/5 echoes", "no build"; none for a resonator not set up). The Import controls stay beside it. The same component teleports the team bar (`teamLinks/TeamBar.vue`, `bare`: Play, Energy, Gear, Damage, More, nothing measured) into a second host, `teamToolsHost()`: Play is this very row's cue card, Gear plans for this row's rotation (`key=`). On a phone Back and Import share the first line, the bar takes the next, the strip its own, each member stacked (portrait over its lines) |
 | `RankingsPortrait.vue` | the app's portrait (`characterPortraitUrl`) ringed in his kit colour (the primary for the main DPS), initials if it fails (Lily has no app character) |
 | `weaponIcon.ts` | his weapon name → this app's weapon registry (`getWeaponsByType`, names compared like his `normWeapon()`), the module's own `info.image` loaded lazily and cached; a weapon the app lacks gets the asset host's `<Key>.png` guess, and the strip shows a neutral glyph when the image fails |
 | `accountState.ts` | an active build's slots are read off the character's live top-level record (its `builds[]` entry only catches up on a switch — David's export has every active build's cached `echoes` null while five are worn), so "build" is right |
@@ -8215,8 +8215,8 @@ everything below.
 
 1. **No `[style…]` and no `[class…]` inside `:has()`** in `src`. With one such rule, every inline style (or class) change on
    the page asks again: each step of a progress bar did. Name the boxes instead. `hasStyle.test.ts` reads every stylesheet and
-   `<style>` block there. One is left in the build, DaisyUI's `.tabs-lifted:has(.tab-content[class^=…])`, which no page uses:
-   a build step that took it out gained 5 to 8 % on a solving page and was not kept.
+   `<style>` block there. DaisyUI had one in the build, `.tabs-lifted:has(.tab-content[class^=…])`, which no page uses; batch 36
+   takes it out (`perf/liftedTabs.ts`, "What a page costs while it works").
 2. **Words that change many times a second are changed in place.** `el.textContent = …` and a template's `{{ … }}` alone in its
    element take the old text node out and put a new one in, and a node taken out asks all the rules again. `writeText(el, words)`
    in a module, `<span v-live-text="words"></span>` in a template (`ui/liveText.ts`). Both look the text up at every write: a
@@ -8431,7 +8431,7 @@ team last opened, then the saved ones by DPS (Energy check keeps the worst first
 
 ### Sync my teams from any page, and teams that keep up (beta) — `rankings/syncMyTeams.ts`, `followTeams/`, `syncNotice/`
 
-- `syncMyTeams.ts` asks (`SyncQuestion.vue`, a tick per team, an edited team unticked), runs and undoes. `followTeams/runSync.ts` works the teams
+- `syncMyTeams.ts` asks (`SyncQuestion.vue`, a tick per team: one edited since its mark is unticked, one saved before there were marks is ticked and the question asks to untick it if it was changed), runs and undoes. `followTeams/runSync.ts` works the teams
   out on copies through `rileyClient().importRun` and writes them in one go after looking at the stores and the browser's copy again. The state is in
   `syncNotice/syncState.ts`, so every page shows the same sync.
 - A saved team carries three stamps (`syncNotice/teamOrigin.ts`): the engine it was read from, a hash of its content as written, and its members'
@@ -8517,27 +8517,34 @@ changed; a browser without the registry shows it as before), `clampTexts.ts` fol
 `buildNote.ts` marks a build without a note. Hidden, not folded, because there is nothing for them to act on: Reset and Save on an empty echo slot,
 and the sort over a single rotation. Spec: `calculatorTabs.cy.ts`.
 
-### What a page costs while it works — `ui/hasStyle.test.ts`, `nav/navTucked.ts`, `ui/ui.css`, `phone.css` § 16
+### What a page costs while it works — `ui/hasStyle.test.ts`, `perf/liftedTabs.ts`, `nav/navTucked.ts`, `ui/screens/teams.css`
 
-A `:has()` on a box around the page (`<html>`, `<body>`, `#wt-app`, `.content`) whose rule styles something **further in** makes Chrome style that whole box
-again at every element the page adds or drops. Fifteen rules did, the oldest of 2026-10-31 (live since 2026-11-02), and every gate was green: nothing looked wrong, each page
-was slow at everything. One button put in and taken out, middle value, phone size at this desktop's full speed (`b36/tmp/has/cost.sh`):
+Chrome marks every box a `:has()` was ever asked on, whatever the answer was, and keeps the mark. At each element that comes or goes inside a marked box it
+styles **all** of that box again if some rule hangs `:has()` on a box and styles something **further in** (`.page:has(.a) .b`). It does not look which
+rule put the mark there. About forty such rules of ours sat on boxes around a page, the oldest since 2026-11-02, and every gate was green: nothing
+looked wrong, each page was slow at everything. One button put in and taken out in the middle of the page, and one class switched there; phone size, a
+quarter of this desktop's speed, middle of three, before this batch and now:
 
-| Page | Before | Now | | Page | Before | Now |
+| Page | Button | Class | | Page | Button | Class |
 |---|---|---|---|---|---|---|
-| `/rankings` | 97.4 ms | 2.0 ms | | `/account` | 27.5 ms | 1.0 ms |
-| `/inventory` | 61.6 ms | 1.7 ms | | `/` | 19.6 ms | 1.9 ms |
-| `/my-rankings` | 29.3 ms | 1.1 ms | | `/tier-list` | 8.1 ms | 0.9 ms |
-
-The other 23 pages: 3.7 to 22.5 ms before, 0.4 to 4.7 ms now; a desktop's width reads the same way. One echo edited in the calculator, at a quarter of the
-speed: 0.47 to 0.48 s before, 0.28 to 0.29 s now until the figure moves.
+| `/rankings` | 153 → 15 ms | 157 → 0.8 ms | | `/my-rankings` | 48 → 6 ms | 48 → 0.1 ms |
+| `/inventory` | 128 → 11 ms | 126 → 1.1 ms | | `/energy` | 35 → 3 ms | 30 → 0.6 ms |
+| `/` | 53 → 15 ms | 44 → 1.5 ms | | `/roster-value` | 29 → 5 ms | 30 → 0.1 ms |
+| `/teams` | 41 → 10 ms | 39 → 2.1 ms | | `/tier-list` | 26 → 6 ms | 24 → 0.3 ms |
+| `/account` | 39 → 7 ms | 38 → 0.1 ms | | `/echo-lab` | 21 → 3 ms | 21 → 0.1 ms |
 
 - **Say it another way.** The phone's header and bar exist under 1,024 px in the v3 layout: `@media (max-width: 1023.98px) { html[data-ui="v3"] … }`.
-  A state is a class a Tools+ component puts on `<html>`: `wt-nav-tucked` (`navTucked.ts`, watches one attribute of Ryan's bar), `wt-ask-sheet`
-  (`AssistantPanel.vue`), `wt-ai-docked`. Setting one styles the page once, when the state changes.
-- **A `:has()` on the rule's own subject is cheap** (`html:has(.a)` with nothing after it, `.card:has(.x)`), and so is one on a small box.
-- `hasStyle.test.ts` refuses a new one ("is never hung on a box around the page to style something inside it").
-- Looks are unchanged: 145 views (29 pages at phone, tablet and desktop width, both layouts) compared box by box, none differs.
+  A state is a class from the component that knows it: `wt-nav-tucked` on `<html>` (`navTucked.ts`), `wt-ask-sheet` (`AssistantPanel.vue`),
+  `rankings-page--team` (`rankingsTeamOpen` in `rankings/controller.ts`), `wt-riley-page--keyed`. Or ask the piece itself, not the page:
+  `header:has(~ .empty)`, `select:has(+ input + button)`. Or let the page hand a variable down (`--wt-teams-row`).
+- **A `:has()` on the rule's own subject is cheap**, on a page's root too (`.page:has(.a)` with nothing after it), and so is one on a small box.
+- **A box needs a name.** `.calculations__screens .flex:has(> input + button) > :first-child` was meant for one row of the optimizer and marked every flex
+  box of every page: a selector is read from its end, so what stands in front of `.flex` is asked last.
+- **One rule with `[class…]` inside `:has()` makes every class change ask again.** DaisyUI has one, for tabs no page uses; the build and the dev server
+  take it out (`perf/liftedTabs.ts`). `hasStyle.test.ts` refuses new ones of ours, and a `:has()` on a page's box or a nameless one.
+- **Measure with a changed build.** Rules taken out of a page that is already open prove nothing: the marks stay.
+- Looks are unchanged. For the first half 145 views (29 pages at phone, tablet and desktop width, at phone and tablet width in the classic layout too) were
+  compared box by box; for the second 48 states of the pages concerned (dialogs open, a team open, no team yet), every element's place and 45 of its styles.
 
 ### Which sequence a resonator is at — `account/sequence.ts`
 

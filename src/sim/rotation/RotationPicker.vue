@@ -64,7 +64,7 @@
         <p v-else class="plus-section-sub" role="status">No ready-made team with “{{ query }}”.</p>
         <button v-if="filteredStock.length > shownStock.length" type="button" class="plus-btn mt-3" data-test-rotation-picker-all @click="showAll = true">Show all {{ filteredStock.length }}</button>
         <p class="plus-section-sub mt-3">
-          Any other team: open it on <RouterLink to="/rankings" class="plus-link">Team rankings</RouterLink> and press <b>Rotation</b>.
+          Any other team: open it on <RouterLink to="/rankings" class="plus-link">Team rankings</RouterLink> and press <b>Play</b>.
         </p>
       </section>
     </template>

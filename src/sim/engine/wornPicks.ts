@@ -51,7 +51,7 @@ const setText = (label: string, pieces: number): string => (pieces === 5 ? label
 const listedSets = (e: GearLists["echoes"][number]): string => e.sets.map((s) => setText(s.replace(/\s*\d+\s*pc$/i, ""), piecesOf(s))).join(" + ");
 const wornSets = (g: WornGear): string => g.sets.map((s) => setText(s.label, s.pieces)).join(" + ") || "no set";
 
-const STAT_LABEL: Record<string, string> = { CritRate: "Crit. Rate", CritDMG: "Crit. DMG", EnergyRegen: "Energy Regen", HealingBonus: "Healing Bonus", ATK: "ATK", HP: "HP", DEF: "DEF" };
+const STAT_LABEL: Record<string, string> = { CritRate: "Crit Rate", CritDMG: "Crit DMG", EnergyRegen: "Energy Regen", HealingBonus: "Healing Bonus", ATK: "ATK%", HP: "HP%", DEF: "DEF%" };
 const statText = (stats: Array<[number, string]>): string => {
   const count = new Map<string, number>();
   for (const [cost, stat] of stats) {

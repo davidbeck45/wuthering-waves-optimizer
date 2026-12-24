@@ -15,7 +15,7 @@ import {
   swapInto,
   type LabAccount,
 } from "./core";
-import { bestOwners, type BestOwnerResult } from "./bestOwner";
+import { bestOwners, WORTH_EQUIPPING, type BestOwnerResult } from "./bestOwner";
 import { benchmarkScore, benchmarkScoreOf, placeSpread, withEchoLines } from "./benchmarkScore";
 import { goOn } from "./stopRule";
 import { echoPotential } from "./echoPotential";
@@ -150,7 +150,7 @@ describe("best owner", () => {
 
     for (const r of result.echoes) {
       if (r.wornBy.length) expect(r.verdict, `${r.echoId} is worn`).not.toBe("feed");
-      expect(r.upgradeFor).toEqual(r.owners.filter((o) => o.gain > 0).map((o) => o.characterId));
+      expect(r.upgradeFor).toEqual(r.owners.filter((o) => o.gain > WORTH_EQUIPPING).map((o) => o.characterId));
       for (let i = 1; i < r.owners.length; i++) expect(r.owners[i - 1].gain).toBeGreaterThanOrEqual(r.owners[i].gain);
     }
     expect(result.counts.keep + result.counts.spare + result.counts.feed).toBe(account.echoes.length);

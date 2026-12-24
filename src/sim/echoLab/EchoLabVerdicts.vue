@@ -14,7 +14,7 @@
         :values="{ cost: String(filters.cost) }"
         v-model:open="moreOpen"
         label="Filter your echoes"
-        placeholder="Echo, set, stat or resonator"
+        placeholder="Echo, set or stat"
         :groups="costGroups"
         :extra-on="selectsOn"
         :summary="filters.verdict !== 'all' || activeBesidesVerdict || freshIds ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}${SHOWN_WORDS[filters.verdict]}` : undefined"

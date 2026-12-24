@@ -86,7 +86,7 @@ describe("Spare candidates", () => {
       verdict("four", { lines: 4 }),
       verdict("four-star", { rank: 4 }),
       verdict("noslot", { best: null }),
-      verdict("upgrade", { best: { ...verdict("x").best!, gain: 0.01 } }),
+      verdict("upgrade", { best: { ...verdict("x").best!, gain: 0.01 }, upgradeFor: ["Zani"] }),
     ];
     const { candidates, skipped } = spareCandidates({ echoes });
     // a stale entry is not someone wearing it now

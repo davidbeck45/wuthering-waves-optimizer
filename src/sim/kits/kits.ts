@@ -9,6 +9,7 @@
 //     team member it lacks is left out. No name is written into the code, so a kit shows up by itself on the day the
 //     app gets its character.
 //   - Text is built from the tables by the templates below. Nothing is copied from a guide.
+import { MINUS } from "../display/format";
 import { RILEY_TIERS } from "../rankings/filterChips";
 import { appKeyOf, rileyNameOf } from "../rankings/rileyNames";
 import { castLabel, castsText, openerText } from "./loopSteps";
@@ -687,12 +688,12 @@ export function rankSteps(ladder: Pick<KitLadder, "ranks"> | null): Array<{ rank
   return rows.map((r, i) => ({ rank: r.rank, dps: r.dps, total: i && base ? (r.dps - base) / base : null }));
 }
 
-/** "+5.1%", "-11.9%", "no change": a change in team DPS, signed (the app's own style, myRankings/format.ts `pct`). */
+/** "+5.1%", "−11.9%", "no change": a change in team DPS, signed. */
 export function signedPercent(fraction: number | null): string {
   if (fraction == null) return "";
   const pct = fraction * 100;
   if (Math.abs(pct) < 0.05) return "no change";
-  return `${pct > 0 ? "+" : "-"}${Math.abs(pct).toFixed(1)}%`;
+  return `${pct > 0 ? "+" : MINUS}${Math.abs(pct).toFixed(1)}%`;
 }
 
 /** "89,277" team DPS as a short figure: "89.3K", "100K", "1.20M". */

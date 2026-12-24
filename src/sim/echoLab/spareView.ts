@@ -31,7 +31,7 @@ export function spareCandidates(result: Pick<BestOwnerResult, "echoes">): SpareC
     else if (e.wornBy.some((w) => w.build)) skipped.held += 1;
     else if (e.rank !== 5 || e.lines < 5) skipped.unfinished += 1;
     else if (!e.best) skipped.noSlot += 1;
-    else if (e.best.gain > 0) skipped.upgrade += 1;
+    else if (e.upgradeFor.length) skipped.upgrade += 1;
     else candidates.push(e);
   }
   candidates.sort((a, b) => (b.best?.gain ?? -Infinity) - (a.best?.gain ?? -Infinity) || a.echoId.localeCompare(b.echoId));

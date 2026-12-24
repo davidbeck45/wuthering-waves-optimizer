@@ -51,7 +51,9 @@ export const substatName = (name: string): string => (name === "ER" ? "Energy Re
 /** The five main stats by echo cost, short enough for a phone: "4: Crit DMG · 3: ATK%, Fusion DMG · 1: ATK% ×2" */
 export const shortMains = (slots: readonly MainstatSlot[]): string => mainstatText(slots).replace(/(\d)-cost /g, "$1: ").replace(/ \+ /g, ", ");
 
-/** The worn main stats that differ from the build's, cost by cost: "4: Crit Rate"; "" when they are the same. */
+const HOW_MANY = ["", "a", "two", "three", "four"];
+
+/** The worn main stats that differ from the build's, in words, for they stand after "yours:": "ATK% on a 3-cost, HP% on two 1-costs"; "" when they are the same. */
 export function otherMains(want: readonly MainstatSlot[], worn: ReadonlyArray<[number, string]>): string {
   const left = want.map(([cost, stat]) => `${cost}:${statKey(stat)}`);
   const other: MainstatSlot[] = [];
@@ -60,7 +62,9 @@ export function otherMains(want: readonly MainstatSlot[], worn: ReadonlyArray<[n
     if (at >= 0) left.splice(at, 1);
     else other.push([cost, statName(stat)]);
   }
-  return shortMains(other);
+  const same = new Map<string, number>();
+  for (const [cost, stat] of other) same.set(`${stat} on|${cost}-cost`, (same.get(`${stat} on|${cost}-cost`) ?? 0) + 1);
+  return [...same].map(([what, n]) => what.replace("|", ` ${HOW_MANY[n]} `) + (n > 1 ? "s" : "")).join(", ");
 }
 
 /** The lines of one build. `lines`: how many of the worn echoes carry each substat, by this app's keys. */

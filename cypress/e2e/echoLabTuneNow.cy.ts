@@ -53,12 +53,12 @@ describe("Tuning one now?", () => {
       cy.visit("/echo-lab?tab=plan", seed());
       open();
       fits();
-      cy.get("[data-test-tune-now-why]").invoke("text").should("match", /^A new echo has .*% to beat the one worn\.$/);
+      cy.get("[data-test-tune-now-why]").invoke("text").should("match", /^A new echo's chance to beat the one worn is .*%\.$/);
       cy.get('[data-test-tune-now-stat="DEF"]').click();
       fits();
       cy.get("[data-test-tune-now-value]").should("have.length", 8).first().click();
       cy.get("[data-test-tune-now-headline]").should("have.text", "Feed it");
-      cy.get("[data-test-tune-now-why]").invoke("text").should("match", /% to beat the one worn\. A new echo has .*%\. At \+5 an echo needs .*%\.$/);
+      cy.get("[data-test-tune-now-why]").invoke("text").should("match", /^Its chance to beat the one worn is .*%, a new echo's is .*%\. At \+5 an echo needs .*%\.$/);
       cy.get('[data-test-tune-now-stat="DEF"]').should("be.disabled");
       // a slip of the thumb is taken back, and the good line says go on
       cy.get("[data-test-tune-now-back]").click();

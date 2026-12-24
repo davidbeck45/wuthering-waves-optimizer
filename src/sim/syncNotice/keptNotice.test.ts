@@ -73,7 +73,16 @@ describe("the question's sentence", () => {
   it("says changes are replaced only where there may be some", () => {
     expect(text([t("a"), t("b")], ["a", "b"])).toBe("Bring 2 teams up to date with your account, on your substats? You can undo it afterwards.");
     expect(text([t("a", { edited: true })], ["a"])).toContain("Changes you made to its actions, rotation time or enemy settings are replaced.");
-    expect(text([t("a"), t("b", { unknown: true })], ["a", "b"], 1)).toContain("Changes you made to one team's actions, rotation time or enemy settings are replaced. 1 team you built or renamed is left alone.");
+    expect(text([t("a"), t("b", { edited: true })], ["a", "b"], 1)).toContain("Changes you made to one team's actions, rotation time or enemy settings are replaced. 1 team you built or renamed is left alone.");
     expect(text([t("a", { edited: true })], [])).toBe("No team is ticked.");
+  });
+  it("asks to untick the changed ones among teams saved before changes were kept track of", () => {
+    const old = (id: string): SyncChoice => t(id, { unknown: true });
+    expect(text([old("a"), old("b")], ["a", "b"])).toBe(
+      "Bring 2 teams up to date with your account, on your substats? They were saved before the site kept track of your changes: if you changed a team's actions, rotation time or enemy settings, untick it. You can undo it afterwards.",
+    );
+    expect(text([old("a")], ["a"])).toContain("It was saved before the site kept track of your changes: if you changed its actions, rotation time or enemy settings, untick it.");
+    expect(text([t("a"), old("b")], ["a", "b"])).toContain(" One was saved before");
+    expect(text([t("a", { edited: true }), old("b"), old("c")], ["a", "b", "c"])).toContain("Changes you made to one team's actions, rotation time or enemy settings are replaced. 2 were saved before");
   });
 });
