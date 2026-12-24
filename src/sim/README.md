@@ -31,10 +31,10 @@ Things learned the hard way:
 - Visual checks: `node ~/Projects/wuwa-tools/scripts/shot.mjs http://localhost:5173/rankings --theme light --out x.png`
   (headless-Chromium DevTools screenshot; Cypress's `cy.screenshot()` hangs in this sandbox unless Electron runs with
   `ELECTRON_EXTRA_LAUNCH_ARGS=--ozone-platform=headless` — see "E2E gates" at the end).
-- Cypress smoke spec: `cypress/e2e/rankings.cy.ts` (CI shard `plus` = every root-level `cypress/e2e/*.cy.ts`).
+- Cypress smoke spec: `cypress/e2e/rankings.cy.ts` (the root-level `cypress/e2e/*.cy.ts` run in GitHub's `plus-*` jobs, `scripts/e2ePlusShards.ts`).
   CI must check out submodules (`.github/workflows/e2e.yml`): without `vendor/wuwa_calc` the lazy `/rankings`
   chunk fails to resolve `@skittle/*`, the page (and its Nav) never mounts, and the spec times out.
-- Updating Riley: `~/Projects/wuwa-tools/scripts/sync-skittle.sh [--push]`. Sept 2026 (his "huge update" / "substat
+- Updating Riley: the steps `python3 ~/Projects/wuwa-tools/scripts/repos.py plan` prints. Sept 2026 (his "huge update" / "substat
   updates"): `index.css` and `loading.gif` moved to his repo root (`skittle-sync.mjs` looks there first), `teamWanted(key,
   members)` takes the team key, his error page is gone (errors go into the overlay's `.loading-error` box — the controller's
   `showBootError`), and a first-visit `tutorial.ts` exists that the port deliberately never shows. His substat pieces are now
@@ -432,9 +432,8 @@ nothing is ever written back. Output is JSON when piped, a table on a terminal (
 | `cli.test.ts` | export parsing, newest-file pick, name resolution, snapshot diff |
 
 `src/sim/presets/index.ts` gained a Node fallback for `import.meta.glob` (reads the generated JSON from disk)
-so `rank` works under plain tsx. Regression routine: `~/Projects/wuwa-tools/scripts/sync-plus.sh` snapshots
-before the upstream merge and diffs after the gates (`snapshots/<sha>.json` in wuwa-tools); moved numbers
-withhold `--push`. Not built: `optimize` (the workers expose nothing but `onmessage`) — only if a need appears.
+so `rank` works under plain tsx. Regression routine: `cli snapshot` of an export before the upstream merge, `cli diff`
+after it; numbers that moved are explained before the push. Not built: `optimize` (the workers expose nothing but `onmessage`) — only if a need appears.
 
 ## Substat weights — `src/sim/substats/` (2026-09-15)
 
@@ -2259,7 +2258,7 @@ frame data, as the user typed the actions); this one replays Riley's solved run 
 | `cueModel.ts` | `cuePlan(model)` → blocks (opener, loops; back-to-back loops pressing the same buttons fold, `varies` when only a cancel / wait differs), `loopTarget`, `passSeconds`, the play order (`steps`, wrapping to `loopStart`) |
 | `player.ts` + `usePlayer.ts` | the play clock as pure state transitions over `performance.now()` (start on first tap, advance / back / pause / jump, a lap per section, `isDue` at a pace) + the live composable (ticks on the animation frames of whichever window shows the cue — the pop-out's own while open — and only redraws; Web Audio beep) |
 | `exportText.ts` | `discordText` / `discordMessage` (drops the cancel marks to fit 2,000 characters). **No FloatRotationBoard exporter**: its README shows the DSL's steps only by example and reads character names from a Chinese alias table the player maintains |
-| `hash.ts` + `teamCode.ts` | `/rotation#team=<t404 \| row key \| /rankings team code>` or `#chars=A,B,C`, `&subs=mine\|standard\|high` (`tier=` accepted), `&tab=timeline`; `rotationPath(target)` for links. A team code is read to its team by `teamOfCode` (the 72-bit team part, mirrored from his `teamcode.ts`; the test pins it to his `tagTeam()` on every team) and runs at the account — the code's own S / R are not used, and a notice says so |
+| `hash.ts` + `teamCode.ts` | `/rotation#team=<t404 \| row key \| /rankings team code>` or `#chars=A,B,C`, `&subs=mine\|standard\|high` (`tier=` accepted), `&tab=timeline`, `&saved=<id>` (a trio saved twice; batch 36); `rotationPath(target)` for links. A team code is read to its team by `teamOfCode` (the 72-bit team part, mirrored from his `teamcode.ts`; the test pins it to his `tagTeam()` on every team) and runs at the account — the code's own S / R are not used, and a notice says so |
 | `useRotationRun.ts` | target → team list + blocked keys → every loadout variant solved at `mine` (the Loadout picker) → the chosen row traced → model + plan; a stale row falls back to the team's best row with a notice; problems: `code`, `notInApp`, `noBuild`, `unknownTeam`, `error` (retry) |
 | `RotationView.vue` (route `/rotation`, lazy in `main.ts`) | page shell: tabs, loading skeleton, problem states, not-fieldable notice (a member the account lacks, with the sequence and weapon rank the run gave them — Wave 0's stand-in under a solve, the row's own on a /rankings row), `useDocumentTitle` per team; `RotationPicker.vue` (no target: the player's saved teams wuwa_calc can run, synced ones badged, and the stock-preset compositions, filterable; "Continue" from `prefs.last`); `RotationHeader.vue` (members with weapon / sets / DPS share, DPS, spread switch, loadout variant) |
 | `CueCard.vue`, `CueChips.vue`, `CuePlay.vue`, `CueStage.vue`, `MemberAvatar.vue` | the cue tab, a visit's chips + checkpoint badges, the full-screen play overlay (`100dvh`, safe-area insets, settings: beep / pace / text size / full screen), the stage shared by the overlay and the pop-out (`compact`) |
@@ -3578,7 +3577,7 @@ This puts a range or a chance beside the averages, from the same engines, hit by
 | `floorOdds.ts` | /endgame's words: `floorOdds(goals, odds, pace)` → chance to clear, each crest's chance, `sure` (> 99 % every crest), `hopeless` (< 1 % clear), the 10–90 % kill range; `plannedChance` (a plan stage's planned crests); `planLuck` (every planned crest together = the product over timed stages, crests on average = Σ every crest's chance) |
 | `engine/rileyRun.ts` | `RunLite.hitCrit` (index-aligned with `hits`: [Crit Rate %, Crit DMG %] or null), `FightCurve.critHits` ([frame, member, damage, Crit Rate %, Crit DMG %] per hit, only when asked), `hitCritsOf(E, run)`, `fightCurve(…, spread)` with `CurveSpread` = null (untraced, as before) / `"trace"` / a curve to borrow from |
 | `endgame/effects.ts` | `touchesCrit(spec)`, `floorCurve` / `floorCurves` (the worker walks `floorCurve` one profile per unit; the CLI and AI tools call `floorCurves`) |
-| `endgame/toaRun.ts` | `FloorResult.odds` (q rounded to 0.05 s), `runner.curves(…, { spread: true })`, `CHECK_CONTENT = "odds1"` in `checkKey` (a check stored before this runs once more) |
+| `endgame/toaRun.ts` | `FloorResult.odds` (q rounded to 0.05 s), `runner.curves(…, { spread: true })`, `CHECK_CONTENT` (now "worn1") in `checkKey` (a check stored before this runs once more) |
 | UI | `ToaFloorCard.vue` (a "Crit luck:" line under each team row, an "At your pace:" line where the player logged a clear), `ToaView.vue` (a one-line intro over the floors, a credits line), `ToaPlan.vue` (each seated timed stage's chance under its stars, the plan's crit-luck sentence), `RotationHeader.vue` (a DPS range under the DPS), `AccountCharacterDrawer.vue` (a range under Best DMG: `RotationScore.range` from `rankRoster`, `RosterCard.range`; `RANKING_CACHE_VERSION` 4, so a cached ranking from before re-scores once) |
 | CLI / AI | `npm run cli -- toa --pretty` prints "Clear / ★ / ★★ / ★★★ (crit luck)" per team; the `toa_check` tool and Explain this floor carry the chances |
 
@@ -3680,9 +3679,11 @@ page's view model (`display/numberBasis.test.ts`):
    (avg)" header and disagreed with the Summary pie (77/21/2 % vs 84/14/1 %); it now splits average damage — a one-word
    edit in Ryan's `TeamRotationDamageBar.vue` (`normalDamage` → `avgDamage`), kept because plus already put the header
    beside it on the average basis, and no plus-side hook can reach the bar's sum.
-4. **Substats.** This app runs the echoes each character wears. wuwa_calc runs a spread that is named beside every
-   figure: your echoes (/energy, /rotation, /endgame, Build my team; ChemX32 for a character with none) or the /rankings
-   bar's Substats choice (ChemX32 by default) — the Sync report, its confirm and the description each import writes now
+4. **Echoes.** This app runs the echoes each resonator wears. So does wuwa_calc, since batch 36, wherever a page says "your
+   echoes" (/energy, /rotation, the line on Teams, /endgame, Build my team's "today"): the worn sets, main echo, main
+   stats and substats, with a line where the engine has no such build. The lists of many teams (/rankings, Tier list,
+   Roster value, the Matrix plan, Sync my teams) ask what a team could do: the engine's own best set with a spread of
+   substats that is named beside the figure, the player's own, ChemX32 or High Invest. Never "your echoes" there — the Sync report, its confirm and the description each import writes now
    name it ("315,591 team DPS on ChemX32 substats"), and the report says why /energy differs. On the My account tier the
    bar has a line saying what the rows run on (`rankingsMineNote`; on a phone, whose bar stays two rows and whose card
    list already names the spread, the short form sits in ⋯ under the Substats pick), and /account's "This team in
@@ -8296,3 +8297,54 @@ as it was" stops being true. A test holds that nothing is written and nothing is
 or gone, and What's new says which. The date does not turn a test red: a suite that fails because a day passed says nothing about the code.
 
 In this game "beta" also means the test server, so a text about one of these features says what it does and never "beta content".
+
+## One account, one set of answers (batch 36, 2026-12-24)
+
+What the parts of this batch rest on. Where an older section says otherwise, this one is right.
+
+### "On your echoes" is the gear worn — `engine/wornPicks.ts`, `engine/wornGear.ts`, `engine/wornWords.ts`, `teamLinks/teamRef.ts`
+
+Until now wuwa_calc chose sets, main echo and main stats itself on every figure "on your echoes" and took only the substats from the account.
+`wornPicks(lists, gears, base)` looks the worn gear up on each loadout's lists; a piece that is not listed is counted as the nearest entry and
+named in `off`. Energy check, Rotation, the DPS line on Teams, Build my team's "today", Tower of Adversity, the assistant's tools and the CLI
+(`er`, `toa`, `build-team`) read one function, `wornBestOf`, and `display/yourEchoes.test.ts` holds them to one number for one team.
+
+- A solve carries `worn` beside `best` only when asked (`wornOf`): a list of hundreds of teams does not pay for it.
+- The lists of many teams (Team rankings, Tier list, Roster value, Matrix plan, Sync my teams) ask another question, what a team could do. They
+  stay on the engine's best set and say "your substats, best set" (rule 4 of "One team, one number").
+- Anything kept is keyed on `wornAccountKey(account)`. `buildsKey` alone does not move with a main stat.
+- A trio saved twice: `savedTeamFor(teams, members, { id })` takes the id first, and Rotation's address carries `&saved=<id>`, only where the three
+  members alone would open another team. `savedRotationOf` writes such a link.
+- `CHECK_CONTENT` of the Tower check is "worn1": a check kept from before runs again.
+
+### The site frame on a phone — `nav/PlusNavMenu.vue`, `shell/arriving.ts`, `ui/EmptyState.vue`
+
+`PlusNavMenu.vue` has four variants: `bar` (classic), `rail`, `bottom` (an item of Ryan's phone bar with a sheet of tiles, named by `page.short`)
+and `header` (Ask only). Ryan's `NavBottomBar.vue` has one marked line and its import. A page whose title is longer than about twelve letters
+needs a `short`.
+
+- The bar steps aside on a scroll down and comes back on a scroll up. It moves by a transform, and a fixed sheet inside a moved box is placed by
+  that box: the unscoped rule at the end of `PlusNavMenu.vue` takes transform and transition away while the sheet is open.
+- `shell/arriving.ts` marks `<html data-wt-arriving>` for 400 ms after a move between pages, so the bar does not slide in on each of them.
+- `accountWays()` gives the first steps for the device in the hand; `ACCOUNT_WAYS` is the list for a mouse.
+- A phone spec that presses a header or bar button after a scroll needs `cy.scrollTo("top")` first.
+
+### Ask without a key — `shell/plainQuestions.ts`
+
+The questions players ask most, each with its page and the words that make a question this one (`answersTo`). The assistant's first screen lists the
+first eight to someone without a key (`AssistantOnboarding.vue`; not while a question waits for a key), and `rankPalette` puts their pages before
+the Ask row for a question no row answers by name (`keyless`; with a key Ask stays first). A new question needs a page the search lists under the
+same title: a test says so.
+
+### The three repositories as one — `engine/contract.test.ts`, `presets/data/checked.json`, `scripts/e2ePlusShards.ts`, wuwa-tools `scripts/repos.py`
+
+`contract.test.ts` holds the generated data, the copied files, the engine names the app uses, the two rosters and the game version to one engine and
+one app. Red means a piece belongs to another commit; the message says what to run. `checked.json` records on which commits the data was last made,
+so a file keeps its old stamp when nothing else in it would change. Stamps are seven characters of the full id.
+
+`python3 ~/Projects/wuwa-tools/scripts/repos.py` answers what used to stand in three skills: `status` (what is behind what, the dates of the beta
+features among it), `plan` (the steps of a sync in order, as full commands; it never runs one), `check` (exit 1 when a piece is behind) and
+`check --merge` (hooks and marked lines of ours that a merge of Ryan's lost).
+
+GitHub runs the browser tests as fifteen jobs: Ryan's seven, five `plus` on the built site, three `plus-dev` on a dev server. A new Tools+ spec
+lands in a `plus` job by itself; one that names a source file belongs in `DEV` (`scripts/e2ePlusShards.ts`), and a unit test says so.
