@@ -2,12 +2,18 @@
 // page beside the docked Ask panel. With the three Personal columns it opens itself beside its Weapon columns it is
 // 1,156 px wide, so at 820 px the team's damage, the figure the page is for, was cut in half at the right edge and the way
 // into a team stood outside it. Three steps, each only as far as it has to go: the Personal columns shut, "view rotation"
-// is its arrow alone and stays at the edge, and the three names share what is left before the damage.
+// is its arrow alone and stays at the edge, and the three names share what is left before the damage. Before any of them the
+// Weapon columns nobody asked for fold (`wordsShut`): what they say stands on the team's own page too.
 // controller.ts `fitPass` measures the table and does what this says; a phone (under 768 px) has the cards instead.
 
 /** what a heading of his table stands over */
 export type HeadKind = "name" | "personal" | "gear" | "total" | "share" | "way" | "pin";
-export interface Head { kind: HeadKind; width: number }
+export interface Head {
+  kind: HeadKind;
+  width: number;
+  /** a Weapon column nobody asked for: it opened for a weapon that is not the resonator's usual one */
+  word?: boolean;
+}
 export interface TableFit {
   /** the slots (his 0 to 2) whose Personal column shuts */
   shut: number[];
@@ -55,6 +61,9 @@ export function fitTable(heads: Head[], { room, reach, held }: { room: number; r
   const name = names.length ? Math.floor((reach - total - ARROW_PX - between) / names.length) : 0;
   return { shut, arrow: true, name: name >= Math.min(NAME_MIN_PX, ...names.map((n) => n.width)) ? name : null };
 }
+
+/** Whether the Weapon columns nobody asked for have to go: the table is too wide with them. */
+export const wordsShut = (heads: Head[], room: number): boolean => heads.some((h) => h.word) && sum(heads) > room + 1;
 
 /** Whether Personal columns shut for want of room go back up: there is room for all that stood before. */
 export const fitsAgain = (stood: number, room: number): boolean => stood <= room + 1;

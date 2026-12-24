@@ -51,7 +51,7 @@ import { writeText } from "../ui/liveText";
 import { importForPage, takeOffPage } from "./pageImports";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
-import { fitTable, fitsAgain, type Head, type HeadKind } from "./tableFit";
+import { fitTable, fitsAgain, wordsShut, type Head, type HeadKind } from "./tableFit";
 import { tabRingStep } from "./tabEscape";
 import { dropUnreleasedTeams, isUnreleasedTeam, listTeams, readShowUnreleased, registerAccount, unreleasedNames, withUnreleasedOwned, writeShowUnreleased } from "./unreleased";
 /** The team keys of his list that field a resonator the app lacks (unreleased.ts): no row, no team page, unless the
@@ -1160,40 +1160,88 @@ const dropKeyRefocus = (): void => { keyRefocus = null; keyPlace = null; byKeybo
 
 /** His table opens the Weapon column in all three slots, and one nobody on screen has a value in still takes its
  *  heading's width: 418 px on the plain list, 279 px beside one resonator's weapon compare, which put the damage and the
- *  way into a team off a 1440 px window. A column folds to no width until a drawn row has something in it, and then
- *  stays open for that list: folding it again as the row scrolls away would move the table twice. One rule by position
- *  rather than a class on every cell, so scrolling his table costs next to nothing. */
+ *  way into a team off a 1440 px window. A column folds to no width until it has something to say, and then stays open for
+ *  that list: folding it again as the row scrolls away would move the table twice. It has: a compare the reader asked for,
+ *  or, on a row they can see, a weapon that is not the resonator's usual one, while the page has room for it (`noRoom`).
+ *  One rule by position rather than a class on every cell, so scrolling his table costs next to nothing. */
 let foldStyle: HTMLStyleElement | null = null;
-let filled: { rows: unknown; columns: Set<number> } | null = null;
+/** the columns open for `rows`, each by its place among the gear columns: a Personal column that opens or shuts moves no
+ *  other one's place there */
+let filled: { rows: unknown; asked: Set<number>; seen: Set<number> } | null = null;
+/** the list and the page's width no such weapon has room on: none opens there (fitPass) */
+let noRoom: { serial: number; wide: number } | null = null;
+/** the gear columns open for a weapon alone, by their place in the table */
+let unasked = new Set<number>();
+/** how many columns the rule was written for. His table with another number of them must not be drawn under it: his cells
+ *  fell into the wrong tracks, two teams to a line, his scroll window measured a row 0 px high and drew the whole list */
+let ruledColumns = 0;
+function dropColumnRule(): void {
+  if (foldStyle) foldStyle.textContent = "";
+  ruledColumns = 0;
+}
+/** Whether the reader asked for this cell's column: every gear column but Weapon opens for a compare alone, and a weapon
+ *  is compared for its resonator (whole, or at one sequence or rank). */
+function askedFor(cell: HTMLElement): boolean {
+  if (cell.dataset.kind !== "weapon") return true;
+  const f = mods!.model.filters, who = cell.dataset.resonator;
+  return f.weapons.includes(who) || f.refines.includes(who) || f.scoped.some((c: { resonator: string }) => c.resonator === who);
+}
+const tracksOf = (grid: HTMLElement): string[] => grid.style.gridTemplateColumns.split(" ");
 function weaponPass(): void {
   const grid = app.querySelector<HTMLElement>(".tgrid");
   if (!grid || !root || renderedKey) return;
   const drawn = [...grid.querySelectorAll(".trow[data-team]")];
   if (!drawn.length) return;
   const rows = mods!.model.visibleRows;
-  if (filled?.rows !== rows) filled = { rows, columns: new Set() };
-  const { columns } = filled!;
+  if (filled?.rows !== rows) filled = { rows, asked: new Set(), seen: new Set() };
+  const { asked, seen } = filled!;
   const gear = [...drawn[0]!.children].flatMap((c, i) => (c.matches(".option, .slotcompare") ? [i] : []));
-  for (const i of gear) {
-    if (!columns.has(i) && drawn.some((row) => row.children[i]?.textContent)) columns.add(i);
-  }
-  const empty = gear.filter((i) => !columns.has(i));
+  let view: DOMRect | null = null;
+  gear.forEach((at, n) => {
+    if (asked.has(n)) return;
+    for (const row of drawn) {
+      const cell = row.children[at] as HTMLElement | undefined;
+      if (!cell?.textContent) continue;
+      if (askedFor(cell)) { asked.add(n); return; }
+      if (seen.has(n) || noRoom) continue;
+      view ??= grid.closest("main")!.getBoundingClientRect();
+      const { top, bottom } = cell.getBoundingClientRect();
+      if (top < view.bottom && bottom > view.top) seen.add(n);
+    }
+  });
+  const open = (n: number): boolean => asked.has(n) || (!noRoom && seen.has(n));
+  unasked = new Set(gear.filter((_, n) => open(n) && !asked.has(n)));
+  const empty = gear.filter((_, n) => !open(n));
   root.classList.toggle("wt-noweapons", empty.length === gear.length);
   let css = empty.length
     ? `.skittle-root:not(.wt-riley-pages):not(.wt-detail) .tgrid .trow>.c:is(${empty.map((i) => `:nth-child(${i + 1})`).join(",")}){width:0;min-width:0;padding-inline:0;overflow:hidden;font-size:0}`
     : "";
   // his Settings box above the table (`.stack`, between a phone and about 1,600 px): the name columns share what is left
   // of the page's width. His fitSide() measures the table with that class off, so it still finds the room beside it
-  const tracks = grid.style.gridTemplateColumns.split(" ");
+  const tracks = tracksOf(grid);
   const heads = [...(grid.querySelector(".trow.thead")?.children ?? [])];
   if (tracks.length !== heads.length) return; // a table half drawn
   const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? nameTrack : t)).join(" ");
   css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
   foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-table-columns" }));
+  ruledColumns = tracks.length;
   if (foldStyle.textContent === css) return;
   foldStyle.textContent = css;
   // his fitSide() measures the table again
   queueMicrotask(() => window.dispatchEvent(new Event("resize")));
+}
+/** His table, drawn. Where a filter or a compare gave it other columns than the rule in place was written for, once more
+ *  without that rule, from the same place in the list. */
+function drawTable(): void {
+  const { table } = mods!;
+  const top: number = app.querySelector(".tgrid") ? (app.querySelector("main")?.scrollTop ?? 0) : (table.tableScrollTop ?? 0);
+  table.renderComparison();
+  const grid = app.querySelector<HTMLElement>(".tgrid");
+  if (!ruledColumns || !grid || tracksOf(grid).length === ruledColumns) return;
+  dropColumnRule();
+  table.renderComparison();
+  const main = app.querySelector("main");
+  if (main && main.scrollTop !== top) main.scrollTop = top;
 }
 
 /** The table on a page it is too wide for (tableFit.ts, batch 36): the Personal columns it opened itself shut, the way into
@@ -1205,13 +1253,18 @@ let nameTrack = ANY_WIDTH;
 let slotsHeld = false;
 /** the reader compares someone's gear or sequences: a compare is read by the Personal figure beside it */
 const comparing = (): boolean => ["weapons", "echoes", "mainstats", "substats", "sequences", "refines"].some((axis) => (mods!.model.filters[axis] as unknown[] | undefined)?.length);
-const onSlotPress = (e: MouseEvent): void => { slotsHeld ||= !!(e.target as Element | null)?.closest?.(".skittle-root .tgrid .slothead"); };
+const onSlotPress = (e: MouseEvent): void => {
+  if (!(e.target as Element | null)?.closest?.(".skittle-root .tgrid .slothead")) return;
+  slotsHeld = true;
+  dropColumnRule(); // his own handler draws the table next, with a column more or less
+};
 let fitKey = "";
 let fitRows: { rows: unknown; serial: number } = { rows: null, serial: 0 };
 let folded: { slots: number[]; stood: number } | null = null;
 const HEAD_KINDS: [string, HeadKind][] = [[".slothead", "name"], [".dprhead", "total"], [".huehead", "share"], [".pinhead", "pin"]];
 const HEAD_WORDS: Record<string, HeadKind> = { Personal: "personal", "": "way" };
-const headsOf = (grid: HTMLElement): Head[] => [...(grid.querySelector(".trow.thead")?.children ?? [])].map((el) => ({
+const headsOf = (grid: HTMLElement): Head[] => [...(grid.querySelector(".trow.thead")?.children ?? [])].map((el, i) => ({
+  ...(unasked.has(i) ? { word: true } : {}),
   kind: HEAD_KINDS.find(([sel]) => el.matches(sel))?.[1] ?? HEAD_WORDS[el.textContent?.trim() ?? ""] ?? "gear",
   width: el.getBoundingClientRect().width,
 }));
@@ -1226,6 +1279,7 @@ function giveUp(arrow: boolean, name: number | null, room = 0): void {
 /** His table drawn once more with other Personal columns; the caret stays in his search if it was there. */
 function redrawTable(): true {
   const caret = (document.activeElement as HTMLElement | null)?.id === "optionSearch";
+  dropColumnRule();
   mods!.table.renderComparison();
   const search = caret ? root!.querySelector<HTMLInputElement>("#optionSearch") : null;
   if (search && document.activeElement !== search) search.focus({ preventScroll: true });
@@ -1246,6 +1300,10 @@ function fitPass(): boolean {
   const stacked = !!grid.closest(".tclayout.stack");
   const keyNow = (): string => [main.clientWidth, stacked, open.join(), mods!.table.teamMode, fitRows.serial, foldStyle?.textContent].join("|");
   if (keyNow() === fitKey) return false;
+  if (noRoom && (noRoom.serial !== fitRows.serial || noRoom.wide !== main.clientWidth)) {
+    noRoom = null;
+    weaponPass();
+  }
   giveUp(false, null); // measured as it stands with nothing given up
   const { paddingLeft, paddingRight } = getComputedStyle(main);
   const reach = main.clientWidth - parseFloat(paddingLeft), room = reach - parseFloat(paddingRight);
@@ -1255,7 +1313,12 @@ function fitPass(): boolean {
     return redrawTable();
   }
   if (stacked) { // beside his Settings box the table fits: his fitSide() saw to it
-    const heads = headsOf(grid);
+    let heads = headsOf(grid);
+    if (wordsShut(heads, room)) {
+      noRoom = { serial: fitRows.serial, wide: main.clientWidth };
+      weaponPass();
+      heads = heads.filter((h) => !h.word);
+    }
     const fit = fitTable(heads, { room, reach, held: slotsHeld || comparing() });
     if (fit.shut.length) {
       folded = { slots: fit.shut, stood: heads.reduce((a, h) => a + h.width, 0) };

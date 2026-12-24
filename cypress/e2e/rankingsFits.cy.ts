@@ -109,6 +109,19 @@ describe("Team rankings on a page the table is too wide for", () => {
       expect(at(".teamdpr").left, "and stands on the page").to.be.greaterThan(main.left);
     });
   };
+  /** a Weapon column stands open only over a row on screen that says something in it, and every row has a line of its own */
+  const nothingEmpty = (): void => {
+    cy.get(".skittle-root .tgrid").should(($g) => {
+      const view = $g.closest("main")[0]!.getBoundingClientRect(), rows = $g.find(".trow[data-team]").get();
+      $g.find(".thead > .c").each((i, head) => {
+        if (head.textContent !== "Weapon" || !head.getBoundingClientRect().width) return;
+        const said = rows.filter((r) => r.children[i]?.textContent && r.children[i]!.getBoundingClientRect().top < view.bottom);
+        expect(said.length, `rows on screen with a weapon in column ${i}`).to.be.greaterThan(0);
+      });
+      const top = (r: Element): number => r.querySelector(".teamdpr")!.getBoundingClientRect().top;
+      expect(top(rows[1]!), "the second team stands under the first").to.be.greaterThan(top(rows[0]!) + 10);
+    });
+  };
   const personal = (n: number): void => {
     cy.get(".skittle-root .tgrid .thead > .c").should(($c) => expect([...$c].filter((c) => c.textContent === "Personal").length, "Personal columns").to.eq(n));
   };
@@ -119,6 +132,14 @@ describe("Team rankings on a page the table is too wide for", () => {
       open();
       personal(0);
       onScreen();
+      nothingEmpty();
+      // a reload draws the list from what was solved before: the whole of it at once, where a first visit fills it
+      cy.reload();
+      cy.get(row, { timeout: 180000 }).should("have.length.greaterThan", 3);
+      cy.get(".skittle-root", { timeout: 180000 }).should("not.have.class", "wt-sofar");
+      personal(0);
+      onScreen();
+      nothingEmpty();
     }
     cy.viewport(1440, 900);
     personal(1);
@@ -148,10 +169,32 @@ describe("Team rankings on a page the table is too wide for", () => {
     personal(1);
     cy.get("[data-test-ai-open]:visible").first().click();
     cy.get("html").should("have.class", "wt-ai-docked");
-    personal(0);
     onScreen();
+    nothingEmpty();
     cy.get("[data-test-ai-close]").first().click();
     cy.get("html").should("not.have.class", "wt-ai-docked");
     personal(1);
+    onScreen();
+    nothingEmpty();
+  });
+
+  // his scroll window keeps about a hundred rows; the whole list was drawn when the columns changed under a rule written
+  // for the table before (rankings/controller.ts `ruledColumns`), two teams to a line, a weapon far below among them
+  it("a column that opens or shuts draws the rows around the screen, not the whole list", () => {
+    cy.viewport(820, 1180);
+    cy.visit("/rankings#tc=s6r5");
+    cy.get(row, { timeout: 180000 }).should("have.length.greaterThan", 30);
+    const some = (): void => {
+      cy.get(row).should("have.length.lessThan", 150);
+      cy.get("#teamCount").should(($c) => expect(parseInt($c.text()), "teams listed").to.be.greaterThan(200));
+      nothingEmpty();
+    };
+    some();
+    for (const n of [1, 0]) {
+      cy.get('.skittle-root .tgrid .slothead[data-slot="2"]').click();
+      personal(n);
+      some();
+      onScreen();
+    }
   });
 });
