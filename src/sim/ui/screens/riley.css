@@ -160,6 +160,9 @@
     white-space: normal;
     justify-content: flex-end;
   }
+  .skittle-root .topbar .wt-import > .wt-import__opt > input {
+    flex: none;
+  }
   .skittle-root .topbar .wt-tools-host {
     order: 2;
     flex: 1 1 100%;
@@ -170,6 +173,13 @@
 }
 .skittle-root .topbar .wt-tools-host:empty {
   display: none;
+}
+
+@media (max-width: 389px) {
+  .skittle-root .topbar .wt-import > .wt-import__opt {
+    font-size: 0.75rem;
+    text-wrap: balance;
+  }
 }
 
 /* a team opened by a key: the three members' strip has the focus (rankings/controller.ts `focusTeam`) */
@@ -195,6 +205,11 @@
   .skittle-root.wt-detail .rtables {
     grid-template-columns: minmax(max-content, 1fr) auto;
     justify-content: stretch;
+  }
+  /* one width of its own: Riley's page makes it a member's column wide, measured before the gear gives way to it, and the
+     other tabs, held to the columns of that moment, ran on under it */
+  .skittle-root.wt-detail .rtable.tsum {
+    width: 232px !important;
   }
   .skittle-root.wt-detail .rotation-block,
   .skittle-root.wt-detail .gridwrap {

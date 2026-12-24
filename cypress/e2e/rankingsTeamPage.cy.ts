@@ -24,9 +24,13 @@ describe("a team open on Team rankings", () => {
       openTeam(w, h);
       cy.get(".skittle-root.wt-detail").should(($r) => {
         const right = (q: string): number => $r.find(q)[0]!.getBoundingClientRect().right;
-        const edge = right(".wt-import");
+        // the page's own edge: a desktop's scroll bar stands inside it, not beside the bar over it
+        const main = $r.find("main")[0]!, edge = main.getBoundingClientRect().left + main.clientWidth - parseFloat(getComputedStyle(main).paddingRight);
+        expect(right(".wt-import") - edge, `${w}: the bar`).to.be.within(-1.5, 20);
         expect(right(".rtable.tsum"), `${w}: the Summary`).to.be.closeTo(edge, 1.5);
         expect(right(".gridwrap"), `${w}: the log`).to.be.closeTo(edge, 1.5);
+        // the other tabs keep to the gear's box, they ran on under the Summary
+        for (const pane of $r.find(".rpanes .rpane > .rtable")) expect(pane.getBoundingClientRect().right, `${w}: ${pane.className}`).to.be.at.most(right(".rpanes") + 1.5);
       });
     }
   });
