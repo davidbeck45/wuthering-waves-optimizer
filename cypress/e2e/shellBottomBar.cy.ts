@@ -132,6 +132,16 @@ describe("the phone's bars", () => {
     cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
     scrollAndCome();
   });
+
+  it("the sheet closes when Tab leaves it: More does not open over it", () => {
+    cy.viewport(900, 800);
+    cy.visit("/today", v3(1));
+    cy.get(ITEM, { timeout: 60000 }).should("be.visible").click();
+    cy.get("[data-test-nav-plus-beta]:visible").focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should("have.attr", "data-test-nav-bottom-more");
+    cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
+  });
 });
 
 describe("the bottom bar on a tablet", () => {

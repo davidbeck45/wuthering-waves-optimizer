@@ -5,6 +5,7 @@
     class="plus-nav"
     :class="[`plus-nav--${variant}`, { 'dropdown basis-[40px] sm:basis-[48px] mr-1 sm:mr-2': variant === 'bar' }]"
     data-test-nav-plus
+    @focusout="onFocusOut"
     @toggle="onToggle">
     <summary
       v-if="variant === 'bar'"
@@ -187,6 +188,11 @@ function onPointer(event: PointerEvent): void {
   // the bottom bar stays up while it holds focus. The closed item gives it up at the next press on the page, or the bar
   // would no longer step aside for the scroll that press begins
   else if (props.variant === "bottom" && document.activeElement === root.value.querySelector("summary")) (document.activeElement as HTMLElement).blur();
+}
+/** Tab past the last page, or back past the first: the menu does not stay open over the thing that has focus now (in the
+ *  bottom bar that is More, which opens on focus) */
+function onFocusOut(event: FocusEvent): void {
+  if (root.value?.open && event.relatedTarget && !root.value.contains(event.relatedTarget as Node)) close();
 }
 /** Settings already open at Labs, and another section chosen since: the link's address is the page's own */
 function openLabs(): void {
