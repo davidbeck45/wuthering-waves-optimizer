@@ -54,7 +54,9 @@
               <span class="wt-palette__text min-w-0 flex-1">
                 <!-- phones: two lines before an ellipsis (one line cut "Build from my echoes for thi…" at 412 px) -->
                 <span class="wt-palette__title block break-words text-sm font-medium max-sm:line-clamp-2">{{ item.title }}</span>
-                <span v-if="item.subtitle" class="block truncate text-xs text-base-content/60">{{ item.subtitle }}</span>
+                <!-- a page's sentence was cut on every row of a phone's list and says nothing its name does not; a team's or a
+                     resonator's line tells two of them apart -->
+                <span v-if="item.subtitle" class="block truncate text-xs text-base-content/60" :class="{ 'max-sm:hidden': item.group === 'page' || item.group === 'recent' }">{{ item.subtitle }}</span>
               </span>
               <span v-if="item.badge" class="shrink-0 rounded-md border border-base-300 px-1.5 text-xs leading-5 tabular-nums text-base-content/70">{{ item.badge }}</span>
               <svg v-if="item.key === active?.key" viewBox="0 0 24 24" class="hidden size-4 shrink-0 text-base-content/40 sm:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10l-5 5 5 5" /><path d="M20 4v7a4 4 0 01-4 4H4" /></svg>
