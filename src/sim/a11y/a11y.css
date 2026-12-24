@@ -380,6 +380,7 @@ html[data-theme-style="light"] [data-test-optimizer-workspace-result-highlights]
 
 /* a closed filter panel (Ryan's AppFilterPanel.vue: the inventory, Teams, every picker) has no height, and its controls stayed
    in the Tab order: 25 stops on the inventory with nothing to see (batch 36, reach-05). Hidden once it has closed (0.2s, the panel's
-   own motion), there from the first moment it opens. */
+   own motion), there from the first moment it opens. `inherit`, not `visible`: a picker's dialog is hidden while it opens and after it
+   has closed, and `visible` inside it took focus there (a picker opened with its first filter focused). */
 .app-filter-panel__collapse > .app-filter-panel__collapse-inner { visibility: hidden; transition: visibility 0s 0.2s; }
-.app-filter-panel__collapse--open > .app-filter-panel__collapse-inner { visibility: visible; transition-delay: 0s; }
+.app-filter-panel__collapse--open > .app-filter-panel__collapse-inner { visibility: inherit; transition-delay: 0s; }

@@ -83,6 +83,14 @@ describe("Echo Lab in the inventory", () => {
     cy.focused().should(() => expect(inPanel(), "Tab went into the open panel").to.eq(true));
   });
 
+  it("opens a picker without focus on its first filter: a held Enter would switch it (batch 36)", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/?screen=character", seed());
+    cy.get("[aria-label^='Choose a different character']", { timeout: 30000 }).filter(":visible").first().click();
+    cy.get("dialog[open] .app-filter-panel__collapse--open button", { timeout: 30000 }).should("be.visible");
+    cy.document().should((doc) => expect(doc.activeElement!.closest(".app-filter-panel__collapse"), "focus in the filter panel").to.eq(null));
+  });
+
   it("leaves Ryan's own ranking alone: Finish these first keeps its order under a plus sort, and Feed candidates still narrows it", () => {
     cy.viewport(1440, 900);
     cy.visit("/inventory", seed({ echoes: echoesBeingTuned() }));
