@@ -426,7 +426,7 @@ async function markSaved(box: HTMLElement, key: string): Promise<void> {
   if (preparedMemo?.run !== run) preparedMemo = { run, prepared: preparedOf(mods, run) };
   let id = "";
   try {
-    const prepared = await preparedMemo.prepared;
+    const prepared = await preparedMemo!.prepared;
     const { useTeamRotationsStore } = await import("../../stores/teamRotations");
     id = savedCopyOf(prepared, useTeamRotationsStore().teams as unknown as TeamLike[])?.id ?? "";
   } catch {
@@ -570,7 +570,7 @@ async function runImport(): Promise<void> {
     if (result.notPorted.length) message += ` Not ported: ${result.notPorted.join(", ")}.`;
     showToast(message, "success", 9000);
     box?.setAttribute("data-test-rankings-import-done", result.teamId);
-    if (box?.dataset.team === key) showSaved(box, result.teamId);
+    if (box && box.dataset.team === key) showSaved(box, result.teamId);
   } catch (err) {
     showToast(err instanceof Error ? err.message : String(err), "error", 8000);
   } finally {
@@ -1243,11 +1243,12 @@ function weaponPass(): void {
   if (!drawn.length) return;
   const rows = mods!.model.visibleRows;
   if (filled?.rows !== rows) filled = { rows, columns: new Set() };
+  const { columns } = filled!;
   const gear = [...drawn[0]!.children].flatMap((c, i) => (c.matches(".option, .slotcompare") ? [i] : []));
   for (const i of gear) {
-    if (!filled.columns.has(i) && drawn.some((row) => row.children[i]?.textContent)) filled.columns.add(i);
+    if (!columns.has(i) && drawn.some((row) => row.children[i]?.textContent)) columns.add(i);
   }
-  const empty = gear.filter((i) => !filled!.columns.has(i));
+  const empty = gear.filter((i) => !columns.has(i));
   root.classList.toggle("wt-noweapons", empty.length === gear.length);
   let css = empty.length
     ? `.skittle-root:not(.wt-riley-pages):not(.wt-detail) .tgrid .trow>.c:is(${empty.map((i) => `:nth-child(${i + 1})`).join(",")}){width:0;min-width:0;padding-inline:0;overflow:hidden;font-size:0}`

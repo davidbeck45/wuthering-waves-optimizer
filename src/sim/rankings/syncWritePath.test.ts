@@ -329,7 +329,7 @@ describe("prepareTeamImport on a traced run", () => {
     const older = { id: "b", characterIds: prepared.keys, actions: (await prepareTeamImport(mods, traced({ carte: loopOf("Cartethyia", 1), chisa: loopOf("Chisa", 1), sk: loopOf("Shorekeeper", 1) }))).actions };
     const others = { id: "c", characterIds: ["Shorekeeper", "Cartethyia", "Ciaccona"], actions: saved.actions };
     expect(savedCopyOf(prepared, [others, older, saved])?.id).toBe("a");
-    expect(savedCopyOf(prepared, [others, older, { id: "d" }])).toBeNull();
+    expect(savedCopyOf(prepared, [others, older, { characterIds: null }])).toBeNull();
     // a press taken out or counted otherwise is another rotation
     expect(savedCopyOf(prepared, [{ ...saved, actions: saved.actions.slice(1) }])).toBeNull();
     expect(savedCopyOf(prepared, [{ ...saved, actions: saved.actions.map((a, i) => (i ? a : { ...a, count: a.count + 1 })) }])).toBeNull();

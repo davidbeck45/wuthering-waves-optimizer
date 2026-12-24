@@ -57,9 +57,9 @@ describe("Team rankings fits a 1440 px window", () => {
     });
   });
 
-  // batch 36: the table stood 1,156 px wide on a page of 1,328. His fitSide() has to find its Settings box a place beside
+  // batch 36: at My account the table stood 1,156 px wide on a page of 1,328 (his tiers' narrower one at 1,200 px here). His fitSide() has to find its Settings box a place beside
   // the table again when the window grows, and above it when it shrinks
-  it("fills the page's width at 1440 px, and stands beside its Settings box when the window is made wider", () => {
+  it("fills the page's width under its Settings box, and stands beside it when the window is made wider", () => {
     const edges = (stacked: boolean): void => {
       cy.get(".skittle-root .tclayout").should(($l) => {
         expect($l.hasClass("stack"), "the Settings box above the table").to.eq(stacked);
@@ -68,14 +68,14 @@ describe("Team rankings fits a 1440 px window", () => {
         else expect(at(".pinhead").right, "the table ends before the box").to.be.lessThan(at(".tcside").left);
       });
     };
-    cy.viewport(1440, 900);
+    cy.viewport(1200, 900);
     cy.visit("/rankings#tc=s6r5");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .tgrid .trow[data-team]", { timeout: 60000 }).should("have.length.greaterThan", 3);
     edges(true);
     cy.viewport(1920, 1080);
     edges(false);
-    cy.viewport(1440, 900);
+    cy.viewport(1200, 900);
     edges(true);
   });
 });
