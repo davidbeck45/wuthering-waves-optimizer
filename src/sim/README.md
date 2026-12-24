@@ -8272,3 +8272,27 @@ Not changed: a loadout may still hold a skin beside its base as two pieces of on
 
 **Why a run is empty.** Three more reasons of plus's own (`plusEmptyReason.ts`): `main-echo-worn` when "Ignore echoes equipped by other
 resonators" takes out the chosen main echo, `main-echo-ignored` when the player excluded it from the optimizer, `no-main-echo` when the chosen sets hold none.
+
+## Beta features (batch 36, 2026-12-24) — `src/sim/beta/`
+
+A part of Tools+ that works and may still change goes behind a switch of its own under Settings, Labs. Everything there is off until the
+player turns it on, and turning it off leaves the site as it was before.
+
+| Piece | Role |
+|---|---|
+| `betaFeatures.ts` | The list, data only: id, title, what it does and what it writes (`details`), what is missing (`gaps`), where to try it (`to`, `toLabel`), offered since and decided by (`since`, `until`). wuwa-tools' `repos.py status` reads the dates |
+| `useBeta.ts` | `isBetaOn(id)` for code that starts work, `useBeta(id)` for a component. `betaPaused` is true when the address holds `beta=off`: every feature is off until the next full load, whatever the switches say, so a feature that keeps a page from opening can be got out of |
+| `PlusBetaLabs.vue` | The switches, over Ryan's own labs. One marked line in `SettingsLabs.vue` |
+| `BetaTag.vue` | The tag beside the feature's title where it is used. It leads to the switch |
+
+The switches live in Ryan's Labs store as `settings.labs["plus:<id>"]`. So there is no new storage name, an export carries them, and "Delete your
+data" already takes them. The prefix keeps them apart from Ryan's own keys (`recommendedTeams` is the only one today).
+
+**How to add one.** A row in the list, then ONE question per feature: `v-if="on"` with `useBeta` where its component is mounted (as an async component,
+so that no code loads while it is off), or `isBetaOn` where its work starts. Ten questions in ten files cannot be taken out again, and "off means
+as it was" stops being true. A test holds that nothing is written and nothing is asked while it is off.
+
+**How one ends.** By its `until` it is either for everyone (delete the row and its question; a switch left in someone's settings is not read any more)
+or gone, and What's new says which. The date does not turn a test red: a suite that fails because a day passed says nothing about the code.
+
+In this game "beta" also means the test server, so a text about one of these features says what it does and never "beta content".
