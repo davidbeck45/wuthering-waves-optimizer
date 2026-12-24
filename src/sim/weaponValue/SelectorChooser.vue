@@ -749,8 +749,6 @@ function rankingsHashFor(r: ResonatorPickRow): string {
 .sc-metric__label {
   font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: oklch(var(--bc) / 0.5);
 }
 .sc-metric__value {
@@ -808,8 +806,6 @@ function rankingsHashFor(r: ResonatorPickRow): string {
 .sc-detail__label {
   font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: oklch(var(--bc) / 0.5);
 }
 .sc-teamline {

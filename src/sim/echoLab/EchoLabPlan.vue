@@ -288,8 +288,6 @@ function shortText(step: PlanStep): string {
 .plan-stats dt {
   font-size: 0.65rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
   line-height: 1.2;
   opacity: 0.6;
 }
