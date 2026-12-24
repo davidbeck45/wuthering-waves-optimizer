@@ -249,6 +249,22 @@ describe("desktop and tablet layouts", () => {
     });
   });
 
+  it("the docked assistant is still beside the page after a reload, without taking the keyboard; closed or narrower it stays closed", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/share", seedAccount);
+    // Cypress runs a visit's onBeforeLoad for that visit alone: the reload keeps the tab's storage
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.reload();
+    cy.get("[data-test-ai-panel]", RUN).should("be.visible");
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.document().should((doc) => expect(doc.querySelector("[data-test-ai-panel]")!.contains(doc.activeElement), "focus in the panel").to.equal(false));
+    cy.viewport(1280, 800);
+    cy.get("html").should("not.have.class", "wt-ai-docked");
+    cy.reload();
+    cy.get("[data-test-ai-open-rail]", RUN).should("have.attr", "aria-expanded", "false");
+  });
+
   it("the assistant opened on a page without a section row leaves the calculator's whole row free", () => {
     cy.viewport(1440, 900);
     cy.visit("/share", seedAccount);

@@ -520,7 +520,7 @@ onMounted(() => {
   phoneQuery?.addEventListener?.("change", onPhoneChange);
   void nextTick(() => {
     scrollToBottom(true);
-    if (state.open) focusPanel();
+    if (state.open && state.focusTick) focusPanel(); // 0: it stands open from before a reload, the keyboard stays with the page
   });
   // a page with a row of sections (the calculator, Inventory) is taller at the top than one without: opened on Teams, the
   // panel lay over the last two sections of the calculator's row

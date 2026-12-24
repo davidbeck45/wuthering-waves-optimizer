@@ -42,5 +42,24 @@ export function shouldDock(panel: { open: boolean; collapsed: boolean }, viewpor
   return panel.open && !panel.collapsed && viewportWidth >= DOCK_MIN_WIDTH;
 }
 
+/** this tab's docked panel is still there after a reload, as it is from page to page. Only the docked one: over a page
+ *  (narrower, or a phone's sheet) it would cover what the reload was for. */
+export const DOCKED_KEY = "wtplus:ai:docked";
+export function rememberDocked(docked: boolean): void {
+  try {
+    if (docked) sessionStorage.setItem(DOCKED_KEY, "1");
+    else sessionStorage.removeItem(DOCKED_KEY);
+  } catch {
+    // no storage: the panel starts closed, as before
+  }
+}
+export function wasDocked(): boolean {
+  try {
+    return sessionStorage.getItem(DOCKED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** the v3 phone header's Ask (nav/PlusHeaderAsk.vue): counted with the rail's, so the floating button steps aside */
 export const dockAskInNav = dockAskInRail;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askInRail, dockAskInNav, dockAskInRail } from "./askDock";
+import { askInRail, dockAskInNav, dockAskInRail, DOCKED_KEY, rememberDocked, wasDocked } from "./askDock";
 
 describe("the Ask button's place (askDock)", () => {
   it("is in the rail while any rail item is mounted, and floats again once the last one goes", () => {
@@ -45,5 +45,17 @@ describe("docking the open panel", () => {
     expect(shouldDock({ open: true, collapsed: false }, 1439)).toBe(false);
     expect(shouldDock({ open: true, collapsed: true }, 1920)).toBe(false);
     expect(shouldDock({ open: false, collapsed: false }, 1920)).toBe(false);
+  });
+});
+
+describe("the docked panel over a reload (batch 36)", () => {
+  it("is remembered in this tab while docked, and forgotten once it is closed or floats", () => {
+    rememberDocked(false);
+    expect(wasDocked()).toBe(false);
+    rememberDocked(true);
+    expect(wasDocked()).toBe(true);
+    expect(localStorage.getItem(DOCKED_KEY), "another tab starts closed").toBeNull();
+    rememberDocked(false);
+    expect(wasDocked()).toBe(false);
   });
 });
