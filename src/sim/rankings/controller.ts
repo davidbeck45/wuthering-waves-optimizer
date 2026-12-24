@@ -34,7 +34,8 @@ import { mountRotationLink } from "../rotation/rankingsLink";
 import type { BuildRolls } from "./myBuilds";
 import type { RileyAccountEntry } from "../account/accountState";
 import { useToast } from "../../composables/useToast";
-import { importTeamFromRankings, notInApp, type ImportResult } from "./importFromRankings";
+import { ACCOUNT_DELETED_KEY } from "../storage/deleteAccount";
+import { importTeamFromRankings, notInApp, preparedOf, savedCopyOf, type ImportResult } from "./importFromRankings";
 import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
 import { spreadOf } from "../display/numberBasis";
 import { rosterOf, type RosterEntry } from "./filterChips";
@@ -141,7 +142,21 @@ export function toggleRankingsSearch(open?: boolean): void {
   if (!root) return;
   setSide(root, open ?? !root.classList.contains("wt-side-open"));
 }
-const onKeydown = (e: KeyboardEvent): void => { if (e.key === "Escape") openSide(false); };
+/** What an Escape is for while it is open, before the team page: Riley's menus and boxes, any panel or menu whose button
+ *  reads expanded, any dialog. The loops of the phone's rotation list are part of the page and stand open from the start. */
+const OPEN_ABOVE = "body > .pop, body > .pickbox, body > .ctxmenu, body > .copymenu:not([hidden]), [aria-expanded='true']:not(.wt-rot *), dialog[open], [aria-modal='true']";
+/** Read before any listener of the press has run (`onAnyKey`): the panel an Escape closes is gone by the time
+ *  `onKeydown` hears it, and one press would close the team under it too. */
+let escapeTaken = false;
+const onKeydown = (e: KeyboardEvent): void => {
+  if (e.key !== "Escape") return;
+  if (root?.classList.contains("wt-side-open")) { openSide(false); return; }
+  if (!renderedKey || escapeTaken || e.defaultPrevented) return;
+  const team = CSS.escape(renderedKey);
+  goBack();
+  // the keyboard goes back to the row it came from
+  keyRefocus = { sel: `.tgrid .trow[data-team="${team}"] .c.gotodetail`, until: performance.now() + 1500 };
+};
 /** Riley's filter-bar ring (`page/table.ts` CHIP_RING, not exported): every bubble and both Clear buttons. */
 const RILEY_CHIP_RING = ".tcchips .rchip, .tcchips .clearall, .tcpins .rchip, .tcpins .clearpins";
 /** His Tab ring as the player sees it (tabEscape.ts; a11y audit H1): document, capture phase, so it runs before his
@@ -397,7 +412,38 @@ async function ensureBestPicks(
 let importBusy = false;
 export const UNRELEASED_IMPORT_TEXT = "Not released yet: this team can be read here, not imported.";
 /** the Import button's label: in full on a desktop, "Import team" on a phone (skittle-theme.css), so it shares Back's line */
+const IMPORT_TITLE = "Import team into Wuthering Tools+";
 const IMPORT_LABEL = `<span class="wt-import__long">Import team into Wuthering Tools+</span><span class="wt-import__short">Import team</span>`;
+/** ...and once the team is saved with this rotation */
+const OPEN_LABEL = `<span class="wt-import__long">Open in Teams</span><span class="wt-import__short">Open in Teams</span>`;
+/** The open team as the import would save it, prepared once a run: his page draws again at every tab. */
+let preparedMemo: { run: unknown; prepared: ReturnType<typeof preparedOf> } | null = null;
+/** Points the Import button at the saved copy of the open team where there is one: a second press used to save the team a
+ *  second time, and the cue cards then knew neither of the two. */
+async function markSaved(box: HTMLElement, key: string): Promise<void> {
+  const run = mods?.model.results.get(key);
+  if (!mods || !run || isUnreleasedTeam(unreleased, key)) return;
+  if (preparedMemo?.run !== run) preparedMemo = { run, prepared: preparedOf(mods, run) };
+  let id = "";
+  try {
+    const prepared = await preparedMemo!.prepared;
+    const { useTeamRotationsStore } = await import("../../stores/teamRotations");
+    id = savedCopyOf(prepared, useTeamRotationsStore().teams as unknown as TeamLike[])?.id ?? "";
+  } catch {
+    /* a team the import refuses: the button says why when pressed */
+  }
+  // the reader has opened another team meanwhile, or this one is being imported
+  if (box.dataset.team !== key || importBusy) return;
+  showSaved(box, id);
+}
+function showSaved(box: HTMLElement, id: string): void {
+  const button = box.querySelector<HTMLButtonElement>("[data-test-rankings-import-team]")!;
+  box.dataset.saved = id;
+  const label = id ? OPEN_LABEL : IMPORT_LABEL;
+  if (button.innerHTML !== label) button.innerHTML = label;
+  button.title = id ? "This team is saved with this rotation" : IMPORT_TITLE;
+  box.querySelector<HTMLElement>(".wt-import__opt")!.hidden = !!id;
+}
 function mountImportControls(key: string): void {
   const topbar = root?.querySelector<HTMLElement>("#topbar");
   if (!topbar) return;
@@ -407,10 +453,15 @@ function mountImportControls(key: string): void {
     box.className = "wt-import";
     box.innerHTML = `
       <label class="wt-import__opt" title="also save each member's rotation to that character"><input type="checkbox" data-test-rankings-import-rotations checked> <span class="wt-import__long">also save each member's rotation</span><span class="wt-import__short">+ rotations</span></label>
-      <button type="button" class="btn btn-primary btn-xs" title="Import team into Wuthering Tools+" data-test-rankings-import-team>${IMPORT_LABEL}</button>
+      <button type="button" class="btn btn-primary btn-xs" title="${IMPORT_TITLE}" data-test-rankings-import-team>${IMPORT_LABEL}</button>
       ${BUILD_TEAM_LINK}`;
     topbar.appendChild(box);
-    box.querySelector("button")!.addEventListener("click", () => void runImport());
+    box.querySelector("button")!.addEventListener("click", async () => {
+      // asked again at the press: it can come before the first answer, and another tab may have saved or deleted the team
+      if (!importBusy && box!.dataset.team) await markSaved(box!, box!.dataset.team);
+      if (box!.dataset.saved) void router?.push(`/teams?team=${encodeURIComponent(box!.dataset.saved)}`);
+      else void runImport();
+    });
     // Wuthering Tools+ build-my-team: these three, re-geared from the player's echoes (src/sim/buildTeam/)
     box.querySelector<HTMLAnchorElement>("[data-test-rankings-build-team]")!.addEventListener("click", (e) => {
       e.preventDefault();
@@ -418,7 +469,10 @@ function mountImportControls(key: string): void {
       if (href) void router?.push(href);
     });
   }
+  // the button of the team before this one says nothing about this one
+  if (box.dataset.team !== key) showSaved(box, "");
   box.dataset.team = key;
+  void markSaved(box, key);
   // a team with an unreleased member (the switch is on, or it would not be open): the app has no character to import
   // them as, to build, or to play on /rotation, so the controls give way to one line that says so
   const locked = isUnreleasedTeam(unreleased, key);
@@ -518,11 +572,12 @@ async function runImport(): Promise<void> {
     if (result.notPorted.length) message += ` Not ported: ${result.notPorted.join(", ")}.`;
     showToast(message, "success", 9000);
     box?.setAttribute("data-test-rankings-import-done", result.teamId);
+    if (box && box.dataset.team === key) showSaved(box, result.teamId);
   } catch (err) {
     showToast(err instanceof Error ? err.message : String(err), "error", 8000);
   } finally {
     importBusy = false;
-    if (button) { button.disabled = false; button.innerHTML = IMPORT_LABEL; }
+    if (button) { button.disabled = false; button.innerHTML = box?.dataset.saved ? OPEN_LABEL : IMPORT_LABEL; }
   }
 }
 
@@ -1020,6 +1075,17 @@ function soFarPass(): void {
   head.toggleAttribute("data-test-rankings-sofar", want);
 }
 
+/** His page's two lines in this app's words: what a press on a name does, for a finger too, and the way into a team. */
+const TABLE_HINT = "Press a name for its filters and comparisons";
+function wordsPass(): void {
+  const hint = app.querySelector<HTMLElement>("#teamCount > .hint");
+  if (hint && hint.textContent !== TABLE_HINT) hint.textContent = TABLE_HINT;
+  for (const link of app.querySelectorAll(".tgrid .trow > .gotodetail")) {
+    const text = link.firstChild;
+    if (text instanceof Text && text.data !== "Rotation") text.data = "Rotation";
+  }
+}
+
 /** Riley's table answers clicks only: his slot headings, the ranking heading, each row's "view rotation", its share and
  *  its pin are plain divs, so a keyboard never reached them and a screen reader heard no names (rankings-01). Each is
  *  made a focusable button or link with a name; `onTableKey` turns Enter and Space into his own click. Rows drawn as
@@ -1053,6 +1119,12 @@ function donutPass(): void {
   const shares = [...donut.querySelectorAll("text.pc")].map((t) => t.textContent?.trim()).filter(Boolean);
   const want = `Share of the team's damage by slice: ${shares.join(", ")}. Each member's share is named under their portrait at the top of the page.`;
   if (donut.getAttribute("aria-label") !== want) donut.setAttribute("aria-label", want);
+  // two small slices beside each other print one figure over the other ("1%" and "1%" read "11%"): a slice under 4 %
+  // keeps its colour and its place in the name above, not its figure
+  for (const t of donut.querySelectorAll<SVGTextElement>("text.pc")) {
+    const display = parseInt(t.textContent ?? "") >= 4 ? "" : "none";
+    if (t.style.display !== display) t.style.display = display;
+  }
 }
 /** Where a key press on one of his controls left the keyboard. His click re-draws the table (a pin, a slot heading, the
  *  ranking heading) and his render then puts his caret in the search box, so the keyboard lost its place: the next Tab
@@ -1092,6 +1164,7 @@ const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "AltGraph", "C
 /** Enter or Space on one of his controls: the press `onTableKey` turns into his click */
 const isPress = (e: KeyboardEvent): boolean => (e.key === "Enter" || e.key === " ") && !!(e.target as Element | null)?.matches?.(".skittle-root [data-wt-key]");
 const onAnyKey = (e: KeyboardEvent): void => {
+  if (e.key === "Escape") escapeTaken = !!document.querySelector(OPEN_ABOVE);
   // neither a use of the table (a screen reader's Control would make the next draw pull its cursor back) nor the
   // reader moving on (the place has to outlive the Shift of a Shift+Tab)
   if (MODIFIER_KEYS.has(e.key)) return;
@@ -1158,17 +1231,41 @@ function onTableKey(e: KeyboardEvent): void {
 /** a press or a click elsewhere is the player moving on: never pull focus back after it */
 const dropKeyRefocus = (): void => { keyRefocus = null; keyPlace = null; byKeyboard = false; };
 
-/** His Weapon columns hold a name only where a row differs in weapon (a compare, a pick): on the plain list all three
- *  stood empty under their heading, 418 px that pushed the figures off a 1440 px window. With nothing in any of them
- *  they fold to no width (screens/riley.css `.wt-noweapons`), and his fitSide() measures the table again. */
+/** His table opens the Weapon column in all three slots, and one nobody on screen has a value in still takes its
+ *  heading's width: 418 px on the plain list, 279 px beside one resonator's weapon compare, which put the damage and the
+ *  way into a team off a 1440 px window. A column folds to no width until a drawn row has something in it, and then
+ *  stays open for that list: folding it again as the row scrolls away would move the table twice. One rule by position
+ *  rather than a class on every cell, so scrolling his table costs next to nothing. */
+let foldStyle: HTMLStyleElement | null = null;
+let filled: { rows: unknown; columns: Set<number> } | null = null;
 function weaponPass(): void {
   const grid = app.querySelector<HTMLElement>(".tgrid");
   if (!grid || !root || renderedKey) return;
-  const rows = grid.querySelectorAll(".trow[data-team]");
-  if (!rows.length) return;
-  const empty = !grid.querySelector(".trow[data-team] .c.option:not(:empty)");
-  if (root.classList.contains("wt-noweapons") === empty) return;
-  root.classList.toggle("wt-noweapons", empty);
+  const drawn = [...grid.querySelectorAll(".trow[data-team]")];
+  if (!drawn.length) return;
+  const rows = mods!.model.visibleRows;
+  if (filled?.rows !== rows) filled = { rows, columns: new Set() };
+  const { columns } = filled!;
+  const gear = [...drawn[0]!.children].flatMap((c, i) => (c.matches(".option, .slotcompare") ? [i] : []));
+  for (const i of gear) {
+    if (!columns.has(i) && drawn.some((row) => row.children[i]?.textContent)) columns.add(i);
+  }
+  const empty = gear.filter((i) => !columns.has(i));
+  root.classList.toggle("wt-noweapons", empty.length === gear.length);
+  let css = empty.length
+    ? `.skittle-root:not(.wt-riley-pages):not(.wt-detail) .tgrid .trow>.c:is(${empty.map((i) => `:nth-child(${i + 1})`).join(",")}){width:0;min-width:0;padding-inline:0;overflow:hidden;font-size:0}`
+    : "";
+  // his Settings box above the table (`.stack`, between a phone and about 1,600 px): the name columns share what is left
+  // of the page's width. His fitSide() measures the table with that class off, so it still finds the room beside it
+  const tracks = grid.style.gridTemplateColumns.split(" ");
+  const heads = [...(grid.querySelector(".trow.thead")?.children ?? [])];
+  if (tracks.length !== heads.length) return; // a table half drawn
+  const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? "minmax(max-content,1fr)" : t)).join(" ");
+  css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
+  foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-table-columns" }));
+  if (foldStyle.textContent === css) return;
+  foldStyle.textContent = css;
+  // his fitSide() measures the table again
   queueMicrotask(() => window.dispatchEvent(new Event("resize")));
 }
 
@@ -1176,6 +1273,7 @@ function runPasses(): void {
   passObserver?.disconnect();
   try {
     comparePass();
+    wordsPass();
     weaponPass();
     stickyLogPass();
     cardsPass();
@@ -1491,11 +1589,12 @@ async function bootDetail(): Promise<boolean> {
 
 /** A detail pick (Riley's pickmenu.ts): solve the one team under each try's filters in turn, open the
  *  first row one names, and let the table catch up when next shown. `undo` puts the filters back if none. */
-async function switchTo(teamKey: string, attempts: { setUp: () => boolean; choose: (rows: TeamRow[]) => TeamRow | null }[], undo: () => void): Promise<void> {
+async function switchTo(teamKey: string, attempts: { setUp: () => boolean; choose: (rows: TeamRow[]) => TeamRow | null }[], undo: () => void, left: () => boolean = () => !onScreen): Promise<void> {
   const M = mods!.model;
   tableStale = true;
   const gen = ++generation;
-  const stale = (): boolean => gen !== generation;
+  // the page left while the team solves: it is not opened over the page the reader went to
+  const stale = (): boolean => gen !== generation || left();
   cancelQueued();
   if (soFar) endSoFar();
   barReset();
@@ -1526,6 +1625,32 @@ async function switchTo(teamKey: string, attempts: { setUp: () => boolean; choos
 /** One team solved under `f` with no overlay and no redraw — his loading.ts `solveQuiet` (pick menus' Compare figures,
  *  a team code's gear read back). */
 const solveQuiet = (teamKey: string, f: any): Promise<void> => mods!.loading.solveQuiet(teamKey, f);
+
+/** The tier or the substats picked in the bar while a team is open. A team's page reads its team off `t=`, gear and
+ *  substats included, so the pick changed the bar and not one figure: "Standard" stood over a team on the player's own
+ *  echoes. The three are solved again at the pick, `hash` being the table's address under it, and Back finds the table on
+ *  the same pick. False where no team is open. */
+export async function openTeamAt(hash: string): Promise<boolean> {
+  const teamKey = renderedKey && (mods?.model.results.get(renderedKey) as { teamKey?: string } | undefined)?.teamKey;
+  if (!mods || !router || !onScreen || !teamKey) return false;
+  // a link pressed while the team solves: its page may still be loading, and opening the team now would call it off
+  let leaving = false;
+  const unhook = router.beforeEach((to) => { leaving ||= to.path !== "/rankings"; });
+  try {
+    routerSyncing = true;
+    try {
+      await router.replace({ hash, state: { [ROLES_READ]: 1 } });
+    } finally {
+      routerSyncing = false;
+    }
+    if (leaving) return true;
+    applyHashSettled();
+    await switchTo(teamKey, [{ setUp: () => true, choose: (rows) => rows[0] ?? null }], () => void refresh(), () => leaving || !onScreen);
+  } finally {
+    unhook();
+  }
+  return true;
+}
 
 /** Riley's `reopenDetail()` through vue-router: the entry under the detail page becomes the table on
  *  the new filters, so Back lands on a table that can show the new row, and the new row goes on top. */
@@ -1644,6 +1769,8 @@ function keepRoleMark(): void {
 }
 /** The history-state key marking an entry whose address this page has already read in Riley's roles. */
 const ROLES_READ = "wtRolesRead";
+/** The entry on screen is one this page has read before: a reload, or Back to it. */
+export const openedBefore = (): boolean => !!(history.state as Record<string, unknown> | null)?.[ROLES_READ];
 
 /** The same translation for a stored hash (a saved view), once the engine is loaded; the hash as given before. */
 export function legacyRoleHashNow(hash: string): string {
@@ -1723,6 +1850,24 @@ export function pruneOtherAccounts(): number {
     }
   }
   return dropped;
+}
+
+/** The teams solved so far, kept when the page goes while the rest still solve: they were saved at the end of the pass
+ *  alone, so a reload in the middle began again at the first team. A phone may drop a hidden page without another word,
+ *  hence at `visibilitychange` too. His `saveSolves()` does nothing where nothing new was solved. */
+function keepSolved(e: Event): void {
+  if (e.type !== "pagehide" && !document.hidden) return;
+  // the account was deleted in another tab, which is why this one reloads: nothing of it is written back
+  if (deleteStamp() !== deletedBefore) return;
+  mods?.model.saveSolves();
+}
+let deletedBefore: string | null = null;
+function deleteStamp(): string | null {
+  try {
+    return localStorage.getItem(ACCOUNT_DELETED_KEY);
+  } catch {
+    return null;
+  }
 }
 
 /** What the team page says when the build on it is not the one the reader left (reopenAtAccount). */
@@ -1909,7 +2054,9 @@ function solvesAhead(): boolean {
   const p = new URLSearchParams(location.hash.replace(/^#/, ""));
   if (p.get("tc") !== "mine" || p.has("team") || p.has("t")) return false;
   try {
-    return !(localStorage.getItem("wuwa.solves.v1") ?? "").includes(`|mine.${account.key}|`);
+    // his solve keys (solve/solver.ts `bestKey`) end on the spread, the standard one's on the members
+    const spread = { m: "\\|mine", h: "\\|high" }[p.get("sb") ?? ""] ?? "";
+    return !new RegExp(`\\|mine\\.${account.key}\\|[^|"]*${spread}"`).test(localStorage.getItem("wuwa.solves.v1") ?? "");
   } catch {
     return true;
   }
@@ -1964,8 +2111,9 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
     for (const type of ["pointerdown", "touchmove", "wheel"]) root.addEventListener(type, onHands, { passive: true });
   }
   host.appendChild(root);
-  document.addEventListener("keydown", onKeydown);
+  // in this order: `onTableKey` forgets the row to go back to at any key but a press, and an Escape names one
   document.addEventListener("keydown", onTableKey);
+  document.addEventListener("keydown", onKeydown);
   document.addEventListener("pointerdown", dropKeyRefocus, true);
   document.addEventListener("keydown", onAnyKey, true);
   document.addEventListener("keydown", onTabEscape, true);
@@ -1974,6 +2122,10 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   phoneMedia ??= matchMedia(PHONE_QUERY);
   phoneMedia.addEventListener("change", onPhoneChange);
   observeRenders();
+  // for as long as the tab lives: a pass goes on under another page of the app
+  deletedBefore = deleteStamp();
+  addEventListener("pagehide", keepSolved);
+  document.addEventListener("visibilitychange", keepSolved);
   if (solvesAhead()) workerPool();
   if (!booted) rankingsRun.value = { busy: true, teams: 0 };
   try {

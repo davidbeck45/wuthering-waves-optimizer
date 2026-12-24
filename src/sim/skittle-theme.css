@@ -161,6 +161,7 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 .skittle-root .backlink:hover { color: var(--ink); }
 .skittle-root .wt-import { margin-left: auto; display: flex; align-items: center; gap: 0.6rem; font: 12px var(--sans); color: var(--ink-2); }
 .skittle-root .wt-import__opt { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.skittle-root .wt-import__opt[hidden] { display: none; } /* the open team is saved already: nothing to import with it */
 .skittle-root .wt-import__opt input { accent-color: oklch(var(--p)); }
 /* Wuthering Tools+ build-my-team: the link beside Import (src/sim/buildTeam/) */
 .skittle-root .wt-import__build { gap: 0.3rem; font-weight: 600; text-decoration: none; }
@@ -287,6 +288,8 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 @media (min-width: 768px) {
   .skittle-root .tclayout.stack .tcfilter-row.note:has(> .tcsearchrow) { grid-template-columns: var(--side) minmax(0, 1fr); }
   .skittle-root .tclayout.stack .tcfilter-row.note > .tcsearchrow { grid-column: 2; grid-row: 1; }
+  /* ...and the table under them takes the page's width (its name columns share what is left: controller.ts `weaponPass`) */
+  .skittle-root:not(.wt-riley-pages) .tclayout.stack :is(.tcbody, .tcwrap, .tgrid) { min-width: 100%; }
 }
 
 /* The Compare column, re-read by controller.ts `comparePass` as each team's share of the top row (or of the
@@ -310,8 +313,8 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 }
 /* the figures a row is read by: the team's DPR a touch heavier than the cells around it */
 .skittle-root .trow:not(.thead):not(.tghost) .c.teamdpr { font-weight: 600; }
-/* the "view rotation ›" link reads as a link, not as another column of text */
-.skittle-root .trow:not(.thead) .c.gotodetail { color: var(--dim); }
+/* the "Rotation ›" link reads as a link, not as another column of text */
+.skittle-root .trow:not(.thead) .c.gotodetail { color: var(--dim); text-transform: none; }
 .skittle-root .trow:not(.thead):hover .c.gotodetail { color: var(--accent); }
 
 /* The rotation log's sticky Member / Action columns are a stylesheet controller.ts `stickyLogPass` writes

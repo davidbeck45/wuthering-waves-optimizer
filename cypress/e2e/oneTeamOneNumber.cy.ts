@@ -147,11 +147,15 @@ describe("one team, one number", () => {
     // a phone keeps the bar to two rows: the line sits in ⋯, under the Substats pick it points to
     cy.get("[data-test-rankings-account-bar] > [data-test-rankings-basis]", LAZY).should("not.exist");
     cy.get("[data-test-rankings-menu]", LAZY).click();
+    // it opens on the player's own echoes; the standard spread is one pick away, and kept for the next visit
+    cy.get("[data-test-rankings-pop] [data-test-rankings-subs]").should("have.value", "m").select("");
     cy.get("[data-test-rankings-pop] [data-test-rankings-basis]").should("be.visible").and("contain.text", "ChemX32 substats, not your echoes").and("contain.text", "pick My builds above");
     cy.get("[data-test-rankings-menu]").click();
     expectNoHorizontalScroll("/rankings 412");
     cy.viewport(1440, 900);
     cy.visit("/rankings#tc=mine", seed());
+    // the standard spread picked on the phone is still picked
+    cy.get("[data-test-rankings-subs]", LAZY).should("have.value", "");
     cy.get("[data-test-rankings-basis]", LAZY).should("contain.text", "with standard substats instead of your echoes");
     // one press runs the rows on the player's echoes, and the reason another page differs is in How to read
     cy.get("[data-test-rankings-own-echoes]").click();

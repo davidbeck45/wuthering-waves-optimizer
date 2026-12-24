@@ -43,6 +43,44 @@ describe("Team Rankings (wuwa_calc)", () => {
 
   // Riley's updates move a team to another of a member's rotations (d8369cf: Phrolova with Qiuyuan and Lucilla), and a
   // link names that rotation: the address the live site wrote on 2026-12-20 opened the table, without a word
+  it("an open team on a desktop wears its own title, and the list's filters wait until Back", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#m=Cartethyia");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get("h1").should("have.text", "Team rankings");
+    cy.get("[data-test-rankings-chips]").should("exist");
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
+    cy.get(".wt-account-bar--team h1").should("have.length", 1).and("contain.text", "Cartethyia · ").and("contain.text", " + ");
+    // its tables' heads in sentence case, like the list's
+    for (const head of [".rtable.loadout .c.lbl", ".tsum .rthead .c", ".gridwrap .grid .head .c"]) {
+      cy.get(`.skittle-root ${head}`).first().should("have.css", "text-transform", "none");
+    }
+    cy.get("[data-test-rankings-chips]").should("not.exist");
+    cy.get("#backLink").should("be.visible").click();
+    cy.get("h1").should("have.text", "Team rankings");
+    cy.get("[data-test-rankings-chips]").should("exist");
+  });
+
+  // the second check of batch 36: a team's page reads gear and substats off its address, so a pick in the bar moved no figure
+  it("a tier or substats picked over an open team are the team's, and Back finds the table on the same pick", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#m=Cartethyia");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
+    cy.get(".wt-account-bar--team h1").invoke("text").as("title");
+    const gear = (): Cypress.Chainable => cy.get(".skittle-root.wt-detail .rtable.loadout", { timeout: 60000 });
+    gear().should("contain.text", "ChemX32").and("not.contain.text", "High Invest");
+    cy.get("[data-test-rankings-subs]").select("h");
+    gear().should("contain.text", "High Invest").and("not.contain.text", "ChemX32").and("not.contain.text", "S6");
+    cy.get("[data-test-rankings-tier]").select("s6r5");
+    gear().should("contain.text", "Cartethyia S6").and("contain.text", "High Invest");
+    cy.get("@title").then((title) => cy.get(".wt-account-bar--team h1").should("have.text", String(title)));
+    cy.location("hash").should("match", TEAM_HASH).and("include", "tc=s6r5").and("include", "sb=h");
+    cy.get("#backLink").click();
+    cy.location("hash").should("not.match", TEAM_HASH).and("include", "tc=s6r5").and("include", "sb=h");
+    cy.get(".skittle-root .tgrid .trow:not(.thead)", { timeout: 60000 }).first().should("contain.text", "Cartethyia S6R5");
+  });
+
   it("opens a team link written before his list changed a member's rotation, as the team stands now", () => {
     cy.visit("/rankings#m=PhrolovaS6R5&r=QiuyuanS6R5&tc=s6r5&t=i5iu_C5XxHGg");
     cy.get(".skittle-root.wt-detail .rtable.loadout", { timeout: 180000 }).should(($t) => {
@@ -66,6 +104,19 @@ describe("Team Rankings (wuwa_calc)", () => {
       expect(team.name).to.match(/^Cartethyia · .+ \(wuwa_calc\)$/); // wuwaCalcTeamName: the team's one label first, the engine last
       expect(team.characterIds.filter(Boolean)).to.have.length(3);
       expect(team.actions.length).to.be.greaterThan(10);
+    });
+    // saved now: the button leads to it instead of saving a second copy, after a tab press and after Back too
+    cy.get(".toast .alert-success", { timeout: 15000 }).should("not.exist");
+    cy.get("[data-test-rankings-import-team]").should("contain.text", "Open in Teams");
+    cy.get(".wt-import__opt").should("not.be.visible");
+    cy.get("#backLink").click();
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
+    cy.get("[data-test-rankings-import-team]", { timeout: 60000 }).should("contain.text", "Open in Teams").click();
+    cy.location("pathname").should("eq", "/teams");
+    cy.window().should((win) => {
+      const teams = (JSON.parse(win.localStorage.getItem("teamRotations") ?? "{}") as { teams: Array<{ id: string }> }).teams;
+      expect(teams).to.have.length(1);
+      expect(new URLSearchParams(win.location.search).get("team")).to.eq(teams[0]!.id);
     });
   });
 
@@ -277,6 +328,35 @@ describe("wuwa_calc rankings: My account tier (Wuthering Tools+)", () => {
     cy.then(() => expect(jobs, "teams solved again after the reload").to.eq(0));
   });
 
+  it("keeps the teams solved so far when the page is reloaded in the middle", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    // every team of the list at My account: long enough to be left in the middle
+    cy.visit("/rankings#tc=mine&own=0");
+    cy.get(".skittle-root.wt-sofar", { timeout: 180000 }).should("exist");
+    const kept = (win: Window): string[] => [...new Set((win.localStorage.getItem("wuwa.solves.v1") ?? "").match(/(?<=")[^"|]+(?=\|mine\.)/g) ?? [])];
+    cy.window().then((win) => expect(kept(win), "nothing is saved while the pass runs").to.have.length(0));
+    let saved: string[] = [];
+    const asked: string[] = [];
+    cy.then(() => {
+      cy.on("window:before:load", (win) => {
+        saved = kept(win);
+        const post = win.Worker.prototype.postMessage;
+        win.Worker.prototype.postMessage = function (this: Worker, msg: { teamKey?: string }, ...rest: unknown[]) {
+          if (msg?.teamKey) asked.push(msg.teamKey);
+          return (post as (...a: unknown[]) => void).call(this, msg, ...rest);
+        } as typeof post;
+      });
+    });
+    cy.reload();
+    cy.get(".skittle-root .tgrid .trow[data-team]", { timeout: 180000 }).should("exist");
+    cy.wrap(asked, { timeout: 60000 }).should("have.length.at.least", 1);
+    cy.then(() => {
+      expect(saved.length, "teams kept over the reload").to.be.greaterThan(0);
+      expect(asked.filter((t) => saved.includes(t)), "kept teams solved again").to.deep.eq([]);
+    });
+  });
+
   it("saves the current filters as a named view and applies it again", () => {
     cy.visit("/rankings#tc=mine&own=0&m=Cartethyia");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
@@ -321,7 +401,7 @@ describe("wuwa_calc rankings: one substat spread for every row (Wuthering Tools+
     // the player's own builds: Cartethyia's equipped echoes, ChemX32 for a teammate without any
     cy.get("[data-test-rankings-subs]").select("m");
     cy.location("hash", { timeout: 60000 }).should("include", "sb=m");
-    cy.get("[data-test-rankings-subs-hint]").should("contain.text", "1 resonator with echoes");
+    cy.get("[data-test-rankings-subs-hint]").should("contain.text", "1 resonator wears echoes");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .trow:not(.thead):not(.tghost) .gotodetail[data-team]", { timeout: 60000 }).first().click();
     cy.location("hash", { timeout: 60000 }).should("match", /\.u[0-9a-z]+/);
@@ -350,7 +430,7 @@ describe("wuwa_calc rankings: Sync my teams (Wuthering Tools+)", () => {
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     // the sync asks first: Cancel writes nothing
     cy.get("[data-test-rankings-sync]").click();
-    cy.get(".confirm-dialog .modal-box").should("contain.text", "Re-import 1 wuwa_calc team").and("contain.text", "undo");
+    cy.get(".confirm-dialog .modal-box").should("contain.text", "Bring 1 team up to date").and("contain.text", "undo");
     cy.get(".confirm-dialog .modal-action .btn").not(".btn-primary").click();
     // Ryan's dialog cancels a question asked while the last one is still closing: wait until it is shut
     cy.get(".confirm-dialog").should("not.have.attr", "open");
@@ -391,7 +471,11 @@ describe("wuwa_calc rankings: Sync my teams (Wuthering Tools+)", () => {
     cy.get("[data-test-rankings-sync]").click();
     cy.get(".confirm-dialog .modal-action .btn-primary").click();
     cy.get("[data-test-rankings-sync-summary]", { timeout: 180000 }).should("contain.text", "1 unchanged");
-    cy.get("[data-test-rankings-sync-loop-times]").should("contain.text", "Rotation time added to 1 saved member loop");
+    // the line about the loops waits behind Show details; the summary names what was added
+    cy.get("[data-test-rankings-sync-summary]").should("contain.text", "1 rotation time added");
+    cy.get("[data-test-rankings-sync-loop-times]").should("not.be.visible").and("contain.text", "Rotation time added to 1 saved member loop");
+    cy.get("[data-test-rankings-sync-details]").click();
+    cy.get("[data-test-rankings-sync-loop-times]").should("be.visible");
     cy.window().should((win) => expect(Number(loopOf(win)?.duration), "the sync filled the loop").to.be.greaterThan(0));
     cy.get("[data-test-rankings-sync-undo]").click();
     cy.get(".confirm-dialog .modal-box").should("contain.text", "Take the 1 rotation time").and("contain.text", "rewrote no team");
@@ -480,6 +564,30 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     // the neutral "Beta · how to read" chip replaces his README box
     cy.get("[data-test-rankings-beta]").click();
     cy.get("[data-test-rankings-howto]").should("be.visible").and("contain.text", "% of top").and("contain.text", "Riley31415");
+  });
+
+  // batch 36: the tier was remembered and the substats were not, so every visit began on somebody else's echoes
+  it("opens My account on the player's own echoes, and on the substats last picked after that", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    cy.visit("/rankings");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "sb=m");
+    cy.get("[data-test-rankings-basis]").should("contain.text", "with your own echoes");
+    cy.get(rows, { timeout: 180000 }).should("have.length.greaterThan", 0);
+    // Riley's tiers are everyone on the same substats, and My account comes back as it was
+    cy.get("[data-test-rankings-riley]").click();
+    cy.location("hash").should("not.include", "sb=");
+    cy.get("[data-test-rankings-mine]").click();
+    cy.location("hash").should("include", "tc=mine").and("include", "sb=m");
+    // the standard substats, once picked, stay picked: at a reload, at the next visit and from the app's own links
+    cy.get("[data-test-rankings-subs]").select("");
+    cy.location("hash").should("include", "tc=mine").and("not.include", "sb=");
+    cy.reload();
+    cy.get("[data-test-rankings-subs]", { timeout: 60000 }).should("have.value", "");
+    cy.visit("/account");
+    cy.visit("/rankings");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("not.include", "sb=");
+    cy.get("[data-test-rankings-subs]").should("have.value", "");
   });
 
   // batch 31: a plain /rankings while the page was open read as Riley's S0R1, and the player's own list was gone
@@ -718,28 +826,31 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
     cy.get(".skittle-root #topbar [data-test-rankings-import-team]").should("be.visible");
     cy.get(".skittle-root #topbar [data-test-rankings-import-team] .wt-import__short").should("be.visible").and("have.text", "Import team");
     cy.get(".skittle-root #topbar [data-test-rankings-import-team] .wt-import__long").should("not.be.visible");
-    // Back first, then Rotation, "+ rotations", Import and Build from my echoes together on one line of their own, whole
-    // on the screen, and the strip under both. Until Ryan's 3.8 (#685) this test read "Back and Import on one line":
-    // the top row's team had Lily, a kit the app lacked, so the build link was hidden and the three controls left fit
-    // beside Back. Every other team already had the four of them on the next line (production, 2026-11-16); with Lily
-    // released the top row is like the rest
+    // Build from my echoes stands on Back's line since batch 36 (its picture alone did not say what it was); Rotation,
+    // "+ rotations" and Import share the next one, all four whole on the screen, and the strip under them
     cy.get("#backLink").then(($back) => {
       const back = $back[0]!.getBoundingClientRect();
       cy.get(".skittle-root #topbar .wt-import").should(($box) => {
         const box = $box[0]!;
-        const group = box.getBoundingClientRect();
         const controls = [...box.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
         expect(controls, "Rotation, + rotations, Import, Build from my echoes").to.have.length(4);
         const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
-        for (const r of controls) expect(Math.abs(mid(r) - mid(controls[0]!)), "the import controls on one line").to.be.lessThan(16);
-        expect(group.left, "whole on the screen").to.be.at.least(0);
-        expect(group.right, "whole on the screen").to.be.at.most(box.ownerDocument.documentElement.clientWidth);
-        expect(group.left >= back.right || group.top >= back.bottom - 1, "clear of Back").to.eq(true);
+        const build = box.querySelector("[data-test-rankings-build-team]")!.getBoundingClientRect();
+        const others = controls.filter((r) => r.top !== build.top || r.left !== build.left);
+        expect(others, "Rotation, + rotations, Import").to.have.length(3);
+        for (const r of others) expect(Math.abs(mid(r) - mid(others[0]!)), "the import controls on one line").to.be.lessThan(16);
+        expect(Math.abs(mid(build) - mid(back)), "Build from my echoes on Back's line").to.be.lessThan(16);
+        expect(build.left, "clear of Back").to.be.at.least(back.right);
+        for (const r of others) expect(r.top, "under Back").to.be.at.least(back.bottom - 1);
+        for (const r of controls) {
+          expect(r.left, "whole on the screen").to.be.at.least(0);
+          expect(r.right, "whole on the screen").to.be.at.most(box.ownerDocument.documentElement.clientWidth);
+        }
       });
       cy.get("[data-test-rankings-strip]").should(($s) => {
         const top = $s[0]!.getBoundingClientRect().top;
         expect(top).to.be.greaterThan(back.bottom);
-        expect(top, "the strip under the import controls").to.be.at.least($s[0]!.ownerDocument.querySelector(".skittle-root #topbar .wt-import")!.getBoundingClientRect().bottom - 1);
+        expect(top, "the strip under the import controls").to.be.at.least($s[0]!.ownerDocument.querySelector(".skittle-root #topbar [data-test-rankings-import-team]")!.getBoundingClientRect().bottom - 1);
       });
     });
     cy.document().then((doc) => {

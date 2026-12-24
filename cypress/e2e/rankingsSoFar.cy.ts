@@ -272,7 +272,7 @@ describe("wuwa_calc rankings: rows so far at My account (Wuthering Tools+)", () 
     cy.get("[data-test-rankings-account-moved]", { timeout: 120000 }).should("exist");
     cy.get(".skittle-root #loading", { timeout: 60000 }).should("have.attr", "hidden");
     // the list behind the team is still the old account's: its count was said to be up to date
-    cy.get(".wt-rank-head").should("contain.text", "Up to date").invoke("text").should("not.match", /\d teams, up to date/);
+    cy.get(".wt-rank-head").should("contain.text", "Cartethyia · ").invoke("text").should("not.match", /\d teams/); // a team's own title since batch 36
     cy.go("back");
     cy.get(".wt-rank-head", { timeout: 60000 }).invoke("text").should("match", /\d teams, up to date/);
     cy.get(".skittle-root", { timeout: 30000 }).should("not.have.class", "wt-detail");

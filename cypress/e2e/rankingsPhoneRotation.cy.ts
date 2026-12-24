@@ -66,6 +66,28 @@ describe("a team's rotation on a phone (v3, 130 % text)", () => {
     cy.viewport(S26.width, S26.height);
   });
 
+  // the second check of batch 36: the list's open loops read as an open menu, so Escape never closed a team at this width
+  it("Escape closes the team with the rotation's loops open", () => {
+    openTeam();
+    cy.get("[data-test-rotlist] [aria-expanded='true']").should("have.length.greaterThan", 0);
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get(".skittle-root").should("not.have.class", "wt-detail");
+    cy.get("[data-test-rankings-card]", { timeout: 60000 }).should("exist");
+  });
+
+  // the second check of batch 36: the phone header hides a page's title, and with it the only line that named the team
+  it("a team on a tablet is titled with its three", () => {
+    cy.viewport(820, 1180);
+    cy.visit("/rankings#tc=s6r5", v3Seed());
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click({ force: true }); // past the right edge at this width: his table scrolls sideways
+    cy.get(".wt-account-bar--team h1").should("contain.text", " · ").and("contain.text", " + ").should(($h) => {
+      const box = $h[0]!.getBoundingClientRect();
+      expect(box.width, "the title's width").to.be.greaterThan(150);
+      expect(box.height, "the title's height").to.be.greaterThan(20);
+    });
+  });
+
   it("lists every press with its damage on the screen, under his own figures, with nothing to scroll sideways", () => {
     openTeam();
     cy.get("[data-test-rotlist]").should("have.attr", "data-face", "list");

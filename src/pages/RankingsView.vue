@@ -28,7 +28,7 @@ import { useDocumentTitle } from "../composables/useDocumentTitle";
 import { useCharacterStore } from "../stores/character";
 import { useInventoryStore } from "../stores/inventory";
 import { useTeamRotationsStore } from "../stores/teamRotations";
-import { mountRankings, onLocationChange, unmountRankings, updateAccountState, updateMyBuilds } from "../sim/rankings/controller";
+import { mountRankings, onLocationChange, openedBefore, unmountRankings, updateAccountState, updateMyBuilds } from "../sim/rankings/controller";
 import { buildRollsOf } from "../sim/rankings/myBuilds";
 import { accountKeyOf, accountStateOf, rileyAccountEntries } from "../sim/account/accountState";
 import { initialTierHash } from "../sim/rankings/tierMemory";
@@ -68,7 +68,8 @@ const registration = computed(() => ({ entries: rileyEntries.value, key: account
 onMounted(async () => {
   // a visit with no hash opens on the tier last picked in the bar, else My account once anything is set up (it used
   // to open on Riley's S0R1 table for everyone); his page reads the hash at boot, so it is written first
-  const hash = initialTierHash(route.hash, account.value.summary.owned);
+  // (an entry this page has read before, a reload or Back, opens as it was left)
+  const hash = route.hash && openedBefore() ? null : initialTierHash(route.hash, account.value.summary.owned, myBuilds.value.length);
   if (hash) await router.replace({ path: route.path, hash });
   if (host.value) void mountRankings(host.value, router, myBuilds.value, registration.value);
 });
@@ -79,7 +80,7 @@ onBeforeUnmount(() => unmountRankings());
 watch(() => route.fullPath, (_now, was) => {
   // "Team rankings" pressed in a menu while the page is open (a push; the bar replaces, and Back goes back): the page as
   // that link opens it from anywhere else. An empty address alone is Riley's S0R1, so the press took My account away
-  const hash = window.history.state?.back === was && route.path === "/rankings" ? initialTierHash(route.hash, account.value.summary.owned) : null;
+  const hash = window.history.state?.back === was && route.path === "/rankings" ? initialTierHash(route.hash, account.value.summary.owned, myBuilds.value.length) : null;
   if (hash) void router.replace({ path: route.path, hash });
   else onLocationChange();
 });

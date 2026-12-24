@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createPinia, setActivePinia } from "pinia";
 import loops from "./__fixtures__/wuwaCalcLoops.json";
-import { ENEMY, importTeamFromRankings, prepareTeamImport, reslotActions, type EngineMods, type ImportResult } from "./importFromRankings";
+import { ENEMY, importTeamFromRankings, prepareTeamImport, reslotActions, savedCopyOf, withLoop, type EngineMods, type ImportResult } from "./importFromRankings";
 import { runSync, type SolvedBest, type SyncDeps, type TeamLike } from "./syncTeams";
 import { applySyncUndo, makeSyncUndo } from "./syncUndo";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
@@ -319,6 +319,33 @@ describe("prepareTeamImport on a traced run", () => {
     const map = [1, 2, 0]; // prepared slot → existing slot
     reslotted.forEach((a, i) => expect(a).toEqual({ ...prepared.actions[i], slot: map[prepared.actions[i].slot] }));
     expect(reslotActions(prepared, ["Shorekeeper", "Cartethyia", "Ciaccona"])).toBeNull();
+  });
+
+  it("knows a saved team that presses the same rotation, in any slot order and under any name, and no other", async () => {
+    const prepared = await prepareTeamImport(mods, traced(final));
+    const order = ["Shorekeeper", "Cartethyia", "Chisa"];
+    // the player's own marks on it (a name, ids, a buff) do not make it another team
+    const saved = { id: "a", name: "My team", characterIds: order, actions: reslotActions(prepared, order)!.map((a, i) => ({ ...a, id: `x${i}`, buffs: ["b"] })) };
+    const older = { id: "b", characterIds: prepared.keys, actions: (await prepareTeamImport(mods, traced({ carte: loopOf("Cartethyia", 1), chisa: loopOf("Chisa", 1), sk: loopOf("Shorekeeper", 1) }))).actions };
+    const others = { id: "c", characterIds: ["Shorekeeper", "Cartethyia", "Ciaccona"], actions: saved.actions };
+    expect(savedCopyOf(prepared, [others, older, saved])?.id).toBe("a");
+    expect(savedCopyOf(prepared, [others, older, { characterIds: null }])).toBeNull();
+    // a press taken out or counted otherwise is another rotation
+    expect(savedCopyOf(prepared, [{ ...saved, actions: saved.actions.slice(1) }])).toBeNull();
+    expect(savedCopyOf(prepared, [{ ...saved, actions: saved.actions.map((a, i) => (i ? a : { ...a, count: a.count + 1 })) }])).toBeNull();
+  });
+
+  it("puts a member's loop over the one of the same name, its id and place kept, and leaves the others", async () => {
+    const [r] = (await prepareTeamImport(mods, traced(final))).rotations;
+    const mine = { id: "m", name: "Mine", order: 0, actions: [] };
+    const once = withLoop([mine], r);
+    expect(once.map((x) => x.name)).toEqual(["Mine", r.rotationName]);
+    const cut = once.map((x, i) => (i ? { ...x, actions: [] } : x));
+    const twice = withLoop([...cut, { ...mine, id: "n", name: "Other", order: 2 }], r);
+    expect(twice.map((x) => x.id)).toEqual(["m", once[1].id, "n"]);
+    expect(twice.map((x) => x.order)).toEqual([0, 1, 2]);
+    expect(twice[1].actions).toHaveLength(r.actions.length);
+    expect(twice[0]).toBe(mine);
   });
 });
 

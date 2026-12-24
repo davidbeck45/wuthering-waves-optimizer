@@ -78,7 +78,10 @@ describe("Team rankings: the Unreleased resonators switch", () => {
     cy.get("[data-test-rankings-strip-own]").filter(':contains("unreleased")').should("have.length.at.least", 1);
     cy.location("hash").should("match", /[#&]t(eam)?=/).as("teamHash", { type: "static" });
 
-    // turned off on that page: the table, released only, and the same link says why it opens the table
+    // turned off after Back (an open team on a desktop has none of the list's filters since batch 36): released only, and
+    // the same link says why it opens the table
+    cy.get("[data-test-rankings-unreleased]").should("not.exist");
+    cy.get("#backLink").click();
     cy.get("[data-test-rankings-unreleased]").uncheck();
     cy.get(".skittle-root").should("not.have.class", "wt-detail");
     settled();

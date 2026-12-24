@@ -1,13 +1,15 @@
 <template>
-  <div ref="barEl" class="wt-account-bar plus-surface relative z-30 border-b border-base-300 bg-base-100 text-sm" :class="{ 'wt-account-bar--compact': compact, 'wt-account-bar--open': open }" data-test-rankings-account-bar>
+  <div ref="barEl" class="wt-account-bar plus-surface relative z-30 border-b border-base-300 bg-base-100 text-sm" :class="{ 'wt-account-bar--compact': compact, 'wt-account-bar--team': team, 'wt-account-bar--open': open }" data-test-rankings-account-bar>
     <!-- consistency-01: the switch Account and My roster carry, so the third page of the three has it too. Not on a phone:
          there the bar is one row and the first screen belongs to the teams (the bottom bar and Tools+ reach the other two) -->
     <h1 v-if="compact" class="sr-only">Team rankings</h1>
     <WorkStatus :busy="run.busy" :busy-text="isMine ? 'Working out the teams at your account' : 'Working out the teams'" :done-text="run.failed ? '' : run.teams === null ? 'Team ready' : `${run.teams} teams listed`" />
-    <PlusPageHeader v-if="!compact" title="Team rankings" class="wt-rank-head">
+    <!-- a team open on a desktop: its own name, and of the list's controls the two that act on it too (whose sequences, which
+         substats). The filters and the views change nothing on screen there and took 60 px off the team -->
+    <PlusPageHeader v-if="!compact" :title="team ? teamTitle(team.members) : 'Team rankings'" :keep-title="!!team" class="wt-rank-head">
       <template #nav><PageGroupTabs current="rankings" /></template>
       <template #actions>
-        <RunStatus :state="run.busy ? 'working' : run.failed ? 'failed' : 'fresh'" busy-verb="Working out teams" :done="solving?.done" :total="solving?.total" :text="run.busy || run.failed ? null : run.teams === null ? 'Up to date' : `${run.teams} teams, up to date`" />
+        <RunStatus v-if="!team || run.busy || run.failed" :state="run.busy ? 'working' : run.failed ? 'failed' : 'fresh'" busy-verb="Working out teams" :done="solving?.done" :total="solving?.total" :text="run.busy || run.failed ? null : run.teams === null ? 'Up to date' : `${run.teams} teams, up to date`" />
         <button type="button" class="plus-btn" :disabled="syncing" :title="syncTitle" data-test-rankings-sync @click="sync">
           <span v-if="syncing" class="plus-spin" aria-hidden="true"></span>
           {{ syncing ? "Syncing…" : "Sync my teams" }}
@@ -17,11 +19,12 @@
       </template>
       <!-- one team, one number: on My account, say what the rows are run on (why /account reads differently is in How to read). A phone
            keeps the bar to two rows (its card list heads itself with the spread): the line sits in ⋯ by the Substats pick -->
-      <template v-if="isMine"
+      <template v-if="!team" #default><template v-if="isMine"
         ><span data-test-rankings-basis>{{ mineIntro(subsMode, ownedOnly) }}</span>
+        <span v-if="subsMode === 'm'" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span>
         {{ " " }}<button v-if="subsMode !== 'm'" type="button" class="plus-link" data-test-rankings-own-echoes @click="setSubs('m')">Use my echoes</button></template
       >
-      <template v-else>Every team on Riley31415's wuwa_calc, strongest first, everyone at the same investment.</template>
+      <template v-else>Every team on Riley31415's wuwa_calc, strongest first, everyone at the same investment.<span v-if="subsMode === 'm'" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span></template></template>
     </PlusPageHeader>
     <div class="wt-bar-row flex gap-2" :class="compact ? 'items-start' : 'items-center'">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
@@ -37,7 +40,7 @@
           <select v-if="!isMine" class="select select-bordered select-xs" :class="compact ? 'w-0 min-w-0 flex-1 pr-6' : 'w-auto max-w-48'" :value="tierCode" :title="tierTitle" aria-label="Investment tier" data-test-rankings-tier @change="setTier(($event.target as HTMLSelectElement).value)">
             <option v-for="t in RILEY_TIERS" :key="t.code" :value="t.code" :title="t.title">{{ t.label }}</option>
           </select>
-          <template v-else-if="!compact">
+          <template v-else-if="!compact && !team">
             <label class="flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs" title="hide teams with a limited resonator you have not set up (equipped a weapon on)">
               <input type="checkbox" class="checkbox checkbox-primary checkbox-xs" :checked="ownedOnly" data-test-rankings-owned-only @change="setOwnedOnly(($event.target as HTMLInputElement).checked)" />
               <span>Teams I can field</span>
@@ -46,7 +49,7 @@
               {{ account.summary.owned }} of {{ account.summary.characters }} set up · {{ account.summary.s6 }} at S6<template v-if="!account.summary.owned"> · equip a weapon on a resonator to count them as owned</template>
             </span>
           </template>
-          <button v-else type="button" class="btn btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden px-1.5 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
+          <button v-else-if="compact" type="button" class="btn btn-xs min-w-0 shrink flex-nowrap gap-1 overflow-hidden px-1.5 tabular-nums" :aria-expanded="open === 'info'" :aria-label="`Your account: ${summaryText}`" data-test-rankings-info @click="toggle('info', $event)">
             <svg viewBox="0 0 24 24" class="size-3.5 shrink-0 max-[449px]:hidden" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" stroke-linecap="round" /></svg>
             <span class="truncate" data-test-rankings-info-text>{{ account.summary.owned }} set up</span>
           </button>
@@ -60,11 +63,10 @@
             <option value="m">My builds (my echoes)</option>
           </select>
         </label>
-        <span v-if="!compact && subsMode === 'm'" class="text-xs opacity-60" data-test-rankings-subs-hint>{{ builtCount }} resonator{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run standard substats</span>
 
         <!-- Main DPS / With / Without: Riley's own resonator filter (hash m= / r= / xm= + xr=) as chips; on a phone the row starts with
              Search (Riley's aside, docked under its header), which used to take a toolbar row of its own -->
-        <div :class="compact ? 'wt-chiprow order-last flex w-full min-w-0 items-center gap-1.5' : 'contents'">
+        <div v-if="!team" :class="compact ? 'wt-chiprow order-last flex w-full min-w-0 items-center gap-1.5' : 'contents'">
         <button
           v-if="compact"
           type="button"
@@ -119,13 +121,13 @@
 
       <!-- right: stays on the first row however the left wraps -->
       <div class="flex min-h-6 shrink-0 items-center gap-1.5">
-        <template v-if="!compact">
+        <template v-if="!compact && !team">
           <button type="button" class="btn btn-xs max-w-56 gap-1" :aria-expanded="open === 'views'" title="saved views: named copies of the current tier, filters and compares" data-test-rankings-views @click="toggle('views', $event)">
             <span class="truncate" data-test-rankings-views-current>{{ selectedView || "Views" }}</span>
             <svg viewBox="0 0 24 24" class="size-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
         </template>
-        <button v-else type="button" class="btn btn-xs btn-square" :aria-expanded="open === 'menu'" aria-label="More: substats, sync, views, how to read" data-test-rankings-menu @click="toggle('menu', $event)">
+        <button v-else-if="compact" type="button" class="btn btn-xs btn-square" :aria-expanded="open === 'menu'" aria-label="More: substats, sync, views, how to read" data-test-rankings-menu @click="toggle('menu', $event)">
           <svg viewBox="0 0 24 24" class="size-4 fill-current" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
         </button>
       </div>
@@ -188,7 +190,7 @@
             <option value="h">High investment</option>
             <option value="m">My builds (my echoes)</option>
           </select>
-          <span v-if="subsMode === 'm'" class="opacity-60" data-test-rankings-subs-hint>{{ builtCount }} resonator{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run standard substats</span>
+          <span v-if="subsMode === 'm'" class="opacity-60" data-test-rankings-subs-hint>{{ wearersText }}</span>
           <span v-if="isMine" class="leading-snug opacity-75" data-test-rankings-basis>{{ rankingsMineNote(subsMode, true) }}</span>
         </label>
         <label v-if="unreleasedNames.length" class="wt-opt mt-2 cursor-pointer" :title="unreleasedTitle">
@@ -287,7 +289,7 @@
       <span class="font-semibold">Sync my teams</span>
       <span class="text-xs opacity-70" data-test-rankings-sync-summary>
         <template v-if="undone">Undone: <template v-if="undone.restored || !undone.loops">{{ undone.restored }} team{{ undone.restored === 1 ? "" : "s" }} put back</template><template v-if="undone.loops">{{ undone.restored ? " · " : "" }}{{ plural(undone.loops, "rotation time") }} taken out</template><template v-if="undone.kept.length"> · {{ undone.kept.map((k) => `${k.name} ${k.why}`).join(" · ") }}</template></template>
-        <template v-else>at your account, {{ spreadLabel(report.subs) }} · {{ report.updated }} updated · {{ report.unchanged }} unchanged · {{ report.skipped }} left alone<template v-if="report.failed"> · {{ report.failed }} failed</template></template>
+        <template v-else>at your account, {{ spreadLabel(report.subs) }} · {{ report.updated }} updated · {{ report.unchanged }} unchanged · {{ report.skipped }} left alone<template v-if="durations?.fills.length"> · {{ plural(durations.fills.length, "rotation time") }} added</template><template v-if="report.failed"> · {{ report.failed }} failed</template></template>
       </span>
       <span v-if="syncError" class="text-xs text-error">{{ syncError }}</span>
       <div class="ml-auto flex items-center gap-1">
@@ -299,7 +301,7 @@
     <p v-show="showDetails && !undone && spreadOf(report.subs) !== 'mine'" class="px-3 pb-1 text-xs opacity-80" data-test-rankings-sync-why>
       Why do these differ from Energy check and Rotation? Those run your own echoes; this sync ran {{ spreadSentence(report.subs) }}. Pick My builds under Substats to sync on your echoes.
     </p>
-    <p v-if="durations && (durations.fills.length || durations.gaps.length) && !undone" class="px-3 pb-1 text-xs opacity-80" data-test-rankings-sync-loop-times>
+    <p v-if="durations && (durations.fills.length || durations.gaps.length) && !undone" v-show="showDetails" class="px-3 pb-1 text-xs opacity-80" data-test-rankings-sync-loop-times>
       <template v-if="durations.fills.length">Rotation time added to {{ plural(durations.fills.length, "saved member loop") }} that had none ({{ loopTimesText(durations) }}), so the calculator's DPS divides by the team's loop. </template>
       <template v-if="durations.gaps.length">{{ plural(durations.gaps.length, "member loop") }} still {{ durations.gaps.length === 1 ? "has" : "have" }} no rotation time: no one synced team with the same three at the same tier to take it from.</template>
     </p>
@@ -363,12 +365,12 @@ import { characterShortName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
 import { mineIntro } from "./basisText";
 import { rankingsMineNote, spreadLabel, spreadOf, spreadSentence } from "../display/numberBasis";
-import { legacyRoleHashNow, rankingsRefusedLink, rankingsRoster, rankingsRun, rankingsSolving, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
+import { legacyRoleHashNow, openTeamAt, rankingsDetail, rankingsRefusedLink, rankingsRoster, rankingsRun, rankingsSolving, rankingsShowUnreleased, rankingsUnreleasedNames, setRankingsShowUnreleased, syncMyTeams, toggleRankingsSearch } from "./controller";
 import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";
 import { notInApp } from "./importFromRankings";
 import { appKeyOf } from "./rileyNames";
 import { humanKey, isWuwaCalcTeam, type SyncReport, type SyncStatus, type TeamLike } from "./syncTeams";
-import { rememberTier } from "./tierMemory";
+import { mineSubs, rememberSubs, rememberTier } from "./tierMemory";
 import { applySyncUndo, fillsToUndo, readSyncUndo, saveSyncUndo, settleSyncUndo, syncWithUndo, type SyncUndoOutcome, type SyncUndoRecord } from "./syncUndo";
 import { planRotationDurations, readDurationUndo, revertRotationDurations, rotationsWithDurations, saveDurationUndo, type DurationFill, type DurationPlan } from "./rotationDurations";
 import {
@@ -423,11 +425,14 @@ const ownedOnly = computed(() => params.value.get("own") !== "0");
 const subsMode = computed(() => params.value.get("sb") ?? "");
 const subsTitle = "the substat spread every row runs: Riley's ChemX32 default, Riley's High Invest spread for every member, or the echoes each resonator has equipped in the app";
 const builtCount = computed(() => props.builtCount ?? 0);
+/** who "my echoes" speaks for: a resonator without echoes runs the standard substats */
+const wearersText = computed(() => `${builtCount.value} resonator${builtCount.value === 1 ? " wears" : "s wear"} echoes, the rest run standard substats.`);
 function setSubs(code: string): void {
   const p = new URLSearchParams(params.value);
   if (code === "h" || code === "m") p.set("sb", code);
   else p.delete("sb");
-  void go(p);
+  if (isMine.value) rememberSubs(code);
+  void apply(p);
 }
 const summaryText = computed(() => `${props.account.summary.owned} of ${props.account.summary.characters} set up · ${props.account.summary.s6} at S6`);
 const mineTitle = computed(() => `every resonator at the sequence, weapon and refinement you have set up (${props.account.summary.owned} characters)`);
@@ -440,6 +445,12 @@ const onMedia = (): void => {
   compact.value = !!media?.matches;
   open.value = null;
 };
+
+/** the team open on a desktop (its members, the main DPS first); a phone's bar is one row already */
+const team = computed(() => (compact.value ? null : rankingsDetail.value));
+const teamTitle = ([main, ...rest]: ReadonlyArray<{ name: string }>): string => `${main?.name ?? ""} · ${rest.map((m) => m.name).join(" + ")}`;
+// a panel of the list's (a picker, the views) does not stay open over the team
+watch(() => !!team.value, () => (open.value = null));
 
 // ---- Riley's tiers: his Team Cost box (hidden in skittle-theme.css) through the same hash parameter
 const KNOWN_TIERS = new Set(RILEY_TIERS.map((t) => t.code));
@@ -455,9 +466,11 @@ function setTier(code: string): void {
   if (code) p.set("tc", code);
   else p.delete("tc");
   p.delete("own");
+  // the spread picked at My account stays there: Riley's tiers are everyone on the same substats
+  if (isMine.value) p.delete("sb");
   lastTier = code;
   rememberTier(code);
-  void go(p);
+  void apply(p);
 }
 
 const views = ref<SavedView[]>(storedViews() ?? []);
@@ -501,6 +514,16 @@ async function go(p: URLSearchParams): Promise<void> {
   const text = hashText(p);
   await router.replace({ path: route.path, hash: text ? `#${text}` : "" });
 }
+/** A tier or a spread picked: the table's filters, and where a team is open its three solved again at them. */
+async function apply(p: URLSearchParams): Promise<void> {
+  if (rankingsDetail.value) {
+    const table = new URLSearchParams(p);
+    for (const own of ["t", "team"]) table.delete(own);
+    const text = hashText(table);
+    if (await openTeamAt(text ? `#${text}` : "")) return;
+  }
+  await go(p);
+}
 function setMine(on: boolean): void {
   if (!on) {
     if (isMine.value) setTier(lastTier);
@@ -508,8 +531,11 @@ function setMine(on: boolean): void {
   }
   const p = new URLSearchParams(params.value);
   p.set("tc", "mine");
+  const subs = mineSubs(builtCount.value);
+  if (subs) p.set("sb", subs);
+  else p.delete("sb");
   rememberTier("mine");
-  void go(p);
+  void apply(p);
 }
 function setOwnedOnly(on: boolean): void {
   const p = new URLSearchParams(params.value);
@@ -715,8 +741,8 @@ async function sync(): Promise<void> {
   }
   const yours = list.length - ours.length;
   const ok = await confirm(
-    `Re-import ${plural(ours.length, "wuwa_calc team")} at your account's sequences, weapons and refinements, on ${spreadLabel(subsMode.value)}, and update ${ours.length === 1 ? "it" : "them"} in place?` +
-      ` Their actions, rotation time and enemy settings are rewritten, and member loops you saved from them without a rotation time get the team's.${yours ? ` ${plural(yours, "team")} you named ${yours === 1 ? "is" : "are"} left alone.` : ""} You can undo it afterwards.`,
+    `Bring ${plural(ours.length, "team")} up to date with your account, on ${spreadLabel(subsMode.value)}?` +
+      ` Changes you made to ${ours.length === 1 ? "its" : "their"} actions, rotation time or enemy settings are replaced.${yours ? ` ${plural(yours, "team")} you named ${yours === 1 ? "is" : "are"} left alone.` : ""} You can undo it afterwards.`,
     {
       title: "Sync my teams",
       items: ours.slice(0, 8).map((t) => parsePresetName(t.name).title || t.name).concat(ours.length > 8 ? [`+${ours.length - 8} more`] : []),
@@ -1033,6 +1059,25 @@ function forgetView(): void {
   max-width: calc(var(--plus-page-max) - 2 * var(--plus-gutter));
   width: calc(100% + 1.5rem - 2 * var(--plus-gutter));
   margin-inline: auto;
+}
+/* a team open: its name and the two controls that act on it share a line, on the column the header stands on */
+.wt-account-bar--team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 1.5rem;
+  padding: 0.375rem max(var(--plus-gutter), calc((100% - var(--plus-page-max)) / 2 + var(--plus-gutter))) 0.5rem;
+}
+.wt-account-bar.wt-account-bar--team > :is(.wt-rank-head, .wt-bar-row) {
+  width: auto;
+  max-width: 100%;
+  margin-inline: 0;
+}
+.wt-account-bar--team > .wt-rank-head {
+  flex: 1 1 32rem;
+}
+.wt-account-bar--team > .wt-bar-row {
+  margin-bottom: 0.6rem;
 }
 .wt-rank-head {
   margin-block: calc(1.25rem - 0.375rem) 0.6rem;

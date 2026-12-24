@@ -132,6 +132,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:inventory:sort", area: "local", fate: "stays", backup: "preference", why: "the inventory's plus sort" },
   { key: "wtplus:myRankings:prefs", area: "local", fate: "stays", backup: "preference", why: "My rankings' investment and sort" },
   { key: "wtplus:rankings:tier:v1", area: "local", fate: "stays", backup: "preference", why: "the tier /rankings opens on" },
+  { key: "wtplus:rankings:subs:v1", area: "local", fate: "stays", backup: "preference", why: "the substats My account on /rankings opens on" },
   { key: "wtplus:rankings:views", area: "local", fate: "stays", backup: "preference", why: "the views saved on /rankings: names and filters" },
   { key: "wtplus:rankings:views:beforeRoles", area: "local", fate: "stays", backup: "preference", why: "the views saved on /rankings as they were before the resonator filters took roles (2026-12-06): kept once, so a view the rewrite read wrongly can be restored" },
   { key: "wtplus:rotation:v1", area: "local", fate: "stays", backup: "preference", why: "the rotation view's beep and text size" },

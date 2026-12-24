@@ -115,6 +115,10 @@ describe("A team's page reads on all nine themes (rankings-03)", () => {
       });
     }
     cy.get(".skittle-root svg.donut").should("have.attr", "aria-label").and("match", /^Share of the team's damage by slice: \d/);
+    // batch 36: two slices of 1 % printed "11%" between them: a slice under 4 % keeps its colour, not its figure
+    cy.get(".skittle-root svg.donut text.pc").should(($t) => {
+      for (const t of $t) expect(getComputedStyle(t).display !== "none", `${t.textContent}: shown`).to.eq(parseInt(t.textContent!) >= 4);
+    });
   });
 });
 
