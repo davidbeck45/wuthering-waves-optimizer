@@ -19,7 +19,7 @@ describe("MyRankingsKpis", () => {
     expect(tiles).toHaveLength(4);
     expect(tiles[0]!.text()).toContain("8.11M");
     expect(tiles[0]!.text()).toContain("Aemeath");
-    expect(tiles[1]!.text()).toContain("15 without a weapon");
+    expect(tiles[1]!.text()).toContain("15 more are only opened in the calculator");
     expect(tiles[3]!.text()).toContain("Saved teams ready");
     view.unmount();
   });

@@ -1,4 +1,4 @@
-// /account's "Teams you can field" beside Teams (2026-11-09 hunt 2, item 6): Xuanling · Suisui + Chisa read 5.56M here
+// /account's "Teams of your own builds" beside Teams (2026-11-09 hunt 2, item 6): Xuanling · Suisui + Chisa read 5.56M here
 // and 7.66M on Teams, both labelled "level 100, 20 % RES". The difference is the saved team's own enemy (9 Havoc Bane
 // and 13 Glacio Chafe stacks, kept from its wuwa_calc run), so the panel says its enemy has no stacks, and the saved
 // team's card says what Teams' enemy has.

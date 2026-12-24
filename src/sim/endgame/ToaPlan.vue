@@ -7,6 +7,10 @@
       </StatTile>
       <StatTile label="Stages with a team" :value="timedFilled + spareFilled" :unit="`of ${timedTotal + spareTotal}`" :meter="(timedFilled + spareFilled) / (timedTotal + spareTotal)" :sub="`nobody over ${vigor} Vigor`" />
     </div>
+    <!-- the times of somebody without echoes are a standard build's, as on Matrix plan -->
+    <p v-if="standIns?.length" class="plan-note" data-test-toa-plan-stand-ins>
+      <b>No echoes yet:</b> {{ list(standIns.map((k) => characterShortName(k))) }} {{ standIns.length === 1 ? "wears" : "wear" }} none, so these times count a standard build for {{ standIns.length === 1 ? "that resonator" : "them" }}. <RouterLink to="/build-team" class="plus-link">Build my team</RouterLink> picks real ones.
+    </p>
     <p v-if="luck" class="plan-note" data-test-toa-plan-luck>
       <b>Crit luck:</b>
       <template v-if="luck.all !== null"> every planned crest lands together in <b class="plus-num whitespace-nowrap">{{ chanceText(luck.all) }}</b> of tries; a</template
@@ -108,7 +112,7 @@
 // picked teams close to one more crest.
 import { computed } from "vue";
 import { getCharacterRosterDisplayName } from "../../characters/characters";
-import { teamLabel } from "../display/names";
+import { characterShortName, teamLabel } from "../display/names";
 import { MINUS } from "../display/format";
 import { rotationLinkOf } from "../teamLinks/teamLinks";
 import Fold from "../ui/Fold.vue";
@@ -126,6 +130,8 @@ import { chanceText } from "../critLuck/format";
 const props = defineProps<{
   season: ToaSeason;
   plan: Plan;
+  /** app keys the plan times on a standard build, because they wear no echoes */
+  standIns?: readonly string[];
   alternatives: PlanAlternative[];
   misses: Array<{ stageId: string; option: PlanOption; crest: number; faster: number }>;
   candidates: CandidateTeam[];
@@ -139,6 +145,7 @@ const props = defineProps<{
 }>();
 defineEmits<{ "update:usePace": [value: boolean] }>();
 
+const list = (names: string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? ""));
 const byStage = computed(() => new Map(props.plan.assignments.map((a) => [a.stageId, a])));
 const stageOf = (id: string) => byStage.value.get(id);
 const teams = computed(() => new Map(props.candidates.map((c) => [c.id, c])));

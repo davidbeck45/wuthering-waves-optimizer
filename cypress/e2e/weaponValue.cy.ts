@@ -6,11 +6,12 @@
 // Kumokiri — so a wuwa_calc team preset (Cartethyia + Ciaccona + Chisa) is fieldable.
 import { configOptimizer } from "./calculator/data/Cartethyia/data";
 
-function seed(options: { empty?: boolean; fontScale?: number; verina?: boolean } = {}) {
+function seed(options: { empty?: boolean; alone?: boolean; fontScale?: number; verina?: boolean } = {}) {
   const character = JSON.parse(configOptimizer.data.character);
   // Verina on Variation: in no team rotation the app has, so the row says "No team figure — …" in place of a bar
   if (options.verina) character.characters.Verina = { weapon: "Variation" };
-  if (!options.empty) {
+  // `alone`: one resonator set up, so no team of three
+  if (!options.empty && !options.alone) {
     character.characters.Ciaccona = { weapon: "Cadenza" };
     character.characters.Chisa = { weapon: "Kumokiri" };
     character.characters.Encore = { resonanceChains: {} }; // in the data, no weapon: "not set up"
@@ -57,6 +58,7 @@ function expectNoHorizontalScroll(what: string): void {
   cy.window().then((win) => expect(win.innerWidth, `${what} layout viewport`).to.be.at.most(win.document.documentElement.clientWidth + 15));
 }
 
+const PCT_FINE = /^[+−]\d+\.\d+%$/;
 const PCT = /^[+−-]\d+(\.\d+)?%$/;
 
 describe("weapon value", () => {
@@ -90,7 +92,7 @@ describe("weapon value", () => {
     cy.get('[data-test-weapons-row="Ciaccona"] [data-test-weapons-value]').invoke("text").should("match", PCT);
     // every set-up character scored: the figure stands alone ("3 / 3" next to "1 without a weapon" read as a contradiction)
     cy.get("[data-test-weapons-kpi-scored]").should("have.text", "3");
-    cy.get("[data-test-weapons-kpis]").should("contain.text", "1 more has no weapon yet");
+    cy.get("[data-test-weapons-kpis]").should("contain.text", "1 more is only opened in the calculator");
 
     // own scope: the whisker (stats only) appears on the signature they do not hold
     cy.get('[data-test-weapons-scope="own"]').click();
@@ -122,6 +124,18 @@ describe("weapon value", () => {
     cy.get('[data-test-weapons-row="Ciaccona"]', { timeout: 60000 }).should("exist");
     cy.get("[data-test-weapons-skeleton]").should("not.exist");
     cy.get(".wv-foot").should("contain.text", "kept for this tab");
+  });
+
+  it("one resonator set up, no team of three: the tile says there is no team figure yet, and its button shows their own gain with focus kept", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/weapons", seed({ alone: true }));
+    cy.get('[data-test-weapons-kpi-empty="refine"]', { timeout: 120000 }).should("contain.text", "No team figure yet");
+    cy.get("[data-test-weapons-kpis]").should("not.contain.text", "Nothing left to add");
+    cy.get("[data-test-weapons-kpi-own]").should("have.length", 1).focus();
+    cy.get("[data-test-weapons-kpi-own]").click();
+    cy.get("[data-test-weapons-kpi-own]").should("not.exist");
+    cy.get('[data-test-weapons-scope="own"]').should("have.attr", "aria-checked", "true");
+    cy.focused().should("have.class", "wv-kpi").find(".wv-kpi__value").invoke("text").should("match", PCT_FINE);
   });
 
   it("names both team figures when a teammate's Team Buffs panel is set by hand (hunt 2, item 8)", () => {

@@ -1,6 +1,6 @@
 <template>
   <section class="acc-hero" :style="leadStyle" aria-labelledby="acc-hero-title" data-test-account-hero>
-    <h2 id="acc-hero-title" class="acc-hero__eyebrow" data-test-account-hero-eyebrow>Best team you can field<template v-if="earlierAt"> · <span data-test-account-hero-earlier>{{ fmtEarlier(earlierAt) }}</span></template><template v-else-if="status.state === 'running'"> · so far</template></h2>
+    <h2 id="acc-hero-title" class="acc-hero__eyebrow" data-test-account-hero-eyebrow>Best team of your own builds<template v-if="earlierAt"> · <span data-test-account-hero-earlier>{{ fmtEarlier(earlierAt) }}</span></template><template v-else-if="status.state === 'running'"> · so far</template></h2>
     <!-- Wuthering Tools+ (batch 21, cls): while the first team is being scored the card already has the finished card's
          shape, with placeholders where a figure will be, so what stands under it does not jump when the first team lands.
          No figure shows before it exists. -->
@@ -31,6 +31,7 @@
           <template v-else>{{ "\u00a0" }}</template>
         </li>
       </ul>
+      <p v-if="otherBuilds" class="acc-hero__enemy" data-test-account-hero-build>{{ otherBuilds }}</p>
       <Fold title="What this figure counts" data-test-account-hero-why>
         <p v-if="best" data-test-account-hero-rotation>
           Your own builds on {{ rotationBasis(best.source) }}{{ madeFor ? `, made for ${madeFor}` : "" }}, by {{ OWN_ENGINE }}: {{ DMG_ROT_LONG }}<template v-if="best.dps">, {{ fmtCompact(best.dps) }} damage per second</template>, on {{ ONE_ENEMY_TEXT }}.
@@ -61,8 +62,11 @@
     </div>
     <div v-else class="acc-hero__none">
       <p class="acc-hero__name">No team of your own builds yet</p>
-      <p class="acc-hero__enemy">Three resonators with a weapon equipped make one.</p>
-      <RouterLink to="/teams" class="plus-btn">Open Teams</RouterLink>
+      <p class="acc-hero__enemy">Three resonators with a weapon equipped make one. Team rankings also counts the resonators everyone gets.</p>
+      <div class="acc-hero__links">
+        <RouterLink to="/teams" class="plus-btn">Open Teams</RouterLink>
+        <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="plus-btn" data-test-account-hero-none-rankings>Open Team rankings</RouterLink>
+      </div>
     </div>
   </section>
 </template>
@@ -85,6 +89,7 @@ import { memberShares } from "../myRankings/rows";
 import ExplainButton from "../ai/explain/ExplainButton.vue";
 import { explainTeamRank } from "../ai/explain/explainPayloads";
 import { ownBuildText, presetMadeFor, rotationBasis, type AccountKpis, type RosterCard } from "./accountView";
+import { otherBuildsText, usePlayedBuilds } from "./playedBuilds";
 import type { RunStatus } from "./useAccountData";
 
 const props = defineProps<{
@@ -104,7 +109,11 @@ const strongestRotation = computed(() => parsePresetName(props.kpis.strongest?.r
 const shares = computed(() => (best.value ? memberShares(best.value) : []));
 const title = computed(() => parsePresetName(best.value?.name, { owned: props.owned }).title);
 const madeFor = computed(() => (best.value && best.value.source !== "yours" ? presetMadeFor(best.value.name) : ""));
-const buildOf = (id: string): string => ownBuildText(props.cards.find((c) => c.id === id));
+/** the gear the figure ran: a saved build where the team plays one, else the open build's */
+const playedBuilds = usePlayedBuilds();
+const played = computed(() => (best.value ? playedBuilds(best.value) : undefined));
+const otherBuilds = computed(() => otherBuildsText(played.value));
+const buildOf = (id: string): string => played.value?.get(id)?.gear ?? ownBuildText(props.cards.find((c) => c.id === id));
 /** a wash of the main DPS's element colour behind the hero */
 const leadStyle = computed(() => {
   const main = shares.value[0]?.id ?? props.kpis.strongest?.id ?? null;
@@ -236,6 +245,10 @@ const leadStyle = computed(() => {
   align-items: flex-start;
   gap: 0.5rem;
   padding-bottom: 0.4rem;
+}
+/* a sentence here, not a team's name: at 360 px and 130 % text it ran past the card's padding, up to the edge */
+.acc-hero__none .acc-hero__name {
+  white-space: normal;
 }
 @media (max-width: 767px) {
   .acc-hero {

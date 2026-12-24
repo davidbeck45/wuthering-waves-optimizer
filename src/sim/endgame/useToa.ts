@@ -27,7 +27,7 @@ import {
   type ServerRegionId,
   type ToaSeason,
 } from "./toaData";
-import { checkKey, failedTeams, stoppedTeams, newToaMemory, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type CandidateTeam, type FloorResult, type Progress, type ToaCheck, type ToaMemory } from "./toaRun";
+import { checkKey, failedTeams, stoppedTeams, newToaMemory, pinnedAccounts, planInputOf, rankFloor, runToaCheck, standInMembers, type CandidateTeam, type FloorResult, type Progress, type ToaCheck, type ToaMemory } from "./toaRun";
 import { toaProgress } from "./toaProgress";
 import { onSavedResultsCleared } from "../persist/savedResults";
 import { followStorage } from "../storage/followStorage";
@@ -302,6 +302,12 @@ export function useToa() {
     if (!planInput.value || pending.value.length) return null;
     return planOf(planInput.value);
   });
+  /** resonators the plan times without an echo of their own (batch 36, newcomer-06): said beside the crests it promises */
+  const standIns = computed<string[]>(() => {
+    const picked = new Set((plan.value?.assignments ?? []).flatMap((a) => (a.option ? [a.option.id] : [])));
+    const pinned = pinnedAccounts(savedTeams.value, account.value);
+    return standInMembers((check.value?.candidates ?? []).filter((c) => picked.has(c.id)), (id) => pinned.get(id) ?? account.value);
+  });
   const alternatives = computed<PlanAlternative[]>(() => (planInput.value && plan.value ? planAlternatives(planInput.value, plan.value, planOf) : []));
   const misses = computed(() => {
     if (!plan.value || !season.value) return [];
@@ -339,6 +345,7 @@ export function useToa() {
     cancel,
     ranked,
     plan,
+    standIns,
     alternatives,
     misses,
     clears,

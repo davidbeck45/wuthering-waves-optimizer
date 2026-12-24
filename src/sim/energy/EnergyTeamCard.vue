@@ -64,6 +64,8 @@
           <EnergyChip :check="c" class="en-row__chip" />
           <svg class="en-row__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </button>
+        <!-- a pinned or named build keeps its own sequence and weapon: why this team did not move with the calculator -->
+        <p v-if="otherBuildText(c)" class="en-member__ceiling" :data-test-energy-other-build="c.characterId">{{ otherBuildText(c) }}</p>
         <!-- short or close: the way to fix it, one member re-geared for this team, the teammates keeping theirs -->
         <RouterLink
           v-if="c.status === 'short' || c.status === 'tight'"
@@ -106,7 +108,7 @@ import { buildTeamLinkOf, type TeamLinkId } from "../teamLinks/teamLinks";
 import { memberIdOf } from "./energyCheck";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
-import { gearText, measureNote, nameOf, verdictOf } from "./energyFormat";
+import { gearText, measureNote, nameOf, otherBuildText, verdictOf } from "./energyFormat";
 import { wornOffLines } from "../engine/wornWords";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";

@@ -1,6 +1,6 @@
 <template>
   <span class="toa-portraits" :style="{ '--size': size }" :title="title">
-    <span v-for="k in keys" :key="k" class="toa-portraits__one" :class="{ 'toa-portraits__one--main': k === main }">
+    <span v-for="k in ordered" :key="k" class="toa-portraits__one" :class="{ 'toa-portraits__one--main': k === main }">
       <img v-if="!failed[k]" :src="characterPortraitUrl(k)" :alt="nameOf(k)" loading="lazy" decoding="async" draggable="false" @error="failed[k] = true" />
       <span v-else class="toa-portraits__initials" aria-hidden="true">{{ initials(nameOf(k)) }}</span>
     </span>
@@ -8,7 +8,8 @@
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ (/endgame): a team's portraits, overlapping, the main DPS ringed; initials if an image fails.
+// Wuthering Tools+ (/endgame): a team's portraits, overlapping, the main DPS first (as `teamLabel` names
+// them; Riley's order puts them last, and the faces read the other way round: batch 36, look-08) and ringed; initials if an image fails.
 import { computed, reactive } from "vue";
 import { characterPortraitUrl, getCharacterRosterDisplayName } from "../../characters/characters";
 
@@ -22,7 +23,8 @@ const initials = (name: string): string =>
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join("");
-const title = computed(() => props.keys.map(nameOf).join(" · "));
+const ordered = computed(() => (props.main && props.keys.includes(props.main) ? [props.main, ...props.keys.filter((k) => k !== props.main)] : props.keys));
+const title = computed(() => ordered.value.map(nameOf).join(" · "));
 </script>
 
 <style scoped>

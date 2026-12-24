@@ -81,6 +81,34 @@ describe("On your account", () => {
     expect(ready.ifPulled).toBeNull();
   });
 
+  it("not owned: a pull is S0 R1, so a team Riley lists with them only at S6 is no team a pull opens", () => {
+    // nobody set up: the only top team Aemeath has with two free teammates stands at the S6R5 Team Cost
+    const alone = teamsWith(file, "s6r5mdps_s2r1", "Aemeath", isRosterCharacter).some((t) => t.members.every((m) => m.name === "Aemeath" || index.find((k) => k.name === m.name)?.tier === "Free"));
+    expect(alone).toBe(true); // the row the brief showed until batch 36
+    expect(block("Aemeath", {}).ifPulled).toBeNull();
+    // and for everyone with a brief, whoever else is set up at S0
+    const everyone = Object.fromEntries(index.filter((k) => k.tier !== "Free").map((k) => [k.appKey, record("X")]));
+    let shown = 0;
+    for (const k of index.filter((x) => x.tier !== "Free")) {
+      for (const account of [{}, Object.fromEntries(Object.entries(everyone).filter(([key]) => key !== k.appKey))]) {
+        const pulled = block(k.name, account).ifPulled;
+        if (!pulled) continue;
+        shown++;
+        expect(pulled.team.members.find((m) => m.name === k.name), k.name).toMatchObject({ sequence: 0, rank: 1 });
+        for (const m of pulled.team.members) if (index.find((x) => x.name === m.name)?.tier !== "Free") expect(m.sequence, `${k.name} beside ${m.name}`).toBe(0);
+      }
+    }
+    expect(shown).toBeGreaterThan(0);
+  }, 20000);
+
+  it("owned at S0, and their only team with these teammates listed at S6: the line under it says so", () => {
+    const b = block("Aemeath", { Aemeath: record("EverbrightPolestar", 0, 1) });
+    expect(b.team!.team.members.find((m) => m.name === "Aemeath")!.sequence).toBe(6);
+    expect(teamBasisText(b, "154K team DPS", "Aemeath")).toMatch(/not on yours\. That is with Aemeath at S6: at your S0 the team does less\.$/);
+    const at6 = block("Aemeath", { Aemeath: record("EverbrightPolestar", 6, 5) });
+    expect(teamBasisText(at6, "154K team DPS", "Aemeath")).toMatch(/not on yours\.$/);
+  });
+
   it("owned at S0 with their team: the best of Riley's teams the account can field, with links that carry the team", () => {
     const first = file.kits.Aemeath!.best.s0r1![0]!;
     const mates = first.m.map((i) => file.builds[i]![1]).filter((n) => n !== "Aemeath");

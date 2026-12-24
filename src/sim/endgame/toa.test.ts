@@ -30,7 +30,7 @@ import {
   type ToaSeason,
 } from "./toaData";
 import { ENGINE_REFUSED } from "../engine/rileyRun";
-import { checkKey, failedTeams, stoppedTeams, fieldableKeys, floorFactor, pickCandidates, pinnedAccounts, planInputOf, rankFloor, runToaCheck, seasonProfiles, type ToaCheck, type ToaRunner } from "./toaRun";
+import { checkKey, failedTeams, stoppedTeams, fieldableKeys, floorFactor, pickCandidates, pinnedAccounts, planInputOf, rankFloor, runToaCheck, seasonProfiles, standInMembers, type ToaCheck, type ToaRunner } from "./toaRun";
 import { nearMisses, planAlternatives, planVigor, vigorPool, type PlanInput, type PlanStage } from "./vigorPlan";
 
 const DAY = 86_400_000;
@@ -769,6 +769,18 @@ const solve = (teamKey: string, appKeys: string[], total: number, extra: Partial
     members: appKeys.map((k, i) => ({ name: k, appKey: k, mainDps: i === 2, sequence: 0, weapon: "W", refinement: 1 }) as never),
   },
   ...extra,
+});
+
+describe("who the times count a standard build for (batch 36, newcomer-06)", () => {
+  const gear = (echoes: number) => ({ echoes, sets: [], main: null, stats: [] }) as never;
+  const team = (id: string, ...names: string[]) => ({ id, members: names.map((n) => ({ name: n, appKey: n })) }) as never;
+  it("the members without an echo, each once; a saved team is asked for its own builds", () => {
+    const open = { gear: { A: gear(5), B: gear(0) } };
+    const own = { gear: { A: gear(5), B: gear(5), C: gear(3) } };
+    expect(standInMembers([team("t1", "A", "B", "C"), team("t2", "A", "C")], () => open)).toEqual(["B", "C"]);
+    expect(standInMembers([team("t1", "A", "B", "C"), team("saved", "A", "B", "C")], (id) => (id === "saved" ? own : { gear: { A: gear(5), B: gear(5), C: gear(5) } }))).toEqual([]);
+    expect(standInMembers([team("t1", "A")], () => null)).toEqual([]);
+  });
 });
 
 describe("candidates", () => {

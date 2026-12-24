@@ -46,6 +46,10 @@ export interface AccountTeam {
   fieldable: boolean;
 }
 
+/** The rest of the calculator's list beside "27 set up": a resonator only opened there has no weapon, and most often
+ *  nobody owns them ("27 of 41" counted Lucy as one of the player's: batch 36, figures-07). "" when there is none. */
+export const openedOnlyText = (n: number): string => (n > 0 ? `${n} more ${n === 1 ? "is" : "are"} only opened in the calculator` : "");
+
 export interface AccountState {
   characters: Record<string, AccountCharacter>;
   teams: AccountTeam[];

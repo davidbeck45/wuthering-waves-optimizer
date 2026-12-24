@@ -1,6 +1,6 @@
 <template>
   <section class="tm acc-panel" data-test-account-teams>
-    <SectionHead title="Teams you can field" :count="scoring && !groups.length ? '…' : `${groups.length}${scoring ? ' so far' : ''}`">
+    <SectionHead title="Teams of your own builds" :count="scoring && !groups.length ? '…' : `${groups.length}${scoring ? ' so far' : ''}`">
       <template #default>
         <!-- one enemy for every team here; Teams uses each saved team's own (README "One enemy, said on the page") -->
         <span v-if="groups.length" data-test-account-teams-basis>Average damage per rotation, every team at one enemy: {{ ONE_ENEMY_TEXT.replace(/^enemy /, "") }}.</span>
@@ -21,6 +21,7 @@
         <div class="tm-card__name">{{ nameOf(g.best) }}<span v-if="g.best.source === 'yours'" class="plus-tag plus-tag--primary">Yours</span></div>
         <!-- the player's own sequences and ranks; what the rotation was made for is said as the rotation's (journeys-03) -->
         <p class="tm-card__line">{{ buildsOf(g.best) }}</p>
+        <p v-if="otherBuilds(g.best)" class="tm-card__line" :data-test-account-team-build="g.best.id">{{ otherBuilds(g.best) }}</p>
         <!-- a saved team whose own enemy differs: what Teams' figure has that this one has not -->
         <p v-if="enemyNote(g.best)" class="tm-card__line" :data-test-account-team-enemy="g.best.id">{{ enemyNote(g.best) }}</p>
         <div class="tm-card__bar" aria-hidden="true">
@@ -41,7 +42,9 @@
     </ol>
     <SkelRows v-else-if="scoring" :rows="3" avatar />
     <p v-else class="tm__none" data-test-account-teams-none>
-      No team with three resonators set up yet. Give a third one a weapon, or save a team on Teams.
+      No team of three set-up resonators yet. Give a third one a weapon, or save a team on Teams.
+      <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash() }" class="plus-link" data-test-account-teams-none-rankings>Team rankings</RouterLink>
+      also counts the resonators everyone gets.
     </p>
 
     <button v-if="groups.length > limit" type="button" class="plus-btn tm__more" :aria-expanded="expanded" data-test-account-teams-more @click="expanded = !expanded">
@@ -51,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ — "Teams you can field" on /account: every ranked team whose three members are set up (yours and
+// Wuthering Tools+ — "Teams of your own builds" on /account: every ranked team whose three members are set up (yours and
 // the ready-made ones), the same three once with all their rotations, strongest first; the damage, a bar split by
 // member share, and the team on /rankings at the account's own state.
 import { computed, ref } from "vue";
@@ -68,6 +71,7 @@ import { rankingsMineHash } from "./accountState";
 import { groupTeams, ownBuildText, presetMadeFor, type RosterCard } from "./accountView";
 import { ONE_ENEMY_TEXT } from "../display/ownEnemy";
 import { useOwnEnemyNotes } from "./useOwnEnemyNotes";
+import { otherBuildsText, usePlayedBuilds } from "./playedBuilds";
 
 const props = withDefaults(defineProps<{ teams: TeamRow[]; scoring: boolean; owned: string[]; cards?: readonly RosterCard[] }>(), { cards: () => [] });
 const enemyNote = useOwnEnemyNotes();
@@ -79,11 +83,15 @@ const shares = computed(() => new Map(props.teams.map((t) => [t.id, memberShares
 const sharesOf = (t: TeamRow) => shares.value.get(t.id) ?? memberShares(t);
 const nameOf = (t: TeamRow): string => parsePresetName(t.name, { owned: props.owned }).title || t.name;
 
+/** the gear of each listed team as the ranking runs it: a pinned build, one named after the teammates, else the open one */
+const playedBuilds = usePlayedBuilds();
+const played = computed(() => new Map(visible.value.map((g) => [g.best.id, playedBuilds(g.best)])));
 function buildsOf(t: TeamRow): string {
   return sharesOf(t)
-    .map((m) => `${characterShortName(m.id)} ${ownBuildText(props.cards.find((c) => c.id === m.id))}`.trim())
+    .map((m) => `${characterShortName(m.id)} ${played.value.get(t.id)?.get(m.id)?.gear ?? ownBuildText(props.cards.find((c) => c.id === m.id))}`.trim())
     .join(" · ");
 }
+const otherBuilds = (t: TeamRow): string => otherBuildsText(played.value.get(t.id));
 /** whose rotation a row plays */
 function rotationText(t: TeamRow): string {
   if (t.source === "yours") return t.name === nameOf(t) ? `Your saved team` : `Your saved team ${nameOf(t)}`;

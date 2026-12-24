@@ -78,7 +78,7 @@ describe("Echo Lab: Set lab", () => {
     // no team to field here: the ranking is own gain, and each row says why there is no team figure
     cy.get('[data-test-echo-lab-sets-sort="team"]').should("not.exist");
     cy.get('[data-test-echo-lab-sets-sort="own"]').should("have.attr", "aria-pressed", "true");
-    rows().first().find("[data-test-echo-lab-sets-team-note]").should("contain.text", "not in a team you can field");
+    rows().first().find("[data-test-echo-lab-sets-team-note]").should("contain.text", "not in a team of three set-up resonators");
 
     // best first
     cy.get("[data-test-echo-lab-sets-gain]").then(($gains) => {

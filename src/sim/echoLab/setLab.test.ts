@@ -540,9 +540,9 @@ describe("Set lab: team figures", () => {
     "says why there is none, for a character with no team to field",
     async () => {
       const r = await setLab(createLabSession(clone()), "Zani", {}, quiet);
-      expect(r.teamNote).toBe("not in a team you can field");
+      expect(r.teamNote).toBe("not in a team of three set-up resonators");
       expect(yours(r).team).toBeNull();
-      expect(yours(r).teamNote).toBe("not in a team you can field");
+      expect(yours(r).teamNote).toBe("not in a team of three set-up resonators");
       expect(r.rows.every((x) => !x.teamPending && !x.team)).toBe(true);
     },
     T,

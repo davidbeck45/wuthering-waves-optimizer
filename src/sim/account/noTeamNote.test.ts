@@ -17,10 +17,10 @@ describe("why a character has no team figure", () => {
     expect(noTeamRotationNote("Danjin")).not.toMatch(/you can field/);
   });
 
-  it("keeps 'not in a team you can field' for a character the app has team rotations for: the account lacks a member", async () => {
+  it("keeps 'not in a team of three set-up resonators' for a character the app has team rotations for: the account lacks a member", async () => {
     expect(await hasTeamRotation("Cartethyia", [])).toBe(true);
     expect(await noTeamNote("Cartethyia", [])).toBe(NO_FIELDABLE_TEAM);
-    expect(NO_FIELDABLE_TEAM).toBe("not in a team you can field");
+    expect(NO_FIELDABLE_TEAM).toBe("not in a team of three set-up resonators");
   });
 
   it("counts a team the player saved with actions, not one saved without a rotation", async () => {
@@ -50,6 +50,6 @@ describe("why a character has no team figure", () => {
     // Cartethyia has team rotations (wuwa_calc's, with Ciaccona and Chisa), and neither teammate is set up here
     const cart = plan.items.filter((i) => i.characterId === "Cartethyia");
     expect(cart.length).toBeGreaterThan(0);
-    for (const item of cart) expect(item.teamNote, item.id).toBe("not in a team you can field");
+    for (const item of cart) expect(item.teamNote, item.id).toBe("not in a team of three set-up resonators");
   }, 120_000);
 });

@@ -37,7 +37,7 @@
       <!-- ===================================================================== signatures -->
       <section v-show="prefs.tab === 'signatures'" class="wv-sig" data-test-weapons-signatures>
         <div class="wv-kpis" data-test-weapons-kpis>
-          <div class="wv-kpi wv-kpi--hero">
+          <div class="wv-kpi wv-kpi--hero" tabindex="-1">
             <span class="wv-kpi__label">Adds most to your account, {{ scopeWord }}</span>
             <span v-if="kpis.top" class="wv-kpi__body">
               <CharacterAvatar :id="kpis.top.id" :size="32" dot title="" />
@@ -56,9 +56,12 @@
                 <span class="wv-kpi__sub">once a resonator is scored</span>
               </span>
             </span>
-            <span v-else class="wv-kpi__sub">Nothing left to add</span>
+            <span v-else class="wv-kpi__none" data-test-weapons-kpi-empty="top">
+              <span class="wv-kpi__sub">{{ emptyText("top") }}</span>
+              <button v-if="offerOwn === 'top'" type="button" class="plus-btn" data-test-weapons-kpi-own @click="showOwn">See the gain on their own</button>
+            </span>
           </div>
-          <div class="wv-kpi">
+          <div class="wv-kpi" tabindex="-1">
             <span class="wv-kpi__label">Best next refinement, {{ scopeWord }}</span>
             <span v-if="kpis.topRefine" class="wv-kpi__body">
               <CharacterAvatar :id="kpis.topRefine.id" :size="32" dot title="" />
@@ -76,7 +79,10 @@
                 <span class="wv-kpi__sub">once a resonator is scored</span>
               </span>
             </span>
-            <span v-else class="wv-kpi__sub">Nothing left to add</span>
+            <span v-else class="wv-kpi__none" data-test-weapons-kpi-empty="refine">
+              <span class="wv-kpi__sub">{{ emptyText("refine") }}</span>
+              <button v-if="offerOwn === 'refine'" type="button" class="plus-btn" data-test-weapons-kpi-own @click="showOwn">See the gain on their own</button>
+            </span>
           </div>
           <!-- while scoring: "…" until a row is in (it read "0 held · 0 at R5 · 0 not held" for seconds), then "so far" -->
           <div class="wv-kpi" data-test-weapons-kpi-signatures>
@@ -94,7 +100,7 @@
             <span class="wv-kpi__label">Resonators scored</span>
             <span v-if="waiting && !rows.length" class="wv-kpi__value wv-kpi__value--muted" data-test-weapons-kpi-scored>…<span class="wv-kpi__of"> / {{ setUpCount }}</span></span>
             <span v-else class="wv-kpi__value" data-test-weapons-kpi-scored>{{ rows.length }}<span v-if="rows.length < setUpCount" class="wv-kpi__of"> / {{ setUpCount }}</span></span>
-            <span class="wv-kpi__sub">{{ status.state === "ranking" ? "ranking your roster first" : notSetUp.length ? `${notSetUp.length} more ${notSetUp.length === 1 ? "has" : "have"} no weapon yet` : "every resonator with a weapon" }}</span>
+            <span class="wv-kpi__sub">{{ status.state === "ranking" ? "ranking your roster first" : openedOnlyText(notSetUp.length) || "every resonator with a weapon" }}</span>
           </div>
         </div>
 
@@ -267,6 +273,7 @@ import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName } from "../display/names";
 import WorkStatus from "../display/WorkStatus.vue";
+import { openedOnlyText } from "../account/accountState";
 import MyRankingsEmpty from "../myRankings/MyRankingsEmpty.vue";
 import { PARTIAL_RANKING_TEXT } from "../myRankings/rankingCache";
 import WeaponValueBar from "./WeaponValueBar.vue";
@@ -275,7 +282,7 @@ import { fmtEarlier } from "../display/format";
 import { OWN_ENGINE, SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
-import { PREFS_KEY, at, axisOf, axisTicks, barModel, filterCounts, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
+import { PREFS_KEY, at, axisOf, axisTicks, barModel, emptyKpi, filterCounts, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { useModalSheet } from "../a11y/modalSheet";
 
@@ -355,6 +362,19 @@ const axisLines = computed(() => axisTicks(axis.value));
 const kpis = computed(() => kpisOf(bars.value));
 const notSetUp = computed(() => result.value?.notSetUp ?? Object.keys(characters.value ?? {}).filter((id) => !ownedKeys.value.includes(id)));
 const characterMap = computed<Record<string, Record<string, any>>>(() => characters.value ?? {});
+/** a tile without a figure says why, and the first that has none for want of a team leads to the other measure */
+const empty = computed(() => ({ top: emptyKpi(kpis.value, "top"), refine: emptyKpi(kpis.value, "refine") }));
+const EMPTY_KPI = { "all-held": "No signature left to get", nothing: "Nothing left to add" };
+const emptyText = (tile: "top" | "refine"): string => {
+  const why = empty.value[tile];
+  return why === "no-figure" ? (prefs.scope === "team" ? "No team figure yet" : "No figure yet") : EMPTY_KPI[why];
+};
+const offerOwn = computed(() => (prefs.scope !== "team" ? null : !kpis.value.top && empty.value.top === "no-figure" ? "top" : !kpis.value.topRefine && empty.value.refine === "no-figure" ? "refine" : null));
+/** the button goes with the press: focus stays on its tile, where the figure comes, and does not fall back to the page's top */
+function showOwn(e: MouseEvent): void {
+  (e.currentTarget as HTMLElement).closest<HTMLElement>(".wv-kpi")?.focus({ preventScroll: true });
+  prefs.scope = "own";
+}
 const scopeWord = computed(() => (prefs.scope === "team" ? "in their team" : "on their own"));
 const unscoredCount = computed(() => unscored(result.value));
 
@@ -461,6 +481,13 @@ onMounted(() => {
 }
 .wv-kpi__go {
   margin-left: auto;
+}
+.wv-kpi__none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
 }
 .wv-kpi__avatar-room {
   flex: none;
