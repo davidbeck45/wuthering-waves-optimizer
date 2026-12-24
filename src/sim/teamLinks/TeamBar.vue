@@ -391,5 +391,12 @@ html[data-theme-style="light"] .team-bar__mark > .plus-info__btn {
   .team-bar__name {
     font-size: var(--plus-fs-micro);
   }
+  /* on Teams the bar stands in a card: with its padding the last place, "More", was cut (304 px of places in 281) */
+  .team-bar--card {
+    padding-inline: 0.5rem;
+  }
+  .team-bar__places .plus-seg__item {
+    padding-inline: 0.15rem;
+  }
 }
 </style>

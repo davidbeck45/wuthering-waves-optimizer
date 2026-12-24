@@ -496,6 +496,25 @@ html[data-theme-style="light"] .page-team-rotations .rotation__action .rotation_
   }
 }
 
+/* Two cards a row on a tablet, and beside the docked Ask panel up to 1439 px: heart, status and delete left a team's name about
+   100 px, and its third member was cut ("Xuanling · / Suisui + Chis…"). The name takes the line, they go under it, as on a phone. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .page-team-rotations [data-test-team-rotations-item] .card-body > .flex.items-start.justify-between {
+    flex-wrap: wrap;
+  }
+  .page-team-rotations [data-test-team-rotations-item] .card-body > .flex.items-start.justify-between > h3 {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 1439.98px) {
+  html.wt-ai-docked .page-team-rotations [data-test-team-rotations-item] .card-body > .flex.items-start.justify-between {
+    flex-wrap: wrap;
+  }
+  html.wt-ai-docked .page-team-rotations [data-test-team-rotations-item] .card-body > .flex.items-start.justify-between > h3 {
+    flex: 1 1 100%;
+  }
+}
+
 /* look-10 (batch 36), 768 to 1023 px: the header above says "Teams" and the page said "Team Rotations" under it. The title stays for a
    screen reader, as on the Tools+ pages (ui.css) at that width; the intro keeps its line beside New Team. */
 @media (min-width: 768px) and (max-width: 1023.98px) {
