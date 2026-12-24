@@ -456,7 +456,9 @@ function mountImportControls(key: string): void {
       <button type="button" class="btn btn-primary btn-xs" title="${IMPORT_TITLE}" data-test-rankings-import-team>${IMPORT_LABEL}</button>
       ${BUILD_TEAM_LINK}`;
     topbar.appendChild(box);
-    box.querySelector("button")!.addEventListener("click", () => {
+    box.querySelector("button")!.addEventListener("click", async () => {
+      // asked again at the press: it can come before the first answer, and another tab may have saved or deleted the team
+      if (!importBusy && box!.dataset.team) await markSaved(box!, box!.dataset.team);
       if (box!.dataset.saved) void router?.push(`/teams?team=${encodeURIComponent(box!.dataset.saved)}`);
       else void runImport();
     });
