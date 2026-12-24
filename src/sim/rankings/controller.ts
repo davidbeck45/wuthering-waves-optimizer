@@ -141,7 +141,21 @@ export function toggleRankingsSearch(open?: boolean): void {
   if (!root) return;
   setSide(root, open ?? !root.classList.contains("wt-side-open"));
 }
-const onKeydown = (e: KeyboardEvent): void => { if (e.key === "Escape") openSide(false); };
+/** What an Escape is for while it is open, before the team page: Riley's menus and boxes, any panel or menu whose button
+ *  reads expanded, any dialog. */
+const OPEN_ABOVE = "body > .pop, body > .pickbox, body > .ctxmenu, body > .copymenu:not([hidden]), [aria-expanded='true'], dialog[open], [aria-modal='true']";
+/** Read before any listener of the press has run (`onAnyKey`): the panel an Escape closes is gone by the time
+ *  `onKeydown` hears it, and one press would close the team under it too. */
+let escapeTaken = false;
+const onKeydown = (e: KeyboardEvent): void => {
+  if (e.key !== "Escape") return;
+  if (root?.classList.contains("wt-side-open")) { openSide(false); return; }
+  if (!renderedKey || escapeTaken || e.defaultPrevented) return;
+  const team = CSS.escape(renderedKey);
+  goBack();
+  // the keyboard goes back to the row it came from
+  keyRefocus = { sel: `.tgrid .trow[data-team="${team}"] .c.gotodetail`, until: performance.now() + 1500 };
+};
 /** Riley's filter-bar ring (`page/table.ts` CHIP_RING, not exported): every bubble and both Clear buttons. */
 const RILEY_CHIP_RING = ".tcchips .rchip, .tcchips .clearall, .tcpins .rchip, .tcpins .clearpins";
 /** His Tab ring as the player sees it (tabEscape.ts; a11y audit H1): document, capture phase, so it runs before his
@@ -1092,6 +1106,7 @@ const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "AltGraph", "C
 /** Enter or Space on one of his controls: the press `onTableKey` turns into his click */
 const isPress = (e: KeyboardEvent): boolean => (e.key === "Enter" || e.key === " ") && !!(e.target as Element | null)?.matches?.(".skittle-root [data-wt-key]");
 const onAnyKey = (e: KeyboardEvent): void => {
+  if (e.key === "Escape") escapeTaken = !!document.querySelector(OPEN_ABOVE);
   // neither a use of the table (a screen reader's Control would make the next draw pull its cursor back) nor the
   // reader moving on (the place has to outlive the Shift of a Shift+Tab)
   if (MODIFIER_KEYS.has(e.key)) return;

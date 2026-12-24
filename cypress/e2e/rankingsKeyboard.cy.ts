@@ -251,4 +251,24 @@ describe("Riley's team table from the keyboard (rankings-01)", () => {
     cy.get(".skittle-root #optionSearch").should("not.have.focus");
     cy.focused().closest("[data-test-page-group]").should("exist");
   });
+
+  // batch 36: Escape closed every panel of the page and never the team itself
+  it("Escape closes an open team, one thing a press, and the keyboard is back on its row", () => {
+    cy.visit("/rankings#tc=r1m", seed);
+    cy.get(`${rows} .gotodetail[data-team]`, { timeout: 180000 }).should("have.length.greaterThan", 5);
+    cy.get(`${rows}[data-team]`).eq(1).invoke("attr", "data-team").then((team) => {
+      cy.get(`.skittle-root .tgrid .trow[data-team="${team}"] .gotodetail`).click();
+      cy.get(".skittle-root.wt-detail .rtable", { timeout: 120000 }).should("exist");
+      // a panel of the bar is open over the team: the first press is its own
+      cy.get("[data-test-rankings-beta]").click();
+      cy.get("[data-test-rankings-pop]").should("be.visible");
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.get("[data-test-rankings-pop]").should("not.exist");
+      cy.get(".skittle-root").should("have.class", "wt-detail");
+      cy.get("[data-test-rankings-beta]").blur();
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.get(".skittle-root").should("not.have.class", "wt-detail");
+      cy.focused().should("have.class", "gotodetail").closest(".trow").should("have.attr", "data-team", team);
+    });
+  });
 });
