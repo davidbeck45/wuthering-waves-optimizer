@@ -40,7 +40,7 @@ const target = computed(() => runningTargetOf(banners.value, now.value, "weapon"
   align-self: flex-start;
   min-height: var(--plus-tap, 44px);
   padding: 0 0.75rem;
-  margin: 0.15rem 0 0 0.25rem;
+  margin: 0 0 0.5rem 0.6rem;
   border-radius: 9999px;
   font-size: 0.74rem;
   font-weight: 650;

@@ -70,8 +70,8 @@
       <span v-for="c in chips" :key="c.label" class="wv-chip" :class="c.cls">{{ c.label }} <b>{{ c.text }}</b></span>
     </div>
 
-    <WeaponBannerChip :weapon-key="bar.row.signature.key" />
     <WeaponValueDetail v-if="open" :id="`wv-detail-${bar.id}`" :row="bar.row" :scope="scope" :owned="owned" @calculator="emit('calculator', bar.id)" />
+    <WeaponBannerChip :weapon-key="bar.row.signature.key" />
   </li>
 </template>
 
@@ -477,6 +477,12 @@ const rowTitle = computed(() => {
     font-size: 0.72rem;
   }
   .wv-tick__label {
+    display: none;
+  }
+  /* a closed card says each thing once: a signature in hand is named beside the sequence, and the steps are the bar's */
+  .wv-row:not(.wv-row--open)[data-kind="held"] .wv-target,
+  .wv-row:not(.wv-row--open)[data-kind="maxed"] .wv-target,
+  .wv-row:not(.wv-row--open) .wv-chips {
     display: none;
   }
   .wv-chips {
