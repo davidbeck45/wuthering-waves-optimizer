@@ -20,7 +20,7 @@
       </div>
       <div class="min-w-0 flex-1">
         <div class="font-semibold leading-tight">Resonators</div>
-        <div class="truncate text-xs text-base-content/75">
+        <div class="text-xs text-base-content/75">
           {{ owned }} owned<template v-if="planned"> · {{ planned }} planned</template>
           <template v-if="excluded"> · {{ excluded }} left out</template>
           <template v-if="defaults"> · <span class="ep-text-changed font-semibold">{{ defaults }} on kit defaults</span></template>

@@ -576,6 +576,37 @@ describe("phone layout", () => {
     }
   });
 
+  it("says on each Echo plan card how many stats are left to lock, whole, also where many resonators share the set", () => {
+    const planned = ["Shorekeeper", "Verina", "Baizhi", "Mornye", "Buling", "Youhu", "Zhezhi", "Sanhua", "Yinlin", "Taoqi", "Lumi", "Ciaccona", "Chisa", "Brant", "Lynae"];
+    for (const [width, height] of [
+      [412, 915],
+      [360, 780],
+    ]) {
+      cy.viewport(width, height);
+      cy.visit("/echo-plan", {
+        onBeforeLoad(win: Window) {
+          win.localStorage.setItem("wtplus:echoPlan:v1", JSON.stringify({ v: 1, planned }));
+          const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+          settings.config = { ...settings.config, useClassicUi: false };
+          win.localStorage.setItem("settings", JSON.stringify(settings));
+        },
+        onLoad(win: Window) {
+          const style = win.document.createElement("style");
+          style.textContent = "html { font-size: 130%; }";
+          win.document.head.appendChild(style);
+        },
+      });
+      cy.get("[data-test-echo-plan-grid] [data-test-echo-plan-card]", { timeout: 60000 }).should(($cards) => {
+        expect(Math.max(...[...$cards].map((c) => c.querySelectorAll("header img").length)), "a set with a full row of portraits").to.be.at.least(7);
+        const counts = [...$cards].flatMap((c) => [...c.querySelectorAll<HTMLElement>("span")].filter((s) => / to lock/.test(s.textContent!) && !s.querySelector("span")));
+        expect(counts.length, "a count on every card").to.equal($cards.length);
+        for (const c of counts) expect(c.scrollWidth, `"${c.textContent!.trim()}" whole at ${width} px`).to.be.at.most(c.clientWidth || c.scrollWidth);
+        for (const c of counts) expect(c.getBoundingClientRect().right, `"${c.textContent!.trim()}" inside its card`).to.be.at.most(c.closest("article")!.getBoundingClientRect().right);
+      });
+      expectNoHorizontalScroll(`/echo-plan ${width} px`);
+    }
+  });
+
   // The v3 inventory on David's S26 (412 px, 130 % text; 2026-10-31 audit M6, phone.css § 25): the tile's action column
   // moved under the substats so the labels read in full, the page padding is a phone's, the top pager sticks under the
   // nav, and the Filters panel starts folded until the player opens it.
