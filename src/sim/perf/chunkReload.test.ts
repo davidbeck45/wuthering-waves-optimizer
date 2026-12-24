@@ -251,6 +251,7 @@ describe("a page still in the player's hands while its files are asked for", () 
   let guard: typeof import("./chunkReload");
   let said: ReturnType<typeof vi.fn<() => void>>;
   let toPage: (path: string, from?: string) => void;
+  let toward: (fullPath: string) => void;
   beforeEach(async () => {
     vi.resetModules(); // a page loaded afresh
     guard = await import("./chunkReload");
@@ -258,7 +259,7 @@ describe("a page still in the player's hands while its files are asked for", () 
     vi.useFakeTimers();
     said = vi.fn<() => void>();
     let after: (to?: { path: string }, from?: { path: string }, failure?: unknown) => void = () => undefined;
-    guard.watchPendingRoute({ beforeEach: () => undefined, afterEach: (fn) => void (after = fn), onError: () => undefined });
+    guard.watchPendingRoute({ beforeEach: (fn) => void (toward = (fullPath) => fn({ fullPath })), afterEach: (fn) => void (after = fn), onError: () => undefined });
     toPage = (path, from = "/privacy") => after({ path }, { path: from });
   });
   afterEach(() => {
@@ -316,14 +317,103 @@ describe("a page still in the player's hands while its files are asked for", () 
   });
 
   it("speaks again after Stay on \"Leave site?\": five seconds later the page is still there", async () => {
+    const hold = (event: Event): void => event.preventDefault(); // echoes of a scan not added yet
+    window.addEventListener("beforeunload", hold);
     const { page } = press(in2s());
+    page.location.assign.mockImplementation(() => window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
     await vi.advanceTimersByTimeAsync(2_000);
+    window.removeEventListener("beforeunload", hold);
     expect(page.location.assign).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(4_900);
     expect(said).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(200);
     expect(said).toHaveBeenCalledTimes(1);
     expect(guard.reloadUnderWay()).toBe(false);
+  });
+
+  it("gives a slow new page its time when nobody was asked: it was called lost while it was on its way", async () => {
+    const { page } = press(in2s());
+    page.location.assign.mockImplementation(() => window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
+    await vi.advanceTimersByTimeAsync(2_000 + 30_000);
+    expect(said).not.toHaveBeenCalled();
+    expect(guard.reloadUnderWay()).toBe(true);
+    await vi.advanceTimersByTimeAsync(5_100);
+    expect(said).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes to the page pressed last, whether it is still loading or its files were missing too", async () => {
+    const still = press(in2s(), "/teams");
+    toward("/today");
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(still.page.location.assign.mock.calls).toEqual([["/today"]]);
+    window.dispatchEvent(new Event("pagehide"));
+    toPage("/today");
+    const both = press(in2s(), "/teams");
+    guard.reloadOnce("/today", both.page, () => 1_000_400);
+    guard.reloadOnce(null, both.page, () => 1_000_500); // a panel's file as well: no page of its own
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(both.page.location.assign.mock.calls).toEqual([["/today"]]);
+  });
+
+  describe("a stylesheet that did not come", () => {
+    const styles = (name = "TeamsView-1") => {
+      const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: `https://site.test/assets/${name}.css` });
+      document.head.append(link);
+      return link;
+    };
+    const now = () => document.head.querySelector<HTMLLinkElement>('link[href*="TeamsView-1"]')!;
+    beforeEach(() => guard.watchMissingFiles());
+    afterEach(() => document.head.replaceChildren());
+
+    it("is asked for once more in its own place before the page is, and the page waits for it", async () => {
+      const [before, dead, after] = [styles("a"), styles(), styles("z")];
+      expect(guard.fetchLostStyles(), "nothing is missing: no wait").toBeUndefined();
+      dead.dispatchEvent(new Event("error"));
+      const load = vi.fn(() => Promise.resolve("the page"));
+      const page = guard.dressed(load);
+      expect([...document.head.children]).toEqual([before, now(), after]);
+      expect(now()).not.toBe(dead);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(load).not.toHaveBeenCalled();
+      now().dispatchEvent(new Event("load"));
+      expect(await page).toBe("the page");
+      expect(guard.fetchLostStyles()).toBeUndefined();
+    });
+
+    it("is waited for three seconds at most, and asked for again at the next press when it failed again", async () => {
+      styles().dispatchEvent(new Event("error"));
+      const first = guard.fetchLostStyles();
+      expect(guard.fetchLostStyles(), "one question at a time").toBe(first);
+      now().dispatchEvent(new Event("error"));
+      await first;
+      const second = now();
+      const slow = vi.fn();
+      void guard.fetchLostStyles()!.then(slow);
+      expect(now()).not.toBe(second);
+      await vi.advanceTimersByTimeAsync(2_900);
+      expect(slow).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(slow).toHaveBeenCalled();
+    });
+
+    it("a page pressed twice that opened without it is loaded anew all the same: nothing is taken back", async () => {
+      const { page } = press(in2s(), "/teams");
+      styles().dispatchEvent(new Event("error"));
+      toPage("/teams");
+      page.location.pathname = "/teams";
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(page.location.reload).toHaveBeenCalledTimes(1);
+      expect(said).not.toHaveBeenCalled();
+    });
+
+    it("… and one that opened whole at the second press stays", async () => {
+      const { page } = press(in2s(), "/teams");
+      toPage("/teams");
+      page.location.pathname = "/teams";
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(page.location.reload).not.toHaveBeenCalled();
+      expect(said).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("says nothing on a page that did go and is brought back by Back", async () => {

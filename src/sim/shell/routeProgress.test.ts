@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installRouteProgress, PROGRESS_DELAY_MS } from "./routeProgress";
 
+/** the guarded reload (perf/chunkReload.ts): on its way or not, and who is told when it is called off */
+const reload = vi.hoisted(() => ({ coming: false, calledOff: [] as Array<() => void> }));
+vi.mock("../perf/chunkReload", () => ({ reloadUnderWay: () => reload.coming, ifCalledOff: (then: () => void) => void (reload.coming && reload.calledOff.push(then)) }));
+
 function fakeRouter() {
   const before: Array<(to?: unknown) => unknown> = [];
   const after: Array<(to?: unknown) => void> = [];
@@ -21,7 +25,10 @@ function fakeRouter() {
 
 describe("routeProgress: the bar shows only for a move that waits", () => {
   beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.assign(reload, { coming: false, calledOff: [] });
+  });
 
   it("a quick move never shows it", () => {
     const r = fakeRouter();
@@ -57,6 +64,27 @@ describe("routeProgress: the bar shows only for a move that waits", () => {
     stop();
     vi.advanceTimersByTime(500);
     expect(show).toHaveBeenLastCalledWith(false);
+  });
+
+  it("a page whose files are gone keeps it until the reload that gets them, or until that is called off", () => {
+    const r = fakeRouter();
+    const show = vi.fn();
+    installRouteProgress(r as never, show);
+    const page = { path: "/teams" };
+    r.start(page);
+    reload.coming = true;
+    r.fail(); // before the bar has shown at all: it still comes
+    vi.advanceTimersByTime(PROGRESS_DELAY_MS + 3_000);
+    expect(show.mock.calls).toEqual([[true]]);
+    reload.calledOff.forEach((then) => then());
+    expect(show).toHaveBeenLastCalledWith(false);
+    // a second page is loading by the time it is called off: its bar stays
+    r.start(page);
+    r.fail();
+    r.start({ path: "/today" });
+    vi.advanceTimersByTime(PROGRESS_DELAY_MS + 1);
+    reload.calledOff.forEach((then) => then());
+    expect(show).toHaveBeenLastCalledWith(true);
   });
 
   it("a move cancelled by a second press does not hide the bar while the second page still loads", () => {
