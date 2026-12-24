@@ -91,9 +91,8 @@
       <!-- filters -->
       <div class="rounded-box border border-base-300 bg-base-100 p-3 text-sm" data-test-tdx-filters>
         <!-- folded on a phone (open on a wider screen): the ranking is the point of the tab, the filters are second -->
-        <details class="tdx__fold" :open="!phone" data-test-tdx-filters-fold>
-        <summary class="tdx__fold-summary" data-test-tdx-filters-toggle>Filters<span class="font-normal opacity-70"> · {{ filtersOn }} on</span></summary>
-        <div class="mb-1 mt-2 text-xs font-semibold text-base-content/80">Resonator <span class="font-normal">· {{ pickable.length }}, swipe for more</span></div>
+        <Fold v-model:open="filtersOpen" title="Filters" :note="`${filtersOn} on`" class="tdx__fold" data-test-tdx-filters-fold>
+        <div class="mb-1 mt-2 text-xs font-semibold text-base-content/80">Resonator <span class="font-normal">· {{ pickable.length }}<span v-if="pickable.length > 5" class="lg:hidden">, swipe for more</span></span></div>
         <ul class="tdx__rail -mx-1 flex gap-1.5 overflow-x-auto px-1 py-1" aria-label="Resonator">
           <li class="shrink-0">
             <button type="button" class="tdx__pick" :class="!view.character && 'tdx__pick--on'" :aria-pressed="!view.character" data-test-tdx-character="" @click="set({ character: null })">All</button>
@@ -152,7 +151,7 @@
             <span>Lock Energy Regen where the app knows no need <span class="block text-xs text-base-content/75">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are locked, as in the advice for one resonator. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
           </label>
         </div>
-        </details>
+        </Fold>
       </div>
 
       <!-- failed -->
@@ -336,6 +335,7 @@ import type { BestOwnerResult, LabSlotSummary } from "./bestOwner";
 import { REROLL_ASSUMPTIONS, type RerollAdviceResult } from "./rerollAdvice";
 import { MAX_BUDGET, TRANSDUCER_SORTS, critKeepCheck, goodTry, keptUnknownEr, rerollsFreeEr, rerollsUnknownEr, gainAfter, spendPlan, transducerRows, type TransducerFilter, type TransducerRow, type TransducerSort } from "./transducerRank";
 import { bestHeading, filterCount, chanceText, noRowsText, rareTopText, critErBoundText, extraOf, jointErRows, goodTryText, rerollExtraKey, notWorthText, oneIn, readCharacters, runQueue, unfinished, withCost, withKeep, type TransducerView, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
+import Fold from "../ui/Fold.vue";
 import EchoLabOddsSource from "./EchoLabOddsSource.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRerollLog from "./EchoLabRerollLog.vue";
@@ -504,6 +504,7 @@ const jumpTo = (box: HTMLElement | null): void => {
 };
 /** a phone (the layout's own break, 640 px): the filters and the needs list start folded */
 const phone = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 639px)").matches;
+const filtersOpen = ref(!phone);
 const filtersOn = computed(() => filterCount(view.value));
 const toSpare = (): void => jumpTo(spareBox.value);
 const tuneHref = "/echo-lab?tab=tune";
@@ -567,13 +568,12 @@ onBeforeUnmount(() => controller?.abort());
   min-height: 2.75rem;
   height: auto;
 }
-/* the filters' fold: its summary is a full-width 44 px row */
-.tdx__fold-summary {
-  display: list-item;
-  min-height: 2.75rem;
-  padding-block: 0.625rem;
-  cursor: pointer;
-  font-weight: 600;
+/* the shared fold (ui/Fold.vue) around controls, not small print: they keep the box's whole width and their own type */
+.tdx__fold > :deep(.plus-fold__body) {
+  max-width: none;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
 }
 /* a section the header links to: clear of the app's top bar when jumped to, no ring from a mouse jump */
 .tdx-anchor {

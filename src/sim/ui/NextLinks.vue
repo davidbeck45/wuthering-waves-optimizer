@@ -42,7 +42,9 @@ import { PLUS_PAGES } from "../shell/plusPages";
 withDefaults(defineProps<{ links: readonly NextLink[]; title?: string }>(), { title: "What next" });
 
 const pathOf = (to: RouteLocationRaw): string => (typeof to === "string" ? to : "path" in to && to.path ? to.path : "").replace(/[?#].*$/, "");
-const iconOf = (l: NextLink): string | undefined => l.icon ?? PLUS_PAGES.find((p) => p.path === pathOf(l.to))?.icon;
+/** a page of the app itself is in no registry: without a mark its words stood further left than the others' */
+const OTHERS: Record<string, string> = { "/inventory": "M5 9h14v10a1 1 0 01-1 1H6a1 1 0 01-1-1V9zM8.5 9V7a3.5 3.5 0 017 0v2M9.5 13.5h5" };
+const iconOf = (l: NextLink): string | undefined => l.icon ?? PLUS_PAGES.find((p) => p.path === pathOf(l.to))?.icon ?? OTHERS[pathOf(l.to)];
 </script>
 
 <style>
