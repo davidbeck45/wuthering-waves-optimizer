@@ -40,7 +40,7 @@
       </section>
   </div>
     <p v-if="teams.teams.length" class="wastes-quiet" data-test-wastes-basis>
-      Nobody fights in both halves. Teams whose main DPS deals the attribute a half lists most are left out; the game's data has no HP or resistances here.
+      The two teams under Bring share nobody. Teams whose main DPS deals the attribute a half lists most are left out; the game's data has no HP or resistances here.
     </p>
     <Fold v-if="stage.rule" title="The stage's rule">
       <p class="wastes-rule max-w-prose" data-test-wastes-rule>{{ stage.rule }}</p>
