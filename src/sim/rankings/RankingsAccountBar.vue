@@ -22,7 +22,7 @@
       <template v-if="!team" #default><template v-if="isMine"
         ><span data-test-rankings-basis>{{ mineIntro(subsMode, ownedOnly) }}</span>
         <span v-if="subsMode === 'm'" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span>
-        {{ " " }}<button v-if="subsMode !== 'm'" type="button" class="plus-link" data-test-rankings-own-echoes @click="setSubs('m')">Use my echoes</button></template
+        {{ " " }}<button v-if="subsMode !== 'm'" type="button" class="plus-link" data-test-rankings-own-echoes @click="setSubs('m')">Use my substats</button></template
       >
       <template v-else>Every team on Riley31415's wuwa_calc, strongest first, everyone at the same investment.<span v-if="subsMode === 'm'" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span></template></template>
     </PlusPageHeader>
@@ -60,7 +60,7 @@
           <select class="select select-bordered select-xs" :value="subsMode" :title="subsTitle" data-test-rankings-subs @change="setSubs(($event.target as HTMLSelectElement).value)">
             <option value="">Standard (ChemX32)</option>
             <option value="h">High investment</option>
-            <option value="m">My builds (my echoes)</option>
+            <option value="m">My builds (my substats)</option>
           </select>
         </label>
 
@@ -188,7 +188,7 @@
           <select class="select select-bordered select-sm w-full" :value="subsMode" :title="subsTitle" data-test-rankings-subs @change="setSubs(($event.target as HTMLSelectElement).value)">
             <option value="">Standard (ChemX32)</option>
             <option value="h">High investment</option>
-            <option value="m">My builds (my echoes)</option>
+            <option value="m">My builds (my substats)</option>
           </select>
           <span v-if="subsMode === 'm'" class="opacity-60" data-test-rankings-subs-hint>{{ wearersText }}</span>
           <span v-if="isMine" class="leading-snug opacity-75" data-test-rankings-basis>{{ rankingsMineNote(subsMode, true) }}</span>
@@ -299,7 +299,7 @@
       </div>
     </div>
     <p v-show="showDetails && !undone && spreadOf(report.subs) !== 'mine'" class="px-3 pb-1 text-xs opacity-80" data-test-rankings-sync-why>
-      Why do these differ from Energy check and Rotation? Those run your own echoes; this sync ran {{ spreadSentence(report.subs) }}. Pick My builds under Substats to sync on your echoes.
+      Why do these differ from Energy check and Rotation? Those run the echoes you wear, sets and main stats included; this sync ran {{ spreadSentence(report.subs) }}. Pick My builds under Substats to sync on your own substats.
     </p>
     <p v-if="durations && (durations.fills.length || durations.gaps.length) && !undone" v-show="showDetails" class="px-3 pb-1 text-xs opacity-80" data-test-rankings-sync-loop-times>
       <template v-if="durations.fills.length">Rotation time added to {{ plural(durations.fills.length, "saved member loop") }} that had none ({{ loopTimesText(durations) }}), so the calculator's DPS divides by the team's loop. </template>
@@ -423,9 +423,9 @@ const isMine = computed(() => params.value.get("tc") === "mine");
 const ownedOnly = computed(() => params.value.get("own") !== "0");
 // the spread every row wears (Riley's substats compare shows all three side by side; this runs one for everyone)
 const subsMode = computed(() => params.value.get("sb") ?? "");
-const subsTitle = "the substat spread every row runs: Riley's ChemX32 default, Riley's High Invest spread for every member, or the echoes each resonator has equipped in the app";
+const subsTitle = "the substat spread every row runs: Riley's ChemX32 default, Riley's High Invest spread for every member, or the substats of the echoes each resonator has equipped in the app";
 const builtCount = computed(() => props.builtCount ?? 0);
-/** who "my echoes" speaks for: a resonator without echoes runs the standard substats */
+/** who "my substats" speaks for: a resonator without echoes runs the standard substats */
 const wearersText = computed(() => `${builtCount.value} resonator${builtCount.value === 1 ? " wears" : "s wear"} echoes, the rest run standard substats.`);
 function setSubs(code: string): void {
   const p = new URLSearchParams(params.value);

@@ -156,11 +156,11 @@ describe("one team, one number", () => {
     cy.visit("/rankings#tc=mine", seed());
     // the standard spread picked on the phone is still picked
     cy.get("[data-test-rankings-subs]", LAZY).should("have.value", "");
-    cy.get("[data-test-rankings-basis]", LAZY).should("contain.text", "with standard substats instead of your echoes");
+    cy.get("[data-test-rankings-basis]", LAZY).should("contain.text", "with standard substats instead of yours");
     // one press runs the rows on the player's echoes, and the reason another page differs is in How to read
     cy.get("[data-test-rankings-own-echoes]").click();
     cy.location("hash").should("match", /(^#|&)sb=m(&|$)/);
-    cy.get("[data-test-rankings-basis]").should("contain.text", "with your own echoes");
+    cy.get("[data-test-rankings-basis]").should("contain.text", "with your own substats on the best set");
     cy.get("[data-test-rankings-own-echoes]").should("not.exist");
     cy.get("[data-test-rankings-beta]").click();
     cy.get("[data-test-rankings-basis-why]").should("contain.text", "own substats and the best set").and("contain.text", "this app's calculator");

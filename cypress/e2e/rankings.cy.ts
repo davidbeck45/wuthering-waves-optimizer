@@ -572,7 +572,7 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     cy.importCharacterData(configOptimizer);
     cy.visit("/rankings");
     cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "sb=m");
-    cy.get("[data-test-rankings-basis]").should("contain.text", "with your own echoes");
+    cy.get("[data-test-rankings-basis]").should("contain.text", "with your own substats on the best set");
     cy.get(rows, { timeout: 180000 }).should("have.length.greaterThan", 0);
     // Riley's tiers are everyone on the same substats, and My account comes back as it was
     cy.get("[data-test-rankings-riley]").click();

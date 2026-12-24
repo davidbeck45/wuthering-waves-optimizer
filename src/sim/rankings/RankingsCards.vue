@@ -27,9 +27,9 @@
           >.<template v-if="hiding.length">
             {{ " " }}<span data-test-rankings-cards-hiding>Hiding teams with {{ hiding.join(", ") }}.</span></template
           >
-          <!-- journeys-11: Energy check and Rotation run the player's echoes, so one team has two figures: say which this
+          <!-- journeys-11: Energy check and Rotation run the echoes worn, so one team has two figures: say which this
                is, and offer the other -->
-          {{ " " }}<button v-if="view.mine && spread !== 'm'" type="button" class="wt-cards-own" data-test-rankings-cards-own-echoes @click="useOwnEchoes">Use my echoes</button>
+          {{ " " }}<button v-if="view.mine && spread !== 'm'" type="button" class="wt-cards-own" data-test-rankings-cards-own-echoes @click="useOwnEchoes">Use my substats</button>
         </p>
       </div>
       <!-- while his rows are still being solved an empty list is "not yet" (his overlay says so), not "no match" -->
@@ -146,9 +146,9 @@ const router = useRouter();
  *  defaults to Riley's ChemX32 rather than the player's own echoes */
 const spread = computed(() => new URLSearchParams((route.hash ?? "").replace(/^#/, "")).get("sb") ?? "");
 const spreadLabel = computed(() =>
-  spread.value === "m" ? "your own echoes" : spread.value === "h" ? "high-investment substats (not your echoes)" : "standard substats (not your echoes)",
+  spread.value === "m" ? "your substats, best set" : spread.value === "h" ? "high-investment substats (not yours)" : "standard substats (not yours)",
 );
-/** the bar's Substats › My builds, one press from the sentence that says the figures are not on the player's echoes */
+/** the bar's Substats › My builds, one press from the sentence that says the figures are not on the player's substats */
 function useOwnEchoes(): void {
   const p = new URLSearchParams((route.hash ?? "").replace(/^#/, ""));
   p.set("sb", "m");
