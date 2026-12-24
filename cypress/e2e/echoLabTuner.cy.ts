@@ -41,12 +41,11 @@ describe("Echo Lab Tuner plan and roll quality", () => {
   it("plans the Tuners the player types: now, later, by week, remembered after a reload", () => {
     cy.viewport(1440, 900);
     cy.visit("/echo-lab?tab=plan", seed());
-    cy.get('[data-test-echo-lab-tab="plan"]', RUN).should("have.attr", "aria-current", "true");
-    cy.get("[data-test-echo-lab-plan-intro]").should("contain.text", "Tuners");
+    cy.get('[data-test-echo-lab-tab="level"]', RUN).should("have.attr", "aria-current", "true");
     cy.get("[data-test-echo-lab-plan-step]", RUN).should("have.length", 2);
-    // nothing typed yet: a ranked list, no "Now"
+    // nothing typed yet: a ranked list, no "Now" and no tiles that could only read "—"
     cy.get("[data-test-echo-lab-plan-when]").should("not.exist");
-    cy.get('[data-test-echo-lab-plan-kpi="now"]').should("contain.text", "type your Tuners");
+    cy.get("[data-test-echo-lab-plan-summary]").should("not.exist");
     cy.get("[data-test-echo-lab-plan-cost]").first().invoke("text").should("match", /^(10|20) Tuners$/);
     cy.get("[data-test-echo-lab-plan-keep]").first().invoke("text").should("match", /^\d+%$/);
     cy.get("[data-test-echo-lab-plan-fresh-row]", RUN).should("have.length.at.least", 1);
@@ -128,18 +127,8 @@ describe("Echo Lab Tuner plan and roll quality", () => {
       expect(echo.width, "echo block width").to.be.greaterThan(card.width * 0.6);
       expect(when.top, "chip under the step number").to.be.at.least(order.bottom - 1);
     });
-    // one row of eight tabs that scrolls sideways on a phone (batch 21, echolab-03), the open tab scrolled into view
-    cy.get("[data-test-echo-lab-tab]").should("have.length", 8).then(($tabs) => {
-      const tops = [...$tabs].map((t) => Math.round(t.getBoundingClientRect().top));
-      expect(new Set(tops).size, "one row").to.eq(1);
-    });
-    cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => {
-      const strip = $t[0].parentElement!.getBoundingClientRect();
-      const r = $t[0].getBoundingClientRect();
-      expect(r.left, "open tab inside the strip").to.be.at.least(strip.left - 1);
-      expect(r.right, "open tab inside the strip").to.be.at.most(strip.right + 1);
-    });
-    cy.get('[data-test-echo-lab-tab="verdicts"]').click();
+    // one select for the views (the row of tabs showed two of them), on the open one
+    cy.get("[data-test-echo-lab-view]").should("be.visible").and("have.value", "level").select("verdicts");
     cy.get('[data-test-echo-lab-row="labtune0003"]', RUN).click();
     cy.get("[data-test-echo-lab-quality-hope]", RUN).should("be.visible");
     expectNoHorizontalScroll("roll quality");

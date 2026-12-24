@@ -17,15 +17,17 @@
         placeholder="Echo, set, stat or resonator"
         :groups="costGroups"
         :extra-on="selectsOn"
-        :summary="activeBesidesVerdict ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}` : undefined"
+        :summary="filters.verdict !== 'all' || activeBesidesVerdict ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}${SHOWN_WORDS[filters.verdict]}` : undefined"
         :summary-attrs="{ 'data-test-echo-lab-found': '' }"
         :search-attrs="{ 'data-test-echo-lab-search': '' }"
         @update:query="set('search', $event)"
         @update:values="set('cost', $event.cost === 'all' ? 'all' : Number($event.cost))"
         @clear="reset">
-        <template #lead><SegControl :model-value="filters.verdict" label="Verdict" :options="verdictOptions" @update:model-value="set('verdict', $event)" /></template>
         <template #groups>
           <div class="el-selects">
+            <select :value="filters.verdict" class="select select-bordered select-sm" aria-label="Verdict" data-test-echo-lab-filter-verdict @change="set('verdict', ($event.target as HTMLSelectElement).value as VerdictShow)">
+              <option v-for="v in verdictOptions" :key="v.value" :value="v.value">{{ v.label }} ({{ v.count }})</option>
+            </select>
             <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
               <option value="all">Any set</option>
               <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
@@ -259,7 +261,6 @@ import EchoLabRollQuality from "./EchoLabRollQuality.vue";
 import { firstRows } from "../display/pageSize";
 import FilterBar from "../ui/FilterBar.vue";
 import InfoPop from "../ui/InfoPop.vue";
-import SegControl from "../ui/SegControl.vue";
 import {
   DEFAULT_FILTERS,
   SORT_LABELS,
@@ -316,15 +317,17 @@ const groups = computed(() => feedGroups(rows.value));
 const caution = computed(() => feedCaution(props.result.skipped));
 const feedCount = computed(() => groups.value.reduce((n, g) => n + g.count, 0));
 /** the selects that filter, for the count on a phone's Filters button (the cost is the bar's own) */
-const selectsOn = computed(() => activeFilterCount({ ...filters.value, verdict: "all", search: "", echo: "", cost: "all" }));
+const selectsOn = computed(() => activeFilterCount({ ...filters.value, search: "", echo: "", cost: "all" }));
 const activeBesidesVerdict = computed(() => activeFilterCount({ ...filters.value, verdict: "all" }));
 const VERDICT_OPTIONS: ReadonlyArray<{ value: VerdictShow; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "upgrade", label: "To equip" },
+  { value: "all", label: "Any verdict" },
+  { value: "upgrade", label: "Equip" },
   { value: "keep", label: "Keep" },
   { value: "spare", label: "Spare" },
   { value: "feed", label: "Feed" },
 ];
+/** the list a tile opened, after its count: on a phone the tile is above the screen by then */
+const SHOWN_WORDS: Record<VerdictShow, string> = { all: "", upgrade: " worth equipping", keep: " to keep", spare: " spare", feed: " to feed" };
 
 watch(filters, () => (limit.value = PAGE), { deep: true });
 
@@ -390,7 +393,7 @@ async function copyFeed(): Promise<void> {
 
 // eslint-disable-next-line no-unused-vars -- the parameter of a function type
 const count = (pred: (r: EchoVerdict) => boolean): number => rows.value.filter(pred).length;
-const verdictOptions = computed(() => VERDICT_OPTIONS.map(({ value, label }) => ({ value, label, count: count((r) => showsVerdict(r, value)), attrs: { "data-test-echo-lab-filter-verdict": value } })));
+const verdictOptions = computed(() => VERDICT_OPTIONS.map(({ value, label }) => ({ value, label, count: count((r) => showsVerdict(r, value)) })));
 const costs = computed(() => [...new Set(rows.value.map((r) => r.cost).filter((c): c is number => Boolean(c)))].sort((a, b) => b - a));
 const costGroups = computed(() => [{ id: "cost", label: "Cost", all: "all", options: ["all", ...costs.value.map(String)].map((value) => ({ value, label: value === "all" ? "Any" : value, attrs: { "data-test-echo-lab-filter-cost": value } })) }]);
 

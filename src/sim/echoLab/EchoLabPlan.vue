@@ -1,53 +1,18 @@
 <template>
   <section class="space-y-3" data-test-echo-lab-plan>
     <div class="flex flex-wrap items-center gap-2">
-      <h2 class="text-base font-semibold">Tuner plan</h2>
-      <EchoLabPopover id="plan" label="How the Tuner plan is worked out" align="left">
-        <p>Every echo you own that has not rolled all five substat lines is rolled out in full (every outcome when there are few enough, else a seeded simulation) and scored by the calculator on its owner's best rotation: where it sits when someone wears it, else in its most promising owner's slot, as Tune or Feed does.</p>
+      <h2 class="text-base font-semibold">What to level next</h2>
+      <EchoLabPopover id="plan" label="How the list is worked out" align="left">
+        <p>The echoes worth finishing, most damage per Tuner first. With your Tuners and Echo EXP typed in, it says which of them you can pay for now. A Premium Sealed Tube is 5,000 EXP; left blank, EXP is not counted.</p>
+        <p>Every echo you own that has not rolled all five substat lines is rolled out in full (every outcome when there are few enough, else a seeded simulation) and scored by the calculator on its owner's best rotation: where it sits when someone wears it, else in its most promising owner's slot, as the odds under the list do.</p>
         <p><b>Expected gain</b> counts a spare echo only when it ends up beating the echo in that slot. The plan goes from the most expected damage per Tuner down, and takes each echo while what is left still pays for it.</p>
         <ul class="list-disc space-y-1 pl-4">
           <li v-for="a in assumptions" :key="a">{{ a }}</li>
         </ul>
       </EchoLabPopover>
     </div>
-    <p class="max-w-3xl text-sm text-base-content/75" data-test-echo-lab-plan-intro>
-      Type your Tuners and Echo EXP. The plan lists the echoes worth finishing, most damage per Tuner first, until they run out.
-    </p>
 
-    <!-- the budget: what the player has, and (optional) what they earn a week -->
-    <div class="rounded-box border border-base-300 bg-base-100 px-4 py-3 max-sm:px-3" data-test-echo-lab-plan-budget>
-      <div class="grid grid-cols-2 gap-3 sm:max-w-xl">
-        <label class="form-control min-w-0">
-          <span class="label-text pb-1 text-xs font-semibold">Tuners you have</span>
-          <input v-model="form.tuners" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 120" class="input input-sm input-bordered w-full min-w-0" data-test-echo-lab-plan-tuners @change="save" />
-        </label>
-        <label class="form-control min-w-0">
-          <span class="label-text pb-1 text-xs font-semibold">Echo EXP you have</span>
-          <input v-model="form.exp" type="number" inputmode="numeric" min="0" step="1000" placeholder="e.g. 300000" class="input input-sm input-bordered w-full min-w-0" data-test-echo-lab-plan-exp @change="save" />
-        </label>
-      </div>
-      <p class="mt-1.5 text-xs text-base-content/75">A Premium Sealed Tube is 5,000 EXP. Left blank, EXP is not counted.</p>
-      <button type="button" class="btn btn-ghost btn-xs mt-2 -ml-2" :aria-expanded="weeklyOpen" data-test-echo-lab-plan-weekly-toggle @click="weeklyOpen = !weeklyOpen">
-        {{ weeklyOpen ? "Hide weekly income" : "Add a weekly income (optional)" }}
-      </button>
-      <div v-if="weeklyOpen" class="mt-2" data-test-echo-lab-plan-weekly>
-        <div class="grid grid-cols-2 gap-3 sm:max-w-xl">
-          <label class="form-control min-w-0">
-            <span class="label-text pb-1 text-xs font-semibold">Tuners a week</span>
-            <input v-model="form.weeklyTuners" type="number" inputmode="numeric" min="0" step="1" class="input input-sm input-bordered w-full min-w-0" data-test-echo-lab-plan-weekly-tuners @change="save" />
-          </label>
-          <label class="form-control min-w-0">
-            <span class="label-text pb-1 text-xs font-semibold">Echo EXP a week</span>
-            <input v-model="form.weeklyExp" type="number" inputmode="numeric" min="0" step="1000" class="input input-sm input-bordered w-full min-w-0" data-test-echo-lab-plan-weekly-exp @change="save" />
-          </label>
-        </div>
-        <p class="mt-1.5 text-xs text-base-content/75">Only what you type here: the plan never guesses your income. With it, the echoes that do not fit now get the week they will.</p>
-      </div>
-      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/75">
-        <span>Saved in this browser only.</span>
-        <button v-if="hasInput" type="button" class="link" data-test-echo-lab-plan-clear @click="clear">Clear</button>
-      </div>
-    </div>
+    <EchoLabTunerFields />
 
     <!-- progress / error -->
     <div v-if="status.running" class="rounded-box border border-primary/40 bg-base-100 px-4 py-3" data-test-echo-lab-plan-progress>
@@ -66,7 +31,7 @@
     <template v-if="result">
       <!-- what the budget buys -->
       <!-- a phone: "Echoes to tune now" across the top (its gain says what it sums), the two "left after" tiles under it -->
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3" data-test-echo-lab-plan-summary>
+      <div v-if="budget.tuners !== null" class="grid grid-cols-2 gap-2 sm:grid-cols-3" data-test-echo-lab-plan-summary>
         <div
           v-for="k in kpis"
           :key="k.id"
@@ -156,6 +121,8 @@
         Left out: {{ leftOutText }}
       </p>
 
+      <slot name="odds" />
+
       <!-- a new echo: where it pays most -->
       <div v-if="result.fresh.length" class="space-y-2 pt-2" data-test-echo-lab-plan-fresh>
         <h3 class="text-base font-semibold">Then farm: where a new echo pays most</h3>
@@ -192,21 +159,24 @@
         </ul>
       </div>
     </template>
+    <!-- the plan is still on its way: what the pass already knows of these echoes stands here meanwhile -->
+    <slot v-else name="odds" />
   </section>
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ Echo Lab — the "Tuner plan" tab: what the player has (Tuners, Echo EXP and an optional weekly
-// income, all typed in and remembered in this browser) → which unfinished echoes to tune next for the most
+// Wuthering Tools+ Echo Lab — the list of "Level next": what the player has (EchoLabTunerFields.vue) → which unfinished echoes to tune next for the most
 // expected damage per Tuner (tunerBudget.ts over the worker's tunerPlan.ts candidates), then the slots where a newly
 // farmed echo pays most. Editing a number re-plans at once; the engine only runs once per account state.
-import { computed, reactive, ref } from "vue";
+import { computed } from "vue";
 import type { JobStatus } from "./useEchoLab";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
+import EchoLabTunerFields from "./EchoLabTunerFields.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import { characterName, compact, echoName, mainLabel, pct, phaseLabel, portrait, progressName, setLabel, signedPct, slotLabel } from "./echoLabView";
-import { EMPTY_BUDGET, TUNER_BUDGET_KEY, WEEKS_AHEAD, normalizeBudget, planTuners, readTunerBudget, whenText, writeTunerBudget, type PlanStep, type TunerBudget } from "./tunerBudget";
+import { WEEKS_AHEAD, planTuners, whenText, type PlanStep } from "./tunerBudget";
+import { useTunerBudget } from "./useTunerBudget";
 import { TUNER_PLAN_ASSUMPTIONS, tuneToMaxResources, type TunerCandidatesResult } from "./tunerPlan";
 
 const props = defineProps<{ result: TunerCandidatesResult | null; status: JobStatus }>();
@@ -214,36 +184,8 @@ const props = defineProps<{ result: TunerCandidatesResult | null; status: JobSta
 const emit = defineEmits<{ (e: "run", force: boolean): void; (e: "farm"): void }>();
 const assumptions = TUNER_PLAN_ASSUMPTIONS;
 
-const loadBudget = (): TunerBudget => {
-  try {
-    return readTunerBudget(typeof localStorage !== "undefined" ? localStorage.getItem(TUNER_BUDGET_KEY) : null);
-  } catch {
-    return { ...EMPTY_BUDGET };
-  }
-};
-const initial = loadBudget();
-type Form = Record<keyof TunerBudget, string | number | null>;
-const form = reactive<Form>({ ...initial });
-const weeklyOpen = ref(initial.weeklyTuners !== null || initial.weeklyExp !== null);
-const budget = computed(() => normalizeBudget(form));
-const hasInput = computed(() => Object.values(budget.value).some((v) => v !== null));
-
-function save(): void {
-  try {
-    localStorage.setItem(TUNER_BUDGET_KEY, writeTunerBudget(budget.value));
-  } catch {
-    // no storage: the numbers still plan for this visit
-  }
-}
-function clear(): void {
-  Object.assign(form, EMPTY_BUDGET);
-  weeklyOpen.value = false;
-  try {
-    localStorage.removeItem(TUNER_BUDGET_KEY);
-  } catch {
-    // nothing stored
-  }
-}
+const { budget, load } = useTunerBudget();
+load();
 
 const plan = computed(() => planTuners(props.result?.candidates ?? [], budget.value, props.result?.fresh ?? []));
 
@@ -262,24 +204,23 @@ function nowGainText(p: typeof plan.value): string {
 const kpis = computed(() => {
   const b = budget.value;
   const p = plan.value;
-  const dash = "—";
   return [
     {
       id: "now",
       label: "Echoes to tune now",
-      value: b.tuners === null ? dash : String(p.now.count),
-      sub: b.tuners === null ? "type your Tuners" : p.now.count ? nowGainText(p) : `of ${p.steps.length} worth it`,
+      value: String(p.now.count),
+      sub: p.now.count ? nowGainText(p) : `of ${p.steps.length} worth it`,
     },
     {
       id: "tuners",
       label: "Tuners left after",
-      value: p.left.tuners === null ? dash : p.left.tuners.toLocaleString("en-US"),
-      sub: b.tuners === null ? "" : `${p.now.resources.tuners} used`,
+      value: (p.left.tuners ?? 0).toLocaleString("en-US"),
+      sub: `${p.now.resources.tuners} used`,
     },
     {
       id: "exp",
       label: "EXP left after",
-      value: p.left.exp === null ? dash : compact(p.left.exp),
+      value: p.left.exp === null ? "—" : compact(p.left.exp),
       sub: b.exp === null ? "not counted" : `${compact(p.now.resources.exp)} used`,
     },
   ];

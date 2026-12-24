@@ -51,39 +51,25 @@
         <template #actions><button type="button" class="plus-btn plus-btn--primary" @click="lab.refresh({ force: true })">{{ RUN_AGAIN }}</button></template>
       </Notice>
 
-      <!-- the answer: each figure opens the echoes it counts -->
-      <div v-if="pass" class="plus-stats" :class="tab !== 'verdicts' && 'echo-lab__kpis--off'" data-test-echo-lab-kpis>
-        <StatTile v-for="k in kpis" :key="k.id" :label="k.label" :value="k.value" :sub="k.sub" :to="k.to" :data-test-echo-lab-kpi="k.id" :data-on="k.on || undefined" @click="k.show && showList(k.show)" />
-      </div>
-
       <div v-if="judged" class="plus-stack plus-stack--item">
-        <!-- one row of eight, each group under the question it answers; a phone scrolls it sideways -->
-        <nav
-          ref="tabStrip"
-          class="echo-lab__tabs"
-          :class="{ 'echo-lab__tabs--more-right': stripMore.right, 'echo-lab__tabs--more-left': stripMore.left }"
-          :data-test-echo-lab-tabs-more="stripMore.right ? 'right' : stripMore.left ? 'left' : 'none'"
-          aria-label="Echo Lab views"
-          @scroll.passive="readStrip">
-          <span v-for="g in TAB_GROUPS" :key="g.label" class="echo-lab__group" :style="{ gridColumn: `${g.from} / span ${g.span}` }" aria-hidden="true">{{ g.label }}</span>
-          <button
-            v-for="t in tabs"
-            :key="t.id"
-            type="button"
-            class="plus-seg__item echo-lab__tab"
-            :class="tab === t.id && 'plus-seg__item--on'"
-            :aria-current="tab === t.id ? 'true' : undefined"
-            :data-test-echo-lab-tab="t.id"
-            @click="tab = t.id">
-            {{ t.label }}<span v-if="t.count !== null" class="plus-seg__count">{{ t.count }}</span>
-          </button>
-        </nav>
+        <EchoLabTabs v-model="view" :groups="tabGroups" />
+
+        <!-- the answer: each figure opens the echoes it counts, and pressed again it shows every echo -->
+        <div v-if="tab === 'verdicts'" class="plus-stats" data-test-echo-lab-kpis>
+          <StatTile v-for="k in kpis" :key="k.id" :label="k.label" :value="k.value" :sub="k.sub" :to="k.to" :data-test-echo-lab-kpi="k.id" :data-on="k.on || undefined" @click="k.show && showList(k.show)" />
+        </div>
 
         <Notice v-if="floorsMissing" tone="warn" role="status" title="These scores can read high." :summary="`The Energy check did not finish, so the Energy Regen some builds need is left out. Press ${RUN_AGAIN}.`" data-test-echo-lab-floors-missing />
         <Notice v-if="askedNote" role="status" :summary="askedNote" data-test-echo-lab-left-out />
         <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="judged" />
-        <EchoLabTune v-else-if="tab === 'tune'" :result="judged" />
-        <EchoLabPlan v-else-if="tab === 'plan'" :result="tunerPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'" />
+        <EchoLabPlan v-else-if="view === 'level'" :result="levelPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'">
+          <template #odds>
+            <Fold v-if="unfinished" v-model:open="oddsOpen" card data-test-echo-lab-odds>
+              <template #title>What each unfinished echo can become <span class="plus-num font-normal" data-test-echo-lab-tune-count>{{ unfinished }}</span></template>
+              <EchoLabTune :result="judged" />
+            </Fold>
+          </template>
+        </EchoLabPlan>
         <EchoLabFarm
           v-else-if="tab === 'farm'"
           :result="farm"
@@ -93,8 +79,11 @@
           :focus="farmFocus"
           @team="(characterId, slot) => lab.runFarmTeam(characterId, slot)" />
         <EchoLabSets v-else-if="tab === 'sets'" v-model:character="rerollCharacter" :characters="judged.characters" :preferred="activeCharacter" @farm="showFarm" />
-        <EchoLabReroll v-else-if="tab === 'reroll'" v-model:character="rerollCharacter" :result="judged" :benchmarks="benchmarks" :preferred="activeCharacter" @transducers="tab = 'transducers'" />
-        <EchoLabTransducers v-else-if="tab === 'transducers'" v-model:view="transducerView" :result="judged" @reroll="showReroll" @tune="tab = 'tune'" />
+        <template v-else-if="view === 'reroll'">
+          <SegControl v-model="rerollScope" class="self-start" label="Whose echoes" :options="REROLL_SCOPES" />
+          <EchoLabReroll v-if="tab === 'reroll'" v-model:character="rerollCharacter" :result="judged" :benchmarks="benchmarks" :preferred="activeCharacter" @transducers="tab = 'transducers'" />
+          <EchoLabTransducers v-else v-model:view="transducerView" :result="judged" @reroll="showReroll" @tune="tab = 'tune'" />
+        </template>
         <EchoLabBenchmark v-else-if="tab === 'benchmark'" :result="benchmarks" :status="benchStatus" @run="(force) => lab.runBenchmarks({ force })" />
 
         <p v-if="judged.skipped.length" class="plus-section-sub" data-test-echo-lab-skipped>
@@ -120,10 +109,11 @@
 
 <script setup lang="ts">
 // Wuthering Tools+ Echo Lab — the /echo-lab page: the engine-backed echo decisions (src/sim/echoLab/, run in a Web
-// Worker) in eight views — inventory verdicts, Tune or Feed, the Tuner plan, Farm next, the Set lab, the re-roll advisor,
-// the Transducer ranking and the build benchmark. The answer first (four tiles that open their echoes), then the tabs
-// under the question each group answers; results kept per account (useEchoLab.ts). Works in the v3 and the classic UI.
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+// Worker) in six views — inventory verdicts, Level next (the Tuner plan over the odds of each unfinished echo), Re-roll
+// (the Transducer ranking of the whole account, or one resonator line by line), Farm next, the Set lab and the build
+// benchmark. The address keeps one name per part (`?tab=tune|plan|transducers|reroll`), so an older link lands on its
+// part of a joined view. Results kept per account (useEchoLab.ts). Works in the v3 and the classic UI.
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import EmptyState from "../ui/EmptyState.vue";
@@ -138,12 +128,14 @@ import Notice from "../ui/Notice.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import ProgressCard from "../ui/ProgressCard.vue";
 import RunStatus from "../ui/RunStatus.vue";
+import SegControl from "../ui/SegControl.vue";
 import SkelRows from "../ui/SkelRows.vue";
 import StatTile from "../ui/StatTile.vue";
 import { fmtInt } from "../display/format";
 import WorkStatus from "../display/WorkStatus.vue";
 import EchoLabReroll from "./EchoLabReroll.vue";
 import EchoLabSets from "./EchoLabSets.vue";
+import EchoLabTabs from "./EchoLabTabs.vue";
 import EchoLabTransducers from "./EchoLabTransducers.vue";
 import EchoLabTune from "./EchoLabTune.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
@@ -159,11 +151,14 @@ import "./echoLab.css";
 
 type TabId = "verdicts" | "tune" | "plan" | "farm" | "sets" | "reroll" | "transducers" | "benchmark";
 const TAB_IDS: TabId[] = ["verdicts", "tune", "plan", "farm", "sets", "reroll", "transducers", "benchmark"];
-/** the strip's groups, a question each; `from` and `span` count the tabs */
-const TAB_GROUPS = [
-  { label: "The echoes you have", from: 1, span: 2 },
-  { label: "What to get next", from: 3, span: 2 },
-  { label: "One build at a time", from: 5, span: 4 },
+type ViewId = "verdicts" | "level" | "reroll" | "farm" | "sets" | "benchmark";
+/** the view a part belongs to; a part of its own is its own view */
+const viewOf = (t: TabId): ViewId => (t === "tune" || t === "plan" ? "level" : t === "transducers" ? "reroll" : t);
+/** the part a view opens on */
+const openingPart = (v: ViewId): TabId => (v === "level" ? "plan" : v === "reroll" ? "transducers" : v);
+const REROLL_SCOPES = [
+  { value: "transducers" as const, label: "Whole account", attrs: { "data-test-echo-lab-reroll-scope": "account" } },
+  { value: "reroll" as const, label: "One resonator", attrs: { "data-test-echo-lab-reroll-scope": "one" } },
 ];
 const NEXT = [
   { title: "See which main stats to farm", text: "Per Sonata, for your roster", to: "/echo-plan" },
@@ -174,7 +169,7 @@ const NEXT = [
 // each page sets its own tab title (Ryan's #672)
 useDocumentTitle(
   "Echo Lab — Wuthering Waves Calculator & Optimizer",
-  "Keep, tune, re-roll or feed: every echo in your inventory judged by the calculator on your real builds, with Tune-or-Feed odds, a Tuner plan for what you have, which echo to farm next for each slot, which set is truly best for a resonator, Transducer advice and a build benchmark.",
+  "Keep, tune, re-roll or feed: every echo in your inventory judged by the calculator on your real builds, which one to level next with the Tuners you have, which echo to farm next for each slot, which set is truly best for a resonator, Transducer advice and a build benchmark.",
 );
 
 const route = useRoute();
@@ -199,6 +194,17 @@ const noBuilds = computed(() => !!pass.value && !passStatus.running && pass.valu
 const queryEcho = (): string => (typeof route.query.echo === "string" ? route.query.echo : "");
 const queryTab = (): TabId => (queryEcho() ? "verdicts" : TAB_IDS.includes(route.query.tab as TabId) ? (route.query.tab as TabId) : "verdicts");
 const tab = ref<TabId>(queryTab());
+/** the view on screen; choosing the one already open keeps its part */
+const view = computed<ViewId>({
+  get: () => viewOf(tab.value),
+  set: (v) => {
+    if (v !== view.value) tab.value = openingPart(v);
+  },
+});
+const rerollScope = computed<"transducers" | "reroll">({
+  get: () => (tab.value === "reroll" ? "reroll" : "transducers"),
+  set: (part) => (tab.value = part),
+});
 const rerollCharacter = ref<string | null>(typeof route.query.character === "string" ? route.query.character : null);
 /** `?show=feed`: the list a tile opens, so Back and a reload keep it */
 const queryShow = (): VerdictShow => (VERDICT_SHOWS.includes(route.query.show as VerdictShow) ? (route.query.show as VerdictShow) : "all");
@@ -282,38 +288,9 @@ watch(
     if (t !== tab.value) tab.value = t;
   },
 );
-// a phone's tab strip scrolls sideways: the open tab is brought into it (on a link to a later tab, and on a tap)
-const tabStrip = ref<HTMLElement | null>(null);
-function showOpenTab(): void {
-  const strip = tabStrip.value;
-  const on = strip?.querySelector<HTMLElement>('[aria-current="true"]');
-  if (!strip || !on || strip.scrollWidth <= strip.clientWidth) return;
-  const left = on.offsetLeft - strip.offsetLeft;
-  // clear of the faded edges, which are 3 rem wide
-  const FADE = 3.25 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-  if (left - FADE < strip.scrollLeft || left + on.offsetWidth + FADE > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, left - Math.max(8, (strip.clientWidth - on.offsetWidth) / 2));
-}
-watch([tab, pass], () => void nextTick(() => (showOpenTab(), readStrip())), { flush: "post" });
-/** which ends of the phone's strip hold tabs out of view: that edge fades, the cue that it scrolls (two of eight fit) */
-const stripMore = ref({ left: false, right: false });
-function readStrip(): void {
-  const strip = tabStrip.value;
-  const scrolls = !!strip && strip.scrollWidth > strip.clientWidth + 1;
-  const left = scrolls && strip!.scrollLeft > 1;
-  const right = scrolls && strip!.scrollLeft + strip!.clientWidth < strip!.scrollWidth - 1;
-  if (left !== stripMore.value.left || right !== stripMore.value.right) stripMore.value = { left, right };
-}
-onMounted(() => {
-  if (typeof window === "undefined") return;
-  window.addEventListener("resize", readStrip, { passive: true });
-  void nextTick(readStrip);
-});
-onBeforeUnmount(() => {
-  if (typeof window !== "undefined") window.removeEventListener("resize", readStrip);
-});
 watch(tab, (t) => {
   if (t === "benchmark") void lab.runBenchmarks();
-  if (t === "plan") void lab.runTunerPlan();
+  if (viewOf(t) === "level") void lab.runTunerPlan();
   if (t === "farm") void lab.runFarm();
 });
 // Farm next's team figures follow the team-buff switch (the palette can flip it while the tab is open)
@@ -321,11 +298,21 @@ watch(autoTeamBuffs, () => {
   if (tab.value === "farm") void lab.runFarm();
 });
 
+/** the list to level without the inventory's empty entries */
+const levelPlan = computed(() => (tunerPlan.value ? { ...tunerPlan.value, leftOut: tunerPlan.value.leftOut.filter((e) => e.echo) } : null));
+/** the echoes with substats still to open, and the odds on each: folded under the plan, open on an older `?tab=tune` link */
+const unfinished = computed(() => judged.value?.echoes.filter((e) => e.lines < 5).length ?? 0);
+const oddsOpen = ref(tab.value === "tune");
+watch(tab, (t) => {
+  if (t === "tune") oddsOpen.value = true;
+});
+
 /** a tile was pressed: its list starts under the tabs, a screen down on a phone, so it is brought up */
 async function showList(show: VerdictShow): Promise<void> {
   // the tile counts every such echo: a search or filter left on would show fewer than it says (the address stays the
   // same when that list is already the open one, so its watcher does not hear of this press)
-  if (filters.value.verdict === show && activeFilterCount({ ...filters.value, verdict: "all" })) filters.value = { ...DEFAULT_FILTERS, verdict: show };
+  if (filters.value.verdict === show && activeFilterCount(filters.value) > 1) filters.value = { ...DEFAULT_FILTERS, verdict: show };
+  else if (filters.value.verdict === show) return; // pressed again: its link leads to every echo
   await nextTick();
   await new Promise((resolve) => setTimeout(resolve, 0)); // the address, then the list
   const list = document.querySelector<HTMLElement>("[data-test-echo-lab-verdicts]");
@@ -339,38 +326,47 @@ async function showList(show: VerdictShow): Promise<void> {
 
 const kpis = computed(() => {
   const r = judged.value!;
-  const tile = (show: VerdictShow, id: string, label: string, sub: string) => ({
-    id,
-    label,
-    value: r.echoes.filter((e) => showsVerdict(e, show)).length,
-    sub,
-    show,
-    on: tab.value === "verdicts" && filters.value.verdict === show,
-    to: { path: "/echo-lab", query: { show } },
-  });
+  const tile = (show: VerdictShow, id: string, label: string, sub: string) => {
+    const on = filters.value.verdict === show;
+    const only = on && activeFilterCount(filters.value) === 1;
+    return {
+      id,
+      label,
+      value: r.echoes.filter((e) => showsVerdict(e, show)).length,
+      sub: on ? "shown below" : sub,
+      show,
+      on,
+      to: { path: "/echo-lab", query: only ? {} : { show } },
+    };
+  };
   const stronger = r.characters.filter((c) => c.upgrades > 0).length;
-  const toLevel = r.echoes.filter((e) => e.lines < 5).length;
   return [
     tile("upgrade", "upgrades", "Worth equipping", stronger ? `${stronger} build${stronger === 1 ? " gets" : "s get"} better` : "nothing better owned"),
-    { id: "tune", label: "Still to level", value: toLevel, sub: toLevel ? "substats to open" : "all substats open", show: null, on: false, to: { path: "/echo-lab", query: { tab: "tune" } } },
+    { id: "tune", label: "Still to level", value: unfinished.value, sub: unfinished.value ? "substats to open" : "all substats open", show: null, on: false, to: { path: "/echo-lab", query: { tab: "plan" } } },
     tile("spare", "spare", "Spare", "not needed now"),
     tile("feed", "feed", "Can be fed", "no build gains"),
   ];
 });
 
-const tabs = computed(() => {
-  const r = judged.value;
-  return [
-    { id: "verdicts" as const, label: "Inventory verdicts", count: r ? r.echoes.length : null },
-    { id: "tune" as const, label: "Tune or Feed", count: r ? r.echoes.filter((e) => e.lines < 5).length : null },
-    { id: "plan" as const, label: "Tuner plan", count: null },
-    { id: "farm" as const, label: "Farm next", count: farm.value ? farm.value.rows.length : null },
-    { id: "sets" as const, label: "Set lab", count: null },
-    { id: "reroll" as const, label: "Re-roll advisor", count: null },
-    { id: "transducers" as const, label: "Transducers", count: null },
-    { id: "benchmark" as const, label: "Build benchmark", count: null },
-  ];
-});
+/** the views, each group under the question it answers */
+const tabGroups = computed(() => [
+  {
+    label: "The echoes you have",
+    tabs: [
+      { id: "verdicts" as const, label: "Inventory verdicts", count: judged.value?.echoes.length },
+      { id: "level" as const, label: "Level next", count: unfinished.value },
+      { id: "reroll" as const, label: "Re-roll" },
+    ],
+  },
+  {
+    label: "What to get next",
+    tabs: [
+      { id: "farm" as const, label: "Farm next", count: farm.value?.rows.length },
+      { id: "sets" as const, label: "Set lab" },
+    ],
+  },
+  { label: "Your builds", tabs: [{ id: "benchmark" as const, label: "Build benchmark" }] },
+]);
 
 /** when the figures on screen were worked out: a saved pass knows, one from this visit is timed as it lands */
 const landedAt = ref<number | null>(null);
@@ -384,7 +380,7 @@ const doneText = computed(() => (passStatus.error || !pass.value || passStatus.c
 function bringUpToDate(): void {
   void lab.refresh().then(() => {
     if (tab.value === "benchmark") void lab.runBenchmarks();
-    if (tab.value === "plan") void lab.runTunerPlan();
+    if (view.value === "level") void lab.runTunerPlan();
     if (tab.value === "farm") void lab.runFarm();
   });
 }

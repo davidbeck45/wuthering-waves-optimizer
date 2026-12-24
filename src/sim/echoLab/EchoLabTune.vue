@@ -1,10 +1,7 @@
 <template>
   <section class="space-y-3" data-test-echo-lab-tune>
     <div class="flex flex-wrap items-center gap-2">
-      <h2 class="text-base font-semibold">Echoes still being tuned</h2>
-      <!-- the tile's and the tab's count: the echoes nobody can slot, listed at the end, are among them -->
-      <span class="badge badge-ghost" data-test-echo-lab-tune-count>{{ rows.length + noSlot.length }}</span>
-      <EchoLabPopover id="tune" label="How Tune or Feed is worked out" align="left">
+      <EchoLabPopover id="tune" label="How these odds are worked out" align="left">
         <p>For an echo with fewer than five substat lines, the lines still to come are rolled out in full: every combination when there are few enough, otherwise a seeded simulation (the same answer every time). Each outcome is scored by the calculator with the echo in the slot of the resonator who wears it, or, when nobody wears it, of its most promising owner.</p>
         <p><b>Chance to upgrade</b> is the share of outcomes that beat the echo in that slot today. The bar shows the 10th to 90th percentile of the gain, the tick the median, the diamond the echo as it is now.</p>
         <ul class="list-disc space-y-1 pl-4">
@@ -18,12 +15,6 @@
         <span class="flex items-center gap-1"><span class="inline-block h-3 w-[3px] rounded bg-primary"></span> median</span>
         <span class="flex items-center gap-1"><span class="inline-block size-2 rotate-45 bg-base-content"></span> as it is now</span>
       </div>
-    </div>
-
-    <div v-if="!rows.length && !noSlot.length" class="rounded-box border border-dashed border-base-300 px-4 py-10 text-center" data-test-echo-lab-tune-empty>
-      <p class="font-medium">Every echo in your inventory has all five substat lines.</p>
-      <p class="mt-1 text-sm text-base-content/75">Add echoes you are still levelling to judge them before you spend tuners on them.</p>
-      <RouterLink to="/inventory" class="btn btn-primary btn-sm mt-4">Add or scan echoes</RouterLink>
     </div>
 
     <ul v-if="rows.length" class="grid grid-cols-1 gap-2">
@@ -93,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ Echo Lab — the "Tune or Feed" tab: echoes with fewer than five lines, what they can still become
+// Wuthering Tools+ Echo Lab — the odds on "Level next": echoes with fewer than five lines, what they can still become
 // in their most promising owner's slot (echoPotential.ts, run during the pass), on one shared gain axis.
 import { computed } from "vue";
 import type { BestOwnerResult, EchoVerdict } from "./bestOwner";

@@ -183,28 +183,11 @@ describe("Echo Lab: Farm next", () => {
       cy.viewport(width, 915);
       cy.visit("/echo-lab?tab=farm", seed({ fontScale: 1.3 }));
       cy.get("[data-test-echo-lab-farm-row]", RUN).should("have.length", 12);
-      // one row of eight tabs that scrolls sideways on a phone (batch 21, echolab-03), the open tab scrolled into view
-      cy.get("[data-test-echo-lab-tab]").should("have.length", 8).then(($tabs) => {
-        const tops = [...$tabs].map((t) => Math.round(t.getBoundingClientRect().top));
-        expect(new Set(tops).size, "one row").to.eq(1);
-      });
-      cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => {
-        const strip = $t[0].parentElement!.getBoundingClientRect();
-        const r = $t[0].getBoundingClientRect();
-        expect(r.left, "open tab inside the strip").to.be.at.least(strip.left - 1);
-        expect(r.right, "open tab inside the strip").to.be.at.most(strip.right + 1);
-      });
-      // the edge holding tabs out of view fades (two of eight fit; a phone hides the scrollbar): at either end of the
-      // strip, only the other edge fades
-      cy.get("[data-test-echo-lab-tabs-more]").should(($s) => expect(getComputedStyle($s[0]).maskImage || getComputedStyle($s[0]).webkitMaskImage, "a fade").not.to.eq("none"));
-      cy.get("[data-test-echo-lab-tabs-more]").then(($s) => $s[0].scrollTo({ left: $s[0].scrollWidth }));
-      cy.get("[data-test-echo-lab-tabs-more]").should("have.attr", "data-test-echo-lab-tabs-more", "left");
-      cy.get("[data-test-echo-lab-tabs-more]").then(($s) => $s[0].scrollTo({ left: 0 }));
-      cy.get("[data-test-echo-lab-tabs-more]").should("have.attr", "data-test-echo-lab-tabs-more", "right");
-      // the tab's content starts on the first screen: no KPI tiles above it on a tab that is not the verdicts
-      cy.get("[data-test-echo-lab-kpis]").should("not.be.visible");
-      // the strip ended at 650 px under six KPI tiles and a two-column grid of tabs: the tab's own content starts under it
-      cy.get('[data-test-echo-lab-tab][aria-current="true"]').should(($t) => expect($t[0].parentElement!.getBoundingClientRect().bottom + ($t[0].ownerDocument.defaultView?.scrollY ?? 0), "tab strip bottom").to.be.lessThan(450));
+      // one select for the views (the row of tabs showed two of them), on the open one
+      cy.get("[data-test-echo-lab-view]").should("be.visible").and("have.value", "farm");
+      // the tab's content starts on the first screen: no tiles above it on a view that is not the verdicts
+      cy.get("[data-test-echo-lab-kpis]").should("not.exist");
+      cy.get("[data-test-echo-lab-view]").should(($v) => expect($v[0].getBoundingClientRect().bottom + ($v[0].ownerDocument.defaultView?.scrollY ?? 0), "the select's bottom").to.be.lessThan(450));
       // one stat a line: the caption on the left, the number on the right
       cy.get("[data-test-echo-lab-farm-row]").first().find("[data-test-echo-lab-farm-gain]").then(($n) => {
         const card = $n[0].closest("[data-test-echo-lab-farm-row]")!.getBoundingClientRect();
