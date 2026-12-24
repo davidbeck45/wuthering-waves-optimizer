@@ -160,7 +160,7 @@
             </p>
             <p class="mt-2 text-xs text-base-content/60">
               About {{ fmtInt(r.steps[0].cost.meanPulls) }} pulls on average from your pity: half of players get it within {{ r.steps[0].cost.p50Pulls }}, nine in ten within
-              {{ r.steps[0].cost.p90Pulls }}<template v-if="r.steps[0].chance != null">; <b class="text-base-content">{{ fmtPct(r.steps[0].chance, 0) }}</b> with the pulls you will have by {{ reachDay(r.target) }}</template>.
+              {{ r.steps[0].cost.p90Pulls }}<template v-if="r.steps[0].chance != null">; <b class="text-base-content">{{ fmtChance(r.steps[0].chance) }}</b> with the pulls you will have by {{ reachDay(r.target) }}</template>.
               <template v-if="r.note"> {{ capitalize(r.note) }}.</template>
             </p>
             <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -201,7 +201,7 @@
                     <td class="text-right tabular-nums">{{ s.cost.p90Pulls }} pulls</td>
                     <td class="text-right tabular-nums">{{ s.perThousand.toFixed(2) }}%</td>
                     <td class="text-right tabular-nums">{{ s.marginalPerThousand.toFixed(2) }}%</td>
-                    <td v-if="s.chance != null" class="text-right tabular-nums">{{ fmtPct(s.chance, 0) }}</td>
+                    <td v-if="s.chance != null" class="text-right tabular-nums">{{ fmtChance(s.chance) }}</td>
                     <td class="text-right"><button type="button" class="link link-hover text-xs" @click="simulate(r, s)">odds</button></td>
                   </tr>
                 </tbody>
@@ -276,7 +276,7 @@ import ConveneNewResonator from "./ConveneNewResonator.vue";
 import ConvenePlaysWith from "./ConvenePlaysWith.vue";
 import ConvenePullPlan from "./ConvenePullPlan.vue";
 import { useBannerFeed, useConveneHistory, useConvenePrefs, useNow } from "./useConvene";
-import { fmtGain, fmtInt, fmtK, fmtPct, fmtServerTime } from "./format";
+import { fmtChance, fmtGain, fmtInt, fmtK, fmtServerTime } from "./format";
 import { usePullPlan } from "./usePullPlan";
 import type { ConvenePrefillRequest } from "./types";
 
@@ -437,7 +437,7 @@ function costOf(key: string): string | null {
   if (!target) return null;
   const state = pityByPool.value[target.poolType] ?? { pity: 0, guaranteed: false };
   const cost = featuredCost({ alwaysFeatured: target.alwaysFeatured, ...state, copies: 1 });
-  return `${fmtInt(cost.meanPulls)} pulls on average, ${fmtPct(chanceWithin(cost, pullsFor(target)), 0)} by ${reachDay(target)}.`;
+  return `${fmtInt(cost.meanPulls)} pulls on average, ${fmtChance(chanceWithin(cost, pullsFor(target)))} by ${reachDay(target)}.`;
 }
 
 // keep the answer (and its lines as priced now) whenever it or the pity / budget on screen changes; an answer with a

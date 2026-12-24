@@ -7,6 +7,7 @@ import { wallClockMs } from "../banners";
 import type { AdviceTarget } from "../advisor";
 import { defaultConvenePrefs } from "../prefs";
 import ConvenePullPlan from "./ConvenePullPlan.vue";
+import { fmtChance } from "./format";
 import { useConvenePrefs } from "./useConvene";
 
 const PHASE_END = wallClockMs("2027-01-14 09:59", 8);
@@ -82,6 +83,10 @@ describe("the pull plan", () => {
     expect(day.element.value).toBe("2027-01-14");
     await day.setValue("2027-01-20");
     expect(w.get("[data-test-convene-plan-answer]").text()).toContain("by Jan\u00a020");
+  });
+
+  it("a small chance is not 0%", () => {
+    expect([0, 0.004, 0.5, 0.995, 1].map(fmtChance)).toEqual(["0%", "under 1%", "50%", "over 99%", "100%"]);
   });
 
   it("a tide is not a pull for everything, and is said apart", async () => {

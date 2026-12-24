@@ -63,7 +63,7 @@
           <ConveneItemIcon :name="t.target.item.name" :item-key="t.target.item.key" :kind="t.target.kind" size="sm" />
           <span class="plan__wish">
             <span class="plan__name">{{ t.target.item.name }}<template v-if="t.copy > 1">, copy {{ t.copy }}</template></span>
-            <span class="plan__chance"><b class="plus-num" data-test-convene-plan-chance>{{ chanceText(chances[i] ?? 0) }}</b> by {{ dayOf(Math.min(t.target.endMs, end.endMs)) }}</span>
+            <span class="plan__chance"><b class="plus-num" data-test-convene-plan-chance>{{ fmtChance(chances[i] ?? 0) }}</b> by {{ dayOf(Math.min(t.target.endMs, end.endMs)) }}</span>
           </span>
           <span class="plan__moves">
             <button type="button" class="plus-btn plus-btn--ghost plus-btn--icon" :disabled="i === 0" :aria-label="`Move ${t.target.item.name} up`" data-test-convene-plan-up @click="move(i, -1)"><svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
@@ -90,12 +90,12 @@ import type { AdviceTarget, PoolPityInput } from "../advisor";
 import { INCOME, INCOME_CHECKED, isOff, type IncomeLine } from "../income";
 import { PLAN_LIMITS, serverDay, unnamedTargets, wholeAmount } from "../pullPlan";
 import { queueChances, type QueueTarget } from "../pullQueue";
-import { fmtDate, fmtDuration, fmtInt, fmtPct } from "../../display/format";
+import { fmtDate, fmtDuration, fmtInt } from "../../display/format";
 import { DAY_MS } from "../../today/resets";
 import Fold from "../../ui/Fold.vue";
 import SegControl from "../../ui/SegControl.vue";
 import ConveneItemIcon from "./ConveneItemIcon.vue";
-import { fmtServerTime } from "./format";
+import { fmtChance, fmtServerTime } from "./format";
 import { useConvenePrefs } from "./useConvene";
 import { usePullPlan } from "./usePullPlan";
 
@@ -203,8 +203,6 @@ const chances = computed(() => {
   const { targets, ...options } = JSON.parse(question.value);
   return queueChances(targets, options);
 });
-/** never "0%" for a small chance nor "100%" for one that can still miss */
-const chanceText = (p: number): string => (p > 0 && p < 0.01 ? "under 1%" : p < 1 - 1e-9 && p > 0.99 ? "over 99%" : fmtPct(p, 0));
 
 const list = ref<HTMLElement | null>(null);
 const picker = ref<HTMLSelectElement | null>(null);
