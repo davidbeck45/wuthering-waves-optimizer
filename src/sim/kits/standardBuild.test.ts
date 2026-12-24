@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isRosterCharacter } from "../display/names";
 import type { KitsFile } from "./kits";
-import { skillOrder } from "./skillOrder";
+import { skillGain, skillOrder } from "./skillOrder";
 import { aimHave, aimStats, aimText, spreadOf, standardRecord } from "./standardBuild";
 
 const file = JSON.parse(readFileSync("src/sim/kits/data/kits.json", "utf8")) as KitsFile;
@@ -51,6 +51,14 @@ describe("which skills first", () => {
     expect(order.next).toBeNull();
     expect(order.basis).toContain("the build above");
     expect(order.rows.every((r) => r.at == null)).toBe(true);
+  });
+  it("a skill that only heals says so, and one that moves no figure has no gain", () => {
+    const f = (gain: number) => ({ base: 1, after: 1 + gain, gain });
+    const row = { own: f(0), healing: f(0.152), shield: null, team: null, inert: false };
+    expect(skillGain(row, "own")).toBe("+15.2% healing");
+    expect(skillGain({ ...row, own: f(0.05) }, "own")).toBe("+5.0%");
+    expect(skillGain({ ...row, healing: null }, "own")).toBe("");
+    expect(skillGain({ ...row, inert: true }, "own")).toBe("");
   });
   it("on an owned one it says the saved levels and the next level to buy", async () => {
     const record = (await standardRecord("Anna", lead("Anna")))!;

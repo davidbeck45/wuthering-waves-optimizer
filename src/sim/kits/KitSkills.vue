@@ -6,7 +6,7 @@
       <ol class="kit-skills" data-test-kit-skills-list>
         <li v-for="r in order.rows" :key="r.key">
           <span class="kit-skills__name">{{ r.label }} <span v-if="r.at != null" class="kit-sub">yours: {{ r.at }}</span></span>
-          <span class="kit-skills__gain">{{ r.gain || "not used here" }}</span>
+          <span class="kit-skills__gain">{{ r.gain || "no gain here" }}</span>
         </li>
       </ol>
       <p v-if="order.next" class="kit-text mt-2" data-test-kit-skills-next>{{ order.next }}</p>

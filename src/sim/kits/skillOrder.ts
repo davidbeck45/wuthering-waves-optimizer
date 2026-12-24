@@ -5,7 +5,7 @@
 import { accountKeyOf } from "../rankings/rileyNames";
 import { createLabSession, prepareCharacter } from "../echoLab/core";
 import { isForteTrack, FORTE_KEYS, trackLabel } from "../levels/levelSteps";
-import { levelPlan, type LevelPlan } from "../levels/levelPlan";
+import { levelPlan, type LevelPlan, type LevelRow } from "../levels/levelPlan";
 import { costText, gainChips, stepChip } from "../levels/levelsView";
 import { hasSavedProgress, savedProgressOf, type ForteKey } from "../materials/costToMax";
 import { loadMaterials } from "../materials/materialsData";
@@ -16,7 +16,7 @@ import { standardRecord } from "./standardBuild";
 export interface SkillRow {
   key: string;
   label: string;
-  /** "+38.2%"; "" for a skill the rotation does not use */
+  /** "+38.2%", or "+12.0% healing" for a skill that adds nothing to the basis; "" where no figure moves */
   gain: string;
   /** the player's saved level; null without one */
   at: number | null;
@@ -44,6 +44,15 @@ export interface SkillInput {
   signal?: { cancelled: boolean };
 }
 
+/** A row's gain on the plan's basis; what it adds to healing or shields where that is all it adds (Verina's Skill). */
+export function skillGain(row: Pick<LevelRow, "own" | "healing" | "shield" | "team" | "inert">, basis: LevelPlan["basis"]): string {
+  if (row.inert) return "";
+  const [first, ...rest] = gainChips(row, basis);
+  if (first && first.gain >= 0.0005) return first.text;
+  const other = rest.find((c) => (c.scope === "healing" || c.scope === "shield") && c.gain >= 0.0005);
+  return other ? `${other.text} ${other.scope}` : "";
+}
+
 export async function skillOrder(input: SkillInput): Promise<SkillOrder> {
   const id = accountKeyOf(input.appKey, input.characters);
   const own = Boolean(input.characters[id]?.weapon);
@@ -67,7 +76,7 @@ export async function skillOrder(input: SkillInput): Promise<SkillOrder> {
   return {
     rows: full.rows
       .filter((r) => isForteTrack(r.track))
-      .map((r) => ({ key: r.track, label: trackLabel(r.track), gain: r.inert ? "" : (gainChips(r, full.basis)[0]?.text ?? ""), at: levels?.[r.track as ForteKey] ?? null })),
+      .map((r) => ({ key: r.track, label: trackLabel(r.track), gain: skillGain(r, full.basis), at: levels?.[r.track as ForteKey] ?? null })),
     basis: `What each skill adds to ${OF[full.basis]} going from level 1 to 10 while the others stay at 1, by this app's calculator on ${own ? "your build" : "the build above"}.`,
     next: step
       ? `Next to buy: ${step.label}, ${stepChip(step, saved!.basis).text} for ${costText(step.cost)}.`
