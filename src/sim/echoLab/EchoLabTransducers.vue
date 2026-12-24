@@ -67,7 +67,7 @@
             <dt>Expected gain of one try</dt>
             <dd class="el-up" data-test-tdx-best-gain>{{ gainPct(best.plan.expectedGain) }} of {{ characterName(best.advice.characterId) }}'s rotation damage, about {{ fmtInt(best.damage) }} damage per rotation</dd>
           </div>
-          <div><dt>A good try (1 in 10 gains this or more)</dt><dd data-test-tdx-best-good>{{ goodTryText(goodTry(best.plan)) }}</dd></div>
+          <div><dt>A good try (1 in 10 gains this or more)</dt><dd data-test-tdx-best-good>{{ goodTryText(goodTry(best.plan), gainPct) }}</dd></div>
           <div><dt>Expected after 3 tries · after 5</dt><dd>{{ gainPct(gainAfter(best.plan, 3)) }} · {{ gainPct(gainAfter(best.plan, 5)) }}</dd></div>
           <div class="sm:col-span-2" data-test-tdx-best-top>
             <dt>The best it can roll</dt>
@@ -247,7 +247,7 @@
                 <div><dt>Chance to improve</dt><dd>{{ chanceText(row.plan.pImprove) }}</dd></div>
                 <div><dt>Gain of one try, of their rotation</dt><dd :class="row.pays && 'el-up'">{{ gainPct(row.plan.expectedGain) }}</dd></div>
                 <div><dt>Damage per Transducer</dt><dd>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>
-                <div class="max-sm:col-span-2"><dt>A good try (1 in 10 gains this or more)</dt><dd data-test-tdx-row-good>{{ goodTryText(goodTry(row.plan)) }}</dd></div>
+                <div class="max-sm:col-span-2"><dt>A good try (1 in 10 gains this or more)</dt><dd data-test-tdx-row-good>{{ goodTryText(goodTry(row.plan), gainPct) }}</dd></div>
               </dl>
               <p v-if="notWorthText(row)" class="mt-1 text-xs" data-test-tdx-row-why>{{ notWorthText(row) }}</p>
               <p v-if="jointEr.get(row.key)" class="el-er-short mt-1 text-xs" data-test-tdx-row-er-joint>

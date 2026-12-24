@@ -3,7 +3,7 @@
 // come from the worker's farmNext.ts), so the page can sort and filter without loading the engine.
 import { YIELDS } from "../materials/farmTime";
 import type { FarmAlternative, FarmRow, FarmTarget } from "./farmNext";
-import { mainLabel, setLabel } from "./echoLabView";
+import { gainPct, mainLabel, setLabel } from "./echoLabView";
 import { LINE_MODEL_NOTE } from "./lineModelNote";
 import { costToTheEnd } from "./stopRule";
 
@@ -71,7 +71,7 @@ export function littleLeftText(row: Pick<FarmRow, "expectedGain" | "pBeat" | "te
   return `${name}: ${adds} and ${does} about 1 time in ${Math.round(tries)}. Levelling alone, failed tries fed back, takes about ${roundTo(levellingWaveplates(tries), 10).toLocaleString("en-US")} Waveplates until one does.`;
 }
 
-const addsText = (gain: number): string => (gain < 0.0001 ? "under 0.01%" : `${(gain * 100).toFixed(2)}%`);
+const addsText = (gain: number): string => (gain < 0.0001 ? "under 0.01%" : gainPct(gain).slice(1));
 const roundTo = (n: number, step: number): number => Math.round(n / step) * step;
 
 /** A row with the team figure a later request worked out (the first pass leaves most slots pending). */

@@ -71,8 +71,8 @@ describe("little left to gain", () => {
   it("says it in one sentence", () => {
     const text = (expectedGain: number, pBeat: number, team: FarmRow["team"] = null) => littleLeftText({ expectedGain, pBeat, team }, "Galbrena");
     expect(text(0.0008, 0.1)).toBe("Galbrena: the best new echo adds 0.08% a try and beats the one worn about 1 time in 10. Levelling alone, failed tries fed back, takes about 1,150 Waveplates until one does.");
-    expect(text(0.04, 0.5, { expectedGain: 0.001, pGain: 0.25 } as FarmRow["team"])).toBe("Galbrena: the best new echo adds 0.10% a try to the team and lifts it about 1 time in 4. Levelling alone, failed tries fed back, takes about 620 Waveplates until one does.");
-    expect(text(0.004, 0.97)).toBe("Galbrena: the best new echo adds 0.40% a try and beats the one worn most of the time.");
+    expect(text(0.04, 0.5, { expectedGain: 0.001, pGain: 0.25 } as FarmRow["team"])).toBe("Galbrena: the best new echo adds 0.1% a try to the team and lifts it about 1 time in 4. Levelling alone, failed tries fed back, takes about 620 Waveplates until one does.");
+    expect(text(0.004, 0.97)).toBe("Galbrena: the best new echo adds 0.4% a try and beats the one worn most of the time.");
     expect(text(0, 0)).toBe("Galbrena: no new echo we tried adds anything.");
     expect(text(0.00001, 0.001)).toContain("under 0.01%");
   });

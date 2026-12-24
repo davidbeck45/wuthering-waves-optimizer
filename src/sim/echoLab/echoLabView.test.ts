@@ -355,6 +355,7 @@ describe("how a gain and a main stat are written (batch 36)", () => {
     expect(gainPct(0.11694)).toBe("+11.7%");
     expect(gainPct(-0.0131)).toBe("−1.3%");
     expect(gainPct(0.001)).toBe("+0.1%");
+    expect(gainPct(0.00097), "it stood as +0.10% beside +0.4%").toBe("+0.1%");
     expect(gainPct(0.00094)).toBe("+0.09%");
     expect(gainPct(-0.0004)).toBe("−0.04%");
     expect(gainPct(0)).toBe("±0.0%");

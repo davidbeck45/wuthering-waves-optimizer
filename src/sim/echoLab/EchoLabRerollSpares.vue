@@ -73,7 +73,7 @@
           </div>
           <p v-if="row.spare" class="text-xs leading-snug opacity-80" data-test-echo-lab-reroll-spare-replaces>
             Would replace <b>{{ row.spare.replacedEcho ? echoName(row.spare.replacedEcho) : "an empty slot" }}</b> ({{ slotLabel(row.spare.target.slot) }}).
-            <template v-if="row.kind !== 'equip'">{{ asIsText(row.spare.asIs, name, (n) => pct(n, 2)) }}</template>
+            <template v-if="row.kind !== 'equip'">{{ asIsText(row.spare.asIs, name, (n) => gainPct(n).slice(1)) }}</template>
           </p>
 
           <div v-if="row.kind === 'equip'" class="mt-2 rounded-lg bg-success/10 px-3 py-2 text-sm" data-test-echo-lab-reroll-spare-equip>
@@ -119,7 +119,7 @@ import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import type { BestOwnerResult, LabCharacterSummary } from "./bestOwner";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import EchoLabRerollAdvice from "./EchoLabRerollAdvice.vue";
-import { characterName, compact, echoName, lineText, pct, setIcon, setLabel, gainPct, slotLabel, substatIcon, worthwhilePlan, errorWords } from "./echoLabView";
+import { characterName, compact, echoName, lineText, setIcon, setLabel, gainPct, slotLabel, substatIcon, worthwhilePlan, errorWords } from "./echoLabView";
 import { bySonata, defaultSonatas, rerollSparePool, rerollSpareRows, sonataOptions } from "./rerollSpares";
 import { useSpareRun } from "./spareRun";
 import { asIsText } from "./spareView";

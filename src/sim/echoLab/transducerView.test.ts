@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { goodTry } from "./transducerRank";
 import { filterCount, rareTopText, noRowsText, bestHeading, critErBoundText, jointErRows, chanceText, DEFAULT_VIEW, NO_GOOD_TRY, goodTryText, costOfKeep, extraOf, notWorthText, oneIn, readCharacters, rerollExtraKey, runQueue, unfinished, viewFromQuery, viewToQuery, withCost, withKeep, keptErNote, neededErNote, shortErNote, budgetShortErNotes, critRerollFacts } from "./transducerView";
+import { gainPct } from "./echoLabView";
 
 const five = [1, 2, 3, 4, 5];
 
@@ -140,10 +141,10 @@ describe("transducerView", () => {
 
   it("says in words when fewer than one try in ten beats the echo, never +0.00%", () => {
     // 8 % chance to improve: the tenth-best try is no better than the lines the echo has
-    expect(goodTryText(goodTry({ pImprove: 0.08, p90: 0 }))).toBe(NO_GOOD_TRY);
-    expect(goodTryText(goodTry({ pImprove: 0.08, p90: 0.0001 }))).toBe(NO_GOOD_TRY);
-    expect(goodTryText(goodTry({ pImprove: 0.4, p90: 0.0336 }))).toBe("+3.36%");
-    expect(goodTryText(goodTry({ pImprove: 0.4, p90: 0 }))).not.toContain("0.00");
+    expect(goodTryText(goodTry({ pImprove: 0.08, p90: 0 }), gainPct)).toBe(NO_GOOD_TRY);
+    expect(goodTryText(goodTry({ pImprove: 0.08, p90: 0.0001 }), gainPct)).toBe(NO_GOOD_TRY);
+    expect(goodTryText(goodTry({ pImprove: 0.4, p90: 0.0336 }), gainPct)).toBe("+3.4%");
+    expect(goodTryText(goodTry({ pImprove: 0.4, p90: 0 }), gainPct)).not.toContain("0.00");
   });
 
   it("never prints a chance that is not certain as 100 %, nor one that is not zero as 0 %", () => {
