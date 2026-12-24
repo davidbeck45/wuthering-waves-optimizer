@@ -1,5 +1,7 @@
 <template>
   <div class="ba" data-test-build-account :data-phase="phase">
+    <!-- the start and the end of the work; the count between them is for the eye (one screen reader heard it 27 times) -->
+    <WorkStatus :busy="phase === 'planning' || phase === 'running'" busy-text="Planning your teams" :done-text="phase === 'result' ? 'Your plan is ready' : phase === 'choose' ? 'Planning stopped' : ''" />
     <ol class="bt-steps ba-steps" aria-label="Steps">
       <li v-for="(s, i) in STEPS" :key="s" :class="{ 'bt-steps__on': stepIndex === i, 'bt-steps__done': stepIndex > i }" :aria-current="stepIndex === i ? 'step' : undefined">
         <span class="bt-steps__n">{{ i + 1 }}</span><span class="bt-steps__t"><span class="bt-steps__long">{{ s }}</span><span class="bt-steps__short">{{ STEPS_SHORT[i] }}</span></span>
@@ -102,7 +104,7 @@
         </section>
 
         <div ref="runBar" class="bt-actions wt-plus-bar">
-          <button type="button" class="plus-btn plus-btn--primary bt-actions__run" :disabled="!chosen.length" data-test-build-account-run @click="run">
+          <button ref="runButton" type="button" class="plus-btn plus-btn--primary bt-actions__run" :disabled="!chosen.length" data-test-build-account-run @click="plan">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-5" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linejoin="round" /></svg>
             Plan {{ chosen.length }} team{{ chosen.length === 1 ? "" : "s" }}
           </button>
@@ -112,7 +114,7 @@
     </template>
 
     <!-- step 2: running -->
-    <section v-else-if="phase === 'planning' || phase === 'running'" class="bt-card bt-run" aria-live="polite" data-test-build-account-running>
+    <section v-else-if="phase === 'planning' || phase === 'running'" class="bt-card bt-run" data-test-build-account-running>
       <div class="bt-section-head">
         <h2 class="bt-h2">Planning…</h2>
         <span class="text-xs tabular-nums opacity-70">{{ secondsText(elapsed) }}</span>
@@ -135,7 +137,7 @@
       </ul>
       <div class="ba-run__actions">
         <button v-if="stage === 'improve'" type="button" class="plus-btn plus-btn--primary" data-test-build-account-stop @click="stopImproving">Stop improving, show the plan</button>
-        <button type="button" class="plus-btn" data-test-build-account-cancel @click="cancel">Cancel</button>
+        <button ref="cancelButton" type="button" class="plus-btn" data-test-build-account-cancel @click="cancel">Cancel</button>
       </div>
       <p class="text-xs opacity-60">Settings › Preferences sets how much of this computer it uses. The improvement pass stops by itself after 60 s.</p>
     </section>
@@ -143,6 +145,7 @@
     <!-- step 3: result -->
     <template v-else-if="phase === 'result' && result">
       <section class="bt-summary ba-summary" data-test-build-account-summary>
+        <h2 ref="resultHead" tabindex="-1" class="sr-only">Your account plan</h2>
         <div v-if="er.of" class="bt-kpi" data-test-build-account-er>
           <span class="bt-kpi__k">Energy Regen needs met</span>
           <span class="bt-kpi__v tabular-nums">{{ er.before }} → {{ er.after }} <small class="opacity-70">of {{ er.of }}</small></span>
@@ -261,6 +264,8 @@ import Fold from "../../ui/Fold.vue";
 import Notice from "../../ui/Notice.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { TRY_AGAIN } from "../../display/terms";
+import WorkStatus from "../../display/WorkStatus.vue";
+import { useRunFocus } from "../runFocus";
 import { useConfirm } from "../../../composables/useConfirm";
 import { useToast } from "../../../composables/useToast";
 import { STALE_TAB_ERROR } from "../../perf/chunkReload";
@@ -334,6 +339,17 @@ function retry(): void {
   void ba.load();
 }
 
+const runButton = ref<HTMLElement | null>(null);
+const cancelButton = ref<HTMLElement | null>(null);
+const resultHead = ref<HTMLElement | null>(null);
+const { moveToRun } = useRunFocus(phase, { busy: (p) => p === "planning" || p === "running", back: "choose" }, { run: runButton, cancel: cancelButton, result: resultHead });
+/** Plan: the keyboard's place goes with the work */
+function plan(): Promise<void> {
+  const pressed = document.activeElement === runButton.value;
+  const done = run();
+  if (pressed) void moveToRun();
+  return done;
+}
 const activeLabels = computed(() => makeActiveLabels(savingBare.value, savingRest.value));
 
 const reloadPage = (): void => location.reload();

@@ -24,6 +24,7 @@
       </template>
     </PlusPageHeader>
 
+    <WorkStatus v-if="mode === 'team'" :busy="phase === 'running'" busy-text="Building your team" :done-text="phase === 'result' ? 'Your team\'s builds are ready' : phase === 'plan' ? 'Building stopped' : ''" />
 
     <!-- nothing to build from: the echoes come first, in both modes (batch 21 teamtools-08) -->
     <EmptyState
@@ -102,7 +103,7 @@
         </section>
 
         <div ref="actionsBar" class="bt-actions wt-plus-bar">
-          <button type="button" class="plus-btn plus-btn--primary bt-actions__run" :disabled="!runnable" data-test-build-team-run @click="build">
+          <button ref="runButton" type="button" class="plus-btn plus-btn--primary bt-actions__run" :disabled="!runnable" data-test-build-team-run @click="build">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-5" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" stroke-linejoin="round" /></svg>
             Build from my echoes
           </button>
@@ -111,10 +112,10 @@
       </template>
 
       <!-- step 2: running -->
-      <section v-else-if="phase === 'running'" class="bt-card bt-run" aria-live="polite" data-test-build-team-running>
+      <section v-else-if="phase === 'running'" class="bt-card bt-run" data-test-build-team-running>
         <div class="bt-section-head">
           <h2 class="bt-h2">Building…</h2>
-          <button type="button" class="plus-btn" data-test-build-team-cancel @click="cancel">Cancel</button>
+          <button ref="cancelButton" type="button" class="plus-btn" data-test-build-team-cancel @click="cancel">Cancel</button>
         </div>
         <ul class="bt-run__list">
           <li v-for="slot in prioritySlots" :key="slot" class="bt-run__row" :data-test-build-team-progress="team.characterIds[slot]">
@@ -135,6 +136,7 @@
       <!-- step 3: result -->
       <template v-else-if="phase === 'result' && result">
         <section class="bt-summary" data-test-build-team-summary>
+          <h2 ref="resultHead" tabindex="-1" class="sr-only">Your team's new builds</h2>
           <div v-if="result.team" class="bt-kpi" :aria-busy="teamFigureBusy" data-test-build-team-team-total>
             <span class="bt-kpi__k">Team rotation</span>
             <span class="bt-kpi__v tabular-nums" :class="{ 'opacity-50': teamFigureBusy }">{{ compactNum(result.team.before) }} → {{ compactNum(teamFigure?.after) }}</span>
@@ -240,6 +242,7 @@ import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import EmptyState from "../ui/EmptyState.vue";
+import WorkStatus from "../display/WorkStatus.vue";
 import Fold from "../ui/Fold.vue";
 import Notice from "../ui/Notice.vue";
 import { OWN_ENGINE, TRY_AGAIN } from "../display/terms";
@@ -247,6 +250,7 @@ import TeamBar from "../teamLinks/TeamBar.vue";
 import { lastTeam, startOnLastTeam } from "../teamLinks/currentTeam";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
+import { useRunFocus } from "./runFocus";
 import { ownKeyOf } from "./teamForAccount";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";
 import { compactNum, conflictText, deltaText, deltaTone, fmtInt, makeActiveLabels, openBuildsText, runSummary, teamChangeNote, teamTickNote, openBefore, undoConfirm, undoDoneText } from "./buildTeamView";
@@ -394,8 +398,17 @@ function retry(): void {
 
 /** Build: on a team another tab changed since it was read, the page reads it again first and says so (2026-11-08 hunt
  *  H1: a run on the old members pinned one character's build in another's slot). */
+const runButton = ref<HTMLElement | null>(null);
+const cancelButton = ref<HTMLElement | null>(null);
+const resultHead = ref<HTMLElement | null>(null);
+const { moveToRun } = useRunFocus(phase, { busy: (p) => p === "running", back: "plan" }, { run: runButton, cancel: cancelButton, result: resultHead });
 async function build(): Promise<void> {
-  if (bt.planIsCurrent()) return run();
+  if (bt.planIsCurrent()) {
+    const pressed = runButton.value === document.activeElement;
+    const done = run();
+    if (pressed) void moveToRun();
+    return done;
+  }
   await readTeamAgain();
 }
 async function readTeamAgain(): Promise<void> {
