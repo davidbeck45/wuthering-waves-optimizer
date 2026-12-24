@@ -19,7 +19,7 @@
   nothing (kept in the DOM, hidden, so a test can tell "settled, none" from "still measuring") -->
   <div v-else-if="chars && !linksOnly" lang="en" v-show="shown" data-test-team-plus-links :data-state="state">
     <TeamBar :character-ids="chars" :team-id="savedTeamId" here="damage" :level="3" card :dps-attrs="{ 'data-test-team-plus-dps': '' }">
-      <p class="team-bar__last">This DPS is Riley31415's wuwa_calc at your account. The DPS at the top is this app's calculator over your action list.</p>
+      <p class="team-bar__last">This DPS is Riley31415's wuwa_calc at your account. The DPS below is this app's calculator over your action list.</p>
     </TeamBar>
   </div>
 </template>
