@@ -113,7 +113,7 @@
     line-height: 1.35;
   }
   /* the bottom bar steps out while the page is scrolled down (it keeps its height in --nav-bottom-h): the line follows it */
-  html:has(.nav-bottom-bar--tucked) .page-convene .convene-layout .results-content > p.text-lg:first-child {
+  html.wt-nav-tucked .page-convene .convene-layout .results-content > p.text-lg:first-child {
     bottom: 0.5rem;
   }
   .page-convene .convene-layout .convene-chart-wrap {

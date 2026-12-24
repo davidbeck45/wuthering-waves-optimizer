@@ -20,11 +20,6 @@
     inset 0 0 0 1px oklch(var(--bc) / 0.14),
     0 8px 24px oklch(0 0 0 / 0.28);
   animation: live-team-in 0.15s ease;
-  transition: transform 0.2s ease;
-}
-/* down to the screen's edge while Ryan's bottom bar is slid away: navTucked.ts, and why not the class `wt-plus-bar` */
-.live-team__bar[data-tucked] {
-  transform: translateY(var(--nav-bottom-h, 0px));
 }
 @keyframes live-team-in {
   from {
@@ -34,7 +29,6 @@
 @media (prefers-reduced-motion: reduce) {
   .live-team__bar {
     animation: none;
-    transition: none;
   }
 }
 /* on a phone on its side there is no room between the bars: the open menu lies over the command bar */
@@ -47,12 +41,12 @@
     padding-bottom: 5rem;
   }
 }
-/* a screen too low for bars that stand still (screens/shell.css): it stands in the page like them */
+/* a screen too low for bars that stand still (screens/shell.css, `.wt-plus-bar` three times over): it stands in the page
+   like them, and stays the box its own link is laid over */
 @media (max-height: 320px) and (max-width: 1023px) {
-  .live-team .live-team__bar {
+  .live-team .live-team__bar.live-team__bar.live-team__bar {
     position: relative;
     inset: auto;
-    transform: none;
   }
 }
 /* the whole line opens the team; what stands on it with a job of its own lies above that link */

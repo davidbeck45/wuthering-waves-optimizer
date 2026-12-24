@@ -504,6 +504,15 @@ watch(
   },
 );
 
+// a phone's toasts stand above the open sheet (phone.css § 15, ui/screens/shell.css). A class on <html>, not `html:has(.ai-backdrop)`:
+// while a toast was up, that had the whole page styled again at every element it added (batch 36)
+const ASK_SHEET_CLASS = "wt-ask-sheet";
+watch(
+  () => state.open && isPhone.value,
+  (sheet) => void document.documentElement.classList.toggle(ASK_SHEET_CLASS, sheet),
+  { immediate: true },
+);
+
 onMounted(() => {
   measure();
   window.addEventListener("resize", measure, { passive: true });
@@ -514,6 +523,7 @@ onMounted(() => {
   });
 });
 onBeforeUnmount(() => {
+  document.documentElement.classList.remove(ASK_SHEET_CLASS);
   window.removeEventListener("resize", measure);
   phoneQuery?.removeEventListener?.("change", onPhoneChange);
 });

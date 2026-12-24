@@ -852,9 +852,9 @@
     gap: 0.5rem;
     padding: 0.625rem 0.5rem 0.625rem 0.875rem;
   }
-  /* an open Ask sheet (only then is its backdrop on the page): a toast under the page's header ran from 94 to 163 px at
+  /* an open Ask sheet (AssistantPanel.vue says so on <html>): a toast under the page's header ran from 94 to 163 px at
      360 × 800 and covered the top of the sheet's header row and its ✕; above the sheet there is room for it */
-  html:has(.ai-backdrop) .toast.toast-top.toast-end {
+  html.wt-ask-sheet .toast.toast-top.toast-end {
     top: 0.5rem;
   }
 }
@@ -867,18 +867,24 @@
          good). AppLayout pads `.content` by Ryan's bar (an inline style); this adds Ask's height plus any
          plus bar. Not on /rankings, a fixed-height column whose credit line lifts Ask instead.
        - On a v3 phone Ryan's bottom bar slides away while the page scrolls down (`--tucked`, a transform,
-         so --nav-bottom-h keeps its value). Ask slides off with it, so nothing covers what is being read;
-         any scroll up brings both back. A plus bar drops to the screen's bottom edge instead of floating
-         over an empty band. */
+         so --nav-bottom-h keeps its value); any scroll up brings it back. A plus bar drops to the screen's
+         bottom edge instead of floating over an empty band. (The floating Ask slid off with it until batch 6:
+         that phone has its Ask in the header.) */
 #wt-app .contain > .content {
   padding-bottom: calc(var(--nav-bottom-h) + var(--plus-bar-h, 0px) + 5rem) !important;
 }
 /* (batch 6 second check) On a v3 phone Ask is a button in the header (nav/PlusHeaderAsk.vue) and no floating button is
    drawn: its room was an empty band (about 88 px at 412 px and 130 % text) at the end of every page. A line of air
-   stays. Keyed on the header button being there, not on the floating one being drawn, so opening the assistant does
-   not move the page's end. Before the two rules below: /rankings and the calculator keep their own. */
-#wt-app:has([data-test-ai-open-header]) .contain > .content {
-  padding-bottom: calc(var(--nav-bottom-h) + var(--plus-bar-h, 0px) + 1rem) !important;
+   stays. Keyed on the header being there, not on the floating button being drawn, so opening the assistant does not
+   move the page's end. Before the two rules below: /rankings and the calculator keep their own.
+   It asked `#wt-app:has([data-test-ai-open-header]) …` until batch 36: from then on every element a page added or
+   dropped had the whole page styled again (4 to 97 ms on a desktop's processor at a phone's width, about half of the
+   calculator's answer to an edit). Never hang `:has()` on a box around the page and style something inside it
+   (ui/hasStyle.test.ts). */
+@media (max-width: 1023.98px) {
+  [data-ui="v3"] #wt-app .contain > .content {
+    padding-bottom: calc(var(--nav-bottom-h) + var(--plus-bar-h, 0px) + 1rem) !important;
+  }
 }
 #wt-app .contain > .content:has(.rankings-page) {
   padding-bottom: var(--nav-bottom-h) !important;
@@ -895,12 +901,9 @@
 .wt-plus-bar {
   transition: transform 0.2s ease;
 }
-html:has(.nav-bottom-bar--tucked) .wt-plus-bar {
+/* nav/navTucked.ts puts the class on <html> */
+html.wt-nav-tucked .wt-plus-bar {
   transform: translateY(var(--nav-bottom-h));
-}
-html:has(.nav-bottom-bar--tucked) .wt-ask-button {
-  transform: translateY(calc(100% + 1.5rem + var(--nav-bottom-h) + var(--plus-bar-h, 0px) + env(safe-area-inset-bottom, 0px)));
-  pointer-events: none;
 }
 @media (max-width: 767px) {
   #wt-app .contain > .content {
@@ -1317,8 +1320,9 @@ html[data-theme-style="light"] [data-test-workspace-forte-details] > img {
           says what the two colours are (only while the bars are drawn).
        c) On a phone that drawer fills the screen and the stat detail is short, so the Ask button
           (z-55, bottom right) sat on the end of the formula at 360 px with nothing to scroll it out
-          from under. It steps aside while the drawer is open, as it already does for modal sheets
-          (PlusShell watches `open` / `aria-modal`; the drawer is a checkbox, so CSS does it here).
+          from under. The open drawer lies over it there (classic UI only: the v3 phone has no floating
+          Ask), one step above its z-55. It was hidden by `html:has(…:checked) .wt-ask-button` until batch 36
+          (§ 16: what such a rule costs).
        d) Light themes, every viewport: the detail sets the Buffs caption, the "+557" buffs figure, the
           "From buffs" heading and the buff % in the formula in the accent colour, which on the light
           theme's white measured 1.6–1.8 : 1 (an 11 px caption needs 4.5). Inside the detail only, the
@@ -1334,8 +1338,8 @@ html[data-theme-style="light"] [data-test-workspace-forte-details] > img {
   }
 }
 @media (max-width: 767px) {
-  html:has(.drawer.drawer-end > #my-drawer-4:checked) .wt-ask-button {
-    display: none;
+  .drawer.drawer-end:has(> #my-drawer-4:checked) {
+    z-index: 56;
   }
   .command-sheet__panel [data-test-command-sheet-stats]:has([data-test-command-sheet-stat-split])::after {
     content: "The bar under each stat: grey is your build, coloured is buffs that are on now. Tap a stat for the numbers.";
@@ -1439,10 +1443,8 @@ html[data-theme-style="light"] .stats-breakdown-v3 .text-accent {
 
 /* ---------------------------------------------------------------------------------------------
    31. Ryan's core pages, the rest of the 2026-11-02 core audit (README "Core pages, refined").
-       a) L1: on a v3 phone the Ask button (z-55) sat on the last rows of Ryan's two menus (z-50):
-          the bottom bar's More ("GitHub") and the header's section switcher ("Build Card"), and a tap
-          on their right half opened Ask. Both are DaisyUI focus dropdowns, open exactly while focus
-          is inside them, so Ask steps aside for that long, as it does for the plus menu and sheets.
+       a) L1: on a v3 phone the floating Ask sat on the last rows of Ryan's two menus and stepped aside while
+          one was open. Retired in batch 36: since batch 6 that phone's Ask is in the header.
        b) L2: the inventory's Import echoes sheet opened on Ryan's Discord-bot importer (1920×1080
           build cards) and the phone-screenshot batch, the way in on a phone, started ~520 px down.
           Below 768 px the batch comes first, with a rule under it instead of above it (keyed on
@@ -1450,11 +1452,6 @@ html[data-theme-style="light"] .stats-breakdown-v3 .text-accent {
        c) L5: light themes, the Teams editor's member cards: the HP / DEF / ATK / Crit / Energy
           Regen icons are white game art on a white card. Inverted like § 21's Forte icons. Every
           viewport. */
-@media (max-width: 767px) {
-  html:has(.nav-bottom-bar .dropdown:focus-within, .nav-phone-header .dropdown:focus-within) .wt-ask-button {
-    display: none;
-  }
-}
 html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
   filter: invert(100%);
 }

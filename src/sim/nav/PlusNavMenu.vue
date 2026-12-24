@@ -134,6 +134,7 @@ import { PLUS_GROUPS, PLUS_PAGES, plusPagesIn } from "../shell/plusPages";
 import { useAssistant } from "../ai/useAssistant";
 import { modKeyLabel } from "../shell/shellDom";
 import { reopenSection } from "../shell/navigation";
+import { followNavTucked } from "./navTucked";
 import { railMenuTop } from "./railMenu";
 import PlusRailAsk from "./PlusRailAsk.vue";
 import PlusHeaderAsk from "./PlusHeaderAsk.vue";
@@ -241,12 +242,15 @@ function onToggle(): void {
 function onResize(): void {
   if (root.value?.open) placeRailMenu();
 }
+let stopTucked: (() => void) | undefined;
 onMounted(() => {
   document.addEventListener("pointerdown", onPointer);
   document.addEventListener("keydown", onKey);
   if (props.variant === "rail") window.addEventListener("resize", onResize);
+  if (props.variant === "bottom") stopTucked = followNavTucked(root.value);
 });
 onBeforeUnmount(() => {
+  stopTucked?.();
   document.removeEventListener("pointerdown", onPointer);
   document.removeEventListener("keydown", onKey);
   window.removeEventListener("resize", onResize);
@@ -741,6 +745,16 @@ onBeforeUnmount(() => {
   font-size: min(0.72rem, 3.4vw);
   line-height: 1.15;
   text-wrap: balance;
+}
+/* on the icon's corner: beside the title a count of two digits ran out of the tile at 360 px (80 px wide in 74) */
+.plus-nav--bottom .plus-nav__new {
+  position: absolute;
+  top: 1px;
+  left: calc(50% + 7px);
+  min-width: 1.15rem;
+  margin: 0;
+  padding: 0 0.25rem;
+  line-height: 1.4;
 }
 /* the number alone, on the tile's icon: "2 new" under the name made the last row a line taller */
 .plus-nav--bottom .plus-nav__new {

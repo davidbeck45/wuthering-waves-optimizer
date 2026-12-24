@@ -58,7 +58,7 @@ html[data-theme="pastel"] :is(.nav-rail .nav-rail__item--active .nav-rail__pill,
     font-size: 0.875rem;
     line-height: 1.35;
   }
-  html:not(:has(.ai-backdrop)) .toast-layer .toast.toast-top.toast-end {
+  html:not(.wt-ask-sheet) .toast-layer .toast.toast-top.toast-end {
     top: auto;
     bottom: calc(var(--nav-bottom-h, 0px) + var(--plus-bar-h, 0px) + 0.5rem);
   }
@@ -227,7 +227,7 @@ html[data-theme="pastel"] :is(.nav-rail .nav-rail__item--active .nav-rail__pill,
     position: static;
     transform: none;
   }
-  .wt-plus-bar.wt-plus-bar,
+  .wt-plus-bar.wt-plus-bar.wt-plus-bar,
   .command-bar.command-bar {
     position: static;
     transform: none;

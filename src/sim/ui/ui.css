@@ -100,8 +100,13 @@
   color: oklch(var(--p));
   background: oklch(var(--p) / 0.12);
 }
-body:has(.nav-phone-header) .plus-head__title:not(:has(> .plus-h1--keep)) > .plus-head__icon {
-  display: none;
+/* "Under the v3 phone header" is asked this way in here, and never by `body:has(.nav-phone-header)`: hung on the body,
+   every row a list adds or drops has the whole page styled again (batch 36; README "What a page costs while it works",
+   guarded by ui/hasStyle.test.ts). 1024 px is where Ryan's Nav.vue takes the rail. */
+@media (max-width: 1023.98px) {
+  html[data-ui="v3"] .plus-head__title:not(:has(> .plus-h1--keep)) > .plus-head__icon {
+    display: none;
+  }
 }
 .plus-h1 {
   font-size: var(--plus-fs-title);
@@ -181,38 +186,42 @@ body:has(.nav-phone-header) .plus-head__title:not(:has(> .plus-h1--keep)) > .plu
 }
 /* Below 1024 px the v3 header already names the page (phone.css § 24 did this per page, by thirteen selectors): the
    H1 stays for a screen reader. `plus-h1--keep` is for a title that says something the header does not. */
-body:has(.nav-phone-header) .plus-h1:not(.plus-h1--keep) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+@media (max-width: 1023.98px) {
+  html[data-ui="v3"] .plus-h1:not(.plus-h1--keep) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 /* With the H1 gone the title row is not a row any more: what else it holds (an icon, a badge) joins the header's own
    line, so a badge shares its row with the page's actions (/account opened with a status pill, the switch and a lone
    refresh button on three rows), and a row whose icon and badge are hidden below 1024 px takes no line and no gap
    (/echo-lab kept an empty line above its actions). */
-body:has(.nav-phone-header) .plus-head__title:not(:has(> .plus-h1--keep)) {
-  display: contents;
-}
-/* Under that header every switch comes first, where a sub-navigation is looked for; the Tab order is unchanged. */
-body:has(.nav-phone-header) .plus-head__nav {
-  order: -1;
+@media (max-width: 1023.98px) {
+  html[data-ui="v3"] .plus-head__title:not(:has(> .plus-h1--keep)) {
+    display: contents;
+  }
+  /* Under that header every switch comes first, where a sub-navigation is looked for; the Tab order is unchanged. */
+  html[data-ui="v3"] .plus-head__nav {
+    order: -1;
+  }
 }
 /* A tablet or a narrow window (768 to 1023 px): the intro and the page's state and button share one row. With the title
    gone the actions stood alone at the right end of a row, its left half empty, and the intro took the next one. */
-@media (min-width: 768px) {
-  body:has(.nav-phone-header) .plus-head__sub {
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  html[data-ui="v3"] .plus-head__sub {
     order: 1;
     flex: 1 1 20rem;
     align-items: center;
   }
-  body:has(.nav-phone-header) .plus-head__actions {
+  html[data-ui="v3"] .plus-head__actions {
     order: 2;
   }
   /* what a page puts under its intro (the Tower's seasons, the Wastes' cycle) stays under it */
-  body:has(.nav-phone-header) .plus-head > :not(.plus-head__nav, .plus-head__title, .plus-head__sub, .plus-head__actions) {
+  html[data-ui="v3"] .plus-head > :not(.plus-head__nav, .plus-head__title, .plus-head__sub, .plus-head__actions) {
     order: 3;
   }
 }

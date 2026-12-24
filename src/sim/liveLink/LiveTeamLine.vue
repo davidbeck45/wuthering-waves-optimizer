@@ -2,7 +2,7 @@
   <!-- the element stays, empty, so a screen reader hears what is put into it -->
   <section class="live-team" :data-shown="line ? '' : undefined" :aria-label="line ? 'Your team after this change' : undefined">
     <p class="sr-only" role="status" data-test-live-team-said>{{ said }}</p>
-    <div v-if="line" ref="bar" class="live-team__bar" :data-kind="line.kind" :data-tucked="navTucked ? '' : undefined" :data-menu="menuOpen ? '' : undefined" data-test-live-team @keydown.esc="closeMenu(true)">
+    <div v-if="line" ref="bar" class="live-team__bar wt-plus-bar" :data-kind="line.kind" :data-menu="menuOpen ? '' : undefined" data-test-live-team @keydown.esc="closeMenu(true)">
       <p v-if="line.kind === 'working'" class="live-team__note" data-test-live-team-working>
         <span class="live-team__spin" aria-hidden="true"></span>Working out your team's damage
         <BetaTag feature="liveLink" class="live-team__beta" />
@@ -56,7 +56,6 @@ import { rotationPath } from "../rotation/hash";
 import { usePlusBar } from "../shell/plusBar";
 import { savedRotationOf, teamCharsOf } from "../teamLinks/teamLinks";
 import TeamFaces from "../ui/TeamFaces.vue";
-import { useNavTucked } from "./navTucked";
 import { useLiveLink } from "./useLiveLink";
 import "./liveLink.css";
 
@@ -67,7 +66,6 @@ const { line, canUndo, undo, hide: hideLine } = useLiveLink(() => props.characte
 
 const bar = ref<HTMLElement | null>(null);
 usePlusBar(bar);
-const navTucked = useNavTucked(bar);
 
 const name = computed(() => characterShortName(props.character));
 const team = computed(() => (line.value && line.value.kind !== "working" ? line.value.team : null));
