@@ -45,7 +45,16 @@ jobs:
 
       - name: Run E2E tests (${{ matrix.shard }})
         run: |
-          npx vite dev &
+          # The built app, not the dev server: it loads in a fraction of the time,
+          # and dev page loads sometimes hung past Cypress's 60s limit.
+          # Wuthering Tools+: the app shard holds the Tools+ specs, and about thirty of their tests reach into a dev
+          # server's own files (/src/...), which a build does not have; that shard keeps the dev server.
+          if [ "${{ matrix.shard }}" = "app" ]; then
+            npx vite dev &
+          else
+            ROLLDOWN_WORKER_THREADS=4 ROLLDOWN_MAX_BLOCKING_THREADS=32 npx vite build
+            npx vite preview --port 5173 --strictPort &
+          fi
           npx wait-on http://localhost:5173
           npm run cypress:run:${{ matrix.shard }}
 
