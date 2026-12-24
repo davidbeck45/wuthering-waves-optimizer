@@ -93,6 +93,7 @@ export const PLUS_KEY_NAMES: Record<string, string> = {
   "wtplus:echoPlan:v1": "the Echo plan",
   "wtplus:echoLab:rerollLog": "the logged Transducer re-rolls",
   "wuwa.owned.v1": "the ticks on Roster value",
+  "wtplus:rosterValue.tries": "the pulls you are trying on Roster value",
   "wuthering-tools-plus.echoScan.albums": "the list of album photos already imported",
 };
 

@@ -16,6 +16,7 @@ const CARRIED = [
   "wtplus:matrix:prefs",
   "wtplus:rankings:views",
   "wtplus:rankings:tier:v1",
+  "wtplus:rankings:subs:v1", // the tier's companion: a new phone kept My account and lost the substats picked beside it
   "wtplus:account:prefs",
   "wtplus:myRankings:prefs",
   "wtplus:weapons:prefs",

@@ -49,7 +49,7 @@ export const BACKUP_CLASS_TEXT: Record<BackupClass, string> = {
   account: "in a backup: a record only Tools+ keeps, that nothing could make again",
   copy: "not in a backup: a copy or an Undo of builds the account holds. The backups are the whole-account history",
   cache: "not in a backup: worked out from the account, or fetched from a public page. It is made again",
-  preference: "not in a backup: this device's settings, as in Ryan's export",
+  preference: "this device's settings, as in Ryan's export: a backup carries the ones backup/prefs.ts lists, and a restore sets only those that are missing",
   session: "not in a backup: this tab's own state, gone when the tab closes",
   marker: "not in a backup: bookkeeping about this browser",
   secret: "never in a backup or a file",

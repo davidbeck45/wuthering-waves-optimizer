@@ -17,7 +17,7 @@ const exported = () => ({ meta: { version: "10", source: "WutheringTools" }, dat
 
 describe("preferences in a backup", () => {
   it("lists only what the storage rules call a preference, and nothing of the assistant's", () => {
-    expect(BACKUP_PREF_KEYS).toHaveLength(15); // a key renamed in the rules would drop out without a word
+    expect(BACKUP_PREF_KEYS).toHaveLength(16); // a key renamed in the rules would drop out without a word
     for (const key of BACKUP_PREF_KEYS) expect(STORAGE_RULES.find((r) => r.key === key)?.backup, key).toBe("preference");
     expect(BACKUP_PREF_KEYS.some((k) => k.startsWith("wtplus:ai"))).toBe(false);
   });
