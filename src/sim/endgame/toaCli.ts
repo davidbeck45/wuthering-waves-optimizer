@@ -11,7 +11,7 @@ import { floorCurves } from "./effects";
 import { clockText } from "./crests";
 import { hpPending, loadSeason, seasonStatus, timedFloors, toaIndex, floorLabel, type ToaSeason } from "./toaData";
 import { planInputOf, rankFloor, runToaCheck, type ToaCheck, type ToaRunner } from "./toaRun";
-import { planVigor, type Plan } from "./vigorPlan";
+import { planOwnFirst, type Plan } from "./vigorPlan";
 import { floorOdds } from "../critLuck/floorOdds";
 
 export interface ToaCliResult {
@@ -52,7 +52,7 @@ export async function toaCheck(exp: ExportFile, opts: { limit?: number; now?: nu
   });
   const owned = Object.entries(riley.account?.entries ?? {}).filter(([, e]) => e.owned).map(([name]) => appKeyOf(name));
   const waiting = hpPending(season).map((f) => f.id);
-  const plan = waiting.length ? null : planVigor(planInputOf(season, check, { owned }));
+  const plan = waiting.length ? null : planOwnFirst(planInputOf(season, check, { owned }), (id) => check.candidates.some((c) => c.id === id && c.saved !== null));
   return { season, result: { season: season.season, current: status.current, check, hpPending: waiting, plan, ms: Math.round(performance.now() - t0) } };
 }
 
