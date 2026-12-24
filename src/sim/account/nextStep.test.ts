@@ -9,9 +9,22 @@ const echoes = (id: string, own: number, team: number | null): OwnRow =>
 const energy = (id: string, short: string): OwnRow =>
   ({ id: `energy:${id}`, kind: "energy", characterId: id, title: `Needs ${short} more Energy Regen in A · B + C`, todo: "", own: null, ownLabel: "", ownDetail: null, team: null, teamNote: null, figure: { text: short, caption: "ER short" }, teamTitle: "A · B + C", note: null, link: { label: "Open Energy check", to: "/energy" }, alsoLink: { label: `Re-gear ${id}`, to: `/build-team?er=${id}` } }) as unknown as OwnRow;
 const seq = (id: string, gain: number, team: number | null) => ({ id: `${id}:sequence:3`, characterId: id, kind: "sequence", from: "S2", to: "S3", label: "S3", gain, team: team === null ? null : { teamName: "A · B + C", gain: team } }) as unknown as InvestItem;
-const base: NextStepInput = { rows: [], check: { state: "idle", done: 0, total: 0, label: "" }, items: null, rankingReady: true, planRunning: false, investBy: "team" };
+const base: NextStepInput = { rows: [], check: { state: "idle", done: 0, total: 0, label: "" }, items: null, rankingReady: true, planRunning: false, investBy: "team", echoes: { total: 9, equipped: 5 }, setUp: ["Aemeath"] };
 
 describe("nextStepOf", () => {
+  it("an account without a single echo is asked for echoes, not to look for better ones it owns", () => {
+    const none = { ...base, echoes: { total: 0, equipped: 0 } };
+    expect(nextStepOf(none)).toMatchObject({ kind: "add", title: "Add your echoes", to: "/inventory", button: "Open Inventory" });
+    expect(nextStepOf({ ...none, rankingReady: false, energyBusy: true }).kind).toBe("add");
+  });
+
+  it("echoes in the inventory and nobody who wears one: gear the strongest resonator", () => {
+    const step = nextStepOf({ ...base, echoes: { total: 6, equipped: 0 }, setUp: ["Chisa", "Mornye"] });
+    expect(step).toMatchObject({ kind: "gear", characterId: "Chisa", title: "Chisa wears no echoes yet", text: "Picked from the 6 echoes in your inventory", to: { path: "/build-team", query: { members: "Chisa", only: "Chisa" } }, button: "Gear Chisa" });
+    // once anybody wears some, the echo check is the step, as before
+    expect(nextStepOf({ ...base, setUp: ["Chisa", "Mornye"] }).kind).toBe("check");
+  });
+
   it("a free re-gear comes first, the largest team gain of them, with the row's own figure and link", () => {
     const step = nextStepOf({ ...base, check: { ...base.check, state: "done" }, rows: [energy("Mornye", "8.0%"), echoes("Chisa", 0.3, 0.01), echoes("Lynae", 0.05, 0.042)], items: [seq("Aemeath", 0.5, 0.4)] });
     expect(step).toMatchObject({ kind: "echoes", characterId: "Lynae", gain: { text: "+4.2%", of: "team damage" }, to: "/build-team?only=Lynae" });
