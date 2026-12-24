@@ -11,7 +11,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { isBetaOn } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
-import type { SyncReport, SyncTeamReport, TeamLike } from "../rankings/syncTeams";
+import type { SyncTeamReport, TeamLike } from "../rankings/syncTeams";
 import { accountMoveText } from "../syncNotice/keptNotice";
 import { ENGINE_UPDATES, updateDayText } from "../syncNotice/syncNotice";
 import { contentHash } from "../syncNotice/teamOrigin";
@@ -47,10 +47,16 @@ export function toAskAbout(teams: readonly StampedTeam[], chars: Record<string, 
   return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state) && !asked.has(team.id)).map(({ team }) => team);
 }
 
+/** Teams this visit could not bring up to date, as "id@state": no room in the browser, or no engine. The next page that
+ *  lists teams tries again; meanwhile the notice speaks of them, with its button and the reason. */
+const couldNot = shallowRef<ReadonlySet<string>>(new Set());
+const stateKey = (t: StampedTeam, chars: Record<string, any>): string => `${t.id}@${triedAt(t, chars)}`;
+
 /** The teams the notice has nothing to say about while the switch is on: they follow by themselves, are asked about, or
  *  were undone. One that could not be brought up to date is not among them. */
 export function takenCareOf(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): Set<string> {
-  return new Set([...followable(teams, chars, rec), ...toAskAbout(teams, chars, rec)].map((t) => t.id).concat(Object.keys(rec.teams).filter((id) => rec.teams[id]!.held)));
+  const follows = followable(teams, chars, rec).filter((t) => !couldNot.value.has(stateKey(t, chars)));
+  return new Set([...follows, ...toAskAbout(teams, chars, rec)].map((t) => t.id).concat(Object.keys(rec.teams).filter((id) => rec.teams[id]!.held)));
 }
 
 /** What the last pass did, said once on the next page that lists teams. */
@@ -83,6 +89,8 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
   const stop = new AbortController();
   syncState.stopFollowing.value = () => stop.abort();
   const signal = options.signal ? AbortSignal.any([options.signal, stop.signal]) : stop.signal;
+  let trying: string[] = [];
+  const gaveUp = (): void => void (couldNot.value = new Set([...couldNot.value, ...trying]));
   try {
     // the teams that are open are looked up before the work, and again right before the write
     const shut = await openTeamIds();
@@ -94,6 +102,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
     if (!doing.length) return [];
     const causes = new Map(doing.map(({ team, state }) => [team.id, causeOf(team, state, chars)]));
     const tried = new Map(doing.map(({ team }) => [team.id, triedAt(team, chars)]));
+    trying = doing.map(({ team }) => stateKey(team, chars));
     const { commitStaged, oneAtATime, stageTeams } = await import("./runSync");
     return await oneAtATime(async () => {
       const staged = await stageTeams({ ids: [...causes.keys()], subs: "mine", signal, client: options.client });
@@ -106,9 +115,8 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
       for (const t of staged.after as any[]) if (t.syncedAt && t.syncedAt !== was.get(t.id)?.syncedAt) t.followedAt = t.syncedAt;
       const raw = readHistory();
       let changed: string[] = [];
-      let report: SyncReport;
       try {
-        report = await commitStaged(staged, (writing) => {
+        await commitStaged(staged, (writing) => {
           const moved = writing.filter((w) => (w.after as any).followedAt && (w.after as any).followedAt !== (w.before as any).followedAt);
           changed = moved.map((w) => w.after.id);
           if (!moved.length) return;
@@ -121,18 +129,22 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
         });
       } catch {
         if (changed.length) saveHistory(raw);
+        gaveUp();
         return [];
       }
       // a team that did not come out is not tried again at this engine and account: the notice says it is behind
-      const failed = report.teams.filter((r) => r.status === "failed" && !changed.includes(r.id) && staged.report.teams.find((x) => x.id === r.id)?.status === "failed");
+      // ("skipped": the engine has no team of these three any more)
+      const failed = staged.report.teams.filter((r) => r.status === "failed" || r.status === "skipped");
       if (failed.length) saveHistory(changedHistory(readHistory(), existing(), (teams) => {
         for (const r of failed) teams[r.id] = { ...(teams[r.id] ?? { changes: [] }), tried: tried.get(r.id)! };
       }));
+      couldNot.value = new Set([...couldNot.value].filter((k) => !trying.includes(k)));
       if (changed.length) followed.value = { ids: changed };
       return changed;
     });
-  } catch {
+  } catch (err) {
     // no engine, another tab at it, or a sync by hand: the teams stay as they were
+    if (!signal.aborted && (err as Error)?.name !== "SyncBusy") gaveUp();
     return [];
   } finally {
     following.value = false;

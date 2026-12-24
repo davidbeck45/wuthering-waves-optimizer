@@ -171,6 +171,35 @@ describe("when something goes wrong", () => {
     expect(followable(teamStore().teams, chars(), readHistory()).map((t) => t.id)).toEqual(["a"]);
   });
 
+  it("a browser without room, or no engine: the notice speaks of the team until a pass gets through", async () => {
+    move("Aemeath", 3);
+    const taken = (): boolean => takenCareOf(teamStore().teams, chars(), readHistory()).has("a");
+    expect(taken()).toBe(true);
+    refuse(HISTORY_KEY);
+    await followNow({ client: fakeClient() });
+    expect(taken(), "full").toBe(false);
+    vi.restoreAllMocks();
+    await followNow({ client: { ...fakeClient(), teams: async () => { throw new Error("no worker"); } } as any });
+    expect(taken(), "no engine").toBe(false);
+    expect(await followNow({ client: fakeClient() })).toEqual(["a"]);
+    move("Aemeath", 2);
+    expect(taken(), "the next change").toBe(true);
+    // another tab at it is no failure
+    const other = oneAtATime(() => new Promise((r) => setTimeout(r, 30)));
+    await followNow({ client: fakeClient() });
+    await other;
+    expect(taken(), "busy").toBe(true);
+  });
+
+  it("three the engine has no team of any more are tried once, not on every visit", async () => {
+    move("Aemeath", 1);
+    const without = fakeClient();
+    without.teams = async () => [];
+    expect(await followNow({ client: without })).toEqual([]);
+    expect(followable(teamStore().teams, chars(), readHistory())).toEqual([]);
+    expect(takenCareOf(teamStore().teams, chars(), readHistory()).has("a")).toBe(false);
+  });
+
   it("deleted while it is worked out: the others are written, its record is not made", async () => {
     move("Aemeath", 3);
     move("Chisa", 1);
