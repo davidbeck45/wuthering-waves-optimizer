@@ -139,7 +139,6 @@
             <span class="bt-kpi__v tabular-nums" :class="{ 'opacity-50': teamFigureBusy }">{{ compactNum(result.team.before) }} → {{ compactNum(teamFigure?.after) }}</span>
             <span class="bt-delta" :class="[`bt-delta--${deltaTone(result.team.before, teamFigure?.after)}`, { 'opacity-50': teamFigureBusy }]" data-test-build-team-team-delta>{{ deltaText(result.team.before, teamFigure?.after) }}</span>
             <span class="bt-kpi__s" data-test-build-team-team-source>avg damage per rotation in {{ OWN_ENGINE }}{{ teamFigure?.dpsAfter ? ` · ${compactNum(teamFigure.dpsAfter)} DPS` : "" }}</span>
-            <span v-if="tickNote" class="bt-kpi__s" data-test-build-team-tick-note>{{ tickNote }}</span>
           </div>
           <div v-if="rankedFigure" class="bt-kpi" data-test-build-team-ranked>
             <span class="bt-kpi__k">Team on My account</span>
@@ -160,6 +159,7 @@
             <span class="bt-kpi__v tabular-nums">{{ highGap }}</span>
             <span class="bt-kpi__s">wuwa_calc's High Invest build: {{ compactNum(plans.dpsHigh) }} DPS</span>
           </div>
+          <p v-if="tickNote" class="bt-summary__line" data-test-build-team-tick-note>{{ tickNote }}</p>
           <p v-if="changeNote" class="bt-summary__change" data-test-build-team-change-note>{{ changeNote.text }}</p>
           <p class="bt-summary__line">{{ runSummary(result) }}</p>
         </section>

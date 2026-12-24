@@ -11,7 +11,7 @@ import { clearUndo, readUndo, SaveRefused } from "./apply";
 import { buildMyTeam, teamFigureOf } from "./buildTeam";
 import { rankedTeamImpact } from "../account/investPlan";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
-import { clearKeptReview, OPTIONS_KEY, SWITCH_CHANGED_TEXT, TEAM_CHANGED_TEXT, useBuildTeam } from "./useBuildTeam";
+import { clearKeptReview, OPTIONS_KEY, REVIEW_PLAN_KEY, SWITCH_CHANGED_TEXT, TEAM_CHANGED_TEXT, useBuildTeam } from "./useBuildTeam";
 
 vi.mock("./buildTeam", async (original) => ({ ...(await original<typeof import("./buildTeam")>()), buildMyTeam: vi.fn(), teamFigureOf: vi.fn(async () => null) }));
 vi.mock("./plans", () => ({ plansForTeam: vi.fn(async () => ({ plans: [{ share: null, mainDps: false }, { share: null, mainDps: false }, null], riley: null })) }));
@@ -70,6 +70,41 @@ describe("One team's review and save", () => {
     expect(bt.planIsCurrent()).toBe(true);
     await bt.run();
     expect(buildMyTeam).toHaveBeenCalledOnce();
+  });
+
+  /** a reload keeps this tab's storage and nothing in memory */
+  function reload(): void {
+    const kept = sessionStorage.getItem(REVIEW_PLAN_KEY);
+    clearKeptReview();
+    if (kept) sessionStorage.setItem(REVIEW_PLAN_KEY, kept);
+  }
+
+  it("a reload makes the review again, with its order and ticks (it was back at step 1)", async () => {
+    const bt = await review();
+    bt.saveSlots.value = bt.saveSlots.value.map((_, i) => i === 1);
+    await nextTick();
+    expect(JSON.parse(sessionStorage.getItem(REVIEW_PLAN_KEY)!).ticks).toEqual(bt.saveSlots.value);
+    reload();
+    const again = useBuildTeam();
+    await again.load({ teamId: "t1", members: [] });
+    expect(again.phase.value).toBe("result");
+    expect(again.order.value).toEqual(bt.order.value);
+    expect(again.saveSlots.value).toEqual(bt.saveSlots.value);
+  });
+
+  it("a reload opens the plan where the account has moved, or Change plan put the review down", async () => {
+    await review();
+    reload();
+    useCharacterStore().characters.A.weapon = "edited elsewhere";
+    const moved = useBuildTeam();
+    await moved.load({ teamId: "t1", members: [] });
+    expect(moved.phase.value).toBe("plan");
+    await moved.run();
+    moved.backToPlan();
+    reload();
+    const put = useBuildTeam();
+    await put.load({ teamId: "t1", members: [] });
+    expect(put.phase.value).toBe("plan");
   });
 
   it("Undo of the save the review made keeps the review", async () => {

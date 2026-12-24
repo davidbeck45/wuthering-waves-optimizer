@@ -70,7 +70,7 @@ function halfName(i: number, of: number): string {
 }
 
 const picks = computed(() => picksForHalves(props.teams.teams, props.stage.halves.map((h) => h.enemies)));
-const rowOf = (t: OwnTeam): Record<string, unknown> => {
+const rowOf = (t: OwnTeam) => {
   const title = teamLabel(t.members, t.members[0]);
   return { chars: t.members, main: t.members[0], title, ...(t.cue ? { to: cueOf(t.members), "aria-label": `Cue card: ${title}` } : {}) };
 };

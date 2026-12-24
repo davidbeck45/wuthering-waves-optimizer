@@ -101,6 +101,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:weapons:selector", area: "session", fate: "goes", by: "savedResults", backup: "cache", why: "this tab's copy of the selector picks" },
   { key: "wtplus:ai:chat", area: "session", fate: "goes", backup: "session", why: "this tab's Ask chat: it opens with a snapshot of the account" },
   { key: "wtplus:team:current", area: "local+session", fate: "goes", backup: "session", why: "the team last looked at, by its three members and its id: the team lists put it first, Rotation and Build my team open on it" },
+  { key: "wtplus:buildTeam:review", area: "session", fate: "goes", backup: "session", why: "what this tab's Build my team review was asked with, to make it again after a reload" },
   { key: "wtplus:numbers:log:v1", area: "local", fate: "goes", backup: "cache", why: "What moved in your numbers: the log of your characters' and teams' damage figures" },
   { key: "wtplus:numbers:importedAt", area: "local", fate: "goes", backup: "marker", why: "when a Settings import last replaced the account: the log's note about it" },
   { key: "wtplus:syncNotice:handled", area: "local", fate: "goes", backup: "marker", why: "the engine at which the saved-teams sync notice was hidden or a Sync ran: the account's teams go, so the notice may come back for the next account" },

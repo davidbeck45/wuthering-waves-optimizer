@@ -77,7 +77,7 @@ describe("fight pages", () => {
     cy.get("[data-test-team-plus-dps]").invoke("text").should("match", /^[\d,.\s]+ DPS$/);
     cy.get("[data-test-team-plus-links]").should("contain.text", "wuwa_calc").and("contain.text", "this app's calculator");
     // Ciaccona and Chisa are not set up in the fixture: the panel says wuwa_calc ran them without a build of yours
-    cy.get('[data-test-info-pop="team-bar-note"]').scrollIntoView(); // a panel closes when its page scrolls
+    cy.get('[data-test-info-pop="team-bar-note"]').scrollIntoView({ offset: { top: -300, left: 0 } }); // clear of the editor's sticky line; a panel closes when its page scrolls
     cy.wait(200);
     cy.get('[data-test-info-pop="team-bar-note"]').click({ scrollBehavior: false });
     cy.get('[data-test-info-pop-panel="team-bar-note"]').should("contain.text", "not set up in the calculator").and("contain.text", "Chisa");

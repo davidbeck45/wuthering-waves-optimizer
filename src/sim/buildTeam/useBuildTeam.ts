@@ -68,6 +68,36 @@ interface KeptReview {
 let keptReview: KeptReview | null = null;
 export function clearKeptReview(): void {
   keptReview = null;
+  forgetReviewPlan();
+}
+
+/** What the review on screen was asked with, for this tab after a reload (or a phone that dropped the tab): the run
+ *  takes about two seconds, so it is made again from this and no figure is kept (batch 36, teams T9). */
+export const REVIEW_PLAN_KEY = "wtplus:buildTeam:review";
+interface ReviewPlan extends Pick<KeptReview, "request" | "on" | "auto" | "options" | "order" | "erFloors"> {
+  ticks: boolean[];
+}
+function readReviewPlan(): ReviewPlan | null {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(REVIEW_PLAN_KEY) ?? "null") as ReviewPlan | null;
+    return p && typeof p.request === "string" && typeof p.on === "string" && Array.isArray(p.order) && Array.isArray(p.erFloors) && Array.isArray(p.ticks) ? p : null;
+  } catch {
+    return null;
+  }
+}
+function keepReviewPlan(p: ReviewPlan): void {
+  try {
+    sessionStorage.setItem(REVIEW_PLAN_KEY, JSON.stringify(p));
+  } catch {
+    // no room: after a reload the page opens on the plan, as before
+  }
+}
+function forgetReviewPlan(): void {
+  try {
+    sessionStorage.removeItem(REVIEW_PLAN_KEY);
+  } catch {
+    // storage unavailable: nothing was kept
+  }
 }
 onSavedResultsCleared(clearKeptReview);
 
@@ -209,7 +239,7 @@ export function useBuildTeam() {
         return;
       }
       // planned under the other team-buff switch: its figures are not this page's any more
-      keptReview = null;
+      clearKeptReview();
       await load(request);
       if (phase.value === "plan") error.value = SWITCH_CHANGED_TEXT;
       return;
@@ -255,11 +285,27 @@ export function useBuildTeam() {
         return need == null ? null : showNeed(need); // one rounding rule with the CLI (buildTeamCli.ts)
       });
       phase.value = "plan";
+      await reviewAgain();
     } catch (e) {
       if (ctrl.signal.aborted) return;
       error.value = e instanceof Error ? e.message : String(e);
       phase.value = "error";
     }
+  }
+
+  /** After a reload: the review that was on screen, made again on the same account with the same plan and ticks. */
+  async function reviewAgain(): Promise<void> {
+    const was = readReviewPlan();
+    if (!was || was.request !== requested) return;
+    if (was.on !== accountFingerprint(stores()) || was.auto !== autoTeamBuffs.value) {
+      forgetReviewPlan(); // of an account, or a switch, that has moved since
+      return;
+    }
+    order.value = was.order;
+    erFloors.value = was.erFloors;
+    Object.assign(options, was.options);
+    await run();
+    if (phase.value === "result" && was.ticks.length === saveSlots.value.length) saveSlots.value = [...was.ticks];
   }
 
   function move(slot: number, delta: number): void {
@@ -363,6 +409,7 @@ export function useBuildTeam() {
       }
       keptReview = { request: requested, on: fingerprint, auto, options: { ...options }, team: team.value, only: only.value, plans: plans.value, order: [...order.value], erFloors: [...erFloors.value], result: out, saveSlots, saveWhy: saveWhy.value, teamFigure, rileyAfter, rankedFigure };
       phase.value = "result";
+      rememberReview();
       void computeRileyAfter(out);
       void computeRankedFigure(out);
     } catch (e) {
@@ -379,8 +426,15 @@ export function useBuildTeam() {
     }
   }
 
+  function rememberReview(): void {
+    if (!keptReview || !plannedOn) return;
+    const { request, on, auto, options: ran, order: slots, erFloors: floors } = keptReview;
+    keepReviewPlan({ request, on, auto, options: ran, order: slots, erFloors: floors, ticks: [...saveSlots.value] });
+  }
+
   function cancel(): void {
     controller?.abort();
+    forgetReviewPlan();
     phase.value = plans.value ? "plan" : "pick";
   }
 
@@ -437,6 +491,7 @@ export function useBuildTeam() {
     () => {
       const out = result.value;
       if (!out || phase.value !== "result" || ticksKey(saveSlots.value) === figuredTicks || !reviewIsCurrent()) return;
+      rememberReview();
       void computeTeamFigure(out);
       void computeRileyAfter(out);
     },
@@ -478,7 +533,7 @@ export function useBuildTeam() {
     rankedFigure.value = null;
     plannedOn = null;
     plannedAuto = null;
-    keptReview = null;
+    clearKeptReview();
   }
 
   // The team-buff switch moved (the palette, Settings, another page's toggle): a review, or a run in flight, scored under
@@ -500,7 +555,7 @@ export function useBuildTeam() {
 
   /** "Change plan": the review is put down, so it is not there when the page is opened again. */
   function backToPlan(): void {
-    keptReview = null;
+    clearKeptReview();
     phase.value = "plan";
   }
 
@@ -533,7 +588,7 @@ export function useBuildTeam() {
       }
       applied.value = out;
       undoRecord.value = out.undo;
-      keptReview = null;
+      clearKeptReview();
       loadedOn = accountFingerprint(stores()); // this page's own write: the team on screen is still the team
       return out;
     } finally {

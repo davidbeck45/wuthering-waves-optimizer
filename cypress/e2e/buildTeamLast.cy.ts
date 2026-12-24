@@ -63,4 +63,18 @@ describe("build my team remembers the team this tab was on", () => {
     cy.get("[data-test-build-team-pick]").first().find("[data-test-build-team-last]").should("have.text", "Last opened");
     cy.get("[data-test-build-team-last]").should("have.length", 1);
   });
+
+  it("keeps Save in sight on a desktop, and makes the review again after a reload (batch 36)", () => {
+    cy.viewport(1440, 900);
+    cy.visit(`/build-team?team=${TEAM_ID}`, seed());
+    cy.get("[data-test-build-team-run]", RUN).should("be.enabled").click();
+    cy.get("[data-test-build-team-summary]", RUN).should("be.visible");
+    cy.scrollTo("top");
+    cy.get("[data-test-build-team-save]").then(($b) => expect($b[0]!.getBoundingClientRect().bottom, "Save's foot at the top of the review").to.be.at.most(900));
+    cy.get("[data-test-build-team-team-delta]").invoke("text").then((before) => {
+      cy.reload();
+      cy.get("[data-test-build-team-summary]", RUN).should("be.visible");
+      cy.get("[data-test-build-team-team-delta]").should("have.text", before);
+    });
+  });
 });

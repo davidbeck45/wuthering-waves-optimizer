@@ -134,7 +134,7 @@ const marks = computed(() => {
 
 const links = computed(() =>
   chars.value
-    ? teamPlaces(chars.value, { savedTeamId: props.teamId, rotationTarget: props.rotationTarget ?? savedRotationOf(chars.value, props.teamId, store.teams ?? []), buffsFor: main.value })
+    ? teamPlaces(ordered.value, { savedTeamId: props.teamId, rotationTarget: props.rotationTarget ?? savedRotationOf(ordered.value, props.teamId, store.teams ?? []), buffsFor: main.value })
     : [],
 );
 const PLACES: ReadonlyArray<{ place: Place; id: TeamLinkId; label: string }> = [
@@ -152,7 +152,7 @@ const places = computed(() =>
 const REST: readonly TeamLinkId[] = ["timeline", "rankings", "buffs", "endgame"];
 const rest = computed(() => REST.filter((id) => !(state.value === "none" && id !== "buffs" && id !== "endgame")).map((id) => links.value.find((l) => l.id === id)!).filter(Boolean));
 /** "who instead of X?": the teams wuwa_calc has with the other two and without X */
-const instead = computed(() => ordered.value.map((id) => ({ id, name: characterShortName(id), to: `/rankings${rankingsInsteadHash(id, members.value.filter((c) => c !== id))}` })));
+const instead = computed(() => ordered.value.map((id) => ({ id, name: characterShortName(id), to: `/rankings${rankingsInsteadHash(id, ordered.value.filter((c) => c !== id))}` })));
 
 const more = ref<InstanceType<typeof InfoPop> | null>(null);
 const closeMenu = (event: Event): void => {

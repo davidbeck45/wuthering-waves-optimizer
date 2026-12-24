@@ -678,6 +678,20 @@ html[data-theme-style="light"] .bt-er-line--short {
   background: oklch(var(--b2));
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.08);
 }
+/* on a desktop Save stays in sight while the review is longer than the window (it stood 1.6 screens down) */
+@media (min-width: 768px) {
+  .bt-savebar {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 20;
+    box-shadow:
+      inset 0 0 0 1px oklch(var(--bc) / 0.14),
+      0 6px 18px oklch(0 0 0 / 0.16);
+  }
+  .bt-savebar.ba-savebar--flow {
+    position: static;
+  }
+}
 .bt-savebar__active {
   display: inline-flex;
   align-items: center;
