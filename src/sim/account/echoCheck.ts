@@ -240,7 +240,7 @@ export async function checkOwnEchoes(input: EchoCheckInput, deps: EchoCheckDeps,
         if (aborted()) break;
         const m = result.members[slot]!;
         if (m.status !== "ok" || !m.after || !m.before || !m.draft) {
-          skipped.push({ characterId: id, reason: m.message ?? "Build my team found no build for them." });
+          skipped.push({ characterId: id, reason: m.message ?? "Build my team found no build." });
         } else if (m.sameEchoes || m.keptCurrent || !worthSaving(m)) {
           best.push(id);
         } else {

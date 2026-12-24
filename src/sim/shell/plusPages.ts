@@ -199,7 +199,7 @@ export const PLUS_PAGES: PlusPage[] = [
     path: "/kit",
     title: "Resonator briefs",
     short: "Briefs",
-    description: "How each resonator is played, their builds, which sequences change the rotation, best teams and what each step of investment is worth",
+    description: "How each resonator is played, what to build, which sequences change the rotation, best teams and what each step of investment is worth",
     // none of the bare words another page answers to ("build", "rotation", "weapon"): the palette lists few pages per word
     keywords: ["how to play a character", "kit", "brief", "guide", "how to play", "playstyle", "resonator", "best teams", "loadout", "investment ladder", "what sequences change"],
     icon: "M5 4h10l4 4v12H5zM15 4v4h4M8 12h8M8 16h5",

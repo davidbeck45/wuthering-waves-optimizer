@@ -194,7 +194,7 @@ describe("a member the plan leaves without a build", () => {
     expect(cart.status).toBe("noLoadout");
     expect(cart.after).toBeNull();
     expect(r.search.locked).toEqual(["Cartethyia"]);
-    expect(cart.message).toMatch(/they keep the echoes they wear today and no other build in the plan takes those/);
+    expect(cart.message).toMatch(/today's echoes stay on and no other build in the plan takes those/);
     // Ciaccona still gets a build, from the echoes nobody keeps
     expect(ciac.status).toBe("ok");
     const held = ciac.after!.picks.map((p) => String(p.echo.echoId));

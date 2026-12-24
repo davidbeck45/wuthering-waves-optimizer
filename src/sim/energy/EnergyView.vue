@@ -325,7 +325,7 @@ const failure = computed<string | null>(() => {
 const runState = computed<RunState>(() => (!teams.value.length && !energy.playedTeams.value.length ? "idle" : energy.busy.value ? "working" : failure.value ? "failed" : "fresh"));
 
 const NEXT: NextLink[] = [
-  { title: "Build my team", text: "The best echoes you own for three resonators, each at the Energy Regen they need", to: "/build-team" },
+  { title: "Build my team", text: "The best echoes you own for three resonators, each at the Energy Regen needed", to: "/build-team" },
   { title: "Rotation cue cards", text: "What to press, in order, for one of your teams", to: "/rotation" },
   { title: "My roster rankings", text: "Where every resonator stands on your account", to: "/my-rankings" },
 ];

@@ -122,11 +122,11 @@ const fresh = computed(() => (props.outcome.after?.picks ?? []).filter((x) => x.
 const changed = computed(() => (props.outcome.after?.kept ? 0 : fresh.value));
 const objectiveLabel = computed(() => {
   const o = props.outcome.objective;
-  if (!o) return "their rotation";
-  if (o.source === "team") return "their part of the team rotation";
+  if (!o) return "the rotation";
+  if (o.source === "team") return "the resonator's part of the team rotation";
   // a generated wuwa_calc / preset name reads as its short title ("Lynae S6R1 Spectrum Blaster R1 · …" → "Lynae")
   const title = parsePresetName(o.label).title;
-  return `their best rotation, “${title || o.label}”`;
+  return `the best rotation, “${title || o.label}”`;
 });
 const failTitle = computed(() =>
   props.outcome.status === "skipped" ? "Skipped" : props.outcome.status === "noEchoes" ? "No echoes to build with" : "Not enough echoes",

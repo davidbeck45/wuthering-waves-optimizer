@@ -20,7 +20,7 @@
     <div class="bt-plan__source">
       <span class="bt-chip" :class="`bt-chip--${plan.source}`">{{ sourceLabel }}</span>
       <span v-if="plan.note && plan.source !== 'riley'" class="bt-plan__note" :title="plan.note">{{ plan.note }}</span>
-      <span v-else-if="plan.source === 'riley' && plan.dps" class="bt-plan__note">{{ fmtInt(plan.dps) }} DPS of their own in wuwa_calc</span>
+      <span v-else-if="plan.source === 'riley' && plan.dps" class="bt-plan__note">{{ fmtInt(plan.dps) }} own DPS in wuwa_calc</span>
     </div>
 
     <dl class="bt-plan__rows">

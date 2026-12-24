@@ -71,7 +71,7 @@
           </ol>
           <ul v-if="shared.length" class="ba-shared" data-test-build-account-shared>
             <li v-for="s in shared" :key="s.characterId">
-              <b>{{ characterDisplayName(s.characterId) }}</b> is in teams {{ s.teams.map((t) => t + 1).join(" and ") }}: one build, scored on their part of team {{ s.teams[0]! + 1 }}'s rotation and worn in both.
+              <b>{{ characterDisplayName(s.characterId) }}</b> is in teams {{ s.teams.map((t) => t + 1).join(" and ") }}: one build, scored on the resonator's part of team {{ s.teams[0]! + 1 }}'s rotation and worn in both.
             </li>
           </ul>
         </section>
@@ -97,7 +97,7 @@
           <div class="bt-options__grid">
             <label class="bt-opt"><input v-model="options.useSets" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>The plans' sets</b><small>Only echoes of each member's planned Sonata sets.</small></span></label>
             <label class="bt-opt"><input v-model="options.useMainStats" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>The plans' main stats</b><small>Per cost, only the main stats the plan wears; eased when your echoes can't fill it.</small></span></label>
-            <label class="bt-opt"><input v-model="options.keepMainEcho" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>Keep current main echoes</b><small>Each member keeps the main echo they wear.</small></span></label>
+            <label class="bt-opt"><input v-model="options.keepMainEcho" type="checkbox" class="toggle toggle-sm toggle-primary" /><span><b>Keep current main echoes</b><small>Each member keeps the main echo worn now.</small></span></label>
           </div>
           <p class="ba-hint">Echoes worn by resonators outside these teams stay where they are. Each member's Energy Regen need comes from wuwa_calc; to change one, build that team on its own.</p>
           </Fold>
@@ -190,7 +190,7 @@
                 </template>
               </div>
               <p v-if="memberOf(s).after" class="ba-member__line">
-                Damage on their part of this rotation · <span class="whitespace-nowrap">Energy Regen <b class="tabular-nums">{{ pctText(memberOf(s).after!.menuEr) }}</b></span><template v-if="memberOf(s).erFloor != null"> · need <span class="whitespace-nowrap">{{ pctText(memberOf(s).erFloor) }}</span></template><template v-if="memberOf(s).alsoIn.length"> · also worn in team {{ memberOf(s).alsoIn.map((x) => x + 1).join(", ") }}</template>
+                Damage on the resonator's part of this rotation · <span class="whitespace-nowrap">Energy Regen <b class="tabular-nums">{{ pctText(memberOf(s).after!.menuEr) }}</b></span><template v-if="memberOf(s).erFloor != null"> · need <span class="whitespace-nowrap">{{ pctText(memberOf(s).erFloor) }}</span></template><template v-if="memberOf(s).alsoIn.length"> · also worn in team {{ memberOf(s).alsoIn.map((x) => x + 1).join(", ") }}</template>
               </p>
               <p v-if="memberNote(memberOf(s), sameEchoesSaveOf(s.member), storedOf(s.member)?.name ?? null)" class="ba-member__note" :class="{ 'ba-member__note--fail': memberOf(s).status !== 'ok' }" data-test-build-account-member-note>{{ memberNote(memberOf(s), sameEchoesSaveOf(s.member), storedOf(s.member)?.name ?? null) }}</p>
               <Fold v-if="memberOf(s).after" class="ba-echoes" title="The 5 echoes" :note="movedIn(s.characterId) ? `${movedIn(s.characterId)} from other resonators` : undefined">
@@ -219,7 +219,7 @@
 
       <Fold class="mt-3" data-test-build-account-how>
         <p class="ba-hint">Numbers are this app's calculator: average damage per rotation on each team's rotation, against a level 100 enemy with 20% resistance for every team, so a saved team with its own enemy reads differently on Teams.</p>
-        <p class="ba-hint">Each resonator's build is the best one for the echoes they are given. How the echoes are shared out between resonators is a best effort: every split cannot be tried.</p>
+        <p class="ba-hint">Each resonator's build is the best one for the echoes given to it. How the echoes are shared out between resonators is a best effort: every split cannot be tried.</p>
         <p class="ba-hint" data-test-build-account-search>{{ searchLine(result) }}</p>
       </Fold>
 

@@ -148,7 +148,7 @@
         <div class="mt-3 border-t border-base-200 pt-2" data-test-tdx-switches>
           <label class="flex cursor-pointer items-start gap-2 py-1">
             <input type="checkbox" class="toggle toggle-sm toggle-primary mt-0.5" :checked="view.keepEr" data-test-tdx-keep-er @change="set({ keepEr: ($event.target as HTMLInputElement).checked })" />
-            <span>Lock Energy Regen where the app knows no need <span class="block text-xs text-base-content/75">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen their rotation needs, so their Energy Regen lines are locked, as in the advice for one resonator. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app their need for good.</span></span>
+            <span>Lock Energy Regen where the app knows no need <span class="block text-xs text-base-content/75">On, the safe choice: for a resonator in no saved team and no team you play the app cannot tell how much Energy Regen the rotation needs, so Energy Regen lines are locked there, as in the advice for one resonator. Off: a plan may re-roll such a line, and says so. Marking the team you play them in (under "Which team do you play them in?" here, or on the Energy check), or saving it, tells the app the need for good.</span></span>
           </label>
         </div>
         </Fold>

@@ -452,10 +452,10 @@ export async function buildAccount(input: BuildAccountInput, backend: OptimizerB
       // the guard set them back (3c): not a failure, so the words say what happens to them
       const out = memberOfActive(m);
       out.keptFor = keptTeam;
-      out.message = `Keeps today's build: with the plan's builds team ${keptTeam + 1} read lower than it does today. Nothing is saved for them, and no other build in the plan takes their echoes.`;
+      out.message = `Keeps today's build: with the plan's builds team ${keptTeam + 1} read lower than it does today. Nothing is saved here, and no other build in the plan takes these echoes.`;
     }
     // the first pass left them nothing after the members before them took the echoes they need
-    else if (dropped.has(m)) memberOfActive(m).message = "No new build is left for them once the members before them take the echoes they need, so they keep the echoes they wear today and no other build in the plan takes those.";
+    else if (dropped.has(m)) memberOfActive(m).message = "No new build is left once the members before have taken their echoes, so today's echoes stay on and no other build in the plan takes those.";
   }
   // each member's part of the team they are scored in, with every new build worn: what the team's total adds up from
   teams.forEach((t, i) => {

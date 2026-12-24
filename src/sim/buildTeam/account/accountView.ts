@@ -85,7 +85,7 @@ export function whyLower(r: Pick<BuildAccountResult, "score" | "members">): stri
   if (!(r.score.final < r.score.today - 0.0005 * r.score.today)) return null;
   const er = erNeedsMet(r.members as AccountMember[]);
   const more = er.after - er.before;
-  if (more > 0) return `Below today because ${more} more build${more === 1 ? "" : "s"} now meet${more === 1 ? "s" : ""} the Energy Regen their rotation needs (wuwa_calc's loop), which costs some damage. A build that meets its need comes first, as in Build my team.`;
+  if (more > 0) return `Below today because ${more} more build${more === 1 ? "" : "s"} now meet${more === 1 ? "s" : ""} the Energy Regen the rotation needs (wuwa_calc's loop), which costs some damage. A build that meets its need comes first, as in Build my team.`;
   return "Below today: under the plans' sets and main stats your echoes cannot match what the teams wear now. Turn off “The plans' sets” or “The plans' main stats” to let the builds move further.";
 }
 
@@ -181,14 +181,14 @@ export function guardNotes(r: Pick<BuildAccountResult, "teams" | "members"> & { 
       return [{
         team: g.team,
         line: `${label} stays as it is: the plan's builds read ${below} lower there than the builds it runs today.`,
-        card: `Stays as it is. With the plan's builds ${read}, so ${names} keep${g.kept.length === 1 ? "s" : ""} today's build${g.kept.length === 1 ? "" : "s"} and no other build takes their echoes.`,
+        card: `Stays as it is. With the plan's builds ${read}, so ${names} keep${g.kept.length === 1 ? "s" : ""} today's build${g.kept.length === 1 ? "" : "s"} and no other build takes these echoes.`,
       }];
     }
     const wearers = listOf(still.map((s) => `${characterShortName(s.characterId)} (planned in team ${(s.sharedFrom ?? g.team) + 1})`));
     return [{
       team: g.team,
       line: `${label}: ${names} keep${g.kept.length === 1 ? "s" : ""} today's build${g.kept.length === 1 ? "" : "s"}, because with new ones the team read ${below} lower than it does today.`,
-      card: `${names} keep${g.kept.length === 1 ? "s" : ""} today's build${g.kept.length === 1 ? "" : "s"}: with new ones ${read}. No other build takes their echoes. ${wearers} still wear${still.length === 1 ? "s" : ""} a new build here.`,
+      card: `${names} keep${g.kept.length === 1 ? "s" : ""} today's build${g.kept.length === 1 ? "" : "s"}: with new ones ${read}. No other build takes these echoes. ${wearers} still wear${still.length === 1 ? "s" : ""} a new build here.`,
     }];
   });
 }

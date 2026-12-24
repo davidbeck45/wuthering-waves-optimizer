@@ -44,8 +44,8 @@
     <div v-if="mode === 'team' && only && team && phase !== 'pick'" role="status" class="bt-only" data-test-build-team-only>
       <span v-if="memberSlots.length > 1">{{ onlyBare ? "Picking echoes only for" : "Re-gearing only" }} <b>{{ shortName(only) }}</b>: teammates keep the echoes they wear.</span>
       <!-- a character in no team you can field: a team of one, nobody else to keep or build -->
-      <span v-else-if="onlyBare">Picking echoes for <b>{{ shortName(only) }}</b> on their own, from the echoes you own.</span>
-      <span v-else>Re-gearing <b>{{ shortName(only) }}</b> on their own (in no team you can field).</span>
+      <span v-else-if="onlyBare">Picking echoes for <b>{{ shortName(only) }}</b> alone, from the echoes you own.</span>
+      <span v-else>Re-gearing <b>{{ shortName(only) }}</b> alone (in no team you can field).</span>
       <button v-if="memberSlots.length > 1" type="button" class="plus-btn" :disabled="phase === 'running'" data-test-build-team-whole @click="wholeTeam">Build the whole team</button>
     </div>
 
@@ -98,7 +98,7 @@
           <div class="bt-options__grid">
             <label class="bt-opt"><input v-model="options.useSets" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="useSets" /><span><b>The plan's sets</b><small>Only echoes of each member's planned Sonata sets.</small></span></label>
             <label class="bt-opt"><input v-model="options.useMainStats" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="useMainStats" /><span><b>The plan's main stats</b><small>Per cost, only the main stats the plan wears; eased when your echoes can't fill it.</small></span></label>
-            <label class="bt-opt"><input v-model="options.keepMainEcho" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="keepMainEcho" /><span><b>Keep current main echoes</b><small>Each member keeps the main echo they wear.</small></span></label>
+            <label class="bt-opt"><input v-model="options.keepMainEcho" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="keepMainEcho" /><span><b>Keep current main echoes</b><small>Each member keeps the main echo worn now.</small></span></label>
             <label class="bt-opt"><input v-model="options.takeFromOthers" type="checkbox" class="toggle toggle-sm toggle-warning" data-test-build-team-opt="takeFromOthers" /><span><b>Take echoes other resonators wear</b><small>{{ wornOutsideCount }} echoes are worn by resonators outside this team. Off: they are left alone. On: a build may share them, and nothing is taken off anyone.</small></span></label>
             <label class="bt-opt"><input v-model="options.tryAllOrders" type="checkbox" class="toggle toggle-sm toggle-primary" data-test-build-team-opt="tryAllOrders" /><span><b>Try every priority order</b><small>When members compete for the same echoes, all six orders are tried and the best team kept.</small></span></label>
           </div>
@@ -332,7 +332,7 @@ const onlyBare = computed(() => !!only.value && equippedEchoCount((characterStor
 function objectiveOf(slot: number): string {
   if (!team.value) return "";
   const rot = teamSlotRotation(team.value, slot);
-  return rot ? `Their part of the team rotation, ${rot.actions.length} actions` : "Their best rotation";
+  return rot ? `The resonator's part of the team rotation, ${rot.actions.length} actions` : "The best rotation";
 }
 const currentMainEcho = (slot: number): string | null => characterStore.characters?.[team.value?.characterIds[slot] ?? ""]?.mainEcho?.echo ?? null;
 

@@ -62,7 +62,7 @@ const sourceTitle = computed(() =>
   props.source === "other"
     ? "Worn in another resonator's active build. Saving pins it in this team's build too: builds may share an echo, and nothing is taken off anyone."
     : props.source === "teammate"
-      ? "Worn today by a teammate in this team. Save their new build too (it no longer uses this echo), or the team wears it twice."
+      ? "Worn today by a teammate in this team. Save the teammate's new build too (it no longer uses this echo), or the team wears it twice."
       : props.source === "own"
         ? "Already in this resonator's build."
         : "Nobody wears it.",
