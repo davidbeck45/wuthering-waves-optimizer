@@ -25,7 +25,7 @@
       <h3 class="bh-h3">Weapon and sequence</h3>
       <ul class="bh-d__lines">
         <li>{{ comparison.gear.weapon.text ?? `Same weapon: ${weaponLine(comparison.to.payload.members[0])}` }}</li>
-        <li>{{ comparison.gear.sequence.text ?? `Same sequence: S${comparison.to.payload.members[0].sequence}` }}</li>
+        <li>{{ comparison.gear.sequence.text ?? `Same sequence: S${levelOf(comparison.to.payload.members[0])}` }}</li>
       </ul>
     </div>
 
@@ -94,6 +94,7 @@ import { characterShortName } from "../display/names";
 import { compact } from "../myRankings/format";
 import { weaponName, type ShareMember } from "../share/buildCodec";
 import { changeText, echoName, mainText, setName, type RotationRef, type SlotDiff, type SlotStatus } from "./diff";
+import { levelOf } from "./view";
 import { NOW_ID, type Comparison } from "./useBuildHistory";
 
 const props = defineProps<{

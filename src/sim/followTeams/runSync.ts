@@ -12,11 +12,11 @@ import { nextTick } from "vue";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { rileyAccountForTeam, rileyAccountOf } from "../engine/rileyAccount";
+import { byAccount, rileyAccountForTeam, rileyAccountOf } from "../engine/rileyAccount";
 import { rileyClient, type RileyClient } from "../engine/rileyClient";
 import type { RileyAccount, RileyPick, SubsMode } from "../engine/rileyRun";
 import { prepareTracedTeam } from "../rankings/importFromRankings";
-import { runSync, type SolvedBest, type SyncReport, type SyncTeamReport, type TeamLike } from "../rankings/syncTeams";
+import { joinReports, runSync, type SolvedBest, type SyncReport, type SyncTeamReport, type TeamLike } from "../rankings/syncTeams";
 import { SyncRefused, teamFingerprint } from "../rankings/syncUndo";
 import { writePreparedTeam } from "../rankings/writePrepared";
 import { accountStoresRefused } from "../storage/persistGuard";
@@ -63,14 +63,7 @@ export async function stageTeams(options: StageOptions): Promise<Staged> {
   let done = 0;
   // each team at the builds it plays (`rileyAccountForTeam`), as its figures on every page: the open ones for most, and
   // those teams are solved together
-  const groups = new Map<string, { account: RileyAccount; teams: TeamLike[] }>();
-  for (const team of chosen) {
-    const account = rileyAccountForTeam(team, characters, worn, teams as any[], { auto: autoTeamBuffs.value, base });
-    const key = `${account.key}|${account.buildsKey}|${account.gearKey}`;
-    const group = groups.get(key) ?? { account, teams: [] };
-    group.teams.push(team);
-    groups.set(key, group);
-  }
+  const groups = byAccount(chosen, (team) => rileyAccountForTeam(team, characters, worn, teams as any[], { auto: autoTeamBuffs.value, base }));
   const syncAt = (account: RileyAccount, list: TeamLike[]): Promise<SyncReport> => {
     const run = { account, subs, signal: options.signal };
     return runSync({
@@ -98,19 +91,11 @@ export async function stageTeams(options: StageOptions): Promise<Staged> {
     });
   };
   const reports: SyncReport[] = [];
-  for (const g of groups.size ? groups.values() : [{ account: base, teams: [] }]) reports.push(await syncAt(g.account, g.teams));
+  for (const g of groups) reports.push(await syncAt(g.account, g.teams));
   options.signal?.throwIfAborted();
-  const report = inOrder(reports, chosen);
+  const report = joinReports(reports, chosen);
   report.subs = subs;
   return { report, before: chosen, after, stamps: Object.fromEntries(chosen.map((t) => [t.id, accountStampOf(t, characters)])) };
-}
-
-/** One report of the groups' reports, its rows as the teams stand in the list. */
-function inOrder(reports: readonly SyncReport[], teams: readonly TeamLike[]): SyncReport {
-  const place = new Map(teams.map((t, i) => [t.id, i]));
-  const rows = reports.flatMap((r) => r.teams).sort((a, b) => (place.get(a.id) ?? 0) - (place.get(b.id) ?? 0));
-  const sum = (key: "updated" | "unchanged" | "skipped" | "failed"): number => reports.reduce((n, r) => n + r[key], 0);
-  return { ...reports[0]!, teams: rows, updated: sum("updated"), unchanged: sum("unchanged"), skipped: sum("skipped"), failed: sum("failed") };
 }
 
 /** What a sync writes of a team; its pins, its status and its place in the list stay the player's. */

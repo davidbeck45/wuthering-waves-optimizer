@@ -3,6 +3,7 @@
 import { isKnownCharacter, weaponName, type ShareMember } from "../share/buildCodec";
 import { characterDisplayName } from "../display/names";
 import { hasBuild, LABEL_TEXT, type HistoryLabel } from "./history";
+import { sequenceOf, type StoredSequence } from "../account/sequence";
 import type { GearDiff } from "./diff";
 import type { RestorePlan } from "./restore";
 
@@ -29,11 +30,15 @@ export const labelText = (label: HistoryLabel): string => LABEL_TEXT[label] ?? "
 /** the chip colour: the player's own saves stand out from the automatic ones */
 export const labelTone = (label: HistoryLabel): "own" | "auto" | "restore" => (label === "manual" ? "own" : label === "before-restore" ? "restore" : "auto");
 
+/** The sequence a version's own chain buffs say: `sequence` holds what the site read on the day it was kept, and until
+ *  batch 36 it read a lowered resonator of two stances too high. */
+export const levelOf = (m: ShareMember): number => (m.config?.resonanceChains ? sequenceOf(m.config as StoredSequence) : m.sequence);
+
 /** "Everbright Polestar R5 · S2 · 5 of 5 echoes" */
 export function gearSummary(charId: string, member: ShareMember): string {
   const weapon = member.weapon ? `${weaponName(member.weapon.id, charId)} R${member.weapon.rank}` : "No weapon";
   const echoes = member.echoes.filter(Boolean).length;
-  return `${weapon} · S${member.sequence} · ${echoes} of 5 echoes`;
+  return `${weapon} · S${levelOf(member)} · ${echoes} of 5 echoes`;
 }
 
 export interface CharacterOption {

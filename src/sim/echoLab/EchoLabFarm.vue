@@ -141,7 +141,7 @@
                   </template>
                   <template v-else>
                     <span class="font-semibold opacity-70">No figure</span>
-                    <span class="block text-xs text-base-content/75" data-test-echo-lab-farm-team-note>{{ row.teamNote ?? "not in a team you can field" }}</span>
+                    <span class="block text-xs text-base-content/75" data-test-echo-lab-farm-team-note>{{ row.teamNote ?? "not in a team of three set-up resonators" }}</span>
                   </template>
                 </dd>
               </div>

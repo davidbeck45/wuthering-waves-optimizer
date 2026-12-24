@@ -170,6 +170,14 @@ export interface SyncDeps {
   importInto: (team: TeamLike, best: SolvedBest) => Promise<ImportResult>;
 }
 
+/** One report of several, its rows as the teams stand in the list: teams that play different builds are solved apart. */
+export function joinReports(reports: readonly SyncReport[], teams: readonly TeamLike[]): SyncReport {
+  const place = new Map(teams.map((t, i) => [t.id, i]));
+  const rows = reports.flatMap((r) => r.teams).sort((a, b) => (place.get(a.id) ?? 0) - (place.get(b.id) ?? 0));
+  const count = (status: SyncStatus): number => rows.filter((r) => r.status === status).length;
+  return { at: new Date().toISOString(), cost: "mine", teams: rows, updated: count("updated"), unchanged: count("unchanged"), skipped: count("skipped"), failed: count("failed") };
+}
+
 /** Re-import every wuwa_calc team at the account's state, in place; the report says what moved. */
 export async function runSync(deps: SyncDeps): Promise<SyncReport> {
   const report: SyncReport = { at: new Date().toISOString(), cost: "mine", teams: [], updated: 0, unchanged: 0, skipped: 0, failed: 0 };

@@ -11,6 +11,8 @@ import { isFreeCharacter, teamHaves } from "../energy/energyCheck";
 import { candidateAccount } from "../weaponValue/selector";
 import { rileyHeadless } from "./rileyNode";
 import { rileyNameOf } from "../rankings/castMapper";
+import { syncTeamsHeadless } from "../rankings/syncTeamsHeadless";
+import { teamStateOf } from "../syncNotice/teamState";
 import { resolveTeamBuilds } from "../teamContext/resolveTeam";
 import { rileyAccountForTeam, rileyAccountOf } from "./rileyAccount";
 import { savedTeamFor } from "../teamLinks/teamRef";
@@ -122,6 +124,21 @@ describe("the energy check of a saved team", () => {
       expect(haves[1]!.buildName).toBeNull();
     }
   }, 60_000);
+});
+
+describe("a sync of a saved team", () => {
+  it("`cli sync-teams` reads each team at the builds it plays, as the site's own sync does (batch 36)", async () => {
+    const teams = [{ ...team, id: "open" }, { ...team, id: "own", name: "My own team" }, { ...pinned, id: "pinned" }];
+    const out = await syncTeamsHeadless({ ...exp, characters: withPlan(), teams });
+    const active = await syncTeamsHeadless({ ...exp, characters: planActive(), teams: [teams[0]!] });
+    // the rows as the teams stand in the list, whichever were solved together
+    expect(out.report.teams.map((t) => [t.id, t.status === "skipped"])).toEqual([["open", false], ["own", true], ["pinned", false]]);
+    expect(out.report).toMatchObject({ skipped: 1, failed: 0 });
+    const total = (r: typeof out, id: string): number => r.report.teams.find((t) => t.id === id)!.total!;
+    expect(total(out, "pinned")).toBeCloseTo(total(active, "open"), 3);
+    expect(Math.abs(total(out, "pinned") - total(out, "open"))).toBeGreaterThan(1); // both read the open build's figure
+    expect(out.teams.map((t) => teamStateOf(t, withPlan()))).toEqual(["current", null, "current"]);
+  }, 120_000);
 });
 
 describe("who counts as owned without being set up: the app's copies of his account rule", () => {

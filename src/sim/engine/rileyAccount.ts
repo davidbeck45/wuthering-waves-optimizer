@@ -46,3 +46,17 @@ export function rileyAccountForTeam(
   if (resolved === characters && options.base) return options.base;
   return rileyAccountOf(resolved, inventory, teams);
 }
+
+/** Teams by the account each runs at (`rileyAccountForTeam`), those at the same one together: a sync registers an account
+ *  with the engine once and solves all of its teams there. */
+export function byAccount<T extends PinnedTeam>(teams: readonly T[], accountOf: (team: T) => RileyAccount): Array<{ account: RileyAccount; teams: T[] }> {
+  const groups = new Map<string, { account: RileyAccount; teams: T[] }>();
+  for (const team of teams) {
+    const account = accountOf(team);
+    const key = `${account.key}|${account.buildsKey}|${account.gearKey}`;
+    const group = groups.get(key) ?? { account, teams: [] };
+    group.teams.push(team);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}

@@ -5,6 +5,7 @@ import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
+import { setBeta } from "../beta/useBeta";
 import AccountLook from "./AccountLook.vue";
 
 vi.mock("../buffConflicts/useBuffConflicts", async () => {
@@ -32,6 +33,16 @@ describe("Worth a look", () => {
     await line.trigger("click");
     expect(line.attributes("aria-expanded")).toBe("true");
     expect(block.findAll(".look--open")).toHaveLength(1);
+  });
+
+  it("names what the first line is about where the notice counts on its own: with the teams that keep up by themselves, and once nothing is behind", async () => {
+    const title = () => look().findAll(".look__title")[0]!.text();
+    setBeta("followTeams", true);
+    expect(title()).toBe("Your saved teams and your account");
+    setBeta("followTeams", false);
+    expect(title()).toBe("1 saved team is behind");
+    useTeamRotationsStore().teams = [{ id: "b", name: "mine" }] as never; // synced a moment ago: the notice tells
+    expect(title()).toBe("Your saved teams and your account");
   });
 
   it("keeps the last visit's room at the same width until the rows hold still, then remembers today's", async () => {

@@ -451,7 +451,7 @@ describe("resolveTeamCharacters: a team with Lily (3.8)", { timeout: 30_000 }, (
     // Suoming's Sunken Seal rider ("an additional 20% for each stack of Unison Boon they have, up to 40%"), her S2
     // ("10%, plus an additional 6% for each stack …") and her S6 (each stack's effect raised). Calcharo holds no Unison
     // Boon: until batch 14 he got the rider's whole 40 % Electro DMG Bonus.
-    const nodes = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`node${i + 1}`, { isEnabled: true }]));
+    const nodes = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`SequenceNode${i + 1}`, { isEnabled: true }]));
     const characters = {
       Suoming: { weapon: "Variation", resonanceChains: nodes(6), teamBuffs: blank },
       Calcharo: { teamBuffs: blank },

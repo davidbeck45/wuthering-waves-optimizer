@@ -143,6 +143,9 @@ describe("a played team in the needs", () => {
     expect(JSON.parse(localStorage.getItem(PLAY_TEAMS_KEY)!).teams[0].characterIds).toEqual(IDS);
     await needs.ready();
     expect(needs.playedTeams.value.map((t) => t.source)).toEqual(["played"]);
+    // named as on every other page, its main damage dealer first once it is measured
+    expect(needs.playedTeams.value.map((t) => t.name)).toEqual(["Iuno · Shorekeeper + Lynae"]);
+    expect(needs.viewOf(["Sanhua", "RoverAeroFemale", "Cartethyia"]).name).toBe("Sanhua · Aero Rover · Cartethyia");
     expect(needs.floors.value.size).toBeGreaterThan(0);
     for (const floor of needs.floors.value.values()) expect(floor.team.source).toBe("played");
     needs.unmarkPlayed(IDS);

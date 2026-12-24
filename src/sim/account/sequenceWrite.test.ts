@@ -47,10 +47,6 @@ const fullBuild = (kit: Kit): Build => ({
   buffs: { InherentSkillApplauseofVictory: { isEnabled: false }, InherentSkillApplauseofVictoryFullFusionTeam: { isEnabled: false } },
 });
 
-/** Two team buffs whose key is not the key of the kit's own node: teamContext/resolveTeam.ts then counts the buffs that are
- *  on, and a node with two counts twice, so it hands these over one level early. Not this file's to mend. */
-const COUNTED_BY_RESOLVE_TEAM = ["Camellya  S3: SequenceNode4RootsSetDeepInEternity given too early", "Danjin  S5: SequenceNode6BloodiedJade given too early"];
-
 describe("a resonator put at another sequence", () => {
   it("has every buff the calculator's track switches, from any level to any other, and reads as that level", async () => {
     const wrong: string[] = [];
@@ -156,7 +152,7 @@ describe("a resonator put at another sequence", () => {
         }
       }
     }
-    expect(wrong.filter((line) => !COUNTED_BY_RESOLVE_TEAM.includes(line))).toEqual([]);
+    expect(wrong).toEqual([]);
     expect(tried).toBeGreaterThan(100);
   }, 60_000);
 });
