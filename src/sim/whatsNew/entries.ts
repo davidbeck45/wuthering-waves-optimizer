@@ -116,7 +116,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "ask-without-key",
     date: "2026-12-24",
     title: "Ask works without a key",
-    text: "It lists the questions players ask most, and each opens the page that answers it. The search reads questions too: type \"who should I pull\" or \"how much ER does Cartethyia need\".",
+    text: "It lists the questions players ask most, and each opens the page that answers it. The search reads questions too: type \"who should I pull\" or \"how much ER does Cartethyia need\". It also knows more of the words players use: dailies, resin, sync, dupes, abyss end.",
     where: "Ask, the star: top right on a phone, in the left bar on a computer",
     tag: "better",
   },
