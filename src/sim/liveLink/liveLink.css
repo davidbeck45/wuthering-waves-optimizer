@@ -174,6 +174,7 @@
   padding: 0 0.6rem;
   border-radius: 0.5rem;
   text-align: start;
+  color: inherit; /* the app's link blue is under AA on eight of the nine themes */
 }
 .live-team__menu > :is(a, button):hover {
   background: oklch(var(--bc) / 0.08);

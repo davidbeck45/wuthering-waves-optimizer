@@ -35,6 +35,7 @@
       <div v-if="menuOpen" class="live-team__menu" data-test-live-team-menu>
         <p class="live-team__menu-title">Tools for {{ name }}</p>
         <RouterLink v-for="t in tools" :key="t.id" :to="t.to" :title="t.why" :data-test-live-team-tool="t.id">{{ t.label }}</RouterLink>
+        <RouterLink to="/settings?section=labs#beta-liveLink" data-test-live-team-beta>Beta: turn this line off</RouterLink>
         <button type="button" data-test-live-team-hide @click="hide">Hide until the next change</button>
       </div>
     </div>

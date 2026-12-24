@@ -2759,6 +2759,11 @@ html.wt-ai-docked #wt-app .contain {
   .live-team .live-team__with {
     display: none;
   }
+  /* the Beta tag stands in the middle of the line here, a finger's height tall: a press on the line opened Settings in
+     place of the team. The way to its switch is in the "…" menu. */
+  .live-team .live-team__small .live-team__beta {
+    pointer-events: none;
+  }
   .live-team .live-team__off,
   .live-team .live-team__note {
     font-size: 0.8125rem;

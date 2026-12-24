@@ -111,8 +111,23 @@ describe("live team damage in the calculator", () => {
       cy.get("[data-test-live-team-menu]").should("not.exist");
       cy.focused().should("have.attr", "data-test-live-team-more");
       cy.get("[data-test-live-team-more]").click();
+      // the menu's links are in the text's colour: the app's link blue is too dim on this ground in eight of nine themes
+      cy.get("[data-test-live-team-menu]").then(($menu) => {
+        const colour = (el: Element) => getComputedStyle(el).color;
+        expect(colour($menu.find("a")[0])).to.eq(colour($menu.find("button")[0]));
+      });
+      cy.get("[data-test-live-team-beta]").should("have.attr", "href").and("contain", "section=labs");
       cy.get("[data-test-live-team-hide]").click();
       cy.get(LINE).should("not.exist");
+      // wherever a finger lands on the words it is the team, the small Beta tag in the middle too
+      cy.get('[data-test-echo-item="0"] [data-test="echo-edit-main-stat"]').scrollIntoView().click();
+      cy.get(".app-rich-select__menu:visible").contains(".app-rich-select__option", "Healing").click();
+      cy.get(LINE, ENGINE).find(".live-team__open").should("exist");
+      cy.get(`${LINE} [data-test-beta-tag]`).then(($tag) => {
+        const r = $tag[0].getBoundingClientRect();
+        const hit = $tag[0].ownerDocument.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)!;
+        expect(hit.className, "under a finger on the tag").to.contain("live-team__open");
+      });
     });
 
   it("no saved team: one sentence, once", () => {
