@@ -95,6 +95,39 @@ describe("one team, one number", () => {
     });
   });
 
+  // Batch 36: a saved team keeps the form of a Rover it was stored with, while the account may play the other one (a
+  // backup of another day, a team from a link). Teams read that member as empty: 5.9M for a team of 6.9M.
+  it("a team saved with the other form of a Rover is the team it is with the account's own", () => {
+    type Stock = { data: { characterIds: string[]; actions: unknown[] } };
+    cy.viewport(1440, 900);
+    cy.readFile("src/sim/presets/data/teams.json").then((stock: Stock[]) => {
+      const { data } = stock.find((p) => p.data.characterIds.join() === "RoverHavocFemale,Mornye,Lynae")!;
+      const saved = (form: "Male" | "Female") => ({ ...data, id: form, name: `Saved as ${form}`, buildIds: [null, null, null], characterIds: data.characterIds.map((id) => (id.startsWith("Rover") ? `RoverHavoc${form}` : id)) });
+      const options = seed();
+      cy.visit("/teams", {
+        ...options,
+        onBeforeLoad(win: Window) {
+          options.onBeforeLoad(win);
+          const { characters, ...rest } = ai.data.character as { characters: Record<string, unknown> };
+          win.localStorage.setItem("character", JSON.stringify({ ...rest, characters: { ...characters, RoverHavocMale: { weapon: "BloodpactsPledge" } } }));
+          win.localStorage.setItem("teamRotations", JSON.stringify({ teams: [saved("Male"), saved("Female")], favoriteTeamIds: [], favoritePresetNames: [] }));
+        },
+      });
+    });
+    const card = (form: string) => `[data-test-team-rotations-item="Saved as ${form}"]`;
+    cy.get(`${card("Male")} [data-test-team-rotations-total-dmg]`, ENGINE).should(($t) => expect(intOf($t.text()), "the team is scored").to.be.greaterThan(0));
+    cy.get(`${card("Male")} [data-test-team-rotations-total-dmg]`).invoke("text").then((own) => {
+      cy.get(`${card("Female")} [data-test-team-rotations-total-dmg]`).should(($t) => expect($t.text().trim()).to.equal(own.trim()));
+    });
+    cy.get(card("Female")).should("contain.text", "Rover Havoc (Male)");
+    // opened: the Rover's own share of the damage, the build in the slot
+    cy.get(card("Female")).click();
+    cy.get("[data-test-team-rotation-summary]", ENGINE).should(($h) => expect(intOf(/Average:\s*([\d,]+)/.exec($h.text())?.[1] ?? "0"), "the editor has scored the team").to.be.greaterThan(0));
+    cy.get("[data-test-team-rotation-summary] [data-test-team-rotation-damage-bar-segment]").should("have.length", 3);
+    // read under the account's form, not rewritten: the stored team is the one that was saved
+    cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem("teamRotations")!).teams[1].characterIds[0]).to.equal("RoverHavocFemale"));
+  });
+
   it("on a phone: the palette, the share sheet over /rotation and /energy name the team one way, and the sheet says whose number its card carries", () => {
     cy.viewport(412, 915);
     cy.visit("/rotation#chars=Aemeath,Mornye,Lynae", seed({ fontScale: 1.3 }));
