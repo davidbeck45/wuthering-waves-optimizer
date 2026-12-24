@@ -173,8 +173,9 @@ describe.each(FORMS)("$element Rover", (f) => {
 });
 
 it("a saved team with the other form of a Rover scores as the same team with the account's own (Teams, a shared picture, the command line)", { timeout: T }, async () => {
-  const { data } = (await loadWuwaCalcTeamPresets()).find((p) => p.data.characterIds.includes("Roverelectrofemale"))!;
-  const own = teamPresetForAccount({ name: "", data } as never, { Roverelectromale: built }).data;
+  const stock = (await loadWuwaCalcTeamPresets()).find((p) => p.data.characterIds.includes("Roverelectrofemale"))!;
+  const data = stock.data;
+  const own = teamPresetForAccount(stock, { Roverelectromale: built }).data;
   const characters = Object.fromEntries(own.characterIds.map((id) => [id, built])) as Record<string, any>;
   const exp = { characters, inventory: { echoes: [], equipped: {} }, teams: [] } as unknown as ExportFile;
   const [saved, same] = [await calcTeam(data, exp), await calcTeam(own, exp)];
