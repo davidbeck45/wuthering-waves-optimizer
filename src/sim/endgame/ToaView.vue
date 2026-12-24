@@ -8,6 +8,11 @@
           verb="Checked"
           busy-verb="Checking"
           :at="check?.computedAt"
+          :done="progress?.done"
+          :total="progress?.total"
+          stop="Stop"
+          :stop-attrs="{ 'data-test-toa-cancel': '' }"
+          @stop="stop()"
           :again="running ? '' : check ? CHECK_AGAIN : 'Check my teams'"
           :disabled="!status.current || !canTime"
           :again-attrs="{ 'data-test-toa-recompute': '' }"
@@ -80,19 +85,6 @@
         <li v-for="s in stopped" :key="s.teamId">{{ s.message }}</li>
       </ul>
     </Notice>
-
-    <ProgressCard
-      v-if="running"
-      :title="progress?.label ?? 'Starting'"
-      :done="progress?.done ?? null"
-      :total="progress?.total ?? null"
-      :note="PROGRESS_NOTE"
-      stop="Stop"
-      :title-attrs="{ 'data-test-toa-progress-label': '' }"
-      :note-attrs="{ 'data-test-toa-progress-note': '' }"
-      :stop-attrs="{ 'data-test-toa-cancel': '' }"
-      data-test-toa-progress
-      @stop="stop" />
 
     <template v-if="season">
       <!-- which part of the page -->
@@ -183,6 +175,18 @@
         />
         <p v-else class="toa-empty">Your teams appear here once they have been checked.</p>
       </div>
+
+      <!-- the check at work, under what it has found so far: the header says how far it is and stops it -->
+      <ProgressCard
+        v-if="running"
+        :title="progress?.label ?? 'Starting'"
+        :done="progress?.done ?? null"
+        :total="progress?.total ?? null"
+        :note="PROGRESS_NOTE"
+        :title-attrs="{ 'data-test-toa-progress-label': '' }"
+        :note-attrs="{ 'data-test-toa-progress-note': '' }"
+        class="toa-progress"
+        data-test-toa-progress />
 
       <NextLinks
         class="toa-next"
@@ -296,7 +300,8 @@ const summary = computed(() => {
   if (!c) return "";
   const lost = failedCount.value + stopped.value.length;
   const timedTeams = c.candidates.length - lost;
-  return `${timedTeams} ${timedTeams === 1 ? "team" : "teams"} timed${lost ? `, ${lost} could not be` : ""}${c.partial ? (running.value ? ". Your saved teams so far, the rest are on their way." : ". Your saved teams only.") : ""}`;
+  if (c.partial && running.value) return `${timedTeams} of your saved teams timed so far`;
+  return `${timedTeams} ${timedTeams === 1 ? "team" : "teams"} timed${lost ? `, ${lost} could not be` : ""}${c.partial ? ". Your saved teams only." : ""}`;
 });
 /** Cancel was pressed: the status line says the check stopped, not that the plan finished (it said "finished") */
 const cancelled = ref(false);
@@ -357,6 +362,7 @@ const featured = computed(() => new Set([...ranked.value.values()].flatMap((rows
   background: oklch(var(--bc) / 0.05);
 }
 .toa-next,
+.toa-progress,
 .toa-foot {
   margin-top: 1.25rem;
 }

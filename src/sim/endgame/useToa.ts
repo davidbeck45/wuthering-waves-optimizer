@@ -28,6 +28,7 @@ import {
   type ToaSeason,
 } from "./toaData";
 import { checkKey, failedTeams, stoppedTeams, newToaMemory, pinnedAccounts, planInputOf, rankFloor, runToaCheck, type CandidateTeam, type FloorResult, type Progress, type ToaCheck, type ToaMemory } from "./toaRun";
+import { toaProgress } from "./toaProgress";
 import { onSavedResultsCleared } from "../persist/savedResults";
 import { followStorage } from "../storage/followStorage";
 import { backgroundRun } from "../perf/backgroundRun";
@@ -192,8 +193,9 @@ export function useToa() {
 
   function startRun(on: ToaSeason): Promise<ToaCheck> {
     const now = { account: account.value, savedTeams: savedTeams.value };
+    const key = wantKey.value;
     return checking.start({
-      key: wantKey.value,
+      key,
       // its own reading of the stores: the run outlives this page and its computeds
       keyNow: () => {
         const mine = useToaAccount(riley.commit);
@@ -201,7 +203,15 @@ export function useToa() {
       },
       work: async ({ signal, memory, onProgress, onPartial }) => {
         onProgress({ phase: "teams", done: 0, total: 1, label: "Starting" });
-        const result = await runToaCheck(riley, on, { ...now, limit: CANDIDATES, signal, memory, onProgress, onPartial });
+        // what the check had before a reload is not worked out again (toaProgress.ts)
+        const kept = toaProgress(key, memory);
+        await kept.recall();
+        const tell = (p: Progress): void => {
+          onProgress(p);
+          kept.keep();
+        };
+        const result = await runToaCheck(riley, on, { ...now, limit: CANDIDATES, signal, memory, onProgress: tell, onPartial });
+        if (!signal.aborted) kept.done();
         // a team the engine failed on (a worker that ran out of memory) is missing from every floor and the plan: shown
         // with a note, kept nowhere, so the next visit or a Recompute times it again (2026-11-08 hunt F4)
         if (!signal.aborted && !failedTeams(result).length) {

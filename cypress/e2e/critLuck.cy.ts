@@ -59,10 +59,10 @@ describe("Crit luck on the fight pages", () => {
     expectInside("[data-test-toa-odds]", "crit-luck line at 412 px / 130%");
     cy.get("[data-test-toa-credits]").should("contain.text", "Crit luck");
 
-    // the check keeps each result's kill-time distribution (and re-runs a check stored before it did: the key says "odds1")
+    // the check keeps each result's kill-time distribution (and re-runs a check stored before it did: the key says "worn1" since the teams are timed on the gear worn)
     cy.window().then((win) => {
       const check = JSON.parse(win.localStorage.getItem("wtplus:endgame:check") ?? "{}").check;
-      expect(check.key, "check key").to.contain("odds1");
+      expect(check.key, "check key").to.contain("worn1");
       expect(check.results.length).to.be.greaterThan(0);
       for (const r of check.results) {
         expect(r.odds.q, `${r.floorId} odds`).to.have.length(49);
