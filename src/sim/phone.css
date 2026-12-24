@@ -2708,3 +2708,59 @@ html.wt-ai-docked #wt-app .contain {
     display: none;
   }
 }
+
+/* § 54. The live team line in the calculator on a phone (batch 36, a beta feature: src/sim/liveLink/). As wide as the
+   screen and in two rows: the change and the new DPS, under them what it was and the team's faces. The teammates'
+   names have no room beside them: the portraits say who, and at 360 px, where there is no room for those either, the
+   line's own name does. The selectors carry the line's root because its own stylesheet loads after this one. */
+@media (max-width: 767px) {
+  .live-team .live-team__bar {
+    inset-inline: 0.5rem;
+    bottom: calc(0.5rem + var(--nav-bottom-h, 0px));
+    gap: 0.5rem;
+    width: auto;
+    min-height: 3.5rem;
+    padding: 0.35rem 0.2rem 0.35rem 0.55rem;
+  }
+  .live-team .live-team__text,
+  .live-team .live-team__note {
+    flex: 1;
+    min-width: 0;
+  }
+  .live-team .live-team__text {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 0.1rem;
+  }
+  .live-team .live-team__figures {
+    gap: 0.45rem;
+    line-height: 1.25;
+  }
+  .live-team .live-team__small {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+  .live-team .live-team__with {
+    display: none;
+  }
+  /* the Beta tag stands in the middle of the line here, a finger's height tall: a press on the line opened Settings in
+     place of the team. The way to its switch is in the "…" menu. */
+  .live-team .live-team__small .live-team__beta {
+    pointer-events: none;
+  }
+  .live-team .live-team__off,
+  .live-team .live-team__note {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  .live-team .live-team__button {
+    padding-inline: 0.6rem;
+  }
+}
+@media (max-width: 379px) {
+  .live-team .live-team__faces {
+    display: none;
+  }
+}

@@ -58,6 +58,7 @@
       v-if="isLiveResultBarEnabled"
       :character="character"
       ref="manageBuildsRef" />
+    <LiveLinkHook v-if="isLiveResultBarEnabled" :character="character" @undone="handleUpdatedCharacterResonanceChains" /><!-- Wuthering Tools+: a beta line with what an edit does to the team (src/sim/liveLink/) -->
     <div
       class="calculations__body"
       :class="{ 'calculations__body--legacy': !isLiveResultBarEnabled }">
@@ -575,6 +576,7 @@ import {
 import { KEPT_LOADOUTS } from "../sim/optimizer/moreLoadouts"; // Wuthering Tools+
 import { mainEchoesInPool, mainEchoReason } from "../sim/optimizer/mainEchoSkins"; // Wuthering Tools+: a Phantom skin is its base echo
 import { optimizerPress } from "../sim/optimizer/optimizerPress"; // Wuthering Tools+: a run never starts on a half-loaded character
+import LiveLinkHook from "../sim/liveLink/LiveLinkHook.vue"; // Wuthering Tools+
 import { reloadOnce, workerWouldNotLoad } from "../sim/perf/chunkReload"; // Wuthering Tools+: a tab older than the site reloads, as for a lost chunk
 import { getWeaponByName } from "../weapons/weapons";
 import { ownRotations } from "../sim/calculator/ownRotations"; // Wuthering Tools+: a quick switch keeps the headline
@@ -658,6 +660,7 @@ export default defineComponent({
     WorkspaceCharacterBrowser,
     CalculatorManageBuilds,
     CalculatorLiveResultDetail,
+    LiveLinkHook, // Wuthering Tools+
   },
   emits: ["stat-selected", "attack-selected", "breakdown-closed"],
   setup(props, { emit }) {
