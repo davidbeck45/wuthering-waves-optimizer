@@ -517,9 +517,7 @@ onMounted(() => {
 .wv-kpi__sub {
   font-size: 0.72rem;
   color: oklch(var(--bc) / 0.6);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: hidden; /* a phone's two lines */
 }
 .wv-up {
   color: oklch(var(--su));
@@ -892,7 +890,6 @@ onMounted(() => {
     font-size: 1.15rem;
   }
   .wv-kpi__sub {
-    white-space: normal;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;

@@ -223,6 +223,17 @@ describe("weapon value", () => {
     cy.get(".sc-suggest__none").should("contain.text", "No released resonator");
   });
 
+  it("writes the tiles' second lines out on a laptop, the longest one too (batch 36)", () => {
+    cy.viewport(1280, 720);
+    cy.visit("/weapons", seed());
+    cy.get("[data-test-weapons-progress]", { timeout: 120000 }).should("not.exist");
+    cy.get(".wv-kpi--scored .wv-kpi__sub").should(($s) => {
+      $s[0]!.textContent = "14 more are only opened in the calculator"; // an account with 27 set up; it was cut 14 px short
+      expect($s[0]!.scrollWidth, "the line's words fit its tile").to.be.at.most($s[0]!.clientWidth);
+      expect($s[0]!.getBoundingClientRect().bottom, "inside the tile").to.be.at.most($s[0]!.closest(".wv-kpi")!.getBoundingClientRect().bottom);
+    });
+  });
+
   it("reads as cards on a phone at 130 % text, with the options in a sheet", () => {
     for (const [width, height, fontScale] of [
       [412, 915, 1.3],
