@@ -128,3 +128,25 @@ describe("Convene on a phone", () => {
     }
   });
 });
+
+describe("A tab has its own address", () => {
+  it("keeps Presets and Backup & Restore over a reload, and Back returns to the tab before", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/inventory?cost=4", seeded());
+    cy.contains("a, button", /^Presets$/).click();
+    cy.location("search").should("include", "tab=presets").and("include", "cost=4");
+    cy.get(".presets__header").should("be.visible");
+    cy.reload();
+    cy.get(".presets__header").should("be.visible");
+    cy.go("back");
+    cy.location("search").should("eq", "?cost=4");
+    cy.get(".echoes__header").should("be.visible");
+    cy.visit("/settings", seeded());
+    cy.contains("a, button", "Backup & Restore").click();
+    cy.location("search").should("eq", "?section=backup-restore");
+    cy.reload();
+    cy.get("[data-test-settings-export-copy]").should("be.visible");
+    cy.go("back");
+    cy.get("[data-test-use-classic-ui]").should("exist");
+  });
+});

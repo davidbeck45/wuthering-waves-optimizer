@@ -33,11 +33,13 @@ import InventoryMobileSubNav from "./navigation/InventoryMobileSubNav.vue";
 import { INVENTORY_SECTIONS } from "./navigation/navSections";
 import { useSettingsStore } from "../stores/settings";
 import { isV3UiEnabled } from "../utils/uiVersion";
+import { useSectionLink } from "../sim/teamsScreen/sectionLink"; // Wuthering Tools+
 
 const settingsStore = useSettingsStore();
 const isV3 = computed(() => isV3UiEnabled(settingsStore));
 
 const curScreen = ref<"echoes" | "presets">("echoes");
+useSectionLink(curScreen, "tab", ["echoes", "presets"]); // Wuthering Tools+: /inventory?tab=presets (src/sim/teamsScreen/sectionLink.ts)
 
 function changeScreen(screen: "echoes" | "presets") {
   if (screen === curScreen.value) return;

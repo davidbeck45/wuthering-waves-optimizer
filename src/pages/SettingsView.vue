@@ -27,6 +27,7 @@ import { isV3UiEnabled } from "../utils/uiVersion";
 import { useDocumentTitle } from "../composables/useDocumentTitle";
 import SavedResultsCard from "../sim/persist/SavedResultsCard.vue"; // Wuthering Tools+: Settings › Saved results
 import BackupStatus from "../sim/backup/BackupStatus.vue"; // Wuthering Tools+: automatic backups, and a copy outside the browser
+import { useSectionLink } from "../sim/teamsScreen/sectionLink"; // Wuthering Tools+
 
 useDocumentTitle(
   "Settings — Wuthering Waves Calculator & Optimizer",
@@ -45,6 +46,7 @@ const sectionOf = (key: unknown): SettingsSectionId =>
   SETTINGS_SECTIONS.groups.some((g) => g.items.some((i) => i.key === key)) ? (key as SettingsSectionId) : "preferences";
 const activeSection = ref<SettingsSectionId>(sectionOf(route?.query.section));
 watch(() => route?.query.section, (key) => key && selectSection(sectionOf(key)));
+useSectionLink(activeSection, "section", ["preferences", "backup-restore", "wavescan", "danger-zone", "labs"]); // Wuthering Tools+: the open section is in the address (src/sim/teamsScreen/sectionLink.ts)
 
 function selectSection(key: string) {
   if (key === activeSection.value) return;
