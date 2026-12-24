@@ -53,6 +53,17 @@ export interface CandidateTeam {
   refused?: string;
 }
 
+/** Who of these teams wears no echo, first come first: the kill time counted a standard build for them (`wornPicks.ts`),
+ *  so a page that promises crests on it says so. `accountOf`: the builds that team was timed at. */
+export function standInMembers(teams: ReadonlyArray<Pick<CandidateTeam, "id" | "members">>, accountOf: (teamId: string) => Pick<RileyAccount, "gear"> | null): string[] {
+  const out = new Set<string>();
+  for (const t of teams) {
+    const gear = accountOf(t.id)?.gear;
+    if (gear) for (const m of t.members) if (!gear[m.name]?.echoes) out.add(m.appKey);
+  }
+  return [...out];
+}
+
 export interface FloorResult {
   floorId: string;
   teamId: string;
