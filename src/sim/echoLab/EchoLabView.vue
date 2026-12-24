@@ -61,7 +61,7 @@
 
         <Notice v-if="floorsMissing" tone="warn" role="status" title="These scores can read high." :summary="`The Energy check did not finish, so the Energy Regen some builds need is left out. Press ${RUN_AGAIN}.`" data-test-echo-lab-floors-missing />
         <Notice v-if="askedNote" role="status" :summary="askedNote" data-test-echo-lab-left-out />
-        <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="judged" />
+        <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="judged" :empty-entry="pass?.bestOwner.echoes.some((e) => e.echoId === filters.echo && isBlank(e))" />
         <EchoLabPlan v-else-if="view === 'level'" :result="levelPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'">
           <template #odds>
             <Fold v-if="unfinished" v-model:open="oddsOpen" class="echo-lab__odds" card data-test-echo-lab-odds>

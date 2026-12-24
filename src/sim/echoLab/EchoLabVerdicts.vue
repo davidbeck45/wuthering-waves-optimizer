@@ -297,7 +297,7 @@ import {
   type VerdictSortKey,
 } from "./echoLabView";
 
-const props = defineProps<{ result: BestOwnerResult }>();
+const props = defineProps<{ /** the one echo asked for is an empty inventory entry */ emptyEntry?: boolean; result: BestOwnerResult }>();
 const filters = defineModel<VerdictFilters>("filters", { required: true });
 
 const PAGE = firstRows(60, 24);
@@ -337,6 +337,7 @@ watch(filters, () => (limit.value = PAGE), { deep: true });
 const inventoryBack = inventoryBackLink(previousPath());
 const oneEchoText = computed(() => {
   const row = rows.value.find((r) => r.echoId === filters.value.echo);
+  if (!row && props.emptyEntry) return "That inventory entry is empty: there is no echo in it to judge.";
   return row ? `${echoName(row.echo)} from your inventory: its verdict, who it is for and how good its roll is.` : "That echo is not in your inventory any more.";
 });
 async function openEcho(id: string): Promise<void> {
