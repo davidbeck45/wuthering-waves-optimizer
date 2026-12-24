@@ -3,7 +3,8 @@
 // is idle and the tab in view, on a page that lists teams, and five seconds after the last change of the account.
 //
 // Left alone: a team the player edited, undid or has open in any tab; one that came in a file or was saved before the
-// stamps, until the player was asked; one that did not come out at this engine and account. A sync by hand goes first.
+// stamps, until the player was asked, as is a team of another tier after an update; one that did not come out at this
+// engine and account. A sync by hand goes first.
 // The way back (history.ts) is stored before the first write, and a browser that is full writes neither. Where the engine
 // does not start nothing is written; the notice with its button speaks of whatever is not taken care of (`takenCareOf`).
 import { computed, ref, shallowRef, watch } from "vue";
@@ -31,7 +32,9 @@ const characters = (): Record<string, any> => useCharacterStore().characters as 
 /** The state a team is tried at; the same again is not worth a second try. */
 export const triedAt = (team: StampedTeam, chars: Record<string, any>): string => `${WUWA_CALC_COMMIT}|${accountStampOf(team.characterIds, chars)}`;
 
-const needsAWord = (t: StampedTeam, state: TeamState): boolean => state !== "edited" && (!t.generatedAs || Boolean(t.fromFile));
+/** Not the player's account so far, or not known to be: from before the stamps, from a file, or read at another tier (a
+ *  stock team, a row of the S6 table) and now behind the engine: following would turn it into the account's own. */
+const needsAWord = (t: StampedTeam, state: TeamState): boolean => state !== "edited" && (!t.generatedAs || Boolean(t.fromFile) || (!t.accountStamp && state === "behind-engine"));
 
 /** The teams to bring up to date now, by themselves. */
 export function followable(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
@@ -41,7 +44,7 @@ export function followable(teams: readonly StampedTeam[], chars: Record<string, 
     .map(({ team }) => team);
 }
 
-/** The teams to ask about, once: saved before the stamps, or from a file. */
+/** The teams to ask about, once: saved before the stamps, from a file, or another tier's. */
 export function toAskAbout(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
   const asked = new Set(rec.asked);
   return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state) && !asked.has(team.id)).map(({ team }) => team);

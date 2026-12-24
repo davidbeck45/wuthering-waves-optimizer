@@ -306,6 +306,19 @@ describe("teams from before the stamps, or from a file", () => {
     expect(takenCareOf(teamStore().teams, chars(), readHistory()).has("old"), "the notice speaks of it again").toBe(false);
   });
 
+  it("a stock team or a row of another tier is asked about after an update: it is not the player's account", async () => {
+    openBrowser([savedTeam("s6", "t1")]);
+    setBeta("followTeams", true);
+    delete byId("s6").accountStamp;
+    move("Aemeath", 3);
+    expect(toAskAbout(teamStore().teams, chars(), readHistory()), "today's engine: nothing to ask").toEqual([]);
+    byId("s6").wuwaCalcCommit = "e95d4e6";
+    expect(await followNow({ client: fakeClient() })).toEqual([]);
+    expect(keyOf("s6")).toBe("Old");
+    expect(toAskAbout(teamStore().teams, chars(), readHistory()).map((t) => t.id)).toEqual(["s6"]);
+    expect(await answerAsk(["s6"], true, fakeClient())).toEqual(["s6"]);
+  });
+
   it("yes brings them up to date and they follow from then on", async () => {
     expect(await answerAsk(["old"], true, fakeClient())).toEqual(["old"]);
     expect(teamStateOf(byId("old"), chars())).toBe("current");
