@@ -11,9 +11,19 @@
 
 /* The bottom bar's labels at 360 px and at large text: "Calculator" cut to "Calculat…" at 360 px / 130 %, and every
    label at 412 px / 160 % (shell-06, calc-16, responsive-11; conflict C3 picks the vw cap). A cap, not a fixed rem:
-   it follows the phone's text size until the label would no longer fit its fifth of the width. */
+   it follows the phone's text size until the label would no longer fit its share of the width. */
 [data-test-nav-bottom-bar] .nav-bottom-bar__item > .truncate {
   font-size: min(0.75rem, 3.1vw);
+}
+/* Six items since Tools+ is one of them (batch 36, nav/PlusNavMenu.vue). Six equal columns would cut "Calculator" or
+   shrink every label: each column is as wide as its own word needs, never under a finger's 44 px, and the room left
+   over is shared out. The pill gives way first. */
+.nav-bottom-bar[data-test-nav-bottom-bar] {
+  grid-template-columns: repeat(6, minmax(44px, auto));
+}
+.nav-bottom-bar[data-test-nav-bottom-bar] .nav-bottom-bar__pill {
+  width: clamp(44px, 12.8vw, 3.25rem);
+  height: 2rem;
 }
 
 /* Toasts on a phone (shell-05): three toasts stood from 94 to 458 px of a 360 × 780 screen, over the header's Tools+
@@ -146,7 +156,7 @@
   }
 }
 
-/* The section's name in the phone header (batch 31, ryan-15): beside ☰, the logo, Tools+ and Ask, "Character" had 90 of its
+/* The section's name in the phone header (batch 31, ryan-15): beside ☰, the logo, Tools+ (in the bottom bar since batch 36) and Ask, "Character" had 90 of its
    106 px at 360 px and 130 % text, and "CV & Echo Rating" 142 of 179 at 412 px. The logo keeps its place (the way home)
    and gives up its side padding, the name follows the screen's width and takes a second line when it needs one. */
 @media (max-width: 479px) {
@@ -171,9 +181,6 @@
 @media (orientation: landscape) and (min-height: 321px) and (max-height: 480px) and (max-width: 1023px) {
   .nav-phone-header.nav-phone-header {
     height: 48px;
-  }
-  .nav-phone-header .plus-nav__sum--header[class] {
-    height: 44px;
   }
   .nav-bottom-bar[data-test-nav-bottom-bar] {
     padding-top: 0;

@@ -6,8 +6,8 @@ export interface PlusPage {
   path: string;
   /** Short label for menus and the palette. */
   title: string;
-  /** A shorter name for the phone header only, where `title` is cut at 360 px / 130 % text (batch 21). The menu, the
-   *  palette, the tab title and the page's own heading keep `title`. */
+  /** A shorter name for the phone's header and the tiles of its Tools+ sheet, where `title` is cut at 360 px / 130 %
+   *  text. The desktop menu, the palette, the tab title and the page's own heading keep `title`. */
   short?: string;
   /** One line for the palette and tooltips. */
   description: string;
@@ -142,7 +142,7 @@ export const PLUS_PAGES: PlusPage[] = [
   {
     path: "/endgame",
     title: "Tower of Adversity",
-    short: "Tower check",
+    short: "Tower",
     description: "ToA clear check: every Hazard Zone floor's HP and effects against your teams, with kill time, crests and a Vigor-legal plan for all 12 stages",
     keywords: ["can i clear the tower", "team for the tower", "tower of adversity", "toa", "endgame", "hazard zone", "crests", "stars", "vigor", "floors", "clear time", "abyss"],
     icon: "M6 21V8l6-5 6 5v13M10 21v-5h4v5M9 11h6",

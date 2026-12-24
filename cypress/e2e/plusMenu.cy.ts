@@ -62,15 +62,14 @@ describe("the Tools+ menu in sections", () => {
   it("shows every section heading on a 360 × 740 phone at 130 % text, rows 44 px tall, nothing sideways", () => {
     cy.viewport(360, 740);
     cy.visit("/account", v3({ fontScale: 1.3 }));
-    cy.get(".plus-nav--header > summary").should("be.visible").click();
+    cy.get(".plus-nav--bottom > summary").should("be.visible").click();
     cy.get("[data-test-nav-plus-menu]:visible").should(($menu) => {
       const menu = $menu[0].getBoundingClientRect();
       const heads = $menu[0].querySelectorAll("[data-test-nav-plus-group]");
       expect(heads).to.have.length(GROUPS.length);
-      // all but the last on the screen as it opens; the last within one short scroll of the menu
-      heads.forEach((h, i) => {
+      heads.forEach((h) => {
         const box = h.getBoundingClientRect();
-        expect(box.bottom, `${h.textContent!.trim()}: on the screen${i === heads.length - 1 ? " or one short scroll away" : ""}`).to.be.at.most(menu.bottom + (i === heads.length - 1 ? 140 : 0));
+        expect(box.bottom, `${h.textContent!.trim()}: on the screen`).to.be.at.most(menu.bottom);
       });
       expect(menu.right, "the menu stays inside the screen").to.be.at.most($menu[0].ownerDocument.documentElement.clientWidth + 1);
       for (const row of Array.from($menu[0].querySelectorAll("[data-test-nav-plus-page]"))) {
@@ -80,19 +79,30 @@ describe("the Tools+ menu in sections", () => {
     });
   });
 
+  it("shows all 21 pages at once on a 360 × 780 phone at 130 % text, nothing to scroll", () => {
+    cy.viewport(360, 780);
+    cy.visit("/account", v3({ fontScale: 1.3 }));
+    cy.get(".plus-nav--bottom > summary").should("be.visible").click();
+    cy.get("[data-test-nav-plus-menu]:visible").should(($menu) => {
+      expect($menu[0].querySelectorAll("[data-test-nav-plus-page]")).to.have.length(21);
+      expect($menu[0].scrollHeight, "nothing to scroll").to.be.at.most($menu[0].clientHeight + 1);
+      expect($menu[0].getBoundingClientRect().top, "clear of the top edge").to.be.at.least(0);
+    });
+  });
+
   it("goes to a page from a row and closes; Escape closes and gives focus back to the button", () => {
     cy.viewport(412, 915);
     cy.visit("/account", v3());
-    cy.get(".plus-nav--header > summary").should("be.visible").click();
+    cy.get(".plus-nav--bottom > summary").should("be.visible").click();
     cy.get("[data-test-nav-plus-page='/account']:visible").should("have.attr", "aria-current", "page");
     cy.get("[data-test-nav-plus-page='/tier-list']:visible").click();
     cy.location("pathname").should("eq", "/tier-list");
-    cy.get(".plus-nav--header").should("not.have.attr", "open");
-    cy.get(".plus-nav--header > summary").click();
+    cy.get(".plus-nav--bottom").should("not.have.attr", "open");
+    cy.get(".plus-nav--bottom > summary").click();
     cy.get("[data-test-nav-plus-page='/tier-list']:visible").should("have.attr", "aria-current", "page").and("have.focus");
     cy.get("body").type("{esc}");
-    cy.get(".plus-nav--header").should("not.have.attr", "open");
-    cy.get(".plus-nav--header > summary").should("have.focus");
+    cy.get(".plus-nav--bottom").should("not.have.attr", "open");
+    cy.get(".plus-nav--bottom > summary").should("have.focus");
   });
 
   it("keeps the classic bar's menu inside a 1024 px window, under the bar, in five columns", () => {
@@ -115,7 +125,7 @@ describe("the Tools+ menu in sections", () => {
   it("shows the current page's row when the menu opens on a short phone (360 × 640, 130 % text, What's new)", () => {
     cy.viewport(360, 640);
     cy.visit("/whats-new", v3({ fontScale: 1.3 }));
-    cy.get(".plus-nav--header > summary").should("be.visible").click();
+    cy.get(".plus-nav--bottom > summary").should("be.visible").click();
     cy.get("[data-test-nav-plus-menu]:visible").should(($menu) => {
       const row = $menu[0].querySelector<HTMLElement>(".plus-nav__item--on")!;
       expect(row, "the current page's row").to.exist;
@@ -129,7 +139,7 @@ describe("the Tools+ menu in sections", () => {
   });
 
   // the floating Ask sat on the right-hand figures of the Tier list and Roster value at rest (412 and 360 px): on a v3
-  // phone it is a button in the header beside Tools+ (src/sim/nav/PlusHeaderAsk.vue, src/sim/shell/askDock.ts)
+  // phone it is a button in the header (src/sim/nav/PlusHeaderAsk.vue, src/sim/shell/askDock.ts)
   for (const path of ["/tier-list", "/roster-value"]) {
     it(`keeps Ask off ${path}'s figures on a 412 px phone: Ask is in the header, nothing of the page under it`, () => {
       cy.viewport(412, 915);

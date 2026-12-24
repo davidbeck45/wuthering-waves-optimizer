@@ -1,14 +1,15 @@
 <template>
   <details
+    v-if="variant !== 'header'"
     ref="root"
     class="plus-nav"
-    :class="[`plus-nav--${variant}`, { 'dropdown basis-[40px] sm:basis-[48px] mr-1 sm:mr-2': variant === 'bar', 'shrink-0 w-11': variant === 'header' }]"
+    :class="[`plus-nav--${variant}`, { 'dropdown basis-[40px] sm:basis-[48px] mr-1 sm:mr-2': variant === 'bar' }]"
     data-test-nav-plus
     @toggle="onToggle">
     <summary
-      v-if="variant !== 'rail'"
+      v-if="variant === 'bar'"
       class="btn btn-ghost p-0 flex justify-center w-full min-w-0 relative"
-      :class="variant === 'header' ? ['plus-nav__sum--header', { 'plus-nav__sum--on': isPlusPage }] : { 'btn-active': isPlusPage }"
+      :class="{ 'btn-active': isPlusPage }"
       title="Tools+ pages: My account, rankings, Today and more"
       data-test-nav-rankings>
       <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -17,11 +18,24 @@
       <svg class="plus-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
       <!-- What's new: something on /whats-new this browser has not seen (src/sim/whatsNew/useWhatsNew.ts) -->
       <span v-if="unseen" class="plus-nav__dot" aria-hidden="true" data-test-nav-plus-dot></span>
-      <!-- the phone header: a word under the icon, like the bottom bar's items (shell-06): the icon alone read as a chart -->
-      <span v-if="variant === 'header'" class="plus-nav__cap" aria-hidden="true" data-test-nav-plus-caption>Tools+</span>
       <span class="sr-only">Tools+ pages{{ activeTitle ? `, you are on ${activeTitle}` : "" }}{{ unseen ? `, ${unseen} new on What's new` : "" }}</span>
     </summary>
-    <!-- v3 desktop (Ryan's ADR 0045): a rail item styled like his; on phones the icon above sits in his header -->
+    <!-- v3 phone / tablet: an item of Ryan's bottom bar, with the classes of that bar (its styles are scoped) -->
+    <summary
+      v-else-if="variant === 'bottom'"
+      class="nav-bottom-bar__item"
+      :class="{ 'nav-bottom-bar__item--active': isPlusPage }"
+      data-test-nav-rankings>
+      <span class="nav-bottom-bar__pill">
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 20h16M6 20V10M12 20V4M18 20v-7" />
+        </svg>
+        <span v-if="unseen" class="plus-nav__dot plus-nav__dot--rail" aria-hidden="true" data-test-nav-plus-dot></span>
+      </span>
+      <span class="truncate max-w-full" data-test-nav-plus-caption>Tools+</span>
+      <span class="sr-only">pages{{ activeTitle ? `, you are on ${activeTitle}` : "" }}{{ unseen ? `, ${unseen} new on What's new` : "" }}</span>
+    </summary>
+    <!-- v3 desktop (Ryan's ADR 0045): a rail item styled like Ryan's own -->
     <summary
       v-else
       class="plus-nav__tab"
@@ -37,6 +51,9 @@
       </span>
       <span class="truncate max-w-full">Tools+<span v-if="unseen" class="sr-only">, {{ unseen }} new on What's new</span></span>
     </summary>
+    <!-- the phone's sheet: a press beside it closes it and does nothing else. It closes on the click, not on the press:
+         gone at the press, the click a finger makes at its lift would land on the page underneath (menuTapGuard.ts) -->
+    <div v-if="variant === 'bottom'" class="plus-nav__dim" aria-hidden="true" data-test-nav-plus-dim @click="close"></div>
     <!-- a list of links, not role="menu": it is navigation, and a menu role promised arrow keys it never had (a11y L3) -->
     <ul class="plus-nav__menu" lang="en" data-test-nav-plus-menu>
       <li class="plus-nav__eyebrow" aria-hidden="true">Wuthering Tools+</li>
@@ -49,7 +66,7 @@
         </button>
       </li>
       <!-- What's new sits last in the list: while it holds something unseen, one line up here says what the dot is for -->
-      <li v-if="unseen" class="plus-nav__news-row">
+      <li v-if="unseen && variant !== 'bottom'" class="plus-nav__news-row">
         <RouterLink :to="WHATS_NEW_PATH" class="plus-nav__news" data-test-nav-plus-news @click="close">
           <span class="plus-nav__news-dot" aria-hidden="true"></span>
           <span class="plus-nav__news-text">{{ unseenText(unseen, hasMarker) }}</span>
@@ -80,9 +97,18 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="page.icon" /></svg>
                 </span>
                 <span class="plus-nav__title">
-                  {{ page.title }}
-                  <span v-if="unseen && page.path === WHATS_NEW_PATH" class="plus-nav__new" data-test-nav-plus-new>{{ unseen }} new</span>
+                  {{ variant === "bottom" ? (page.short ?? page.title) : page.title }}
+                  <span v-if="unseen && page.path === WHATS_NEW_PATH" class="plus-nav__new" data-test-nav-plus-new>{{ unseen }}<span :class="{ 'sr-only': variant === 'bottom' }"> new</span></span>
                 </span>
+              </RouterLink>
+            </li>
+            <!-- not a page of Tools+: the switches of the beta features, in Ryan's Settings -->
+            <li v-if="group.id === 'more' && BETA_FEATURES.length" class="plus-nav__beta">
+              <RouterLink to="/settings?section=labs" class="plus-nav__item" title="New parts of Tools+ you can switch on early" data-test-nav-plus-beta @click="close">
+                <span class="plus-nav__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="BETA_ICON" /></svg>
+                </span>
+                <span class="plus-nav__title">Beta features</span>
               </RouterLink>
             </li>
           </ul>
@@ -93,7 +119,7 @@
   <!-- v3 desktop rail: Ask under Tools+, so the floating button no longer covers the page (src/sim/shell/askDock.ts);
        on a short screen the rail has no room for one more item and the floating button stays -->
   <PlusRailAsk v-if="variant === 'rail' && railHasRoom" />
-  <!-- v3 phone / tablet header: Ask beside Tools+, so the floating button no longer sits on a list's figures (askDock.ts) -->
+  <!-- v3 phone / tablet header: Ask alone (Tools+ is in the bottom bar), so the floating button no longer sits on a list's figures (askDock.ts) -->
   <PlusHeaderAsk v-if="variant === 'header'" />
 </template>
 
@@ -111,15 +137,19 @@ import PlusRailAsk from "./PlusRailAsk.vue";
 import PlusHeaderAsk from "./PlusHeaderAsk.vue";
 import { useMediaQuery } from "../../composables/useMediaQuery";
 import { RAIL_ASK_MIN_HEIGHT } from "../shell/askDock";
+import { BETA_FEATURES } from "../beta/betaFeatures";
 import { useWhatsNew } from "../whatsNew/useWhatsNew";
 import { WHATS_NEW_PATH, unseenText } from "../whatsNew/whatsNew";
 
-// "bar": the classic icon bar; "rail" / "header": the v3 desktop rail and phone header (NavRail / NavPhoneHeader).
-const props = withDefaults(defineProps<{ curPage: string; variant?: "bar" | "rail" | "header" }>(), { variant: "bar" });
+// "bar": the classic icon bar; "rail": the v3 desktop rail (NavRail); "bottom": the v3 phone's bottom bar, the pages as
+// tiles in a sheet above it (NavBottomBar); "header": Ask in the v3 phone header, no menu (NavPhoneHeader).
+const props = withDefaults(defineProps<{ curPage: string; variant?: "bar" | "rail" | "bottom" | "header" }>(), { variant: "bar" });
+/** a switch: two positions, one on */
+const BETA_ICON = "M8 7h8a5 5 0 010 10H8A5 5 0 018 7zM16 14a2 2 0 100-4 2 2 0 000 4z";
 const route = useRoute();
 /** the menu's sections, each with its pages (src/sim/shell/plusPages.ts) */
 const groups = PLUS_GROUPS.map((g) => ({ ...g, pages: plusPagesIn(g.id) }));
-/** ids for the section headings: the rail and the phone header can both be mounted */
+/** ids for the section headings: two menus can be mounted while one page gives way to the next */
 const uid = useId();
 const root = ref<HTMLDetailsElement | null>(null);
 const railHasRoom = useMediaQuery(`(min-height: ${RAIL_ASK_MIN_HEIGHT}px)`);
@@ -206,32 +236,41 @@ onBeforeUnmount(() => {
 .plus-nav > summary::-webkit-details-marker {
   display: none;
 }
-/* the phone header's trigger: icon over a "Tools+" caption, and on a plus page the bottom bar's own current-place pill
-   (primary at a quarter) instead of the grey btn-active, which read as pressed rather than "you are here" (shell-06) */
-.plus-nav__sum--header {
+/* the phone's bottom bar: the item copies NavBottomBar's own (its styles are scoped), with its class names, so what
+   shell.css and a11y.css say about the bar's items holds for this one too */
+.plus-nav--bottom {
+  min-width: 0;
+}
+.plus-nav--bottom > summary {
+  display: flex;
   flex-direction: column;
-  gap: 1px;
-  height: 3rem;
-  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: oklch(var(--bc));
+  opacity: 0.7;
+  cursor: pointer;
 }
-.plus-nav__sum--header > svg:first-child {
-  width: 1.3rem;
-  height: 1.3rem;
+.plus-nav--bottom > summary.nav-bottom-bar__item--active,
+.plus-nav--bottom[open] > summary {
+  opacity: 1;
 }
-.plus-nav__sum--header .plus-nav__caret {
-  bottom: auto;
-  top: 13px;
+.plus-nav--bottom .nav-bottom-bar__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
 }
-.plus-nav__sum--on {
+.plus-nav--bottom .nav-bottom-bar__item--active .nav-bottom-bar__pill {
   background: oklch(var(--p) / 0.25);
 }
-.plus-nav__cap {
-  font-size: min(0.625rem, 2.9vw);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  text-transform: none;
+.plus-nav--bottom[open] > summary:not(.nav-bottom-bar__item--active) .nav-bottom-bar__pill {
+  background: oklch(var(--bc) / 0.1);
 }
 .plus-nav__caret {
   position: absolute;
@@ -610,18 +649,137 @@ onBeforeUnmount(() => {
   left: calc(var(--nav-rail-w) + 0.5rem);
   max-height: calc(100dvh - 1.5rem);
 }
-/* v3 phone / tablet header: a sheet under the header, right-aligned under the icon, clear of the bottom bar */
-.plus-nav--header .plus-nav__menu {
+/* v3 phone / tablet: the sheet stands on the bottom bar, near the thumb that opened it. Tiles, four to a row: all the
+   pages on one 360 x 780 screen at 130 % text, two presses to any of them */
+.plus-nav__dim {
   position: fixed;
-  top: var(--nav-h);
-  left: auto;
+  inset: 0 0 var(--nav-bottom-h) 0;
+  background: rgb(0 0 0 / 0.45);
+  touch-action: none;
+}
+.plus-nav--bottom .plus-nav__menu {
+  position: fixed;
+  top: auto;
+  bottom: calc(var(--nav-bottom-h) + 0.5rem);
+  left: 0.5rem;
   right: 0.5rem;
-  width: min(28rem, calc(100vw - 1rem));
-  max-height: calc(100dvh - var(--nav-h) - var(--nav-bottom-h) - 0.5rem);
+  width: auto;
+  max-width: 44rem;
+  max-height: calc(100dvh - var(--nav-bottom-h) - 1rem);
+  margin-inline: auto;
+  padding: 0.4rem;
+  animation: plus-nav-rise 0.15s ease-out;
+}
+@keyframes plus-nav-rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plus-nav--bottom .plus-nav__menu {
+    animation: none;
+  }
+}
+.plus-nav--bottom .plus-nav__search {
+  margin: 0 0 0.1rem;
+  font-size: min(0.85rem, 4.4vw);
+}
+.plus-nav--bottom .plus-nav__group-mark {
+  display: none;
+}
+.plus-nav--bottom .plus-nav__group-head {
+  padding: 0.25rem 0.4rem 0;
+}
+.plus-nav--bottom .plus-nav__group-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 0;
+}
+.plus-nav--bottom .plus-nav__item {
+  position: relative;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 58px;
+  padding: 5px 1px;
+  text-align: center;
+}
+.plus-nav--bottom .plus-nav__item--on {
+  box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.6);
+}
+.plus-nav--bottom .plus-nav__item:focus-visible {
+  box-shadow: inset 0 0 0 2px oklch(var(--p));
+}
+.plus-nav--bottom .plus-nav__icon {
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+}
+.plus-nav--bottom .plus-nav__title {
+  font-size: min(0.72rem, 3.4vw);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+/* the number alone, on the tile's icon: "2 new" under the name made the last row a line taller */
+.plus-nav--bottom .plus-nav__new {
+  position: absolute;
+  top: 1px;
+  left: calc(50% + 8px);
+  margin: 0;
+}
+/* not a page: one quiet line at the sheet's foot */
+.plus-nav--bottom .plus-nav__beta {
+  grid-column: 1 / -1;
+}
+.plus-nav--bottom .plus-nav__beta .plus-nav__item {
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding-block: 0;
+}
+.plus-nav--bottom .plus-nav__beta .plus-nav__icon {
+  background: none;
+}
+/* a phone held sideways and a tablet: two sections beside each other, five tiles to a row */
+@media (min-width: 640px) {
+  .plus-nav--bottom .plus-nav__menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.75rem;
+  }
+  .plus-nav--bottom .plus-nav__search-row {
+    grid-column: 1 / -1;
+  }
+  .plus-nav--bottom .plus-nav__group-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .plus-nav--bottom .plus-nav__beta {
+    grid-column: auto;
+  }
+  .plus-nav--bottom .plus-nav__beta .plus-nav__item {
+    flex-direction: column;
+    gap: 3px;
+    padding-block: 5px;
+  }
+}
+/* 400 % zoom: the bar scrolls away with the page there (ui/screens/shell.css), the sheet has the whole window */
+@media (max-height: 320px) {
+  .plus-nav__dim {
+    inset: 0;
+  }
+  .plus-nav--bottom .plus-nav__menu {
+    bottom: 0.5rem;
+    max-height: calc(100dvh - 1rem);
+  }
 }
 </style>
 
 <style>
+/* The bottom bar moves by a transform, and a fixed sheet inside a moved box is placed by that box: while the sheet is
+   open the bar stands still, also where a keyboard opened it before the bar had finished coming up. */
+.nav-bottom-bar[data-test-nav-bottom-bar]:has(> .plus-nav[open]) {
+  transform: none;
+  transition: none;
+}
 /* The nav (#navbar-container, fixed, z-50) sits under the Ask button (z-55, src/sim/shell/PlusShell.vue); while this
    menu is open the nav steps above it, so the button never covers a menu row. */
 #navbar-container:has(.plus-nav[open]) {
