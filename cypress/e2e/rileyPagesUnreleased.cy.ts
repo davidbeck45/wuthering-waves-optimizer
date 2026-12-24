@@ -30,13 +30,13 @@ describe("Lucielle stays off Riley's Tier list and Roster value (unreleased), an
     cy.get(".wt-riley-tierlist .tcard").should("have.length.greaterThan", 30);
     noUnreleased("tier list S0R1");
     cy.get('.wt-riley-tierlist .tcard[aria-label^="Anna"]').should("have.length.greaterThan", 0);
-    for (const cost of ["s6r5", "s6r5mdps"]) {
-      cy.get(".wt-riley-tierlist #cost").select(cost);
+    for (const cost of ["s6r5", "s6r5m"]) {
+      cy.get("[data-test-riley-tier]").select(cost);
       loaded();
       cy.get(".wt-riley-tierlist .tcard").should("have.length.greaterThan", 30);
       noUnreleased(`tier list ${cost}`);
     }
-    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").click();
+    cy.get("[data-test-riley-matrix-to='on']").click();
     loaded();
     noUnreleased("tier list s6r5mdps Matrix");
     cy.get("[data-test-riley-mine-button]").click();
@@ -60,7 +60,7 @@ describe("Lucielle stays off Riley's Tier list and Roster value (unreleased), an
     cy.get('.wt-riley-value input[data-name="Taoqi"]').should("exist");
     cy.get('.wt-riley-value input[data-name="Anna"]').should("exist");
     noUnreleased("roster value S0R1");
-    cy.get(".wt-riley-value #cost").select("s6r5");
+    cy.get("[data-test-riley-tier]").select("s6r5");
     loaded();
     noUnreleased("roster value S6R5");
     cy.get("[data-test-riley-mine-button]").click();

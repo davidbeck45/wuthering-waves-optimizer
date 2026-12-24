@@ -83,7 +83,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.visit("/tier-list", seed());
     loaded();
     cy.get(".wt-riley-tierlist .trow:not(.thead) .tcard-dpr").first().invoke("text").then((s0r1) => {
-      cy.get(".wt-riley-tierlist #cost").select("s6r5");
+      cy.get("[data-test-riley-tier]").select("s6r5");
       loaded();
       cy.location("hash").should("include", "tc=s6r5");
       cy.get(".wt-riley-tierlist .trow:not(.thead) .tcard-dpr").first().invoke("text").should("not.eq", s0r1);
@@ -179,7 +179,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get(".wt-riley-tierlist .tgrid").should("be.visible");
     cy.get("[data-test-tier-board]").should("not.exist");
     // the figure and tag under each portrait are said in words with the table, and each card has its name for a screen reader
-    cy.get("[data-test-riley-table-key]").should("be.visible").and("contain.text", "damage per rotation of the best team")
+    cy.get("[data-test-riley-table-key]").should("be.visible").and("contain.text", "their best team's damage per rotation")
       .and("contain.text", "S2R1");
     cy.get(".wt-riley-tierlist .tcard").first().should("have.attr", "aria-label").and("match", /^\S.*, R1: [\d,]+ damage per rotation of the best team$/);
     cy.get("[data-test-riley-switch-to=board]").click();
@@ -197,8 +197,10 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.location("hash").should("include", "tc=mine");
     cy.get("[data-test-riley-mine-on]").should("be.visible");
     tierRows().should("have.length.greaterThan", 3);
-    // his own select back to a shipped cost brings the button back
-    cy.get(".wt-riley-tierlist #cost").select("s6r5");
+    // back to Riley's tiers, and another one picked there
+    cy.get("[data-test-riley-tier]").should("not.exist");
+    cy.get("[data-test-riley-tiers-button]").click();
+    cy.get("[data-test-riley-tier]").should("have.value", "").select("s6r5");
     cy.get("[data-test-riley-mine-button]").should("have.attr", "aria-checked", "false");
     cy.get("[data-test-riley-mine-on]").should("not.exist");
     // the switch goes back to the tier My account was picked from, not to the page's default
@@ -208,6 +210,31 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get("[data-test-riley-tiers-button]").click();
     loaded();
     cy.get(".wt-riley-tierlist #cost").should("have.value", "s6r5");
+  });
+
+  it("the choice holds for both pages and Team rankings: picked on one, the next opens on it, after a reload too", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/tier-list", seed());
+    loaded();
+    cy.get("[data-test-riley-tier]").select("s6r5");
+    loaded();
+    cy.window().then((win) => expect(win.localStorage.getItem("wtplus:rankings:tier:v1")).to.eq("s6r5"));
+    cy.get("[data-test-riley-to-value]").click();
+    cy.location("pathname", PAGE).should("eq", "/roster-value");
+    loaded();
+    cy.get(".wt-riley-value #cost").should("have.value", "s6r5");
+    cy.get("[data-test-riley-tier]").should("have.value", "s6r5");
+    cy.get("[data-test-riley-mine-button]").click();
+    loaded();
+    cy.visit("/tier-list");
+    loaded();
+    cy.location("hash").should("eq", "#tc=mine");
+    cy.get("[data-test-riley-mine-button]").should("have.attr", "aria-checked", "true");
+    // its own link pressed in the menu while it is open: still My account
+    cy.get("[data-test-nav-rankings]").filter(":visible").first().click();
+    cy.get('[data-test-nav-plus-page="/tier-list"]').filter(":visible").first().click();
+    cy.location("hash").should("eq", "#tc=mine");
+    cy.get(".wt-riley-tierlist #cost").should("have.value", "mine");
   });
 
   it("Roster value comes back on My account within a visit when it was left there, and Back still leaves it", () => {
@@ -313,15 +340,15 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.viewport(S26.width, S26.height);
     cy.visit("/tier-list", seed({ v3: true, big: true }));
     loaded();
-    cy.get(".wt-riley-tierlist #cost").should("not.be.visible");
+    cy.get("[data-test-riley-tier]").should("not.be.visible");
     cy.get("[data-test-riley-options]").click().should("have.attr", "aria-expanded", "true");
-    cy.get(".wt-riley-tierlist #cost").should("be.visible").select("s6r5");
+    cy.get("[data-test-riley-tier]").should("be.visible").select("s6r5");
     loaded();
     cy.location("hash").should("include", "tc=s6r5");
     cy.get('[data-test-riley-switch-to="table"]').should("be.visible");
     expectNoSidewaysScroll("tier list with Options open");
     cy.get("[data-test-riley-options]").click();
-    cy.get(".wt-riley-tierlist #cost").should("not.be.visible");
+    cy.get("[data-test-riley-tier]").should("not.be.visible");
   });
 
   it("an empty account keeps his default roster and says how to get your own", () => {

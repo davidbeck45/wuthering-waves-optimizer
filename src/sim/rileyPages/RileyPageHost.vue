@@ -1,6 +1,6 @@
 <template>
   <Nav :cur-page="kind === 'tierlist' ? 'tier-list' : 'roster-value'" :disable-mobile-nav="true"></Nav>
-  <div ref="pageEl" class="plus-page plus-page--wide wt-riley-page" :class="{ 'wt-riley-page--board': boardOn, 'wt-riley-page--options': optionsOpen }" :data-test-riley-page="kind">
+  <div class="plus-page plus-page--wide wt-riley-page" :class="{ 'wt-riley-page--board': boardOn, 'wt-riley-page--options': optionsOpen }" :data-test-riley-page="kind">
     <PlusPageHeader :title="title" class="wt-riley-head">
       <span data-test-riley-lead><slot name="lead" /></span>
       <template #actions>
@@ -11,7 +11,7 @@
 
     <WorkFailed v-if="failed" class="mb-3" :what="title" :error="failed" data-test-riley-failed @again="open()" />
 
-    <div ref="controls" class="wt-riley-controls">
+    <div class="wt-riley-controls">
       <SegControl
         v-if="hasAccount"
         :model-value="isMine"
@@ -24,15 +24,30 @@
           <span class="max-[389px]:hidden">{{ option.label }}</span><span class="min-[390px]:hidden">{{ option.value ? "Mine" : "Riley" }}</span>
         </template>
       </SegControl>
-      <button type="button" class="plus-btn wt-riley-options" :aria-expanded="optionsOpen" data-test-riley-options @click="toggleOptions()">Options</button>
-      <SegControl
-        v-if="$slots.board"
-        class="wt-riley-switch"
-        :model-value="boardOn ? 'board' : 'table'"
-        :options="SHOW_AS"
-        label="Show the tier list as"
-        data-test-riley-switch
-        @update:model-value="showAs($event)" />
+      <!-- the settings: in the row on a wide screen, under Options on a phone -->
+      <button v-if="kind === 'tierlist' || !isMine" ref="optionsButton" type="button" class="plus-btn wt-riley-options" :aria-expanded="optionsOpen" aria-controls="wt-riley-settings" data-test-riley-options @click="optionsOpen = !optionsOpen">Options</button>
+      <div v-if="kind === 'tierlist' || !isMine" id="wt-riley-settings" class="wt-riley-settings" @keydown.esc="closeOptions()">
+        <label v-if="!isMine" class="wt-riley-setting">
+          <span>Investment</span>
+          <select class="select select-bordered select-sm" :value="tier.code" :title="tier.title" :disabled="!cost" data-test-riley-tier @change="chooseTier(($event.target as HTMLSelectElement).value)">
+            <option v-for="t in RILEY_TIERS" :key="t.code" :value="t.code" :title="t.title">{{ t.label }}</option>
+          </select>
+        </label>
+        <template v-if="kind === 'tierlist'">
+          <div class="wt-riley-setting">
+            <span aria-hidden="true">Numbers</span>
+            <SegControl :model-value="numbers" :options="off(NUMBERS)" label="Numbers" data-test-riley-numbers @update:model-value="chooseNumbers($event)" />
+          </div>
+          <div class="wt-riley-setting">
+            <span aria-hidden="true">Matrix Buffs</span>
+            <SegControl :model-value="matrix" :options="off(MATRIX)" label="Matrix Buffs" data-test-riley-matrix @update:model-value="chooseMatrix($event)" />
+          </div>
+        </template>
+        <div v-if="$slots.board" class="wt-riley-setting wt-riley-switch">
+          <span aria-hidden="true">Show as</span>
+          <SegControl :model-value="boardOn ? 'board' : 'table'" :options="SHOW_AS" label="Show the tier list as" data-test-riley-switch @update:model-value="showAs($event)" />
+        </div>
+      </div>
     </div>
     <p v-if="hasAccount && isMine" class="wt-riley-note" data-test-riley-mine-on>
       Your own sequences, weapons and refinements. Anyone not set up runs at S0 with R1, except 4-stars and Rover forms at
@@ -78,8 +93,11 @@ import RunStatus from "../ui/RunStatus.vue";
 import SegControl from "../ui/SegControl.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import {
-  chooseMine, mountRileyPage, onCostState, onRileyPageLocation, rileyFailed, rileyRun, unmountRileyPage, updateRileyPageAccount, type CostState, type RileyPageKind,
+  chooseMatrix, chooseMine, chooseNumbers, chooseTier, mountRileyPage, onCostState, onRileyPageLocation, rileyFailed, rileyRun, unmountRileyPage, updateRileyPageAccount, type CostState, type RileyPageKind,
 } from "./controller";
+import { COST_CODE } from "../kits/kits";
+import { RILEY_TIERS } from "../rankings/filterChips";
+import { startHash } from "./startTier";
 import "../skittle.css";
 import "../skittle-theme.css";
 import "./rileyPages.css";
@@ -98,27 +116,37 @@ const failed = rileyFailed;
  *  under them moves (perf-09, perf-12); the switch waits until there is something to switch */
 const hasAccount = computed(() => (cost.value ? cost.value.hasAccount : !!registration.value.key));
 const isMine = computed(() => (cost.value ? cost.value.cost === "mine" : /(^#|&)tc=mine(&|$)/.test(route.hash)));
-const whose = computed(() => WHOSE.map((o) => ({ ...o, disabled: !cost.value })));
+/** a switch waits for Riley's engine: nothing answers a press before it */
+const off = <T extends object>(options: readonly T[]) => options.map((o) => ({ ...o, disabled: !cost.value }));
+const whose = computed(() => off(WHOSE));
+const inHash = (name: string): string => new URLSearchParams(route.hash.slice(1)).get(name) ?? "";
+const tier = computed(() => RILEY_TIERS.find((t) => t.code === (cost.value ? COST_CODE[cost.value.cost] : inHash("tc"))) ?? RILEY_TIERS.find((t) => !t.code)!);
+const numbers = computed(() => cost.value?.mode ?? (inHash("dps") ? "dps" : "dpr"));
+const matrix = computed(() => cost.value?.matrix ?? !!inHash("mx"));
+const NUMBERS = [
+  { value: "dpr" as const, label: "DPR", title: "Damage per rotation", attrs: { "data-test-riley-numbers-to": "dpr" } },
+  { value: "dps" as const, label: "DPS", title: "Damage per second", attrs: { "data-test-riley-numbers-to": "dps" } },
+];
+const MATRIX = [
+  { value: false, label: "Off", attrs: { "data-test-riley-matrix-to": "off" } },
+  { value: true, label: "On", attrs: { "data-test-riley-matrix-to": "on" } },
+];
 const WHOSE = [
   { value: true, label: "My account", title: "Your own sequences, weapons and refinements. The first time takes a while", attrs: { "data-test-riley-mine-button": "" } },
-  { value: false, label: "Riley's tiers", title: "Everyone at the same investment, picked under Cost", attrs: { "data-test-riley-tiers-button": "" } },
+  { value: false, label: "Riley's tiers", title: "Everyone at the same investment", attrs: { "data-test-riley-tiers-button": "" } },
 ];
 const SHOW_AS = [
   { value: "board" as const, label: "Board", attrs: { "data-test-riley-switch-to": "board" } },
   { value: "table" as const, label: "Table", attrs: { "data-test-riley-switch-to": "table" } },
 ];
 const viewOptions = computed(() => props.views.map((label, value) => ({ value, label, attrs: { "data-test-riley-view": value } })));
-/** phones: Riley's Settings box (Numbers, Matrix, Cost) is a panel under this button, dropped from the control row; it
- *  had no way to be opened there, so a phone could not pick a Team Cost */
+/** phones: the settings are a panel under this button */
 const optionsOpen = ref(false);
-const pageEl = ref<HTMLElement | null>(null);
-const controls = ref<HTMLElement | null>(null);
-async function toggleOptions(): Promise<void> {
-  optionsOpen.value = !optionsOpen.value;
-  await nextTick();
-  if (!optionsOpen.value || !controls.value || !pageEl.value) return;
-  const top = controls.value.getBoundingClientRect().bottom - pageEl.value.getBoundingClientRect().top;
-  pageEl.value.style.setProperty("--wt-options-top", `${Math.round(top) + 4}px`);
+const optionsButton = ref<HTMLButtonElement | null>(null);
+function closeOptions(): void {
+  if (!optionsOpen.value) return;
+  optionsOpen.value = false;
+  optionsButton.value?.focus();
 }
 const router = useRouter();
 const route = useRoute();
@@ -149,12 +177,28 @@ const registration = computed(() => {
   return { entries, key: accountKeyOf(entries) };
 });
 
-function open(): void {
+function startingHash(): string | null {
+  let solves: string | null = null;
+  try {
+    solves = localStorage.getItem("wuwa.solves.v1");
+  } catch { /* no storage: nothing kept */ }
+  return startHash(props.kind, route.hash, registration.value.key, solves);
+}
+async function open(): Promise<void> {
+  const hash = startingHash();
+  if (hash) await router.replace({ query: route.query, hash });
   if (host.value) void mountRileyPage(props.kind, host.value, router, registration.value);
 }
 onMounted(open);
 watch(() => registration.value.key, () => updateRileyPageAccount(registration.value));
-watch(() => route.hash, () => onRileyPageLocation(props.kind));
+watch(() => route.fullPath, (_now, was) => {
+  if (was.split(/[?#]/)[0] !== route.path) return; // the page is being left
+  // the page's own link pressed in a menu while it is open (a push that drops the hash): it opens as from anywhere else, as
+  // Team rankings does (RankingsView.vue). An empty address alone is Riley's S0R1, so the press took My account away
+  const hash = !route.hash && was.includes("#") && window.history.state?.back === was ? startingHash() : null;
+  if (hash) void router.replace({ query: route.query, hash });
+  else onRileyPageLocation(props.kind);
+});
 onBeforeUnmount(() => {
   onCostState(null);
   unmountRileyPage(props.kind);
@@ -176,7 +220,7 @@ onBeforeUnmount(() => {
   margin-bottom: 0.6rem;
 }
 .wt-riley-note {
-  max-width: 75ch;
+  max-width: 110ch;
   margin-bottom: 0.6rem;
   font-size: var(--plus-fs-small);
   line-height: 1.45;
@@ -185,6 +229,25 @@ onBeforeUnmount(() => {
 .wt-riley-options,
 .wt-riley-views {
   display: none;
+}
+.wt-riley-settings {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.wt-riley-setting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--plus-fs-small);
+}
+.wt-riley-setting > span {
+  color: oklch(var(--bc) / 0.75);
+}
+.wt-riley-switch {
+  margin-inline-start: auto;
 }
 .wt-riley-credit {
   display: flow-root;
@@ -208,33 +271,13 @@ onBeforeUnmount(() => {
 .wt-riley-host > .skittle-root main {
   padding: 0 0 0.5rem !important;
 }
-.wt-riley-host > .skittle-root .tclayout.stack > .tcside {
-  margin-inline: 0 !important;
-}
-.wt-riley-host > .skittle-root .tclayout.stack > .tcbody {
-  align-self: flex-start;
-}
 /* a new setting is being worked out: the last one's figures stay, faded */
 .wt-riley-host.is-working > .skittle-root .tcbody {
   opacity: 0.5;
 }
-/* the Board view: his option boxes stay (the board follows them), his table is hidden, the whole page scrolls */
+/* the Board view: his table is hidden, the whole page scrolls */
 .wt-riley-page--board .wt-riley-host > .skittle-root .tcbody {
   display: none !important;
-}
-/* his sidefit.ts (87afee7) stands the aside beside the table with its own height taken back as a negative bottom margin
-   and a max-height off <main>'s, both inline: with the table hidden, the boxes covered the board under them */
-.wt-riley-page--board .wt-riley-host > .skittle-root .tcside {
-  margin-bottom: 0 !important;
-  max-height: none !important;
-}
-/* stacked above the table (a window too narrow to fit the boxes beside it: 820 px), his sidefit.ts sets the aside's
-   width inline to the table's, measured off its heading cells; the table is hidden here, so the aside was 0 px wide and
-   centred, and the Settings and Tierlist boxes came out 22 px wide, a word a line. The aside takes its boxes' own width
-   (513 px at 820), at the page's left */
-.wt-riley-page--board .wt-riley-host > .skittle-root .tclayout.stack > .tcside {
-  width: auto !important;
-  margin-inline: 0 !important;
 }
 /* a page's short Board lead (TierListView): on a phone's Board it stands in for the long lead and the board's own line */
 .wt-tlead-board {
@@ -248,25 +291,14 @@ onBeforeUnmount(() => {
     display: inline;
   }
 }
-/* the Table's key (TierListView #table-key): the long one on a wide screen; on a phone the short one stands in for the
-   page's lead, so the table view is no taller than before it had a key */
-.wt-tkey-short {
-  display: none;
-}
+/* a phone's Table: its key stands in for the page's lead, so the first row stays on the first screen */
 @media (max-width: 767px) {
-  .wt-tkey-long,
-  .wt-riley-page:not(.wt-riley-page--board):has(.wt-tkey-short) .wt-tlead-long {
+  .wt-riley-page:has(.wt-riley-table-key) [data-test-riley-lead] {
     display: none;
-  }
-  .wt-tkey-short {
-    display: inline;
   }
   .wt-riley-table-key {
     font-size: 0.75rem;
     line-height: 1.3;
-  }
-  .wt-riley-page:not(.wt-riley-page--board):has(.wt-tkey-short) [data-test-riley-lead] {
-    display: none;
   }
 }
 @media (max-width: 767px) {
@@ -285,19 +317,30 @@ onBeforeUnmount(() => {
     display: inline-flex;
     margin-inline-start: auto;
   }
-  .wt-riley-page:not(.wt-riley-page--options) .wt-riley-switch {
+  .wt-riley-settings {
+    display: grid;
+    flex-basis: 100%;
+    gap: 0.6rem;
+    padding: 0.75rem;
+    border-radius: var(--plus-r-card);
+    background: oklch(var(--b2));
+  }
+  .wt-riley-page:not(.wt-riley-page--options) .wt-riley-settings {
     display: none;
   }
-  .wt-riley-page--options .wt-riley-host > .skittle-root.wt-riley-pages .tclayout.stack > .tcside {
-    display: block;
-    position: absolute !important;
-    top: var(--wt-options-top, 10rem);
-    right: var(--plus-gutter);
-    left: var(--plus-gutter);
-    max-height: none !important;
-    padding: 0;
-    border: 0;
-    border-radius: var(--plus-r-card);
+  .wt-riley-setting {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .wt-riley-setting > .select {
+    flex: 1 1 11rem;
+    min-width: 0;
+  }
+  .wt-riley-settings .plus-seg {
+    background: oklch(var(--b1));
+  }
+  .wt-riley-switch {
+    margin: 0;
   }
 }
 </style>

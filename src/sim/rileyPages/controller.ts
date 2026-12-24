@@ -26,6 +26,8 @@ import { shallowRef } from "vue";
 import * as pool from "../rankings/rileyPool";
 import { importForPage, takeOffPage } from "../rankings/pageImports";
 import { joined, noBackdropArt, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
+import { COST_CODE } from "../kits/kits";
+import { rememberTier } from "../rankings/tierMemory";
 import { followStorage } from "../storage/followStorage";
 import { accountOwnedSet, ownedLine, readTicks, rosterOf, ticksFor, triesOnOpen, type OwnedSource } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
@@ -118,6 +120,7 @@ function buildRoot(kind: RileyPageKind): Page {
   root.addEventListener("click", (e) => {
     if (!(e.target as Element | null)?.closest?.(".seg")) return;
     e.stopPropagation();
+    publishCost();
     void syncRouter();
   });
   // his "Best Team DPR" / "Neutral Score Gain" headings switch what the figures read on a click, but are divs: each one
@@ -127,6 +130,13 @@ function buildRoot(kind: RileyPageKind): Page {
     for (const h of app.querySelectorAll<HTMLElement>(".modehead:not([tabindex])")) {
       h.tabIndex = 0;
       h.setAttribute("role", "button");
+    }
+    // his value table's headings, "Neutral Score Gain" and "Neutral Score Gained", in the words of the answers over it
+    const [adds, missed] = app.querySelectorAll<HTMLElement>(".wt-riley-value .modehead");
+    if (adds && missed && !adds.dataset.wtHead) {
+      const unit = (adds.dataset.wtHead = missed.dataset.wtHead = /DPR/.test(adds.textContent ?? "") ? "DPR" : "score");
+      adds.textContent = `Would add (${unit})`;
+      missed.textContent = `You would miss (${unit})`;
     }
     // his tier cards read their bare name ("Hsin", his aria-label since 87afee7; before it "R1 2,911,308", the name only
     // in `title`): each gets name, cost and figure in words; the bare name stays in data-wt-name for the board
@@ -404,9 +414,9 @@ function onLinkClick(e: MouseEvent): void {
   e.preventDefault();
   void router.push(to);
 }
-/* ------------------------------------------------- the Team Cost, for the "At my own sequences" button */
+/* ------------------------------------------------- the page's controls (RileyPageHost.vue), pressed through his own */
 /** `freeS2`: his free 5-stars everyone runs from S2 (`Rarity.FreeS2`, Jianxin today), the line's exception besides 4-stars. */
-export interface CostState { cost: string; hasAccount: boolean; freeS2: string[] }
+export interface CostState { cost: string; hasAccount: boolean; freeS2: string[]; mode: "dpr" | "dps"; matrix: boolean }
 let costListener: ((s: CostState) => void) | null = null;
 export function onCostState(fn: ((s: CostState) => void) | null): void {
   costListener = fn;
@@ -416,11 +426,10 @@ function publishCost(): void {
   if (!shared || !costListener) return;
   if (shared.model.filters.cost !== "mine") lastTier = shared.model.filters.cost;
   const freeS2 = rosterOf(shared.model.TEAMS).filter((m) => m.rarity === RARITY.FreeS2).map((m) => m.name).sort();
-  costListener({ cost: shared.model.filters.cost, hasAccount: shared.solver.hasAccountState(), freeS2 });
+  costListener({ cost: shared.model.filters.cost, hasAccount: shared.solver.hasAccountState(), freeS2, mode: boardMods?.options.teamMode === "dps" ? "dps" : "dpr", matrix: shared.model.filters.matrix.length > 0 });
 }
 function onCostChange(e: Event): void {
   const id = (e.target as Element).id;
-  if (id === "cost" && current) rememberMine(current);
   if (id === "cost") publishCost();
   if (id === "cost") void syncRouter(); // (his Matrix switch is a click since 87afee7: buildRoot's click listener)
 }
@@ -433,32 +442,33 @@ async function syncRouter(): Promise<void> {
     await router.replace({ query: router.currentRoute.value.query, hash: location.hash });
   } catch { /* a cancelled navigation leaves the url as it is */ }
 }
-/** The pages left on My account. A menu's link names no Team Cost, and Riley's page opened on Riley's default again: a
- *  player who had asked for their own account had to ask at every visit. This page load only, so a first visit still
- *  starts no solve unasked (rileyPages.cy.ts). */
-const leftOnMine = new Set<RileyPageKind>();
-function rememberMine(kind: RileyPageKind): void {
-  if (shared?.model.filters.cost === "mine") leftOnMine.add(kind);
-  else leftOnMine.delete(kind);
-}
-/** Before the address is read: My account again where the page was left on it and the address names no Team Cost. */
-function returnToMine(kind: RileyPageKind): void {
-  if (!leftOnMine.has(kind) || !shared?.solver.hasAccountState()) return;
-  const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.has("tc")) return;
-  hash.set("tc", "mine");
-  history.replaceState(history.state, "", `${location.pathname}${location.search}#${hash}`);
-}
 /** The Team Cost picked before My account, for the way back to Riley's tiers; `s0r1`, Riley's default, before any. */
 let lastTier = "s0r1";
-/** My account, or back to the tier it was picked from: Riley's select set, and the page's own change handler run. */
-export function chooseMine(on = true): void {
-  const page = current && pages.get(current);
-  const select = page?.app.querySelector<HTMLSelectElement>("#cost");
-  if (!select || !shared?.solver.hasAccountState() || on === (shared.model.filters.cost === "mine")) return;
-  if (on && ![...select.options].some((o) => o.value === "mine")) select.add(new Option("My account", "mine"));
-  select.value = on ? "mine" : lastTier;
+/** His Team Cost select set to `cost`, his own change handler run, and the choice kept for the three pages. */
+function chooseCost(cost: string): void {
+  const select = current && pages.get(current)?.app.querySelector<HTMLSelectElement>("#cost");
+  if (!select || !shared || cost === shared.model.filters.cost) return;
+  rememberTier(cost === "mine" ? "mine" : COST_CODE[cost] ?? "");
+  if (![...select.options].some((o) => o.value === cost)) select.add(new Option("My account", cost));
+  select.value = cost;
   select.dispatchEvent(new Event("change", { bubbles: true }));
+}
+/** My account, or back to the tier it was picked from. */
+export function chooseMine(on = true): void {
+  if (!on) chooseCost(lastTier);
+  else if (shared?.solver.hasAccountState()) chooseCost("mine");
+}
+/** One of Riley's tiers, by its code in the address (rankings/filterChips.ts `RILEY_TIERS`). */
+export function chooseTier(code: string): void {
+  const cost = Object.keys(COST_CODE).find((c) => COST_CODE[c] === code);
+  if (cost) chooseCost(cost);
+}
+/** The Tier list's figure and its Matrix Buffs: the half of his switch that says so, pressed. */
+export function chooseNumbers(mode: "dpr" | "dps"): void {
+  if (rileyTeamMode.value !== mode) pages.get("tierlist")?.app.querySelector<HTMLElement>(`[data-mode="${mode}"]`)?.click();
+}
+export function chooseMatrix(on: boolean): void {
+  if (shared && on !== shared.model.filters.matrix.length > 0) pages.get("tierlist")?.app.querySelector<HTMLElement>(`[data-matrix="${on ? "on" : "off"}"]`)?.click();
 }
 
 function onValueChange(e: Event): void {
@@ -534,7 +544,6 @@ async function showPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct:
   }
   await setBuildFiltersFor(kind);
   if (current !== kind) return;
-  returnToMine(kind);
   rerun(kind);
   void syncRouter();
 }
