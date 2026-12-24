@@ -552,6 +552,28 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-instead]").first().should("contain.text", "Brings +"); // the Buff finder's row, once it has loaded
   });
 
+  it("another tab saves levels and unequips the echoes: the open skill order and the build's lines follow", () => {
+    cy.visit("/kit/cartethyia", seed());
+    cy.get('[data-test-kit-glance="aim"]:not([aria-hidden])', { timeout: 20000 }).should("contain.text", "your gear").and("contain.text", "yours:");
+    cy.get("[data-test-kit-skills] summary").click();
+    cy.get("[data-test-kit-skills-list] li", { timeout: 30000 }).should("have.length", 5).first().should("not.contain.text", "yours:");
+    cy.window().then((win) => {
+      const write = (key: string, change: (state: any) => void) => {
+        const oldValue = win.localStorage.getItem(key)!;
+        const state = JSON.parse(oldValue);
+        change(state);
+        const newValue = JSON.stringify(state);
+        win.localStorage.setItem(key, newValue);
+        win.dispatchEvent(new win.StorageEvent("storage", { key, oldValue, newValue, storageArea: win.localStorage }));
+      };
+      write("character", (st) => Object.assign(st.characters.Cartethyia, { characterLevel: "90", talents: { basic: 6, skill: 6, forte: 6, liberation: 6, intro: 6 }, echoes: {} }));
+    });
+    cy.get("[data-test-kit-skills-list] li", { timeout: 30000 }).first().should("contain.text", "yours: 6");
+    cy.get("[data-test-kit-skills-next]").should("contain.text", "Next to buy: ");
+    cy.get('[data-test-kit-glance="set"]').should("contain.text", "no echoes on");
+    cy.get('[data-test-kit-glance="aim"]:not([aria-hidden])', { timeout: 20000 }).should("not.contain.text", "your gear");
+  });
+
   it("no account: nobody is called the player's, and the build stands alone", () => {
     cy.visit("/kit/sanhua", { onBeforeLoad: (win) => { seed().onBeforeLoad(win); win.localStorage.removeItem("character"); win.localStorage.removeItem("inventory"); } });
     cy.get('[data-test-kit-glance="team"]', { timeout: 20000 }).should("contain.text", "team DPS").and("not.contain.text", "missing");

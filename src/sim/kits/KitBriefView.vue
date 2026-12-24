@@ -68,7 +68,7 @@
         </Fold>
 
         <KitGlance v-if="build" v-model="picked" :builds="builds" :build="build" :rows="glance" :age="age" :compare-to="compareTo">
-          <KitSkills :input="skillInput" :stamp="`${key}|${account.owned || build.id}`" :owned="hasBuild" :levels-to="`/account?focus=${encodeURIComponent(key)}&section=levels`" />
+          <KitSkills :input="skillInput" :stamp="`${key}|${account.owned || build.id}|${accountTurn}`" :owned="hasBuild" :levels-to="`/account?focus=${encodeURIComponent(key)}&section=levels`" />
         </KitGlance>
 
         <!-- ---------------------------------------------------------------------------- On your account -->
@@ -404,6 +404,7 @@ import { compact } from "../myRankings/format";
 import { rankingFingerprint, readCachedRanking, readSavedRanking } from "../myRankings/rankingCache";
 import { accountKeyOf } from "../rankings/rileyNames";
 import { rotationPath } from "../rotation/hash";
+import { onAccountAdopted } from "../storage/crossTabSync";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import KitBarChart from "./KitBarChart.vue";
 import KitCostCard from "./KitCostCard.vue";
@@ -535,7 +536,14 @@ async function readRanking(): Promise<void> {
     /* no ranking to show: the block offers the link instead */
   }
   rankedTeams.value = null;
+  ranking.value = null;
 }
+/** counts the times another tab changed the account under this page: what was worked out on it is worked out again */
+const accountTurn = ref(0);
+onAccountAdopted(async () => {
+  await readRanking();
+  accountTurn.value += 1;
+});
 
 onMounted(() => {
   void load();
@@ -702,15 +710,17 @@ const worn = computed(() => {
 });
 /** their Energy Regen on the resonator screen: this app's stats, no rotation is run. The calculator loads for it after the brief stands */
 const haveEr = ref<number | null>(null);
+let erRun = 0;
 watch(
   [worn, state],
   async ([w, s]) => {
+    const run = ++erRun;
     haveEr.value = null;
     if (!w?.gear || s !== "ready") return;
-    const who = key.value;
-    const { menuEnergyRegen } = await import("../energy/energyHave");
-    const have = await menuEnergyRegen(who, toRaw(characters.value), toRaw(inventoryStore.echoes ?? [])).catch(() => null);
-    if (who === key.value) haveEr.value = have;
+    const have = await import("../energy/energyHave")
+      .then(({ menuEnergyRegen }) => menuEnergyRegen(key.value, toRaw(characters.value), toRaw(inventoryStore.echoes ?? [])))
+      .catch(() => null);
+    if (run === erRun) haveEr.value = have;
   },
   { immediate: true },
 );
@@ -729,9 +739,11 @@ const skillInput = () => ({
 const wearsFive = computed(() => worn.value?.gear?.stats.length === 5);
 /** the stats to aim for on the resonator screen (standardBuild.ts): stats only as well, after the brief stands */
 const aim = shallowRef<{ id: string; line: { value: string; have: string } | null } | null>(null);
+let aimRun = 0;
 watch(
-  [chosen, state, characters],
+  [chosen, state, characters, () => inventoryStore.echoes],
   async ([c, s]) => {
+    const run = ++aimRun;
     if (!c || s !== "ready" || !kit.value) return;
     const id = `${key.value}|${c.l.id}`;
     if (aim.value?.id !== id) aim.value = null;
@@ -742,7 +754,7 @@ watch(
         return r?.stats.length ? { value: aimText(r.stats), have: aimHave(r.stats) } : null;
       })
       .catch(() => null);
-    if (id === `${key.value}|${chosen.value?.l.id}`) aim.value = { id, line };
+    if (run === aimRun) aim.value = { id, line };
   },
   { immediate: true },
 );
