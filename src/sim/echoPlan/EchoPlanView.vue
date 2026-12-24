@@ -51,7 +51,7 @@
           <StatTile label="Main stats to lock" :sub="ready ? `${plan.summary.discard} to discard` : undefined"><span data-test-echo-plan-kpi="keep">{{ ready ? plan.summary.keep : "–" }}</span></StatTile>
         </div>
         <p class="plus-section-sub">
-          For <span data-test-echo-plan-kpi="characters">{{ includedCount }}</span> resonator{{ includedCount === 1 ? "" : "s" }}{{ plannedKeys.length ? `, ${plannedKeys.length} of them planned` : "" }}.
+          For <span data-test-echo-plan-kpi="characters">{{ includedCount }}</span> resonator{{ includedCount === 1 ? "" : "s" }}{{ includedPlanned ? `, ${includedPlanned} of them planned` : "" }}.
           <a href="#ep-setup" class="plus-link inline-flex min-h-6 items-center max-md:min-h-11" data-test-echo-plan-to-setup @click.prevent="toSetup">Rules, Plan Code and resonators</a>
         </p>
       </div>
@@ -338,6 +338,8 @@ const query = ref("");
 const limit = ref(firstRows(Infinity, 8));
 
 const includedCount = computed(() => wants.value.roster.filter((r) => !r.excluded).length);
+/** planned ones among them: none while the "Count planned resonators" rule is off, nor one left out by hand */
+const includedPlanned = computed(() => wants.value.roster.filter((r) => r.planned && !r.excluded).length);
 const newOnly = computed(() => progress.value.newSets.filter((s) => !progress.value.changed.includes(s)));
 /** a patch's new Sonatas: the ones the roster wants (a card to set in game) and the ones nobody uses (no plan needed) */
 const newToSet = computed(() => newOnly.value.filter((s) => progress.value.cards[s]?.status === "todo"));
