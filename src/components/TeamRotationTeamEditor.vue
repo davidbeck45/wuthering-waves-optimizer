@@ -488,6 +488,7 @@ import { applyBulkEnemyStacksOverride, type EnemyStackKey } from "../calculator/
 import { applyBulkActionBuff } from "../calculator/rotationActionBuffs";
 import { resolveCharactersForBuild } from "../calculator/buildOverride";
 import { resolveTeamCharacters } from "../sim/teamContext/resolveTeam"; // Wuthering Tools+
+import { teamForAccount } from "../sim/buildTeam/teamForAccount"; // Wuthering Tools+
 import { autoTeamBuffs } from "../sim/teamContext/autoTeamBuffs"; // Wuthering Tools+
 import AutoTeamBuffsToggle from "../sim/teamContext/AutoTeamBuffsToggle.vue"; // Wuthering Tools+
 import TeamPlusLinks from "../sim/teamLinks/TeamPlusLinks.vue"; // Wuthering Tools+
@@ -569,7 +570,7 @@ onBeforeUnmount(() => {
   }
 });
 
-const team = computed(() => teamRotationsStore.getTeamById(props.teamId));
+const team = computed(() => teamForAccount(teamRotationsStore.getTeamById(props.teamId), characters.value)); // Wuthering Tools+: a Rover under the form this account plays
 const teamStatus = computed(() => getTeamBuildStatus(team.value));
 
 const nameValue = ref(team.value?.name ?? "");

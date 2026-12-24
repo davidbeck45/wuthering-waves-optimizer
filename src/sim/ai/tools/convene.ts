@@ -13,7 +13,7 @@ import { historyPity } from "../../convene/pity";
 import { poolOf } from "../../convene/pools";
 import { pullBudget, type PullBudget } from "../../convene/pullBudget";
 import { emptyPullPlan, serverDay, type PullPlan } from "../../convene/pullPlan";
-import { CONVENE_PREFS_KEY, guessServerRegion, readConvenePrefs, serverOffsetHours } from "../../convene/prefs";
+import { CONVENE_PLAN_KEY, CONVENE_PREFS_KEY, guessServerRegion, readConvenePrefs, serverOffsetHours } from "../../convene/prefs";
 import { gameDataKey, readHeld } from "../../gameData/cache";
 import { TOA_SEASONS, WASTES_SEASONS } from "../../gameData/seasons";
 import { characterName, compactJson, defineTool, nullableString, pct, round, type ToolContext } from "./shared";
@@ -85,7 +85,7 @@ export const pullAdviceTool = defineTool<{ item?: string }>({
     additionalProperties: false,
   },
   provenance: "App engine + Convene odds · /convene pull advisor",
-  reads: [CONVENE_HISTORY_KEY, BANNER_CACHE_KEY, CONVENE_PREFS_KEY, gameDataKey(TOA_SEASONS.name), gameDataKey(WASTES_SEASONS.name)],
+  reads: [CONVENE_HISTORY_KEY, BANNER_CACHE_KEY, CONVENE_PREFS_KEY, CONVENE_PLAN_KEY, gameDataKey(TOA_SEASONS.name), gameDataKey(WASTES_SEASONS.name)],
   async run(input, ctx) {
     const now = ctx.now.getTime();
     const prefs = readConvenePrefs(ctx.storage ?? null);

@@ -50,6 +50,7 @@ import { CALCULATOR_BASE } from "./calculatorBase";
 import { echoBuffSource, wearsEchoBuff } from "./echoBuffSource";
 import { ASKS_MODE_SHIFTING, GIVER_SHIFTING, MODE_OF_BUFF, OFF_TUNE_RATE, RECEIVER_SHIFTING, hasUnlistedModes, modesOfKit, shiftingsOf, unlistedModeOnTeam } from "./modes";
 import { isTypicalPanel } from "./typicalPanel";
+import { teamForAccount } from "../buildTeam/teamForAccount";
 import { allEchoBuffs, allWeaponTeamBuffs, buffsByCharacter } from "../../buffs/index";
 import {
   buildCharacterCalculationContext,
@@ -552,14 +553,15 @@ export type SlotBuild = Pick<SlotResolution, "slot" | "characterId" | "buildId" 
  * named after both teammates, else the active build. `auto: false` reads pins only, as the engine does with the team's
  * own `buildIds`. Sync, and no team buffs: what a caller needs that only asks "which build does this slot wear" — the
  * wuwa_calc account of a saved team (rileyAccountForTeam), the Energy check's ER per slot. `characters` comes back
- * as the same object when every slot runs its active build.
+ * as the same object when every slot runs its active build. A slot names a Rover by the form the account plays.
  */
 export function resolveTeamBuilds(
-  team: Pick<TeamLike, "characterIds" | "buildIds">,
+  saved: Pick<TeamLike, "characterIds" | "buildIds">,
   characters: Record<string, any>,
   options: { auto?: boolean } = {},
 ): { characters: Record<string, any>; slots: SlotBuild[] } {
   const auto = options.auto ?? true;
+  const team = teamForAccount(saved, characters);
   const ids = team.characterIds ?? [];
   const pins = team.buildIds ?? [];
   const present = ids.filter((id): id is string => Boolean(id));
@@ -580,15 +582,17 @@ export function resolveTeamBuilds(
 
 /**
  * Resolves a team's members for the engine: builds pinned per slot (explicit, then by name, then
- * active) and, in auto mode, each member's team buffs rewritten for the team's real composition.
+ * active) and, in auto mode, each member's team buffs rewritten for the team's real composition. A Rover is found under
+ * either form's key; who hands the engine a saved team's members passes `teamForAccount(team, characters)` to both.
  */
 export async function resolveTeamCharacters(
-  team: TeamLike,
+  saved: TeamLike,
   characters: Record<string, any>,
   inventoryEchoes: any[],
   options: ResolveTeamOptions = {},
 ): Promise<TeamResolution> {
   const auto = options.auto ?? true;
+  const team = teamForAccount(saved, characters);
   const ids = team.characterIds ?? [];
   const pins = team.buildIds ?? [];
   if (!auto) {

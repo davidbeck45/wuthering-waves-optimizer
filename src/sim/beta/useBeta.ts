@@ -8,7 +8,7 @@
 import { computed, ref, type ComputedRef } from "vue";
 import { useSettingsStore } from "../../stores/settings";
 import { isLabEnabled } from "../../utils/labs";
-import { withoutPersisting } from "../storage/persistGuard";
+import { persistStorage, withoutPersisting } from "../storage/persistGuard";
 import { BETA_FEATURES, betaKey, type BetaId } from "./betaFeatures";
 
 /** Read off the address the page was LOADED with: this file comes with the first page that needs it, and by then a click or
@@ -23,10 +23,12 @@ export function asksForOff(): boolean {
 export const betaPaused = ref(asksForOff());
 
 /** Takes the beta switches over from what another tab stored, without a write. The settings are written whole, so a tab that
- *  kept its own copy would turn a switch back on with the next thing it stores. */
+ *  kept its own copy would turn a switch back on with the next thing it stores. A tab that is older than a switch (open since
+ *  before a deploy) stores the settings without it. That says nothing about it: what is on here stays on, and is put
+ *  back into what that tab stored. */
 function takeOver(raw: string | null): void {
   if (!raw) return;
-  let stored: object | null = null;
+  let stored: { labs?: Record<string, unknown> | null } | null = null;
   try {
     stored = JSON.parse(raw);
   } catch {
@@ -35,10 +37,20 @@ function takeOver(raw: string | null): void {
   if (!stored || typeof stored !== "object") return;
   const now = stored;
   const settings = useSettingsStore();
-  const moved = BETA_FEATURES.map((f) => betaKey(f.id)).filter((k) => isLabEnabled(now, k) !== isLabEnabled(settings, k));
-  if (!moved.length) return;
-  const labs = Object.fromEntries(moved.map((k) => [k, { isEnabled: isLabEnabled(now, k) }]));
-  withoutPersisting(() => settings.$patch((state: { labs?: object }) => void (state.labs = { ...state.labs, ...labs })));
+  const keys = BETA_FEATURES.map((f) => betaKey(f.id));
+  const named = (k: string): boolean => now.labs?.[k] !== undefined;
+  const moved = keys.filter((k) => named(k) && isLabEnabled(now, k) !== isLabEnabled(settings, k));
+  if (moved.length) {
+    const labs = Object.fromEntries(moved.map((k) => [k, { isEnabled: isLabEnabled(now, k) }]));
+    withoutPersisting(() => settings.$patch((state: { labs?: object }) => void (state.labs = { ...state.labs, ...labs })));
+  }
+  const dropped = keys.filter((k) => !named(k) && isLabEnabled(settings, k));
+  if (!dropped.length) return;
+  try {
+    persistStorage.setItem("settings", JSON.stringify({ ...now, labs: { ...now.labs, ...Object.fromEntries(dropped.map((k) => [k, { isEnabled: true }])) } }));
+  } catch {
+    // a full browser: they stay on for this visit
+  }
 }
 if (typeof window !== "undefined") window.addEventListener("storage", (e) => e.key === "settings" && takeOver(e.newValue));
 

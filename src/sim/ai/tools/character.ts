@@ -3,6 +3,7 @@
 import type { TeamEnemyConfig } from "../../../calculator/buildCharacterContext";
 import { calcCharacter, calcTeam, findTeam } from "../../cli/engine";
 import { RANKING_ENEMY, refinementOf, rotationCandidates, scoreRotation, sequenceOf, weaponOptionsFor, whatIf, withSequence, withWeapon } from "../../myRankings/rankRoster";
+import { teamForAccount } from "../../buildTeam/teamForAccount";
 import { resolveTeamBuilds } from "../../teamContext/resolveTeam";
 import { bestRotationFor } from "./memo";
 import { characterName, compactJson, defineTool, int, investmentLabel, pct, resolveOwnCharacter, topN, weaponName } from "./shared";
@@ -164,7 +165,7 @@ export const whatIfTool = defineTool<{ character: string; sequence?: number; wea
     const current = investmentLabel(sequenceOf(data), data.weapon ?? null, refinementOf(data));
 
     if (input.team) {
-      const team = findTeam(input.team, ctx.exp.teams);
+      const team = teamForAccount(findTeam(input.team, ctx.exp.teams), ctx.exp.characters);
       if (!(team.characterIds ?? []).includes(id)) throw new Error(`${characterName(id)} is not in team "${team.name}"`);
       const autoBuffs = ctx.autoBuffs ?? true;
       // The build this team runs for the character (a slot's pin, with team buffs on also a build named after both

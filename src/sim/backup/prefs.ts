@@ -11,6 +11,7 @@ import { STORAGE_RULES } from "../storage/deleteAccount";
 
 const CARRIED = [
   "wtplus:convene:prefs", // the server, which Today and Convene share
+  "wtplus:convene:plan",
   "wtplus:today:v1",
   "wtplus:endgame:prefs",
   "wtplus:matrix:prefs",

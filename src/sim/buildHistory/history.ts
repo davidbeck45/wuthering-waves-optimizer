@@ -9,6 +9,7 @@
 // the newest one is not stored again. When the browser refuses to store (quota, private mode) the history lives in
 // this page's memory and the caller is told.
 import { cyrb53, stableStringify } from "../persist/hash";
+import { sequenceOf, type StoredSequence } from "../account/sequence";
 import { buildPayload, parseSharePayload, type ShareMember, type SharePayload } from "../share/buildCodec";
 import { randomString } from "../../utils/strings";
 import { incarnationHeavyInRecord } from "../storage/incarnationHeavy";
@@ -151,13 +152,19 @@ export function hasBuild(record: Record<string, any> | undefined): boolean {
   return Object.values(echoes as Record<string, any>).some((s) => s && (s.echoId || s.echo));
 }
 
-/** A stored version's fingerprint. One of Jinhsi's from before migration 11 is fingerprinted again as it reads today:
- *  the live build carries the new key, and the same build must not be kept twice. */
+/** The sequence a version's own chain buffs say: `sequence` holds what the site read on the day it was kept, and until
+ *  batch 36 it read a lowered resonator of two stances too high. */
+export const levelOf = (m: ShareMember): number => (m.config?.resonanceChains ? sequenceOf(m.config as StoredSequence) : m.sequence);
+
+/** A stored version's fingerprint. One that reads otherwise today is fingerprinted again as it does, or the same build
+ *  would be kept twice: one of Jinhsi's from before migration 11 (the live build carries the new key), and one whose
+ *  sequence was read too high on the day (`levelOf`). */
 function storedFingerprint(v: HistoryVersion, read: ShareMember): string {
   if (typeof v.fp !== "string") return versionFingerprint(read);
   const member = v.payload.members[0];
   const config = incarnationHeavyInRecord(member.charId, member.config);
-  return config === member.config ? v.fp : versionFingerprint({ ...member, config });
+  const sequence = levelOf(member);
+  return config === member.config && sequence === member.sequence ? v.fp : versionFingerprint({ ...member, config, sequence });
 }
 
 /** The live build of a character as a version (not stored). */

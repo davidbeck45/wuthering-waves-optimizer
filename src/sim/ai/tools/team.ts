@@ -34,10 +34,9 @@ export const calcTeamTool = defineTool<{ team: string }>({
   async run(input, ctx) {
     const team = findTeam(input.team, ctx.exp.teams);
     const r = await calcTeam(team, ctx.exp, { autoBuffs: ctx.autoBuffs ?? true });
-    const ids = (team.characterIds ?? []) as Array<string | null>;
     return compactJson({
       team: r.name,
-      members: ids.map((id) => characterName(id)),
+      members: r.characterIds.map((id) => characterName(id)),
       enemy: enemyLabel(r.enemy),
       actions: r.actions,
       durationS: r.duration == null ? null : Number(r.duration),

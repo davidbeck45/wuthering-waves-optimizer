@@ -94,7 +94,7 @@ import { characterShortName } from "../display/names";
 import { compact } from "../myRankings/format";
 import { weaponName, type ShareMember } from "../share/buildCodec";
 import { changeText, echoName, mainText, setName, type RotationRef, type SlotDiff, type SlotStatus } from "./diff";
-import { levelOf } from "./view";
+import { levelOf } from "./history";
 import { NOW_ID, type Comparison } from "./useBuildHistory";
 
 const props = defineProps<{

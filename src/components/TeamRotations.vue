@@ -587,6 +587,7 @@ import { getCharactersAvailable } from "../characters/characters";
 import { calcTeamRotationDamage, calcStrongestHit, headlineDps, rotationDpsReadings } from "../calculator/teamRotation";
 import { framesToSeconds, rotationLength, type RotationLength } from "../calculator/rotationTiming";
 import { resolveTeamCharacters } from "../sim/teamContext/resolveTeam"; // Wuthering Tools+
+import { teamsForAccount } from "../sim/buildTeam/teamForAccount"; // Wuthering Tools+
 import { autoTeamBuffs } from "../sim/teamContext/autoTeamBuffs"; // Wuthering Tools+
 import TeamListEngineNote from "../sim/teamLinks/TeamListEngineNote.vue"; // Wuthering Tools+
 import TeamKeptMark from "../sim/teamsScreen/TeamKeptMark.vue"; // Wuthering Tools+: "Updated Dec 24", "Edited by you" (beta)
@@ -600,9 +601,10 @@ import { loadWuwaCalcTeamPresets, teamPresetForAccount } from "../sim/presets";
 const { t } = useUiText();
 
 const teamRotationsStore = useTeamRotationsStore();
-const { teams } = storeToRefs(teamRotationsStore);
+const { teams: savedTeams } = storeToRefs(teamRotationsStore); // Wuthering Tools+: `teams` is made of it below
 const characterStore = useCharacterStore();
 const { characters } = storeToRefs(characterStore);
+const teams = computed((): any[] => teamsForAccount(savedTeams.value as any[], characters.value) as any[]); // Wuthering Tools+: a Rover under the form this account plays
 const inventoryStore = useInventoryStore();
 const { echoes: inventoryEchoes } = storeToRefs(inventoryStore);
 const { confirm } = useConfirm();

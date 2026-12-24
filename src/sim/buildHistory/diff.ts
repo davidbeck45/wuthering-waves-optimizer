@@ -10,7 +10,7 @@ import { displayInt, displayPercentage } from "../../utils/numbers";
 import { RANKING_ENEMY, scoreRotation } from "../myRankings/rankRoster";
 import { buildHeadline } from "../share/headline";
 import { buildFieldsFromMember, inlineEchoSlotsOf, weaponName, type ShareEcho, type ShareMember, type ShareRotation } from "../share/buildCodec";
-import { levelOf } from "./view";
+import { levelOf } from "./history";
 import { echoFingerprint } from "../share/mergePreview";
 import { cyrb53, stableStringify } from "../myRankings/rankingCache";
 

@@ -16,6 +16,7 @@ import { echoSetLabelMap, statsTable, subStats, subStatsTable } from "../../echo
 import { getSetBonusEffects } from "../../echoes/sets";
 import { extractBuildFields, omitBuildMetadata } from "../../characters/buildFields";
 import { resolveCharacterEchoes } from "../../calculator/buildCharacterContext";
+import { teamForAccount } from "../buildTeam/teamForAccount";
 import { sequenceOf } from "../myRankings/rankRoster";
 import { incarnationHeavyInActions, incarnationHeavyInRecord, incarnationHeavyInTeam } from "../storage/incarnationHeavy";
 import { TACET_CHARACTER_IDS, TACET_WEAPON_IDS } from "./tacetIds";
@@ -367,8 +368,9 @@ export function buildPayload(
 }
 
 /** A saved team: each slot's pinned build (else the active one), plus the team's actions on a full / lean card. */
-export function teamPayload(team: Record<string, any>, characters: Record<string, any>, inventoryEchoes: any[], options: PayloadOptions = {}): SharePayload {
+export function teamPayload(saved: Record<string, any>, characters: Record<string, any>, inventoryEchoes: any[], options: PayloadOptions = {}): SharePayload {
   const detail = options.detail ?? "full";
+  const team = teamForAccount(saved, characters);
   const ids: Array<string | null> = [0, 1, 2].map((i) => team?.characterIds?.[i] ?? null);
   const members: ShareMember[] = [];
   ids.forEach((id, i) => {

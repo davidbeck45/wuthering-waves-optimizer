@@ -105,7 +105,10 @@ export async function teamHaves(team: { characterIds: Array<string | null>; buil
   }
   // a team saved with the other form of a Rover reads the form the account plays: wuwa_calc runs that build for it
   const out: SlotHave[] = [];
-  for (const id of ids) out.push({ characterId: id, have: await menuEnergyRegen(accountKeyOf(id, resolved), resolved, inventoryEchoes).catch(() => null), buildName: names.get(id) ?? null });
+  for (const id of ids) {
+    const own = accountKeyOf(id, resolved);
+    out.push({ characterId: id, have: await menuEnergyRegen(own, resolved, inventoryEchoes).catch(() => null), buildName: names.get(own) ?? null });
+  }
   return out;
 }
 

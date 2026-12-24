@@ -239,6 +239,7 @@ import {
 } from "../calculator/teamRotation";
 import { resolveCharactersForBuild } from "../calculator/buildOverride";
 import { resolveTeamCharacters } from "../sim/teamContext/resolveTeam"; // Wuthering Tools+
+import { teamForAccount } from "../sim/buildTeam/teamForAccount"; // Wuthering Tools+
 import { autoTeamBuffs } from "../sim/teamContext/autoTeamBuffs"; // Wuthering Tools+
 import CalculatorWeaponCard from "./CalculatorWeaponCard.vue";
 import TeamRotationTimelineChart from "./TeamRotationTimelineChart.vue";
@@ -263,7 +264,7 @@ const damageMetric = ref<ChartDamageMetric>(
   resolveChartDamageMetric((config.value as { chartDamageMetric?: ChartDamageMetric })?.chartDamageMetric),
 );
 
-const team = computed(() => teamRotationsStore.getTeamById(props.teamId));
+const team = computed(() => teamForAccount(teamRotationsStore.getTeamById(props.teamId), characters.value)); // Wuthering Tools+: a Rover under the form this account plays
 const enemyBaseDef = computed(() => resolveEnemyBaseDef(team.value?.enemyConfig?.enemyBaseDef));
 
 function displayName(characterId: string) {

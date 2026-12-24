@@ -127,6 +127,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:account:prefs", area: "local", fate: "stays", backup: "preference", why: "My account's filter and sort" },
   { key: "wtplus:buildTeam:options:v1", area: "local", fate: "stays", backup: "preference", why: "Build my team's five switches" },
   { key: "wtplus:convene:prefs", area: "local", fate: "stays", backup: "preference", why: "Convene's server region and options" },
+  { key: "wtplus:convene:plan", area: "local", fate: "stays", backup: "preference", why: "the pull plan: until when you save, the tides and the subscription, and what you want in which order" },
   { key: "wtplus:echoLab:tunerBudget", area: "local", fate: "stays", backup: "preference", why: "the Tuners and Echo EXP typed into the budget planner: a planner input, read from no build" },
   { key: "wtplus:echoLab:rerollLog", area: "local", fate: "goes", backup: "account", why: "the Transducer re-rolls you logged: what the game showed, what you kept, and what each measured against the chances shown" },
   { key: "wtplus:echoLab:tuneNow", area: "local", fate: "goes", backup: "preference", why: "Tuning one now?: the echo being tuned, its resonator and slot, and the lines entered so far" },
