@@ -82,6 +82,12 @@ onBeforeUnmount(() => answer(null));
   border-radius: 0.5rem;
   background: oklch(var(--b2));
 }
+/* a small phone with large text: the title and both buttons stay in view, the list gives way */
+@media (max-height: 800px) {
+  .wt-syncq__teams {
+    max-height: min(18rem, 26dvh);
+  }
+}
 .wt-syncq__team {
   display: flex;
   flex-wrap: wrap;
