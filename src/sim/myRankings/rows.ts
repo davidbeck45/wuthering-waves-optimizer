@@ -3,6 +3,7 @@
 // member's share of the damage in the team editor's colours. Pure.
 import type { CharacterRank, InvestmentDelta, TeamRank } from "./rankRoster";
 import { palette } from "../../utils/chartColors";
+import { sameKit } from "../rankings/rileyNames";
 
 export interface Upgrade extends InvestmentDelta {
   kind: "sequence" | "refine";
@@ -123,12 +124,22 @@ export function foldTeams(rows: readonly TeamRow[]): FoldedTeam[] {
   return out;
 }
 
-/** What /build-team opens on to re-gear one resonator: their strongest team with three armed members (a saved one by its
- *  id, as /account's own-echo check does), else the resonator alone. Only their echoes change (`only`). */
+/** What /build-team opens on to re-gear one resonator: the strongest team with three armed members (a saved one by its
+ *  id, as /account's own-echo check does), else the resonator alone. Only that one's echoes change (`only`). A Rover in
+ *  no team under this form, with a team that names the other: those three with this form in its place, and neither the
+ *  saved team nor its rotation is named, which are the other form's. Alone there was nothing to build from ("Skipped"). */
 export function regearTarget(id: string, teams: readonly TeamRank[]): { query: Record<string, string>; mates: string[] } {
-  let best: TeamRank | null = null;
-  for (const t of teams) if (t.characterIds.includes(id) && !t.unarmed.length && (!best || t.avgDamage > best.avgDamage)) best = t;
-  if (!best) return { query: { members: id, only: id }, mates: [] };
-  const query: Record<string, string> = best.source === "yours" ? { team: best.id } : { members: best.characterIds.join(","), rankedTeam: best.id };
-  return { query: { ...query, only: id }, mates: best.characterIds.filter((m) => m !== id) };
+  const strongest = (holds: (t: TeamRank) => boolean): TeamRank | null => {
+    let best: TeamRank | null = null;
+    for (const t of teams) if (holds(t) && !t.unarmed.length && (!best || t.avgDamage > best.avgDamage)) best = t;
+    return best;
+  };
+  const best = strongest((t) => t.characterIds.includes(id));
+  if (best) {
+    const query: Record<string, string> = best.source === "yours" ? { team: best.id } : { members: best.characterIds.join(","), rankedTeam: best.id };
+    return { query: { ...query, only: id }, mates: best.characterIds.filter((m) => m !== id) };
+  }
+  const twin = strongest((t) => t.characterIds.some((m) => sameKit(m, id)));
+  if (!twin) return { query: { members: id, only: id }, mates: [] };
+  return { query: { members: twin.characterIds.map((m) => (sameKit(m, id) ? id : m)).join(","), only: id }, mates: twin.characterIds.filter((m) => !sameKit(m, id)) };
 }

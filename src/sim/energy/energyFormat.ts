@@ -83,9 +83,10 @@ export function unmeasuredDetail(states: ReadonlyArray<MeasureState | null | und
   return states.some((s) => s?.status === "error") ? "the check could not run: open it to try again" : "none of your saved teams is one of wuwa_calc's compositions";
 }
 
-/** "S6 R5 · Everbright Polestar" for a member of his run. */
-export const gearText = (m: { sequence: number; refinement: number; weapon: string; owned: boolean }): string =>
-  `S${m.sequence} R${m.refinement} · ${m.weapon}${m.owned ? "" : " (not set up)"}`;
+/** "S6 R5 · Everbright Polestar" for a member of wuwa_calc's run. A weapon the player does not hold is said to be one:
+ *  wuwa_calc runs a weapon of the loadout's own list where the one worn is not on it. */
+export const gearText = (m: { sequence: number; refinement: number; weapon: string; owned: boolean; weaponApproximated?: boolean }): string =>
+  `S${m.sequence} R${m.refinement} · ${m.weapon}${!m.owned ? " (not set up)" : m.weaponApproximated ? " (stand-in for your weapon)" : ""}`;
 
 /** Under a member whose team runs a saved build that is not the one open in the calculator: with a sequence and a rank of
  *  its own, so a change in the calculator does not reach this team (batch 36, figures-01). "" for the open build. */

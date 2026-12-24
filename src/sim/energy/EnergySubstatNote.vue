@@ -29,6 +29,7 @@
 // Wuthering Tools+ — the line under a substat-weights panel saying how Energy Regen was weighed: as a floor up to the
 // character's worst need among the saved teams (energySubstats.ts), or why it still reads 0.
 import { computed } from "vue";
+import { sameKit } from "../rankings/rileyNames";
 import { haveText, nameOf, needText } from "./energyFormat";
 import { checkOf } from "./energyNeed";
 import type { ErFloorScorer } from "./energySubstats";
@@ -38,7 +39,7 @@ const props = defineProps<{ er: ErFloorScorer | null; characterId: string }>();
 const who = computed(() => nameOf(props.characterId));
 const check = computed(() => (props.er?.floor ? checkOf(props.er.floor.need, props.er.have) : null));
 const teamText = computed(() => {
-  const ids = (props.er?.floor?.team.characterIds ?? []).filter((id) => id !== props.characterId);
+  const ids = (props.er?.floor?.team.characterIds ?? []).filter((id) => !sameKit(id, props.characterId));
   return ids.length ? `the team with ${ids.map((id) => nameOf(id)).join(" + ")}` : "the team";
 });
 /** where the floor comes from: the loop of the saved team that asks most, or the kit's own minimum in wuwa_calc (a kit

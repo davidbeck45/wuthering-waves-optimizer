@@ -2,6 +2,7 @@
 // MyRankingsSubstats at merge): waits for the energy check of the player's saved teams, then wraps the panel's scorer
 // in `erAwareScorer` with the character's worst need. When there is no floor it says why, so the panel can keep the
 // old "Energy Regen reads 0" line honest: no saved team with them, no energy gate in any, or the engine failed.
+import { roverTwinOf, sameKit } from "../rankings/rileyNames";
 import type { BuildScorer } from "../substats/substatWeights";
 import type { CharacterFloor } from "./energyCheck";
 import { erAwareScorer } from "./erAwareScorer";
@@ -23,7 +24,7 @@ export async function erFloorScorer(energy: EnergyNeeds, characterId: string, sc
   const have = energy.haves[characterId] ?? null;
   const floor = energy.floorFor(characterId);
   if (floor) return { score: erAwareScorer(score, characterId, { need: floor.need, team: floor.team.name }), floor, have, reason: "floor" };
-  const teams = energy.savedTeams.value.filter((t) => t.characterIds.includes(characterId));
+  const teams = energy.savedTeams.value.filter((t) => t.characterIds.some((id) => sameKit(id, characterId)));
   if (!teams.length) return { score, floor: null, have, reason: "noTeam" };
   if (teams.some((t) => t.state?.status === "error" || t.state?.status === "loading" || !t.state)) return { score, floor: null, have, reason: "failed" };
   if (teams.some((t) => t.state?.status === "ok")) return { score, floor: null, have, reason: "noGate" };
@@ -32,10 +33,16 @@ export async function erFloorScorer(energy: EnergyNeeds, characterId: string, sc
 
 /** Every character's ER floor (%) once the energy check of the saved and played teams is in — a plain record a worker job or a
  *  cache key can carry (batch-1's invest plan and Echo Lab benchmark take it as `erNeeds`). Empty when nothing gates. */
-export async function erNeedsOf(energy: Pick<EnergyNeeds, "ready" | "floors">, options: { timeoutMs?: number } = {}): Promise<Record<string, number>> {
+export async function erNeedsOf(energy: Pick<EnergyNeeds, "ready" | "floors"> & Partial<Pick<EnergyNeeds, "haves">>, options: { timeoutMs?: number } = {}): Promise<Record<string, number>> {
   await energy.ready(options.timeoutMs ?? 20000);
   const out: Record<string, number> = {};
-  for (const [id, floor] of [...energy.floors.value].sort((a, b) => a[0].localeCompare(b[0]))) out[id] = Math.round(floor.need * 100) / 100;
+  for (const [id, floor] of [...energy.floors.value].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const need = Math.round(floor.need * 100) / 100;
+    out[id] = need;
+    // a Rover's need is the kit's: with the other form set up as well, its builds are scored on it too
+    const twin = roverTwinOf(id);
+    if (twin && energy.haves?.[twin] != null && !energy.floors.value.has(twin)) out[twin] = need;
+  }
   return out;
 }
 

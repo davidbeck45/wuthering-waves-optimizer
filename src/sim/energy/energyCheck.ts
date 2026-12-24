@@ -9,7 +9,7 @@ import type { MineSolve, RileyAccount, RileyPick, RileyTeamInfo, RunError, RunLi
 import { ENGINE_REFUSED, wornBestOf } from "../engine/rileyRun";
 import { allCharactersList } from "../../characters/characters";
 import { rileyNameOf } from "../rankings/castMapper";
-import { accountKeyOf } from "../rankings/rileyNames";
+import { accountKeyOf, roverTwinOf } from "../rankings/rileyNames";
 import { resolveTeamBuilds } from "../teamContext/resolveTeam";
 import { menuEnergyRegen } from "./energyHave";
 import { checkOf, compositionKey, OVERCAP_FLAG, overcapWeight, teamEnergyOf, type EnergyCheck, type MemberEnergy, type TeamEnergy } from "./energyNeed";
@@ -133,6 +133,11 @@ export interface MemberCheck extends EnergyCheck {
   ownId?: string;
 }
 
+/** The check whose figures are of this build: of a Rover's two forms the one that plays the team (`ownId`), which is not
+ *  always the one the team names. null for the other form: its own build stands in no figure of this team. */
+export const checkOfOwn = <C extends Pick<MemberCheck, "characterId" | "ownId">>(checks: ReadonlyArray<C> | null | undefined, id: string): C | null =>
+  checks?.find((c) => (c.ownId ?? c.characterId) === id) ?? null;
+
 /** Each member's check, in the team's own slot order when `characterIds` is given. `haves` per slot (`teamHaves`) or
  *  by character id (active builds). */
 export function memberChecks(energy: TeamEnergy, haves: ReadonlyArray<SlotHave> | Record<string, number | null>, characterIds: ReadonlyArray<string | null> = []): MemberCheck[] {
@@ -208,6 +213,10 @@ export function characterFloors(
   for (const [key, floor] of best) out.set(key, { ...floor, all: (all.get(key) ?? []).sort((a, b) => (b.need ?? -1) - (a.need ?? -1)) });
   return out;
 }
+
+/** The need of one resonator. It is the kit's: with both forms of a Rover set up, the one no team names finds it too. */
+export const floorOfKit = (floors: ReadonlyMap<string, CharacterFloor>, id: string): CharacterFloor | null =>
+  floors.get(id) ?? floors.get(roverTwinOf(id) ?? "") ?? null;
 
 /**
  * The characters the energy check has the answer "no need" for: a member of at least one measured team in `teams` (the

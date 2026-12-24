@@ -14,10 +14,10 @@ import { appKeyOf } from "../rankings/castMapper";
 import { RANKING_ENEMY, rotationCandidates } from "../myRankings/rankRoster";
 import { medianRoll, rotationScorer, substatWeights, type BuildScorer } from "../substats/substatWeights";
 import { ENERGY_CACHE_KEY, energyCacheKey, keepable, loadEnergyCache, saveEnergyCache, type CachedMeasure } from "./energyCache";
-import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
+import { characterFloors, checkOfOwn, energySummary, floorOfKit, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
 import { engineOfHeadless } from "./energyCli";
 import { teamTitle } from "../display/teamName";
-import { kpiReading, measureNote, nameOf, needLabel, spareText, unmeasuredDetail, verdictOf } from "./energyFormat";
+import { gearText, kpiReading, measureNote, nameOf, needLabel, spareText, unmeasuredDetail, verdictOf } from "./energyFormat";
 import { erSignature, KIT_CONSTANT_ER, memoMenuEr, menuEnergyRegen } from "./energyHave";
 import {
   bandOf,
@@ -153,6 +153,11 @@ describe("the synthetic run (engine fixture)", () => {
     // the figures of the other form carry its name on, for the button that re-gears it
     const line = memberChecks({ ...energy, members: [rover] }, [{ characterId: "RoverAeroFemale", have: 100, buildName: null, ownId: "RoverAeroMale" }], ["RoverAeroFemale"]);
     expect(line).toMatchObject([{ characterId: "RoverAeroFemale", have: 100, ownId: "RoverAeroMale" }]);
+    // and are that form's alone: read for the one the team names, its row said "ER ok 158.0%" of a build without echoes
+    expect(checkOfOwn(line, "RoverAeroMale")).toBe(line[0]);
+    expect(checkOfOwn(line, "RoverAeroFemale")).toBeNull();
+    expect(checkOfOwn(checks, "Lynae")).toBe(checks[1]);
+    expect(checkOfOwn(null, "Lynae")).toBeNull();
     const unknown = memberChecks(energy, {}, []);
     expect(unknown.every((c) => c.status === "unknown")).toBe(true);
   });
@@ -167,6 +172,12 @@ describe("the synthetic run (engine fixture)", () => {
     expect(floors.get("Lynae")).toMatchObject({ need: 131.5, team: { id: "b" } });
     expect(floors.get("Lynae")!.all.map((a) => a.id)).toEqual(["b", "a"]);
     expect(floors.get("Shorekeeper")).toMatchObject({ need: 240, setBy: "kit" });
+    expect(floorOfKit(floors, "Lynae")).toBe(floors.get("Lynae"));
+    expect(floorOfKit(floors, "Verina")).toBeNull();
+    // a Rover's need is the kit's, whichever of the two forms asks
+    const rover = characterFloors([{ id: "r", name: "Rover", characterIds: ["RoverAeroFemale"], energy: { ...energy, members: [{ ...energy.members[0]!, name: "Aero Rover", appKey: "RoverAeroFemale", need: 126.8 }] } }]);
+    expect(floorOfKit(rover, "RoverAeroMale")).toMatchObject({ characterId: "RoverAeroFemale", need: 126.8 });
+    expect(floorOfKit(rover, "RoverSpectroMale")).toBeNull();
     const s = energySummary([{ checks: memberChecks(energy, { Lynae: 105, Iuno: 99.5, Shorekeeper: 243 }) }, { checks: null }]);
     expect(s).toMatchObject({ teams: 2, measured: 1, members: 3, short: 1, tight: 2, shortCharacters: ["Lynae"] });
     expect(s.overcapCharacters).toEqual(overcapWeight(energy.members.find((m) => m.name === "Iuno")!) >= 0.02 ? ["Iuno"] : []);
@@ -510,6 +521,18 @@ describe("a team's line says who is short, or how little is to spare", () => {
     expect(verdictOf([c("Aemeath", "tight", 3.2), c("Lupa", "unknown")]).text).toBe("Lupa has no build yet");
     expect(verdictOf([c("Aemeath", "tight", 3.2), c("Lupa", "tight", 1.2), c("Anna", "ok", 40)])).toEqual({ text: "Lupa 1.2% to spare, 1 more", tone: "plus-tag--warn" });
     expect(verdictOf([c("Anna", "ok", 40)]).text).toBe("all OK");
+  });
+});
+
+describe("a member's gear", () => {
+  const m = { sequence: 6, refinement: 5, weapon: "Bloodpact's Pledge", owned: true };
+
+  it("says when wuwa_calc runs another weapon than the one worn: the line named a sword the player does not hold", () => {
+    expect(gearText(m)).toBe("S6 R5 · Bloodpact's Pledge");
+    expect(gearText({ ...m, weaponApproximated: false })).toBe("S6 R5 · Bloodpact's Pledge");
+    expect(gearText({ ...m, weaponApproximated: true })).toBe("S6 R5 · Bloodpact's Pledge (stand-in for your weapon)");
+    // nobody set up wears nothing it could stand in for
+    expect(gearText({ ...m, owned: false, weaponApproximated: true })).toBe("S6 R5 · Bloodpact's Pledge (not set up)");
   });
 });
 

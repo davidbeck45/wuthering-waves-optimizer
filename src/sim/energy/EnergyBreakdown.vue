@@ -96,6 +96,7 @@ import { computed } from "vue";
 import EnergyChip from "./EnergyChip.vue";
 import EnergyMeter from "./EnergyMeter.vue";
 import { buffCeilingNote, erBuffCeiling } from "./buffCeiling";
+import { checkOfOwn } from "./energyCheck";
 import { actionText, energyText, gearText, haveText, nameOf, needLabel, needText, pctText, spareText } from "./energyFormat";
 import { erRoll, erWeight, memberBreakdown, type BreakdownPart } from "./energyNeed";
 import type { TeamView } from "./useEnergyNeeds";
@@ -103,7 +104,8 @@ import "./energy.css";
 
 const props = withDefaults(defineProps<{ view: TeamView; characterId: string; /** inside a card row that already shows the numbers */ inline?: boolean }>(), { inline: false });
 
-const check = computed(() => props.view.checks?.find((c) => c.characterId === props.characterId) ?? null);
+// a line of the team names its member as the team does; My roster's row names the form of a Rover the figures are of
+const check = computed(() => checkOfOwn(props.view.checks, props.characterId) ?? props.view.checks?.find((c) => c.characterId === props.characterId) ?? null);
 const m = computed(() => check.value!.member);
 const who = computed(() => nameOf(props.characterId));
 const ceiling = computed(() => (check.value ? buffCeilingNote(who.value, erBuffCeiling(props.characterId), check.value.need, check.value.have) : null));

@@ -18,7 +18,7 @@ import { useRileyTeamAccounts } from "../engine/useRileyAccount";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { energyCacheKey, keepable, loadEnergyCache, saveEnergyCache, type CachedMeasure } from "./energyCache";
 import {
-  characterFloors, membersWithoutNeed,
+  characterFloors, floorOfKit, membersWithoutNeed,
   energySummary,
   isFreeCharacter,
   measureComposition,
@@ -524,7 +524,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     measure,
     measureSaved,
     viewOf,
-    floorFor: (characterId) => floors.value.get(characterId) ?? null,
+    floorFor: (characterId) => floorOfKit(floors.value, characterId),
     ready,
     recheck,
     scanAll,

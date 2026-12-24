@@ -89,4 +89,13 @@ describe("my-rankings rows", () => {
     expect(regearTarget("C", teams)).toEqual({ query: { team: "t", only: "C" }, mates: ["A", "B"] });
     expect(regearTarget("D", teams)).toEqual({ query: { members: "D", only: "D" }, mates: [] });
   });
+
+  it("re-gears the form of a Rover no team names in the strongest team of the other form, with this one in its place", () => {
+    const teams = [team("weak", ["RoverAeroMale", "A", "B"], 500, "wuwa_calc"), team("mine", ["Cartethyia", "RoverAeroMale", "Ciaccona"], 900, "yours")];
+    // alone it opened "No plan", and "Build from my echoes" ended in "Skipped. Nothing to build from"
+    expect(regearTarget("RoverAeroFemale", teams)).toEqual({ query: { members: "Cartethyia,RoverAeroFemale,Ciaccona", only: "RoverAeroFemale" }, mates: ["Cartethyia", "Ciaccona"] });
+    // the form a team names keeps that team, and a Rover of another element is another kit
+    expect(regearTarget("RoverAeroMale", teams).query).toEqual({ team: "mine", only: "RoverAeroMale" });
+    expect(regearTarget("RoverSpectroFemale", teams)).toEqual({ query: { members: "RoverSpectroFemale", only: "RoverSpectroFemale" }, mates: [] });
+  });
 });
