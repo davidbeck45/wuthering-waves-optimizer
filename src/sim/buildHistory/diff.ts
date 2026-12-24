@@ -10,6 +10,7 @@ import { displayInt, displayPercentage } from "../../utils/numbers";
 import { RANKING_ENEMY, scoreRotation } from "../myRankings/rankRoster";
 import { buildHeadline } from "../share/headline";
 import { buildFieldsFromMember, inlineEchoSlotsOf, weaponName, type ShareEcho, type ShareMember, type ShareRotation } from "../share/buildCodec";
+import { levelOf } from "./view";
 import { echoFingerprint } from "../share/mergePreview";
 import { cyrb53, stableStringify } from "../myRankings/rankingCache";
 
@@ -199,7 +200,9 @@ export function gearDiff(charId: string, a: ShareMember, b: ShareMember): GearDi
     changed: weaponChanged,
     text: weaponChanged ? `Weapon: ${weaponText(charId, wa)}${wa?.level && wa.level !== wb?.level ? ` (Lv ${wa.level})` : ""} → ${weaponText(charId, wb)}${wb?.level && wa?.level !== wb.level ? ` (Lv ${wb.level})` : ""}` : null,
   };
-  const sequence = { from: a.sequence, to: b.sequence, text: a.sequence !== b.sequence ? `Sequence: S${a.sequence} → S${b.sequence}` : null };
+  const from = levelOf(a);
+  const to = levelOf(b);
+  const sequence = { from, to, text: from !== to ? `Sequence: S${from} → S${to}` : null };
   const slots = slotDiffs(a, b);
   const ca = a.config ?? {};
   const cb = b.config ?? {};

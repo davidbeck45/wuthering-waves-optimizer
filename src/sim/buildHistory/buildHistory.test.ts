@@ -24,6 +24,7 @@ import {
   type HistoryVersion,
 } from "./history";
 import { bestRotationOf, changeText, characterScreenStats, damageOf, gearDiff, memberRecord, slotDiffs, statRows } from "./diff";
+import { gearSummary } from "./view";
 import { applyRestore, planRestore, RestoreRefused, restoredRecord, type RestoreStores } from "./restore";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -259,6 +260,17 @@ describe("the diff", () => {
     const d = gearDiff("Cartethyia", a, b);
     expect(d.settings).not.toContain("activeTeamId");
     expect(d.settings).toContain("the saved team in use");
+  });
+
+  it("names no change of sequence when only the site's reading of the same build changed (batch 36)", () => {
+    const on = { isEnabled: true };
+    // Aemeath at S1 in Tune Rupture, the other stance's S6 left on: read as S6 until batch 36
+    const resonanceChains = { SequenceNode1GildedGlimmeroftheFirstDawn: on, SequenceNode6AZephyrKissedJourneytoYou: { isEnabled: false }, SequenceNode6AZephyrKissedJourneytoYouFusionBurst: on };
+    const today = buildPayload("Aemeath", { activeStance: "Tune Rupture", resonanceChains }, null, [], { detail: "full" }).members[0];
+    const kept = { ...today, sequence: 6 };
+    expect(today.sequence).toBe(1);
+    expect(gearDiff("Aemeath", kept, today)).toMatchObject({ identical: true, sequence: { from: 1, to: 1, text: null } });
+    expect(gearSummary("Aemeath", kept)).toContain("S1");
   });
 
   it("calls a reordered echo moved, not changed", () => {
