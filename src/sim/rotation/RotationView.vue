@@ -169,10 +169,11 @@ const notOwnedText = computed(() => {
 const mainDpsKey = computed(() => run.value?.members.find((m) => m.mainDps)?.appKey ?? null);
 const names = computed(() => (run.value ? teamLabel(run.value.members.map((m) => m.appKey), mainDpsKey.value ?? undefined) : ""));
 const heading = computed(() => names.value || "Rotation");
-// the spread the run wore: a /rankings row carries its own (mixed where its members differ)
+// the spread the run wore, for the copied text: a /rankings row carries its own (mixed where its members differ), and
+// with nobody's echoes in it (a first visit) the run is wuwa_calc's standard one, not "my echoes"
 const spreadLabel = computed(() => {
   const subs = exactRow.value ? rowSubs.value : parsed.value.subs;
-  const spread = subs === "standard" ? "ChemX32 substats" : subs === "high" ? "High Invest substats" : subs === "mine" ? (exactRow.value ? "my substats, best set" : "my echoes") : "mixed substats";
+  const spread = subs === "standard" ? "ChemX32 substats" : subs === "high" ? "High Invest substats" : subs === "mine" ? (exactRow.value ? "my substats, best set" : run.value?.members.some((m) => m.spread === "My build") ? "my echoes" : "ChemX32 substats") : "mixed substats";
   return exactRow.value ? `Team rankings row, ${spread}` : spread;
 });
 /** A problem's message as a sentence (the solver's own messages start lower-case and carry no full stop). */
