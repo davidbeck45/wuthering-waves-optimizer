@@ -18,6 +18,14 @@ export const SETTLE_MS = 200;
  *  (its LAST_TEAM_KEY, not imported: that module is the whole page's) */
 export const OPENED_TEAM_KEYS = ["teamRotationsActiveTeamId", "wtplus:buildTeam:lastTeam"];
 
+/** The question waits until the page has drawn the calculator's own answer to the edit: `work` runs in the next idle
+ *  moment (at the latest after a second and a half), or at once in a browser without one. Returns what calls it off. */
+function whenIdle(work: () => void): () => void {
+  if (typeof requestIdleCallback !== "function") return work(), () => {};
+  const id = requestIdleCallback(work, { timeout: 1500 });
+  return () => cancelIdleCallback(id);
+}
+
 type Note = "noTeam" | "otherBuild" | "noRotation" | "noEngine";
 export type LiveLine =
   | { kind: "working" }
@@ -71,13 +79,14 @@ export function useLiveLink(character: () => string, options: { client?: RileyCl
   let opened: Worn;
   let last: Worn;
   let teamId: string | null = null;
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  /** an edit on its way to `settle`: called, it is called off */
+  let waiting: (() => void) | null = null;
   let running: AbortController | null = null;
   let adopted = accountAdoptions.value;
 
   const quiet = (): void => {
-    if (timer) clearTimeout(timer);
-    timer = null;
+    waiting?.();
+    waiting = null;
     running?.abort();
     running = null;
   };
@@ -157,7 +166,7 @@ export function useLiveLink(character: () => string, options: { client?: RileyCl
 
   /** The stores came to rest: is what stands there an edit? */
   function settle(): void {
-    timer = null;
+    waiting = null;
     const worn = wornOf(readGear());
     if (adopted !== accountAdoptions.value) {
       adopted = accountAdoptions.value;
@@ -185,8 +194,8 @@ export function useLiveLink(character: () => string, options: { client?: RileyCl
   const canUndo = computed(() => !!lastEdit.value && canTakeBack(lastEdit.value.edit, inventoryStore.echoes as unknown[]));
 
   function undo(): void {
-    if (timer) {
-      clearTimeout(timer);
+    if (waiting) {
+      waiting();
       settle(); // an edit still on its way is the last one
     }
     const step = lastEdit.value;
@@ -207,8 +216,9 @@ export function useLiveLink(character: () => string, options: { client?: RileyCl
   watch(
     () => gearText(record(), inventoryStore.echoes as unknown[]),
     () => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(settle, SETTLE_MS);
+      waiting?.();
+      const timer = setTimeout(() => (waiting = whenIdle(settle)), SETTLE_MS);
+      waiting = () => clearTimeout(timer);
     },
     { flush: "post" },
   );
