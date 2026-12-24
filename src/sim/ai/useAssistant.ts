@@ -333,7 +333,9 @@ async function run(job: QueuedAsk | null): Promise<void> {
   } catch (error) {
     if (generation !== chatGeneration) return;
     const words = loading && job && typeof job.content === "string" ? job.display.text : null;
-    keepQuestion(words); // stopped or not: Stop puts a question back in the box too
+    // Stop puts a question back in the box too. With other words in there it is given up: nothing on the page shows it any
+    // more, and it came back in front of those words at the next reload
+    keepQuestion(words !== null && signal.aborted && state.draft.trim() ? "" : words);
     if (loading && reloadUnderWay()) {
       // the page is about to go: nothing to say on it, and what is typed in the box meanwhile goes along
       const alsoTyped = (): void => {

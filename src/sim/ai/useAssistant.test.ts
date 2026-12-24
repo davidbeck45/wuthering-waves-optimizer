@@ -268,6 +268,22 @@ describe("useAssistant", () => {
       expect(sessionStorage.getItem(KEPT)).toBe("Who should I pull for?");
     });
 
+    it("is given up by Stop with other words in the box: nothing shows it any more, and it came back in front of them", async () => {
+      let refuse = (_: Error): void => undefined;
+      setAssistantRuntimeLoader(() => new Promise((_, reject) => (refuse = reject)));
+      const a = useAssistant();
+      a.ask("Who should I pull for?");
+      a.state.draft = "Which echo set for Lupa?";
+      a.stop();
+      lost(); // asked for once more, for the words of the error
+      refuse(new TypeError("Failed to fetch dynamically imported module: /assets/assistantRuntime-1.js"));
+      await settle();
+      expect([a.state.draft, sessionStorage.getItem(KEPT)]).toEqual(["Which echo set for Lupa?", "Which echo set for Lupa?"]);
+      a.state.draft = "";
+      await settle();
+      expect(sessionStorage.getItem(KEPT)).toBeNull();
+    });
+
     it("takes along what is typed behind it while the reload is on its way", async () => {
       vi.spyOn(chunkReload, "reloadUnderWay").mockReturnValue(true);
       let stays = (): void => undefined;
