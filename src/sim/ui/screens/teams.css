@@ -395,3 +395,60 @@
     padding-inline: 0.55rem;
   }
 }
+
+/* home-07 (batch 36), an open team's action list: 45 rows, each with a violet, a magenta and a cyan pill, "0" beside a bar icon,
+   "Synced with character" and a red Delete that fell to a line of its own on half the rows of a desktop. The calculator's own rotation
+   got this cure in batch 31 (calculator.css section 21). The kind of hit is grey text in a pill; a warning keeps its colour; no
+   stat bonuses and "Synced", the normal state, are for a screen reader only; Delete stands in the card's corner. */
+.page-team-rotations .rotation__action:not(:has([data-test-rotation-action-unified-chip-custom])) .rotation__action__end > .buffsCount.badge,
+.page-team-rotations .rotation__action .rotation__action__end > [data-test-team-rotation-action-sync-status].badge-ghost {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.page-team-rotations .rotation__action .rotation__action__end > .badge:is(.badge-primary, .badge-secondary, .badge-accent, .badge-info) {
+  border-color: transparent;
+  background-color: oklch(var(--bc) / 0.1);
+  color: oklch(var(--bc));
+}
+.page-team-rotations .rotation__action .rotation__action__end > [data-test-rotation-action-remove].btn:not(:hover) {
+  border-color: transparent;
+  color: var(--wt-text-er); /* the theme's own red read 1.7 to 4.4 : 1 in light, pastel, nord and gruvbox */
+}
+.page-team-rotations [data-test-team-rotation-summary] [data-test-team-rotation-summary-view-summary].btn:not(:hover) {
+  border-color: oklch(var(--bc) / var(--wt-edge));
+  background-color: transparent;
+  color: oklch(var(--bc));
+}
+@media (min-width: 768px) {
+  .page-team-rotations .rotation__action.rotation__action {
+    position: relative;
+    padding: 0.5rem 0.75rem;
+  }
+  .page-team-rotations .rotation__action .rotation__action__end > [data-test-rotation-action-remove].btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+  }
+  .page-team-rotations [data-test-team-rotation-action-slot] {
+    margin-top: 0.75rem;
+  }
+}
+@media (max-width: 767px) {
+  .page-team-rotations .rotation__action .rotation__action__info .rotation__action__end.rotation__action__end {
+    gap: 0.25rem;
+  }
+  .page-team-rotations .rotation__action .rotation__action__end > .badge,
+  .page-team-rotations .rotation__action .rotation__action__end > .btn.btn-xs:not([data-test-rotation-action-remove]) {
+    padding-inline: 0.35rem;
+  }
+  .page-team-rotations [data-test-team-rotation-action],
+  .page-team-rotations [data-test-team-rotation-action] > .flex {
+    gap: 0.25rem;
+  }
+}
