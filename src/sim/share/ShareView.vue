@@ -216,7 +216,7 @@ import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useToast } from "../../composables/useToast";
-import { characterPortraitUrl, getCharacterRosterDisplayName } from "../../characters/characters";
+import { characterDisplayName, characterPortraitUrl } from "../display/names";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
@@ -284,7 +284,7 @@ const appThemeStyle = computed<"dark" | "light">(() => {
   return document.documentElement.getAttribute("data-theme-style") === "light" ? "light" : "dark";
 });
 
-const nameOf = (id: string | undefined): string => (id ? getCharacterRosterDisplayName(id) : "");
+const nameOf = (id: string | undefined): string => characterDisplayName(id);
 const headshot = (id: string): string => characterPortraitUrl(id);
 const memberNames = computed(() => loaded.value?.payload.members.map((m) => nameOf(m.charId)).join(", ") ?? "");
 const originLabel = computed(() => {

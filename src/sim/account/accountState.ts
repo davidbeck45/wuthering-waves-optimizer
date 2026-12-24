@@ -9,7 +9,7 @@
 //   refinement = weapons[weapon].refinement, 1 when unset
 //   owned      = the character has a weapon equipped (the bar my-rankings and Riley's loadouts set);
 //                a character opened in the calculator but never armed is "not set up", not owned
-import { rileyNameOf } from "../rankings/rileyNames";
+import { rileyNameOf, standsForKit } from "../rankings/rileyNames";
 import { teamForAccount } from "../buildTeam/teamForAccount";
 import { refinementOf } from "../myRankings/rankRoster";
 import { nodeOf, sequenceOf } from "./sequence";
@@ -160,12 +160,13 @@ export function wornEchoCount(equipped: Record<string, unknown> | null | undefin
   return Object.values(equipped ?? {}).filter((who) => Object.keys(who ?? {}).length > 0).length;
 }
 
-/** The account as Riley's solver takes it, keyed by his resonator names. Only characters with a
+/** The account as Riley's solver takes it, keyed by wuwa_calc's resonator names. Only characters with a
  *  weapon count as owned; everyone else is registered as not owned so `mine` runs them as s0r1 and
  *  "Teams I can field" hides their teams. */
 export function rileyAccountEntries(state: AccountState): Record<string, RileyAccountEntry> {
   const out: Record<string, RileyAccountEntry> = {};
-  for (const c of Object.values(state.characters)) {
+  for (const [key, c] of Object.entries(state.characters)) {
+    if (!standsForKit(key, state.characters)) continue;
     out[c.rileyName] = { sequence: c.sequence, weapon: c.weapon, refine: c.refinement, owned: c.owned };
   }
   return out;

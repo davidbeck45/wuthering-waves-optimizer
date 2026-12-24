@@ -92,6 +92,7 @@ import { DEFAULT_DIR, type SortDir, type SortKey } from "./rows";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { onAccountAdopted } from "../storage/crossTabSync";
 import { accountStateOf, rankingsMineHash } from "../account/accountState";
+import { ownKeyOf } from "../buildTeam/teamForAccount";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import PageGroupTabs from "../ui/PageGroupTabs.vue";
 import EnergySummaryTile from "../energy/EnergySummaryTile.vue";
@@ -121,13 +122,13 @@ useDocumentTitle(
 );
 // `?focus=<id>&tab=substats|whatif|rotations` (from /account's drawer) opens that row on that tab once it is scored
 const route = useRoute();
+const characterStore = useCharacterStore();
 const focus = computed<{ id: string; tab: "whatif" | "substats" | "rotations" } | null>(() => {
-  const id = typeof route?.query.focus === "string" ? route.query.focus : null;
+  const id = typeof route?.query.focus === "string" ? ownKeyOf(route.query.focus, characterStore.characters as Record<string, unknown>) : null;
   const tab = route?.query.tab;
   if (!id) return null;
   return { id, tab: tab === "whatif" || tab === "rotations" ? tab : "substats" };
 });
-const characterStore = useCharacterStore();
 const inventoryStore = useInventoryStore();
 const teamStore = useTeamRotationsStore();
 const { characters } = storeToRefs(characterStore) as unknown as { characters: { value: Record<string, Record<string, unknown>> } };

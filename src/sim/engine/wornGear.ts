@@ -4,7 +4,7 @@ import { resolveCharacterEchoes } from "../../calculator/buildCharacterContext";
 import { mainEchoesData } from "../../echoes/index";
 import { echoSetLabelMap } from "../../echoes/stats";
 import { buildRollsOf } from "../rankings/myBuilds";
-import { rileyNameOf } from "../rankings/rileyNames";
+import { rileyNameOf, standsForKit } from "../rankings/rileyNames";
 import { echoIdOf, setIdOf } from "./gearNames";
 import type { WornGear } from "./wornPicks";
 
@@ -60,6 +60,7 @@ export function wornGearOf(
   const out: Record<string, WornGear> = {};
   const rolled = new Set(builds.map((b) => b.name));
   for (const [key, data] of Object.entries(characters ?? {})) {
+    if (!standsForKit(key, characters)) continue;
     const gear = gearOf(data, inventoryEchoes as any[]);
     const name = rileyNameOf(key);
     if (gear) out[name] = rolled.has(name) ? gear : { ...gear, noSubstats: true };

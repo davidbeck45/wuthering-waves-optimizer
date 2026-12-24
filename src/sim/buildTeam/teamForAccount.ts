@@ -2,8 +2,9 @@
 // form): a team saved from Team rankings before the import knew that names the female form on a male Rover's account, and
 // every page that looks its members up by key found nobody in that slot (Build my team: "not set up: Aero Rover"; Teams:
 // 5.9M beside the ranking's 6.9M; a shared picture with an empty slot; 2026-12-24) where Energy check and Rotation read
-// the account's own. The same rule as theirs (`accountKeyOf`). The saved team itself stays as it is. Pure.
-import { accountKeyOf } from "../rankings/rileyNames";
+// the account's own. The same rule as theirs (`accountKeyOf`), but a form the account has set up stays the one the team
+// names. The saved team itself stays as it is. Pure.
+import { accountKeyOf, roverTwinOf } from "../rankings/rileyNames";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface TeamKeys {
@@ -11,8 +12,9 @@ interface TeamKeys {
   handoffs?: Record<string, string[]> | null;
 }
 
-/** The key `id` is set up under in this account; `id` itself when the account has neither form. */
+/** The key `id` is set up under in this account; `id` itself when it is, or when the account has neither form. */
 export function ownKeyOf(id: string, characters: Record<string, any> | null | undefined): string {
+  if (!roverTwinOf(id) || characters?.[id]?.weapon) return id;
   const own = accountKeyOf(id, characters);
   return characters?.[own] ? own : id;
 }

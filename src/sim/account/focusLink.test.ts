@@ -12,6 +12,10 @@ describe("/account?focus=", () => {
   it("takes the name in small letters, as /kit/aemeath spells it", () => {
     expect(focusTarget("aemeath", ["Chisa", "Aemeath"])).toEqual({ open: "Aemeath", note: "" });
   });
+  it("takes a Rover's other form, as a bookmark or someone else's link may name it", () => {
+    expect(focusTarget("RoverAeroFemale", ["Chisa", "RoverAeroMale"])).toEqual({ open: "RoverAeroMale", note: "" });
+    expect(focusTarget("RoverAeroFemale", ["RoverHavocMale"])).toEqual({ open: null, note: "Aero Rover is not in this browser's account." });
+  });
   it("does nothing without the link, or before the account is read", () => {
     expect(focusTarget(undefined, ["Chisa"])).toEqual({ open: null, note: "" });
     expect(focusTarget(["Chisa"], ["Chisa"])).toEqual({ open: null, note: "" });

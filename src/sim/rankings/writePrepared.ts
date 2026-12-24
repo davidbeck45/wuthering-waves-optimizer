@@ -15,7 +15,7 @@ import {
   type ImportResult,
   type PreparedTeam,
 } from "./importFromRankings";
-import { accountKeyOf as rileyAccountKeyOf } from "./rileyNames";
+import { ownKeyOf } from "../buildTeam/teamForAccount";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** One prepared import written into a copy of the saved teams, in place (the CLI's export, or the copy the site's sync
@@ -51,7 +51,7 @@ export function writePreparedTeam(teams: any[], characters: Record<string, any>,
   if (options.rotations) {
     for (const r of prepared.rotations) {
       // the record the account has for that kit, whichever key the team holds
-      const c = characters[rileyAccountKeyOf(r.key, characters)];
+      const c = characters[ownKeyOf(r.key, characters)];
       if (!c || !r.actions.length) { skipped.push(r.name); continue; }
       // a re-run must not append the same loop again: replace a rotation already saved under this name
       const existing = (c.rotations ?? []).findIndex((x: any) => x?.name === r.rotationName);

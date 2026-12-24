@@ -259,7 +259,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "rover-in-saved-teams",
     date: "2026-12-24",
     title: "A saved team counts your Rover, whichever you play",
-    text: "A team that was saved with the other Rover left that member out on Teams, on a shared picture and in the calculator's team buffs, and the Tower did not know it as yours. It reads your own Rover now: on one account Cartethyia, Ciaccona and Aero Rover went from 5.9M to 6.9M.",
+    text: "A team that was saved with the other Rover left that member out on Teams, on a shared picture and in the calculator's team buffs, and the Tower did not know it as yours. It reads your own Rover now: on one account Cartethyia, Ciaccona and Aero Rover went from 5.9M to 6.9M. Opening the other Rover in the calculator no longer changes your Rover's teams on Team rankings either.",
     where: "Teams",
     link: "/teams",
     tag: "fix",
