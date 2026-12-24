@@ -3,7 +3,7 @@
 // the tab's filters apply; leaving the tab cancels the run. No engine.
 import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { BestOwnerResult, EchoVerdict } from "./bestOwner";
+import { WORTH_EQUIPPING, type BestOwnerResult, type EchoVerdict } from "./bestOwner";
 import EchoLabTransducersSpare from "./EchoLabTransducersSpare.vue";
 import type { LockPlan, RerollAdviceResult } from "./rerollAdvice";
 import { resetSpareRun } from "./spareRun";
@@ -87,6 +87,7 @@ const verdict = (echoId: string, characterId: string, gain: number, patch: Parti
     subs: [],
     wornBy: [],
     best: { characterId, name: characterId, slot: 1, replacedEchoId: "worn", replacedEcho: "Hecate", gain },
+    upgradeFor: gain > WORTH_EQUIPPING ? [characterId] : [],
     ...patch,
   }) as unknown as EchoVerdict;
 

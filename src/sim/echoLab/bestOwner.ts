@@ -119,10 +119,13 @@ export interface LabCharacterSummary {
   slots: Array<LabSlotSummary | null>;
 }
 
+/** Less than 0.05% is not worth a trip to the resonator's echoes: it read "Equip, Upgrade" beside "+0.00%" (batch 36). */
+export const WORTH_EQUIPPING = 0.0005;
+
 export interface BestOwnerOptions {
   /** characters scored exactly per echo, every slot it may go into (default 4) */
   topK?: number;
-  /** an exact gain above this is an upgrade (default 0) */
+  /** an exact gain above this is an upgrade (default WORTH_EQUIPPING) */
   upgradeAbove?: number;
   /** no upgrade but within this of the current echo → spare (default 0.02 = 2 % of the owner's damage) */
   spareWithin?: number;
@@ -155,7 +158,7 @@ export async function bestOwners(session: LabSession, options: BestOwnerOptions 
   const startScorings = session.scorings;
   const pace = makePacer(control);
   const topK = Math.max(1, options.topK ?? 4);
-  const upgradeAbove = options.upgradeAbove ?? 0;
+  const upgradeAbove = options.upgradeAbove ?? WORTH_EQUIPPING;
   const spareWithin = options.spareWithin ?? 0.02;
   const wantPotential = options.potential ?? true;
 
