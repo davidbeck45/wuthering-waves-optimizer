@@ -44,7 +44,7 @@
         </button>
       </template>
       <button v-else type="button" class="plus-btn" data-test-convene-sim-import @click="setTab('pulls')">Import my pulls to fill in my pity</button>
-      <span v-if="amounts.typed.value" class="inline-flex items-center gap-1 text-base-content/70">
+      <span v-if="amounts.typed.value && !amounts.borrowed.value" class="inline-flex items-center gap-1 text-base-content/70">
         Your amounts are kept in this browser.
         <button type="button" class="plus-btn plus-btn--ghost" data-test-convene-odds-clear @click="amounts.clear()">Clear</button>
       </span>

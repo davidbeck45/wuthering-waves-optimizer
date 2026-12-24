@@ -5,7 +5,7 @@ import { defineComponent, h, nextTick, ref } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { createMemoryHistory, createRouter, RouterView } from "vue-router";
-import type { OddsEvent, OddsTopUp } from "../odds";
+import { emptyOdds, readOdds, writeOdds, type OddsEvent, type OddsTopUp } from "../odds";
 import type { ConvenePrefillRequest } from "./types";
 
 const request: ConvenePrefillRequest = {
@@ -105,5 +105,33 @@ describe("the pull advisor's step into the odds", () => {
     expect([refs.astrite.value, refs.days.value, refs.events.value]).toEqual([1_600, 12, [{ id: 1, name: "Login", astrite: 800 }]]);
     expect(w.find("[data-test-convene-odds-put-back]").exists()).toBe(false);
     w.unmount();
+  });
+
+  it("keeps the player's own amounts in this browser under the advisor's, and an amount typed over those is theirs", async () => {
+    const kept = (): number[] => {
+      const o = readOdds(5);
+      return o ? [o.astrite, o.days] : [];
+    };
+    refs.astrite.value = 1_600;
+    refs.days.value = 12;
+    writeOdds({ ...emptyOdds(), astrite: 1_600, days: 12 });
+    const first = await open();
+    await first.w.get("[data-odds]").trigger("click");
+    await flushPromises();
+    expect(refs.astrite.value).toBe(34_940);
+    // the page left on the advisor's amounts: they are nobody's to keep, and the line under the tabs does not say so
+    expect(first.w.find("[data-test-convene-odds-clear]").exists()).toBe(false);
+    window.dispatchEvent(new Event("pagehide"));
+    first.w.unmount();
+    expect(kept()).toEqual([1_600, 12]);
+
+    const again = await open();
+    await vi.waitFor(() => expect([refs.astrite.value, refs.days.value]).toEqual([1_600, 12]));
+    await again.w.get("[data-odds]").trigger("click");
+    await flushPromises();
+    refs.astrite.value = 40_000;
+    await flushPromises();
+    again.w.unmount();
+    expect(kept()).toEqual([40_000, 0]);
   });
 });

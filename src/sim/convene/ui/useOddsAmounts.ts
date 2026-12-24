@@ -68,16 +68,19 @@ export function useOddsAmounts(refs: OddsRefs) {
 
   /** what the player had typed here before the pull advisor's amounts took their place */
   const setAside = ref<OddsAmounts | null>(null);
-  let taken = "";
+  const taken = ref("");
+  /** the pull advisor's amounts stand here as they came. They are its answer and not what the player typed, so this browser
+   *  keeps the player's own under them: a reload or a page left on them lost those for good */
+  const borrowed = computed(() => JSON.stringify(now.value) === taken.value);
   /** the advisor's Astrite and Tides stand here alone: days, runs or top-ups left from before would count twice */
   function take(over: Pick<OddsAmounts, "astrite" | "wishes">): void {
     // pressed twice, the second press finds the first one's amounts: those are not the player's
-    if (JSON.stringify(now.value) !== taken) setAside.value = typed.value ? now.value : null;
+    if (!borrowed.value) setAside.value = typed.value ? now.value : null;
     limited.value = null;
-    const amounts = { ...emptyOdds(), ...over };
+    const amounts = { ...emptyOdds(), astrite: withinLimit(over.astrite, ODDS_LIMITS.astrite), wishes: withinLimit(over.wishes, ODDS_LIMITS.wishes) };
     fill(amounts);
     // not read back from the fields: the page hands a changed one back only after it has drawn again
-    taken = JSON.stringify(amounts);
+    taken.value = JSON.stringify(amounts);
   }
   function putBack(): void {
     if (setAside.value) fill(setAside.value);
@@ -88,7 +91,7 @@ export function useOddsAmounts(refs: OddsRefs) {
   const keep = (): void => {
     if (timer) clearTimeout(timer);
     timer = null;
-    writeOdds(now.value);
+    if (!borrowed.value) writeOdds(now.value);
   };
   onMounted(() => {
     const kept = readOdds(LUNITE_TOPUP_TIERS.length);
@@ -108,5 +111,5 @@ export function useOddsAmounts(refs: OddsRefs) {
     window.removeEventListener("pagehide", flush);
   });
 
-  return { limited, typed, clear, take, setAside, putBack };
+  return { limited, typed, borrowed, clear, take, setAside, putBack };
 }
