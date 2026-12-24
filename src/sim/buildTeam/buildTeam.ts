@@ -300,7 +300,7 @@ export function draftBuildFields(slotRecord: Record<string, any>, loadout: any[]
 }
 
 /** A record's Energy Regen (%) as the Energy check reads it (`menuEnergyRegen`: the build card's view plus a kit's
- *  constant ER such as Mornye's +10 % inherent), so "you have" and the floor (wuwa_calc's need) share one basis. */
+ *  constant ER such as Mornye's +10 % inherent), so "has" and the floor (wuwa_calc's need) share one basis. */
 export const menuErPercent = (characterId: string, characters: Record<string, any>, echoes: any[]): Promise<number | null> => menuEnergyRegen(characterId, characters, echoes);
 
 const idsOf = (loadout: any[]): string[] => loadout.map((e) => String(e.echoId));
@@ -380,7 +380,7 @@ export async function prepareMember(a: PrepareMemberArgs): Promise<{ outcome: Me
   };
   if (!characterId || !plan) return { outcome: base, active: null };
   if (!characters[characterId]?.weapon) {
-    base.message = "Not set up in the calculator yet (no weapon), so there is no build to start from.";
+    base.message = "Not set up in the calculator (no weapon), so there is no build to start from.";
     return { outcome: base, active: null };
   }
   if (plan.source === "none" && options.useSets) {

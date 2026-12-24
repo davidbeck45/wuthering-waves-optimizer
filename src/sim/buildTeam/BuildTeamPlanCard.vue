@@ -79,7 +79,7 @@
             <span class="bt-er__pct">%</span>
           </label>
           <span class="bt-er__hint">
-            {{ erHint }}<template v-if="currentEr != null"> · you have <b class="whitespace-nowrap" :class="{ 'bt-short': erFloor != null && currentEr + 1e-6 < erFloor }">{{ pctText(currentEr) }}</b><span v-if="kitNote" :title="kitNote.long" data-test-build-team-er-kit> ({{ kitNote.short }})</span></template>
+            {{ erHint }}<template v-if="currentEr != null"> · has <b class="whitespace-nowrap" :class="{ 'bt-short': erFloor != null && currentEr + 1e-6 < erFloor }">{{ pctText(currentEr) }}</b><span v-if="kitNote" :title="kitNote.long" data-test-build-team-er-kit> ({{ kitNote.short }})</span></template>
           </span>
         </dd>
       </div>
@@ -119,7 +119,7 @@ const emit = defineEmits<{ move: [delta: number]; "update:erFloor": [value: numb
 const fullName = computed(() => characterDisplayName(props.characterId));
 // the short name, as the team switch above the card and every other plus page ("Xuanling"): "Yangyang: Xuanling" read "Yangyan…" at 360 px
 const name = computed(() => characterShortName(props.characterId) || fullName.value);
-/** "you have" is on the Energy check's basis: a kit's always-on ER (Mornye's inherent) is in it, and says so */
+/** "has" (Energy check's word) is on the Energy check's basis: a kit's always-on ER (Mornye's inherent) is in it, and says so */
 const kitNote = computed(() => kitErNote(props.characterId));
 const role = computed(() => roleLine(props.plan));
 const sourceLabel = computed(() => PLAN_SOURCE_LABEL[props.plan.source]);
