@@ -2,6 +2,7 @@
 // this browser (tunerBudget.ts reads and writes the record). The fields and the lists that spend them are components of
 // their own (EchoLabTunerFields.vue, EchoLabPlan.vue).
 import { computed, reactive, ref } from "vue";
+import { followStorage } from "../storage/followStorage";
 import { EMPTY_BUDGET, TUNER_BUDGET_KEY, normalizeBudget, readTunerBudget, writeTunerBudget, type TunerBudget } from "./tunerBudget";
 
 const form = reactive<Record<keyof TunerBudget, string | number | null>>({ ...EMPTY_BUDGET });
@@ -10,16 +11,23 @@ const weeklyOpen = ref(false);
 const budget = computed(() => normalizeBudget(form));
 const hasInput = computed(() => Object.values(budget.value).some((v) => v !== null));
 
-/** read what this browser holds (when the page opens: another tab or an import may have changed it) */
-function load(): void {
-  let saved: TunerBudget;
-  try {
-    saved = readTunerBudget(typeof localStorage !== "undefined" ? localStorage.getItem(TUNER_BUDGET_KEY) : null);
-  } catch {
-    saved = { ...EMPTY_BUDGET };
-  }
+/** show what is stored */
+function take(raw: string | null): void {
+  const saved: TunerBudget = readTunerBudget(raw);
   Object.assign(form, saved);
   weeklyOpen.value = saved.weeklyTuners !== null || saved.weeklyExp !== null;
+}
+/** read what this browser holds (when the page opens: an import may have changed it), and hear of another tab's change: a
+ *  save writes all four numbers, so a tab with the old ones would put them back */
+function load(): void {
+  let raw: string | null = null;
+  try {
+    raw = typeof localStorage !== "undefined" ? localStorage.getItem(TUNER_BUDGET_KEY) : null;
+  } catch {
+    // no storage: nothing typed yet
+  }
+  take(raw);
+  if (typeof window !== "undefined") followStorage(TUNER_BUDGET_KEY, take);
 }
 function save(): void {
   try {
