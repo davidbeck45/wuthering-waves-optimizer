@@ -43,6 +43,20 @@ describe("Team Rankings (wuwa_calc)", () => {
 
   // Riley's updates move a team to another of a member's rotations (d8369cf: Phrolova with Qiuyuan and Lucilla), and a
   // link names that rotation: the address the live site wrote on 2026-12-20 opened the table, without a word
+  it("an open team on a desktop wears its own title, and the list's filters wait until Back", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/rankings#m=Cartethyia");
+    cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
+    cy.get("h1").should("have.text", "Team rankings");
+    cy.get("[data-test-rankings-chips]").should("exist");
+    cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
+    cy.get(".wt-account-bar--team h1").should("have.length", 1).and("contain.text", "Cartethyia · ").and("contain.text", " + ");
+    cy.get("[data-test-rankings-chips]").should("not.exist");
+    cy.get("#backLink").should("be.visible").click();
+    cy.get("h1").should("have.text", "Team rankings");
+    cy.get("[data-test-rankings-chips]").should("exist");
+  });
+
   it("opens a team link written before his list changed a member's rotation, as the team stands now", () => {
     cy.visit("/rankings#m=PhrolovaS6R5&r=QiuyuanS6R5&tc=s6r5&t=i5iu_C5XxHGg");
     cy.get(".skittle-root.wt-detail .rtable.loadout", { timeout: 180000 }).should(($t) => {

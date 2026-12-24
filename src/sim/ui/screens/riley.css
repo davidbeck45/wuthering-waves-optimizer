@@ -115,3 +115,18 @@
     display: none;
   }
 }
+
+/* a team open from 768 px: Back, the gear and the rotation log started at three places (x 90, 234 and 148, the log's moving
+   with its tab) under a title at x 88. All start where the title does */
+@media (min-width: 768px) {
+  .skittle-root.wt-detail > .topbar,
+  .skittle-root.wt-detail main {
+    padding-inline: max(var(--plus-gutter), calc((100% - var(--plus-page-max)) / 2 + var(--plus-gutter)));
+  }
+  .skittle-root.wt-detail .rtables {
+    justify-content: start;
+  }
+  .skittle-root.wt-detail .rotation-block {
+    margin-inline: 0;
+  }
+}
