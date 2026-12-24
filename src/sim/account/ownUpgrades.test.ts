@@ -90,7 +90,7 @@ describe("echo rows", () => {
     expect(row!.own).toBeCloseTo(0.2857, 4);
     expect(row!.ownDetail).toBe("2.59M → 3.33M avg damage per rotation on their part of the team's rotation");
     expect(row!.team!.gain).toBe(0.12);
-    expect(row!.link).toEqual({ label: "Open Build my team", to: { path: "/build-team", query: { team: "t1", only: "Carlotta" } } });
+    expect(row!.link).toEqual({ label: "Re-gear Carlotta", to: { path: "/build-team", query: { team: "t1", only: "Carlotta" } } });
   });
 
   it("name echoes worn outside the team, the ER floor a re-gear meets, buffs switched on, a loosened plan; and the reason without a team figure", () => {

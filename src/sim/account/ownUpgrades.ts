@@ -63,6 +63,8 @@ export interface OwnRow {
   /** a second line: the ER floor a re-gear meets, buffs it switches on, the chance a spare echo is kept */
   note: string | null;
   link: OwnLink;
+  /** an Echoes row: who else's row wants some of the same echoes (short names) */
+  rivals?: string[];
   /** an Energy Regen row: the team it is about, as the other lists title it */
   teamTitle?: string;
   /** an Energy Regen row of someone who wears no echo at all: the echoes are the point, not a roll count */
@@ -158,7 +160,8 @@ export function echoRows(items: readonly EchoUpgrade[]): OwnRow[] {
       teamNote: u.teamNote,
       figure: null,
       note: notes.join(" ") || null,
-      link: { label: "Open Build my team", to: buildTeamRoute(u.request, u.characterId) },
+      rivals,
+      link: { label: `Re-gear ${who}`, to: buildTeamRoute(u.request, u.characterId) },
     };
   });
 }

@@ -17,10 +17,6 @@
         {{ running ? "Cancel" : status.state === "done" && !status.cancelled ? CHECK_AGAIN : "Check my echoes" }}
       </button>
     </div>
-    <p class="own__sub">
-      Free today: better echoes from your inventory, your Tuners, and the Energy Regen your teams are short of. Nothing changes until you save.
-    </p>
-
     <div v-if="status.state === 'running'" class="own__progress" aria-live="polite" data-test-account-own-progress>
       <span class="own__track"><span :style="{ width: `${status.total ? Math.max(4, (status.done / status.total) * 100) : 4}%` }"></span></span>
       <span class="own__progress-text"><template v-if="status.label">Checking {{ status.label }}'s echoes · {{ status.done }} / {{ status.total || "…" }} resonators</template><template v-else>Getting the check ready (your teams and the plans)…</template><template v-if="tunerRunning"> · Level next</template></span>
@@ -37,9 +33,11 @@
       Not everything loaded on this visit, so a weapon or kit can be missing from these figures. They stay on this page only: reload once your connection is back, then check again.
     </p>
 
+    <p v-if="rivals.length" class="own__hint" data-test-account-own-rivals>{{ rivals.length > 4 ? `${rivals.length} of these resonators` : listOf(rivals) }} want some of the same echoes. An echo goes on one resonator at a time, so choose who gets them.</p>
+
     <ol v-if="views.length" class="own__list">
       <template v-for="(v, i) in shownViews" :key="v.row.id">
-        <li v-if="v.divider" class="own__divider" aria-hidden="true">{{ investBy === "team" ? "No team figure · reason on each row" : "No damage figure" }}</li>
+        <li v-if="v.divider" class="own__divider" aria-hidden="true">{{ investBy === "team" ? "No team figure" : "No damage figure" }}</li>
         <li class="own-row" :data-test-account-own-row="v.row.id" :data-kind="v.row.kind" :data-own="v.row.own ?? undefined" :data-team="v.row.team?.gain ?? undefined">
           <component
             :is="v.row.characterId ? 'button' : 'div'"
@@ -71,14 +69,13 @@
             </span>
             <span class="own-row__body">
               <span class="own-row__title">{{ v.row.title }}</span>
-              <span class="own-row__todo">{{ v.row.todo }}</span>
-              <span v-if="otherLine(v)" class="own-row__other">{{ otherLine(v) }}</span>
-              <span v-if="v.row.note" class="own-row__note">{{ v.row.note }}</span>
+              <!-- what to do, what it is measured on and the caveats are in the resonator's drawer, one press away -->
+              <span v-if="!v.row.characterId" class="own-row__todo">{{ v.row.todo }}</span>
             </span>
           </component>
           <div class="own-row__acts">
             <RouterLink v-if="v.row.alsoLink" :to="v.row.alsoLink.to" class="plus-btn own-row__go" :data-test-account-own-also="v.row.id">{{ v.row.alsoLink.label }}</RouterLink>
-            <RouterLink :to="v.row.link.to" class="plus-btn own-row__go" :class="{ 'plus-btn--ghost': v.row.alsoLink }" :data-test-account-own-go="v.row.id">{{ v.row.link.label }}</RouterLink>
+            <RouterLink v-else :to="v.row.link.to" class="plus-btn own-row__go" :data-test-account-own-go="v.row.id">{{ v.row.link.label }}</RouterLink>
           </div>
         </li>
       </template>
@@ -88,13 +85,14 @@
     <button v-if="views.length > limit" type="button" class="own__more" :aria-expanded="expanded" data-test-account-own-more @click="expanded = !expanded">
       {{ expanded ? "Show fewer" : `Show all ${views.length}` }}
     </button>
+    <RouterLink v-if="views.some((v) => v.row.kind === 'energy')" to="/energy" class="plus-link own__energy" data-test-account-own-energy>Open Energy check</RouterLink>
   </section>
 </template>
 
 <script setup lang="ts">
 // Wuthering Tools+ — /account "With what you own": the free upgrades (ownUpgrades.ts) at the top of "What to invest
-// in next". "Check my echoes" runs the echo check (useOwnUpgrades.ts); every row says what to do in plain words and
-// has a button to the page that does it; the character's part opens the drawer.
+// in next". "Check my echoes" runs the echo check (useOwnUpgrades.ts); every row is a name, what it is about and its figure, and
+// has a button to the page that does it; the character's part opens the drawer, which holds the reasons.
 import { computed, ref } from "vue";
 import { CHECK_AGAIN } from "../display/terms";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
@@ -103,7 +101,7 @@ import { characterShortName } from "../display/names";
 import { pct } from "../myRankings/format";
 import WorkFailed from "../ui/WorkFailed.vue";
 import type { EchoCheck } from "./echoCheck";
-import { OWN_KIND_LABELS, sortOwnRows, type OwnRow, type OwnRowView } from "./ownUpgrades";
+import { OWN_KIND_LABELS, sortOwnRows, type OwnRow } from "./ownUpgrades";
 import type { EchoCheckStatus } from "./useOwnUpgrades";
 
 const props = defineProps<{
@@ -118,24 +116,16 @@ const props = defineProps<{
 const emit = defineEmits<{ check: []; cancel: []; open: [characterId: string] }>();
 
 const expanded = ref(false);
-const limit = 4;
+const limit = 3;
 const running = computed(() => props.status.state === "running");
 const views = computed(() => sortOwnRows(props.rows, props.investBy));
 const shownViews = computed(() => (expanded.value ? views.value : views.value.slice(0, limit)));
 /** rows that are an upgrade to make (not the "enter your Tuners" kind of row) */
 const countable = computed(() => props.rows.filter((r) => r.characterId).length);
 
-/** the figure the gain column doesn't show: the own gain in team mode, the team gain (or why not) in own mode */
-function otherLine(v: OwnRowView): string {
-  const r = v.row;
-  const parts: string[] = [];
-  if (v.scope === "team" && r.own != null) parts.push(`${r.ownLabel === "expected own" ? "Expected own" : "Own"} ${pct(r.own)}`);
-  if (v.scope !== "team" && r.team) parts.push(`Team ${pct(r.team.gain)}`);
-  if (r.ownDetail && r.own != null) parts.push(r.ownDetail);
-  // an Energy Regen row is not about damage: "no team figure" under it was a line about nothing
-  if (!r.team && r.teamNote && r.characterId && r.kind !== "energy") parts.push(`No team figure: ${r.teamNote}`);
-  return parts.join(" · ");
-}
+/** everyone whose row wants an echo another row wants too: each row is worked out alone */
+const rivals = computed(() => views.value.filter((v) => v.row.rivals?.length).map((v) => characterShortName(v.row.characterId!)));
+const listOf = (names: string[]): string => `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
 const summary = computed((): string => {
   const c = props.check;
@@ -180,11 +170,6 @@ const summary = computed((): string => {
 }
 /* small text at 80 % of the base colour: AA (≥ 4.5:1) on the tinted box in light and dark themes (72 % measured
    4.1–4.4:1 on dark) */
-.own__sub {
-  margin-top: 0.25rem;
-  font-size: 0.72rem;
-  color: oklch(var(--bc) / 0.8);
-}
 .own__hint {
   margin-top: 0.5rem;
   font-size: 0.74rem;
@@ -195,7 +180,7 @@ const summary = computed((): string => {
   margin-bottom: 0.25rem;
 }
 .own__hint--small {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.8);
 }
 /* the base colour, bold: AA on the tinted box in both themes (the warning hue is not, at this size) */
@@ -240,10 +225,8 @@ const summary = computed((): string => {
   margin: 0.45rem 0.35rem 0.15rem;
   padding-top: 0.45rem;
   border-top: 1px dashed oklch(var(--bc) / 0.15);
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: var(--plus-fs-micro);
+  font-weight: 600;
   color: oklch(var(--bc) / 0.8);
 }
 .own-row {
@@ -290,7 +273,7 @@ const summary = computed((): string => {
 .own-row__n {
   grid-area: n;
   padding-top: 0.55rem;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   text-align: right;
   color: oklch(var(--bc) / 0.75);
@@ -324,7 +307,7 @@ const summary = computed((): string => {
 .own-tag {
   padding: 0 0.4rem;
   border-radius: 0.35rem;
-  font-size: 0.66rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 650;
   line-height: 1.2rem;
   color: oklch(var(--bc) / 0.92);
@@ -348,12 +331,6 @@ const summary = computed((): string => {
   line-height: 1.35;
   color: oklch(var(--bc) / 0.85);
 }
-.own-row__other,
-.own-row__note {
-  font-size: 0.68rem;
-  line-height: 1.35;
-  color: oklch(var(--bc) / 0.8);
-}
 .own-row__gain {
   grid-area: gain;
   display: flex;
@@ -375,7 +352,7 @@ html[data-theme-style="light"] .own-row__value--warn {
   color: color-mix(in oklch, oklch(var(--wa)) 55%, black);
 }
 .own-row__scope {
-  font-size: 0.6rem;
+  font-size: var(--plus-fs-micro);
   text-align: right;
   color: oklch(var(--bc) / 0.8);
 }
@@ -394,6 +371,13 @@ html[data-theme-style="light"] .own-row__value--warn {
   font-size: 0.75rem;
   font-weight: 600;
   color: oklch(var(--p));
+}
+.own__energy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline: 0.35rem;
+  font-size: var(--plus-fs-small);
 }
 .own__more:hover {
   background: oklch(var(--bc) / 0.05);
@@ -414,6 +398,9 @@ html[data-theme-style="light"] .own-row__value--warn {
   }
   .own-row__acts {
     padding-left: 0;
+  }
+  .own__energy {
+    min-height: var(--plus-tap);
   }
 }
 </style>
