@@ -51,7 +51,8 @@ describe("live team damage in the calculator", () => {
     open("character", { on: false });
     setSequence(1);
     cy.get('[data-test-workspace-rc-node="6"]').should("have.class", "workspace-rc-node--off");
-    cy.wait(1500); // longer than an answer takes: what must not come has had its time
+    // eslint-disable-next-line cypress/no-unnecessary-waiting -- longer than an answer takes: what must not come has had its time
+    cy.wait(1500);
     cy.get(LINE).should("not.exist");
     cy.window().then((win) => {
       expect(workers.filter((url) => ENGINE_WORKER.test(url)), "wuwa_calc workers").to.deep.eq([]);
