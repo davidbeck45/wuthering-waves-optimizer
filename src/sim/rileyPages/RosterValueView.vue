@@ -20,11 +20,11 @@
       <div v-else class="wt-riley-owned" data-test-riley-owned>
         <span data-test-riley-owned-line>{{ owned.line }}</span>
         <button
-          v-if="owned.account && owned.source.kind !== 'account'"
+          v-if="owned.trying"
           type="button"
           class="plus-btn"
-          data-test-riley-owned-use-account
-          @click="useAccountSet()">Tick my account's resonators</button>
+          data-test-riley-owned-clear
+          @click="clearTries()">{{ owned.source.kind === "reset" ? "Tick my resonators" : "Clear what I am trying" }}</button>
       </div>
     </template>
   </RileyPageHost>
@@ -35,7 +35,7 @@ import { onBeforeUnmount, ref } from "vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import RileyPageHost from "./RileyPageHost.vue";
 import RosterAnswer from "./RosterAnswer.vue";
-import { onOwnedState, rosterAnswer, useAccountSet, type OwnedState } from "./controller";
+import { clearTries, onOwnedState, rosterAnswer, type OwnedState } from "./controller";
 
 const NEXT = [
   { title: "Is a pull worth it for me?", text: "One resonator, with your real builds and echoes", to: "/convene?tab=advisor", attrs: { "data-test-riley-to-advisor": "" } },

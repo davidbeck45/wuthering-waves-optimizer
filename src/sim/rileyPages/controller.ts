@@ -26,7 +26,10 @@ import { shallowRef } from "vue";
 import * as pool from "../rankings/rileyPool";
 import { importForPage, takeOffPage } from "../rankings/pageImports";
 import { joined, noBackdropArt, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
-import { accountOwnedSet, decideOwned, ownedLine, rosterOf, type OwnedSource } from "./ownedSet";
+import { COST_CODE } from "../kits/kits";
+import { rememberTier } from "../rankings/tierMemory";
+import { followStorage } from "../storage/followStorage";
+import { accountOwnedSet, ownedLine, readTicks, rosterOf, ticksFor, triesOnOpen, type OwnedSource } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
 import { ERROR_CARD, offerClose } from "../rankings/errorCard";
 import { RARITY, appKeyOf } from "../rankings/rileyNames";
@@ -75,8 +78,10 @@ function publishRun(): void {
   }
 }
 
-/** His `wuwa.owned.v1` (value.ts OWNED_KEY) and what plus last wrote there (ownedSet.ts rule 3). */
+/** His `wuwa.owned.v1` (value.ts OWNED_KEY), and the pulls the player is trying (ownedSet.ts rules 3 and 4). */
 export const OWNED_KEY = "wuwa.owned.v1";
+export const TRIES_KEY = "wtplus:rosterValue.tries";
+/** What plus last wrote into his key, its record until 2026-12-24: read once, with the ticks it goes with. */
 export const APPLIED_KEY = "wtplus:rosterValue.applied";
 
 const OVERLAY = `
@@ -115,6 +120,7 @@ function buildRoot(kind: RileyPageKind): Page {
   root.addEventListener("click", (e) => {
     if (!(e.target as Element | null)?.closest?.(".seg")) return;
     e.stopPropagation();
+    publishCost();
     void syncRouter();
   });
   // his "Best Team DPR" / "Neutral Score Gain" headings switch what the figures read on a click, but are divs: each one
@@ -124,6 +130,13 @@ function buildRoot(kind: RileyPageKind): Page {
     for (const h of app.querySelectorAll<HTMLElement>(".modehead:not([tabindex])")) {
       h.tabIndex = 0;
       h.setAttribute("role", "button");
+    }
+    // his value table's headings, "Neutral Score Gain" and "Neutral Score Gained", in the words of the answers over it
+    const [adds, missed] = app.querySelectorAll<HTMLElement>(".wt-riley-value .modehead");
+    if (adds && missed && !adds.dataset.wtHead) {
+      const unit = (adds.dataset.wtHead = missed.dataset.wtHead = /DPR/.test(adds.textContent ?? "") ? "DPR" : "score");
+      adds.textContent = `Would add (${unit})`;
+      missed.textContent = `You would miss (${unit})`;
     }
     // his tier cards read their bare name ("Hsin", his aria-label since 87afee7; before it "R1 2,911,308", the name only
     // in `title`): each gets name, cost and figure in words; the bare name stays in data-wt-name for the board
@@ -290,13 +303,17 @@ const writeList = (key: string, list: string[] | null): void => {
 /* ---------------------------------------------------------------- Roster value: the owned set */
 /** A tick list as his page reads it: names his roster no longer has are dropped (value.ts `prepare()` does the same),
  *  so a stale name from his own site or an old backup is never counted or named in the line. */
-const readTicks = (key: string): string[] | null => {
+const readNames = (key: string): string[] | null => {
   const list = readList(key);
   if (!list || !shared) return list;
   const known = new Set(rosterOf(shared.model.TEAMS).map((m) => m.name));
   return list.filter((n) => known.has(n));
 };
-export interface OwnedState { source: OwnedSource; count: number; line: string; account: string[] | null }
+export interface OwnedState { source: OwnedSource; line: string; /** something is tried, or left out: "Clear what I am trying" */ trying: boolean }
+/** Owned, and unticked in this visit. */
+let leftOut: string[] = [];
+/** The ticks on this tab's screen: null = his default, after his Reset Account; undefined = nothing of plus's (no account). */
+let onScreen: string[] | null | undefined;
 let lastAccount: AccountRegistration | null = null;
 let ownedListener: ((s: OwnedState) => void) | null = null;
 /** The Vue page's line over his table. */
@@ -308,40 +325,65 @@ function accountSet(): string[] | null {
   return accountOwnedSet(rosterOf(shared.model.TEAMS), lastAccount.entries);
 }
 function publishOwned(source: OwnedSource): void {
-  const count = readTicks(OWNED_KEY)?.length ?? 0;
-  ownedListener?.({ source, count, line: ownedLine(source, count), account: accountSet() });
+  const idle = accountSet()?.filter((n) => !lastAccount?.entries[n]?.owned).length ?? 0;
+  ownedListener?.({ source, line: ownedLine(source, idle), trying: source.kind === "reset" || (source.kind === "account" && source.tries.length + source.out.length > 0) });
 }
 /** Apply the rule before his `prepare()` reads `wuwa.owned.v1`. */
 function applyOwned(): void {
   const account = accountSet();
-  const { source, write } = decideOwned(account, readTicks(OWNED_KEY), readTicks(APPLIED_KEY));
-  if (write) {
-    writeList(OWNED_KEY, write);
-    writeList(APPLIED_KEY, write);
-  }
-  publishOwned(source);
+  onScreen = undefined;
+  if (!account) { publishOwned({ kind: "none" }); return; }
+  const tries = triesOnOpen(account, readNames(TRIES_KEY), readNames(OWNED_KEY), readNames(APPLIED_KEY));
+  const ticks = ticksFor(account, tries, leftOut);
+  writeList(TRIES_KEY, tries);
+  writeList(OWNED_KEY, ticks);
+  onScreen = ticks;
+  writeList(APPLIED_KEY, null);
+  publishOwned(readTicks(account, ticks));
 }
-/** "Use my account's set": the account's set back in his ticks, the page re-packed. */
-export function useAccountSet(): void {
-  const account = accountSet();
-  if (!account) return;
-  writeList(OWNED_KEY, account);
-  writeList(APPLIED_KEY, account);
-  publishOwned({ kind: "account", owned: account, added: [], removed: [] });
+/** His page reads his key again at every solve, and another tab may have written its own ticks there since: the ones on
+ *  this screen, or his default after a Reset Account, are put back first. */
+function keepTicks(): void {
+  if (onScreen !== undefined) writeList(OWNED_KEY, onScreen);
+}
+/** "Clear what I am trying": the account's set back in his ticks, the page re-packed. */
+export function clearTries(): void {
+  leftOut = [];
+  writeList(TRIES_KEY, []);
+  applyOwned();
   rerun("value");
 }
-/** After a tick or his Reset Account: what the line says now (his handler has already saved or removed the key). */
-function afterTicks(): void {
+/** Another tab tried a pull or cleared them: this one's ticks follow. */
+let stopFollowing: (() => void) | null = null;
+function followTries(): void {
+  stopFollowing?.();
+  stopFollowing = followStorage(TRIES_KEY, () => {
+    if (current !== "value" || !pages.get("value")?.booted || onScreen === null || !accountSet()) return;
+    applyOwned();
+    rerun("value");
+  });
+}
+/** After a tick (his handler has saved every tick already): the one name pressed goes in or out of the tries, so a pull
+ *  tried in another tab since stays. */
+function afterTick(name: string, on: boolean): void {
   const account = accountSet();
   if (!account) { publishOwned({ kind: "none" }); return; }
-  const saved = readTicks(OWNED_KEY);
-  if (saved === null) {
-    // his Reset Account: his default is on screen until the next open, which brings the account's set back
-    ownedListener?.({ source: { kind: "none" }, count: 0, line: "Riley's default roster is ticked (Reset Account).", account });
-    return;
+  if (!account.includes(name)) {
+    const others = (readNames(TRIES_KEY) ?? []).filter((n) => n !== name);
+    writeList(TRIES_KEY, on ? [...others, name].sort() : others);
   }
-  const { source } = decideOwned(account, saved, readTicks(APPLIED_KEY));
+  onScreen = readNames(OWNED_KEY) ?? account;
+  const source = readTicks(account, onScreen);
+  leftOut = source.kind === "account" ? source.out : [];
   publishOwned(source);
+}
+/** After his Reset Account (his key is gone, his default on screen). */
+function afterReset(): void {
+  if (!accountSet()) { publishOwned({ kind: "none" }); return; }
+  leftOut = [];
+  onScreen = null;
+  writeList(TRIES_KEY, []);
+  publishOwned({ kind: "reset" });
 }
 
 /* ------------------------------------------------------------------------------ the pages */
@@ -384,9 +426,9 @@ function onLinkClick(e: MouseEvent): void {
   e.preventDefault();
   void router.push(to);
 }
-/* ------------------------------------------------- the Team Cost, for the "At my own sequences" button */
+/* ------------------------------------------------- the page's controls (RileyPageHost.vue), pressed through his own */
 /** `freeS2`: his free 5-stars everyone runs from S2 (`Rarity.FreeS2`, Jianxin today), the line's exception besides 4-stars. */
-export interface CostState { cost: string; hasAccount: boolean; freeS2: string[] }
+export interface CostState { cost: string; hasAccount: boolean; freeS2: string[]; mode: "dpr" | "dps"; matrix: boolean }
 let costListener: ((s: CostState) => void) | null = null;
 export function onCostState(fn: ((s: CostState) => void) | null): void {
   costListener = fn;
@@ -396,11 +438,11 @@ function publishCost(): void {
   if (!shared || !costListener) return;
   if (shared.model.filters.cost !== "mine") lastTier = shared.model.filters.cost;
   const freeS2 = rosterOf(shared.model.TEAMS).filter((m) => m.rarity === RARITY.FreeS2).map((m) => m.name).sort();
-  costListener({ cost: shared.model.filters.cost, hasAccount: shared.solver.hasAccountState(), freeS2 });
+  costListener({ cost: shared.model.filters.cost, hasAccount: shared.solver.hasAccountState(), freeS2, mode: boardMods?.options.teamMode === "dps" ? "dps" : "dpr", matrix: shared.model.filters.matrix.length > 0 });
 }
 function onCostChange(e: Event): void {
   const id = (e.target as Element).id;
-  if (id === "cost" && current) rememberMine(current);
+  if (id === "cost" && current === "value") keepTicks(); // his solve reads them when it ends
   if (id === "cost") publishCost();
   if (id === "cost") void syncRouter(); // (his Matrix switch is a click since 87afee7: buildRoot's click listener)
 }
@@ -413,41 +455,43 @@ async function syncRouter(): Promise<void> {
     await router.replace({ query: router.currentRoute.value.query, hash: location.hash });
   } catch { /* a cancelled navigation leaves the url as it is */ }
 }
-/** The pages left on My account. A menu's link names no Team Cost, and Riley's page opened on Riley's default again: a
- *  player who had asked for their own account had to ask at every visit. This page load only, so a first visit still
- *  starts no solve unasked (rileyPages.cy.ts). */
-const leftOnMine = new Set<RileyPageKind>();
-function rememberMine(kind: RileyPageKind): void {
-  if (shared?.model.filters.cost === "mine") leftOnMine.add(kind);
-  else leftOnMine.delete(kind);
-}
-/** Before the address is read: My account again where the page was left on it and the address names no Team Cost. */
-function returnToMine(kind: RileyPageKind): void {
-  if (!leftOnMine.has(kind) || !shared?.solver.hasAccountState()) return;
-  const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.has("tc")) return;
-  hash.set("tc", "mine");
-  history.replaceState(history.state, "", `${location.pathname}${location.search}#${hash}`);
-}
 /** The Team Cost picked before My account, for the way back to Riley's tiers; `s0r1`, Riley's default, before any. */
 let lastTier = "s0r1";
-/** My account, or back to the tier it was picked from: Riley's select set, and the page's own change handler run. */
-export function chooseMine(on = true): void {
-  const page = current && pages.get(current);
-  const select = page?.app.querySelector<HTMLSelectElement>("#cost");
-  if (!select || !shared?.solver.hasAccountState() || on === (shared.model.filters.cost === "mine")) return;
-  if (on && ![...select.options].some((o) => o.value === "mine")) select.add(new Option("My account", "mine"));
-  select.value = on ? "mine" : lastTier;
+/** His Team Cost select set to `cost`, his own change handler run, and the choice kept for the three pages. */
+function chooseCost(cost: string): void {
+  const select = current && pages.get(current)?.app.querySelector<HTMLSelectElement>("#cost");
+  if (!select || !shared || cost === shared.model.filters.cost) return;
+  rememberTier(cost === "mine" ? "mine" : COST_CODE[cost] ?? "");
+  if (![...select.options].some((o) => o.value === cost)) select.add(new Option("My account", cost));
+  select.value = cost;
   select.dispatchEvent(new Event("change", { bubbles: true }));
+}
+/** My account, or back to the tier it was picked from. */
+export function chooseMine(on = true): void {
+  if (!on) chooseCost(lastTier);
+  else if (shared?.solver.hasAccountState()) chooseCost("mine");
+}
+/** One of Riley's tiers, by its code in the address (rankings/filterChips.ts `RILEY_TIERS`). */
+export function chooseTier(code: string): void {
+  const cost = Object.keys(COST_CODE).find((c) => COST_CODE[c] === code);
+  if (cost) chooseCost(cost);
+}
+/** The Tier list's figure and its Matrix Buffs: the half of his switch that says so, pressed. */
+export function chooseNumbers(mode: "dpr" | "dps"): void {
+  if (rileyTeamMode.value !== mode) pages.get("tierlist")?.app.querySelector<HTMLElement>(`[data-mode="${mode}"]`)?.click();
+}
+export function chooseMatrix(on: boolean): void {
+  if (shared && on !== shared.model.filters.matrix.length > 0) pages.get("tierlist")?.app.querySelector<HTMLElement>(`[data-matrix="${on ? "on" : "off"}"]`)?.click();
 }
 
 function onValueChange(e: Event): void {
   if (current !== "value") return;
-  if ((e.target as Element).closest?.("input[data-name]")) afterTicks();
+  const box = (e.target as Element).closest?.<HTMLInputElement>("input[data-name]");
+  if (box) afterTick(box.dataset.name!, box.checked);
 }
 function onValueClick(e: Event): void {
   if (current !== "value") return;
-  if ((e.target as Element).closest?.(".resetlink")) afterTicks();
+  if ((e.target as Element).closest?.(".resetlink")) afterReset();
 }
 
 /** Counts the starts of both pages (the catch below). */
@@ -491,7 +535,11 @@ async function showPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct:
   }
   if (kind === "tierlist") watchBoardRoot();
   registerAccount(lastAccount);
-  if (kind === "value") applyOwned();
+  if (kind === "value") {
+    leftOut = [];
+    applyOwned();
+    followTries();
+  }
   // the other page's solve, left mid-way, finishes first: a new pass drops every team still in his pool's line
   // (pool.ts cancelQueued), and the page that queued them, not knowing, went on with half its teams solved
   if ([...pages].some(([k, p]) => k !== kind && p.booted)) {
@@ -509,7 +557,6 @@ async function showPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct:
   }
   await setBuildFiltersFor(kind);
   if (current !== kind) return;
-  returnToMine(kind);
   rerun(kind);
   void syncRouter();
 }
@@ -576,6 +623,7 @@ export function unmountRileyPage(kind: RileyPageKind): void {
   document.body.querySelectorAll(":scope > .pop.tteam").forEach((el) => el.remove());
   if (page) takeOffPage(page.root);
   if (current === kind) current = null;
+  if (kind === "value") stopFollowing?.();
 }
 
 /* ------------------------------------------------ the Tier list's Board view (TierBoard.vue, tierBoard.ts) */

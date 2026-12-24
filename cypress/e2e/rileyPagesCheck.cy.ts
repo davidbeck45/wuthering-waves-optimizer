@@ -34,32 +34,23 @@ describe("Tier list and Roster value beside /rankings (second check)", () => {
 });
 
 describe("Roster value: ticks naming a resonator his roster no longer has (second check)", () => {
-  it("a name his engine dropped is not counted: ticks equal to the account read as the account's, with no button", () => {
+  it("a name his engine dropped is neither ticked nor a pull to try, in an old list or in the kept one", () => {
     cy.viewport(1280, 900);
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
     cy.visit("/roster-value");
     rileyLoaded();
-    cy.window().then((win) => {
-      const account = JSON.parse(win.localStorage.getItem("wtplus:rosterValue.applied")!) as string[];
-      expect(account).to.include("Cartethyia");
-      // ticks kept by his own site or an older backup, with a name his roster has since dropped (no record of plus writing them)
-      win.localStorage.setItem("wuwa.owned.v1", JSON.stringify([...account, "Nobody"]));
-      win.localStorage.removeItem("wtplus:rosterValue.applied");
-    });
-    cy.reload();
-    rileyLoaded();
-    cy.get(".wt-riley-value input[data-name='Nobody']").should("not.exist");
-    cy.get("[data-test-riley-owned-line]").should("contain.text", "Ticked from your account").and("not.contain.text", "different");
-    cy.get("[data-test-riley-owned-use-account]").should("not.exist");
-    // and plus wrote the same names on record: the next account change is followed, and no "removed Nobody" is ever said
-    cy.window().then((win) => {
-      win.localStorage.setItem("wuwa.owned.v1", JSON.stringify([...JSON.parse(win.localStorage.getItem("wuwa.owned.v1")!), "Nobody"]));
-      win.localStorage.setItem("wtplus:rosterValue.applied", win.localStorage.getItem("wuwa.owned.v1")!);
-    });
-    cy.reload();
-    rileyLoaded();
-    cy.get("[data-test-riley-owned-line]").should("contain.text", "Ticked from your account").and("not.contain.text", "Nobody");
+    for (const [key, list] of [["wuwa.owned.v1", ["Sanhua", "Nobody"]], ["wtplus:rosterValue.tries", ["Nobody"]]] as const) {
+      cy.window().then((win) => {
+        win.localStorage.removeItem("wtplus:rosterValue.tries");
+        win.localStorage.setItem(key, JSON.stringify(list));
+      });
+      cy.reload();
+      rileyLoaded();
+      cy.get(".wt-riley-value input[data-name='Nobody']").should("not.exist");
+      cy.get("[data-test-riley-owned-line]").should("contain.text", "Tick another to try a pull").and("not.contain.text", "trying: ");
+      cy.get("[data-test-riley-owned-clear]").should("not.exist");
+    }
   });
 });
 
@@ -77,19 +68,19 @@ describe("Tier list and Roster value controls stay on their page (second check)"
     // solves
     const seen: string[] = [];
     cy.document().then((doc) => {
-      doc.addEventListener("change", (e) => seen.push((e.target as Element).id || (e.target as Element).tagName));
+      doc.addEventListener("change", (e) => { if ((e.target as Element).closest?.(".wt-riley-pages")) seen.push((e.target as Element).id || (e.target as Element).tagName); });
       doc.addEventListener("click", (e) => { if ((e.target as Element).closest?.(".wt-riley-pages .seg")) seen.push("seg click"); });
     });
-    cy.get(".wt-riley-tierlist #cost").select("s6r5");
+    cy.get("[data-test-riley-tier]").select("s6r5");
     rileyLoaded();
     cy.location("hash").should("include", "tc=s6r5");
-    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").click();
+    cy.get("[data-test-riley-matrix-to='on']").click();
     rileyLoaded();
     cy.location("hash").should("include", "mx=true");
     push("/roster-value#tc=s3m");
     rileyLoaded();
     cy.get(".wt-riley-value #cost").should("have.value", "s3r1mdps");
-    cy.get(".wt-riley-value #cost").select("s6r5");
+    cy.get("[data-test-riley-tier]").select("s6r5");
     rileyLoaded();
     cy.get(".wt-riley-value input[data-name='Cartethyia']").uncheck();
     cy.get(".wt-riley-value .summary-label .hint").should("contain.text", "Neutral Matrix Score");
@@ -142,7 +133,7 @@ describe("Tier list and Roster value on a 360 x 800 phone at 130 % text (second 
 
 describe("His mode headings from the keyboard (second check)", () => {
   // his tier list has no mode heading since c37c7f4 (one figure, Team Avg DPR); its cards are links, reached by Tab
-  it("Roster value's 'Neutral Score Gain' switches with Enter or Space and keeps the focus; the tier list's cards are links", () => {
+  it("Roster value's 'Would add (score)' switches with Enter or Space and keeps the focus; the tier list's cards are links", () => {
     cy.viewport(1280, 900);
     cy.visit("/");
     cy.importCharacterData(configOptimizer);
@@ -153,9 +144,9 @@ describe("His mode headings from the keyboard (second check)", () => {
     cy.focused().should("have.class", "tcard").and("have.attr", "href");
     cy.visit("/roster-value");
     rileyLoaded();
-    cy.get(".wt-riley-value .modehead").first().should("have.attr", "role", "button").and("contain.text", "Neutral Score");
+    cy.get(".wt-riley-value .modehead").first().should("have.attr", "role", "button").and("have.text", "Would add (score)");
     cy.get(".wt-riley-value .modehead").first().focus().trigger("keydown", { key: "Enter" });
-    cy.get(".wt-riley-value .modehead").first().should("contain.text", "Account DPR");
+    cy.get(".wt-riley-value .modehead").first().should("have.text", "Would add (DPR)");
     cy.focused().should("have.class", "modehead");
   });
 });
@@ -230,15 +221,15 @@ describe("Back returns to the Team Cost and Matrix the reader picked (second che
     cy.visit("/tier-list#tc=r1m");
     rileyLoaded();
     cy.window().then((win) => { (win as unknown as { wtMarker: number }).wtMarker = 21; });
-    cy.get(".wt-riley-tierlist #cost").select("s6r5");
+    cy.get("[data-test-riley-tier]").select("s6r5");
     rileyLoaded();
-    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").click();
+    cy.get("[data-test-riley-matrix-to='on']").click();
     rileyLoaded();
     cy.location("hash").should("include", "tc=s6r5").and("include", "mx=true");
     cy.get("[data-test-riley-to-value]").click();
     cy.location("pathname").should("eq", "/roster-value");
     rileyLoaded();
-    cy.get(".wt-riley-value #cost").select("s3r1mdps");
+    cy.get("[data-test-riley-tier]").select("s3m");
     rileyLoaded();
     cy.get("[data-test-riley-to-tierlist]").click();
     cy.location("pathname").should("eq", "/tier-list");

@@ -12,15 +12,7 @@
       on the figures without Matrix Buffs, so turning them on shows who they lift (▲). Damage only: no healing, shields
       or ease of play.
     </template>
-    <template #table-key>
-      <span class="wt-tkey-long">Under each portrait: the {{ perShort }} of the best team that resonator stands in,
-        at this Team Cost. The tag on a portrait: what they cost in that team ("S2R1": sequence 2 with their signature
-        weapon at rank 1; "R1": S0 with it; "S0": S0 on another weapon). Press a portrait for the team; the Board shows the
-        names.</span>
-      <!-- a phone's Table: this stands in for the lead (RileyPageHost.vue), so the first row stays on the first screen -->
-      <span class="wt-tkey-short">Under a portrait: their best team's {{ perShort }}. On it: their sequence and
-        weapon rank there (S2R1; R1 is S0).</span>
-    </template>
+    <template #table-key>Under a portrait: their best team's {{ perShort }}. On it: their sequence and weapon rank there (S2R1; R1 is S0).</template>
     <template #board="{ view }">
       <TierBoard :view="view" />
     </template>

@@ -54,14 +54,14 @@
     <!-- the first plan is on its way: what is known already -->
     <section v-if="running && !(check && plan)" aria-labelledby="mx-sofar" data-test-matrix-sofar>
       <SectionHead id="mx-sofar" title="Strongest teams so far" sub="Not the plan yet: a stronger team may still come, and a resonator can stand in several of these." />
-      <ol v-if="soFar.length" class="plus-card mx-rows">
+      <ol v-if="soFar.length" class="plus-card mx-rows mx-sofar">
         <li v-for="t in soFar.slice(0, SO_FAR)" :key="t.id" data-test-matrix-sofar-team>
-          <TeamFaces :ids="t.appKeys.map(keyOf)" :size="32" />
+          <TeamFaces :ids="facesOf(t)" :size="32" />
           <span class="mx-rows__name">{{ labelOf(t) }}</span>
           <span class="mx-rows__fig plus-num">{{ fmtInt(t.dpr) }}</span>
         </li>
       </ol>
-      <SkelRows v-else :rows="SO_FAR" avatar height="3.1rem" />
+      <SkelRows v-else class="mx-sofar" :rows="SO_FAR" avatar height="3.1rem" />
     </section>
 
     <template v-if="check && plan && check.teams.length">
@@ -96,15 +96,17 @@
           <button type="button" class="plus-btn" data-test-matrix-reset @click="resetChoices">Reset choices</button>
         </div>
         <ul v-if="leftOut.length" class="mx-chips" data-test-matrix-excluded>
+          <li class="mx-chips__what">Left out:</li>
           <li v-for="r in leftOut" :key="r.appKey">
-            <button type="button" class="mx-chip" :title="`Bring ${r.name} back`" :data-test-matrix-excluded-chip="r.appKey" @click="toggleExclude(r.appKey)">
-              left out: {{ r.name }}<span v-if="r.cost" class="plus-num" :title="r.cost < 0 ? 'A team you pinned comes back with them and takes the place of stronger ones' : undefined"> ({{ r.cost < 0 ? MINUS : "+" }}{{ fmtCompact(Math.abs(r.cost)) }} if back)</span><span aria-hidden="true"> ×</span>
+            <button type="button" class="mx-chip" :title="`Bring ${r.name} back`" :aria-label="`${r.name}: bring back${r.cost ? `, ${r.cost < 0 ? MINUS : '+'}${fmtCompact(Math.abs(r.cost))}` : ''}`" :data-test-matrix-excluded-chip="r.appKey" @click="toggleExclude(r.appKey)">
+              {{ r.name }}<span v-if="r.cost" class="plus-num" :title="r.cost < 0 ? 'A team you pinned comes back with them and takes the place of stronger ones' : undefined"> ({{ r.cost < 0 ? MINUS : "+" }}{{ fmtCompact(Math.abs(r.cost)) }} if back)</span><span aria-hidden="true"> ×</span>
             </button>
           </li>
         </ul>
         <ul v-if="ruledOut.length" class="mx-chips" data-test-matrix-banned>
+          <li class="mx-chips__what">Ruled out:</li>
           <li v-for="t in ruledOut" :key="t.id">
-            <button type="button" class="mx-chip" :title="`Allow ${t.label} again`" :data-test-matrix-banned-chip="t.id" @click="toggleBan(t.id)">ruled out: {{ t.label }}<span aria-hidden="true"> ×</span></button>
+            <button type="button" class="mx-chip" :title="`Allow ${t.label} again`" :aria-label="`${t.label}: allow again`" :data-test-matrix-banned-chip="t.id" @click="toggleBan(t.id)">{{ t.label }}<span aria-hidden="true"> ×</span></button>
           </li>
         </ul>
         <div v-if="droppedPins.length" role="status" data-test-matrix-dropped-pins>
@@ -212,7 +214,7 @@
             <ul class="mx-rows">
               <!-- a team ruled out: grey portraits and a struck name, not a dim of the row (its small print is dimmed already) -->
               <li v-for="t in otherRows" :key="t.id" class="flex-wrap" :data-test-matrix-other="t.id">
-                <TeamFaces :ids="t.appKeys.map(keyOf)" :size="28" :class="{ grayscale: isBanned(t.id) }" />
+                <TeamFaces :ids="facesOf(t)" :size="28" :class="{ grayscale: isBanned(t.id) }" />
                 <span class="mx-rows__name basis-40">
                   <span :class="{ 'line-through': isBanned(t.id) }">{{ labelOf(t) }}</span>
                   <span class="mx-bench__why plus-num">{{ fmtInt(t.dpr) }} damage per rotation<template v-if="isBanned(t.id)">, ruled out</template></span>
@@ -351,6 +353,8 @@ const mainKey = (t: MatrixTeam): string | null => {
   const main = t.members.find((m) => m.mainDps);
   return main ? keyOf(main.appKey) : null;
 };
+/** the portraits in the order of the name: the main DPS first */
+const facesOf = (t: MatrixTeam): string[] => [...t.members].sort((a, b) => Number(b.mainDps) - Number(a.mainDps)).map((m) => keyOf(m.appKey));
 const labelOf = (t: MatrixTeam): string => teamLabel(t.appKeys.map(keyOf), mainKey(t));
 const byId = computed(() => new Map((check.value?.teams ?? []).map((t) => [t.id, t])));
 /** a team id as words, also for one the check no longer has */
@@ -369,7 +373,7 @@ const MODES = [
 ];
 const NEXT: NextLink[] = [
   { title: "Tower of Adversity", text: "How many crests your teams reach this season", to: "/endgame" },
-  { title: "Roster value", text: "Whose next sequence or weapon adds the most", to: "/roster-value" },
+  { title: "Roster value", text: "Which resonator would add the most to your account", to: "/roster-value" },
   { title: "Energy check", text: "Whether each build has the Energy Regen its team needs", to: "/energy" },
 ];
 
@@ -532,6 +536,11 @@ const skippedText = computed(() => {
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+.mx-chips__what {
+  align-self: center;
+  font-size: var(--plus-fs-small, 0.8rem);
+  font-weight: 600;
+}
 .mx-chip {
   max-width: 100%;
   min-height: 2rem;
@@ -578,6 +587,19 @@ const skippedText = computed(() => {
 }
 .mx-rows.plus-card {
   padding-block: 0.25rem;
+}
+/* wide: two columns, so a name and its figure stand together; the ranks go down the first, then the second */
+@media (min-width: 1024px) {
+  .mx-sofar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+  .mx-sofar li:nth-child(3n + 1) {
+    border-top: 0;
+  }
 }
 .mx-rows__name {
   flex: 1 1 0;

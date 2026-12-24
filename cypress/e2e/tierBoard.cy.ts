@@ -54,19 +54,19 @@ describe("Tier list: the Board view", () => {
     // the account's own: Cartethyia owned, ringed and named so
     cy.get('[data-test-tier-board-face="Cartethyia"]').first().should("have.attr", "aria-label").and("contain", "owned");
     cy.get("[data-test-tier-board-owned]").should("have.length", 3).first().invoke("text").should("match", /^You own \d+ of the \d+ main DPS in T0 and T1\.$/);
-    cy.get(".wt-riley-tierlist #cost").select("s6r5");
+    cy.get("[data-test-riley-tier]").select("s6r5");
     loaded();
     sameAsTable();
     cy.location("hash").should("contain", "tc=s6r5");
     // check-tier-board: an mdps Team Cost and Matrix Buffs on, the board still his table
-    cy.get(".wt-riley-tierlist #cost").select("s6r5mdps");
+    cy.get("[data-test-riley-tier]").select("s6r5m");
     loaded();
     sameAsTable();
-    cy.get(".wt-riley-tierlist .seg [data-matrix=on]").click();
+    cy.get("[data-test-riley-matrix-to='on']").click();
     loaded();
     sameAsTable();
-    cy.get(".wt-riley-tierlist .seg [data-matrix=off]").click();
-    cy.get(".wt-riley-tierlist #cost").select("s6r5");
+    cy.get("[data-test-riley-matrix-to='off']").click();
+    cy.get("[data-test-riley-tier]").select("s6r5");
     loaded();
     // Board | Table: the address follows, his table shows, Back returns to the board at the same Team Cost
     cy.get('[data-test-riley-switch-to="table"]').click();

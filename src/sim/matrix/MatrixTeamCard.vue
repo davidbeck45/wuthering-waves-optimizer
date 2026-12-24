@@ -2,7 +2,7 @@
   <li class="plus-card mx-card" :class="{ 'mx-card--pinned': team.pinned }" :data-test-matrix-team="team.id">
     <div class="mx-card__head">
       <span class="mx-card__rank plus-num" aria-hidden="true">{{ rank }}</span>
-      <h3 class="mx-card__name" data-test-matrix-team-name><span class="sr-only">Team {{ rank }}: </span>{{ label }}</h3>
+      <h3 class="mx-card__name" data-test-matrix-team-name><span class="sr-only">Team {{ rank }}: </span><RouterLink :to="rankingsTo" class="mx-card__link" :aria-label="`${label} on Team rankings`" title="This team's page: each member's build, stats and part of the damage" data-test-matrix-rankings>{{ label }}</RouterLink></h3>
       <div class="mx-card__figure">
         <div class="mx-card__dpr plus-num" data-test-matrix-team-dpr>{{ fmtInt(team.dpr) }}</div>
         <div class="mx-card__sub plus-num">{{ percent(share) }} of the plan</div>
@@ -25,11 +25,10 @@
     <p v-if="team.warning" class="mx-card__warning" role="note" data-test-matrix-team-warning>{{ warningLine(team.warning, team.warningFloor) }}</p>
 
     <div class="mx-card__actions">
-      <TeamPlusLinks links-only :character-ids="members.map((m) => m.key)" :rotation-target="rotationTarget" :omit="['timeline', 'energy', 'buffs', 'endgame', 'rankings']" />
-      <RouterLink :to="rankingsTo" class="plus-btn" :aria-label="`${label} on Team rankings`" title="This team's page: each member's build, stats and part of the damage" data-test-matrix-rankings>Details</RouterLink>
+      <!-- a phone's card holds its four buttons on one row: "Build" there -->
+      <RouterLink v-for="l in links" :key="l.id" :to="l.to" class="plus-btn" :title="l.title" :aria-label="`${l.label}: ${l.title}`" :data-test-team-plus-link="l.id"><template v-if="l.id === 'build'"><span>Build<span class="mx-card__long"> my team</span></span></template><template v-else>{{ l.label }}</template></RouterLink>
       <!-- named with their team: ten cards each have a "Pin"; the label says the state, so no aria-pressed beside it -->
       <span class="mx-card__choice">
-        <span v-if="team.pinned" class="plus-tag plus-tag--primary" data-test-matrix-team-pinned>pinned</span>
         <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`${team.pinned ? 'Unpin' : 'Pin'} ${label}`" :title="team.pinned ? 'Let the plan decide about this team again' : 'Field this team whatever else changes: the rest is planned around it'" data-test-matrix-pin @click="$emit('pin', team.id)">{{ team.pinned ? "Unpin" : "Pin" }}</button>
         <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`Rule out ${label}`" title="Never field this team: the plan finds the next best use of its resonators" data-test-matrix-ban @click="$emit('ban', team.id)">Rule out</button>
       </span>
@@ -46,8 +45,7 @@ import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterShortName, teamLabel } from "../display/names";
 import { accountKeyOf } from "../rankings/rileyNames";
 import type { RotationTarget } from "../rotation/hash";
-import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
-import { rankingsLinkOf } from "../teamLinks/teamLinks";
+import { rankingsLinkOf, teamPlusLinks } from "../teamLinks/teamLinks";
 import { fmtInt, fmtPct } from "../display/format";
 import type { PlannedTeam } from "./matrixPlan";
 import { warningLine } from "../engine/rileyRun";
@@ -62,9 +60,11 @@ const props = defineProps<{
 }>();
 defineEmits<{ pin: [id: string]; ban: [id: string] }>();
 
+/** the main DPS first, as the name has them; the links keep the team's own order */
+const byName = computed(() => [...props.team.members].sort((a, b) => Number(b.mainDps) - Number(a.mainDps)));
 const keyOf = (appKey: string): string => accountKeyOf(appKey, props.characters as Record<string, any>);
 const members = computed(() =>
-  props.team.members.map((m) => ({ ...m, key: keyOf(m.appKey), short: characterShortName(keyOf(m.appKey)), weaponTitle: `${m.weapon} R${m.refinement}${m.weaponApproximated ? " (a stand-in for the weapon you wear)" : ""}` })),
+  byName.value.map((m) => ({ ...m, key: keyOf(m.appKey), short: characterShortName(keyOf(m.appKey)), weaponTitle: `${m.weapon} R${m.refinement}${m.weaponApproximated ? " (a stand-in for the weapon you wear)" : ""}` })),
 );
 const main = computed(() => members.value.find((m) => m.mainDps)?.key ?? null);
 const label = computed(() => teamLabel(members.value.map((m) => m.key), main.value));
@@ -72,6 +72,9 @@ const buffed = computed(() => members.value.filter((m) => m.matrix).map((m) => m
 // the row itself on its cue card (its key spells the build, the three members beside it as the guard: teamLinks.ts
 // `rotationLinkOf`), and its own page on Riley's table
 const rotationTarget = computed<RotationTarget>(() => ({ kind: "team", teamKey: props.team.teamKey, rowKey: props.team.rowKey.includes("-") ? props.team.rowKey : null, picks: null, members: [...props.team.appKeys] }));
+const links = computed(() =>
+  teamPlusLinks(props.team.members.map((m) => keyOf(m.appKey)), { rotationTarget: rotationTarget.value, omit: ["timeline", "energy", "buffs", "endgame", "rankings"] }),
+);
 const rankingsTo = computed(() => rankingsLinkOf(props.team.rowKey));
 
 const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
@@ -165,14 +168,56 @@ const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
   gap: 0.15rem;
   margin-left: auto;
 }
-.mx-card__actions :deep(.team-tools__label) {
-  display: none;
+.mx-card__link {
+  text-decoration: underline;
+  text-decoration-color: oklch(var(--bc) / 0.3);
+  text-underline-offset: 0.2em;
+}
+.mx-card__link:hover {
+  text-decoration-color: currentColor;
+}
+.mx-card__link:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  /* 44 px under a finger, the name where it was */
+  .mx-card__link {
+    display: block;
+    min-height: 44px;
+    padding-block: 11px;
+    margin-block: -11px;
+  }
+}
+@media (max-width: 767px) {
+  .mx-card__long {
+    display: none;
+  }
+  .mx-card__actions {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  .mx-card__actions .plus-btn {
+    /* a pinned team's "Unpin" is wider than "Pin": with more, two of the four broke over two lines */
+    padding-inline: 0.48rem;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 389.98px) {
+  .mx-card__actions .plus-btn {
+    padding-inline: 0.28rem;
+  }
 }
 /* phones: the portrait sits above the words, so three members fit a 360 px card at 130 % text */
 @media (max-width: 639px) {
   .mx-member {
     flex-direction: column;
     gap: 0.25rem;
+  }
+  /* "no echoes yet" ran over the neighbour's figures and out of the card at 360 px */
+  .mx-member .plus-tag {
+    max-width: 100%;
+    white-space: normal;
   }
 }
 </style>
