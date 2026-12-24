@@ -1,6 +1,7 @@
 // Wuthering Tools+: /energy measures a saved team at the builds it pins. It asked wuwa_calc at the active builds while
 // the ER column beside the DPS read the pinned ones, so a plan saved without "Also make active" showed 367,567 DPS next
 // to "has 116.0 %" — two builds on one card (2026-11-09 hunt 2, item 2). The page's shared state over a fake client.
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed } from "vue";
 import { createPinia, setActivePinia } from "pinia";
@@ -17,6 +18,7 @@ vi.mock("../engine/rileyClient", () => {
   const client = {
     commit: "test",
     teamKeysFor: async () => ["t404"],
+    wornOf: wornAsSolved,
     solveMine: async (keys: string[], o: { account?: RileyAccount | null } = {}) => {
       engine.asked.push(["solve", o.account?.buildsKey ?? "-"]);
       return keys.map((teamKey) => ({ teamKey, names: IDS, appKeys: IDS, status: "ok", fieldable: true, best: { rowKey: `${teamKey}-x`, picks: [], total: totalAt(o.account), bySlot: {}, seconds: 25, members: [] } }) as unknown as MineSolve);
@@ -34,7 +36,7 @@ vi.mock("../engine/useRileyAccount", () => ({
     const b = computed(() => base);
     // the saved team's own account: the base one unless the test pins it (`engine.pin` = its builds key)
     const own = (): RileyAccount => (engine.pin ? { ...base, buildsKey: engine.pin } : base);
-    return { base: b, ofTeam: own, ofComposition: own, key: computed(() => engine.pin) };
+    return { base: b, ofTeam: (t: { id?: string } | null) => (t?.id === "second" ? { ...base, buildsKey: "second" } : own()), ofComposition: own, key: computed(() => engine.pin) };
   },
 }));
 
@@ -86,5 +88,14 @@ describe("/energy on a saved team", () => {
     await after.ready();
     expect(engine.asked).toEqual([["solve", "plan"], ["trace", "plan"]]);
     expect(after.savedTeams.value[0]!.energy?.total).toBe(362_854);
+  });
+
+  it("one trio saved twice: the team named by id is the one measured and shown (batch 36)", async () => {
+    useTeamRotationsStore().teams = [{ id: "mine", name: "first", characterIds: IDS }, { id: "second", name: "second", characterIds: [...IDS].reverse() }] as never;
+    const needs = await needsOf();
+    await needs.measure(IDS, { teamId: "second" });
+    expect(engine.asked).toEqual([["solve", "second"], ["trace", "second"]]);
+    expect(needs.viewOf(IDS, undefined, { teamId: "second" })).toMatchObject({ id: "second", state: { status: "ok" } });
+    expect(needs.viewOf(IDS)).toMatchObject({ id: "mine" });
   });
 });

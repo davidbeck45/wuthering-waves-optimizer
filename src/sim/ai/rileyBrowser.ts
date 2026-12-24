@@ -23,6 +23,7 @@ export const browserRiley: RileyProvider = async (exp) => {
     teams: () => client.teams(),
     teamKeysFor: (ids) => client.teamKeysFor(ids),
     solveMine: (keys, opts) => client.solveMine(keys, { account, subs: opts?.subs }),
+    wornOf: (solves) => client.wornOf(solves, { account }),
     tracedRun: (teamKey, picks, opts) => client.tracedRun(teamKey, picks, { account, subs: opts?.subs }),
     curves: (teamKey, picks, profiles, opts) => client.curves(teamKey, picks, profiles, { account, spread: opts?.spread }),
   };

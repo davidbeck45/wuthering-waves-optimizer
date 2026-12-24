@@ -3,14 +3,16 @@
 // team + picks) → the extracted model and the cue plan. Every loadout variant of the composition is solved too (the
 // variant picker); a row whose picks went stale (an engine update, echoes changed since the link was made) falls back
 // to the team's best row at the account, with a notice.
-import { computed, onBeforeUnmount, ref, shallowRef, watch, type Ref } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
 import { rileyClient, type RileyClient } from "../engine/rileyClient";
-import { UNRELEASED_MESSAGE, bestOf, warningLine, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
+import { UNRELEASED_MESSAGE, bestOf, warningLine, wornAccountKey, wornBestOf, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
+import { characterShortName } from "../display/names";
 import { cuePlan, type CuePlan } from "./cueModel";
 import { extractRotation, type RotationModel } from "./extract";
 import { staleRowKey, type RotationTarget } from "./hash";
 import { membersOfCode, teamOfCode } from "./teamCode";
 import { sonataText } from "../echoPlan/catalog";
+import type { WornOff } from "../engine/wornPicks";
 
 export type RunPhase = "idle" | "engine" | "solving" | "tracing" | "ready" | "error";
 
@@ -38,19 +40,21 @@ const isAbort = (e: unknown): boolean => (e as { name?: string })?.name === "Abo
 
 /** Labels for a composition's variants: the first member whose echo or weapon differs between them. */
 export function variantLabels(solves: MineSolve[]): Variant[] {
-  const ok = solves.filter((s) => s.best);
-  const n = ok[0]?.best?.members.length ?? 0;
+  // what each variant plays: the gear worn where the solve has it, the solver's own pick under another spread
+  const rowOf = (s: MineSolve) => s.worn ?? s.best;
+  const ok = solves.filter(rowOf);
+  const n = (ok[0] && rowOf(ok[0]))?.members.length ?? 0;
   let differs = -1;
   for (let i = 0; i < n && differs < 0; i++) {
-    const seen = new Set(ok.map((s) => `${s.best!.members[i]!.echo}|${s.best!.members[i]!.weapon}`));
+    const seen = new Set(ok.map((s) => `${rowOf(s)!.members[i]!.echo}|${rowOf(s)!.members[i]!.weapon}`));
     if (seen.size > 1) differs = i;
   }
   return solves.map((s) => {
-    const m = differs >= 0 ? s.best?.members[differs] : null;
+    const m = differs >= 0 ? rowOf(s)?.members[differs] : null;
     return {
       teamKey: s.teamKey,
       status: s.status,
-      total: s.best?.total ?? null,
+      total: rowOf(s)?.total ?? null,
       label: m ? `${m.name}: ${sonataText(m.echo)}` : s.teamKey,
       ...(s.reason ? { reason: s.reason } : {}),
     };
@@ -60,7 +64,7 @@ export function variantLabels(solves: MineSolve[]): Variant[] {
 /** The saved teams' own accounts (`useRileyTeamAccounts`), as the loader reads them. */
 export interface TeamAccountSource {
   // eslint-disable-next-line no-unused-vars -- the parameter of a method type
-  ofComposition(characterIds: ReadonlyArray<string | null | undefined>): RileyAccount;
+  ofComposition(characterIds: ReadonlyArray<string | null | undefined>, id?: string | null): RileyAccount;
   key: Ref<string>;
 }
 
@@ -73,6 +77,10 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
   const notice = ref<string | null>(null);
   const variants = shallowRef<Variant[]>([]);
   const teams = shallowRef<RileyTeamInfo[]>([]);
+  /** per member of the run, the worn gear the engine has no entry for; empty for a run that is not on the gear worn */
+  const off = shallowRef<WornOff[][]>([]);
+  /** the run is the Team rankings row the link spells out; false where a link names a row that could not be run as written */
+  const exactRow = ref(false);
   const progress = ref<{ done: number; total: number }>({ done: 0, total: 0 });
   /** the team key the run is of (a variant pick changes it) */
   const teamKey = ref<string | null>(null);
@@ -101,7 +109,8 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
           ? { kind: "unknownTeam", message: s.message ?? "This team is not in wuwa_calc's list." }
           : { kind: "error", message: s?.message ?? "The solver could not build this team." };
 
-  async function load(retries = 0): Promise<void> {
+  /** `misfit`: the picks this link's row spells out do not fit the team: the three at the account instead, said once */
+  async function load(retries = 0, misfit = false): Promise<void> {
     controller?.abort();
     const ctl = new AbortController();
     controller = ctl;
@@ -142,19 +151,23 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
       let key: string | null = null;
       let picks: RileyPick[] | null = null;
       // a key with its members beside it whose team is not those three any more (his list moved under an old link,
-      // the "Continue" card): the three, at their best row, never the team the key names now
+      // the "Continue" card): the three at the account, never the team the key names now
       if (t2.kind === "team" && t2.members) {
         const { teamKey: was, members: want } = t2;
         const held = teams.value.find((x) => x.key === was);
         if (!(held && sameMembers(held.members.map((m) => m.appKey), want))) {
-          notice.value = `wuwa_calc was updated since this link was made and its team ${was} is another team now: this is ${want.join(" + ")} at their best row.`;
+          notice.value = `wuwa_calc was updated since this link was made and its team ${was} is another team now: this is ${want.map((k) => characterShortName(k)).join(" + ")} at your account.`;
           t2 = { kind: "chars", chars: want };
         }
       }
       // a row made on another wuwa_calc commit: his updates renumber a loadout's main-stat builds (2aeccb8 moved 27
       // loadouts' lists), so its indices may name other builds now: the team's best row at the account, said once
       if (t2.kind === "team" && staleRowKey(t2, client.commit)) {
-        notice.value = "This link was made before wuwa_calc's last update, which numbered each resonator's main stats differently: this is the team's best build at your account instead.";
+        notice.value = "This link was made before wuwa_calc's last update, which numbered each resonator's main stats differently: this is the team at your account instead.";
+        t2 = { kind: "team", teamKey: t2.teamKey, rowKey: null, picks: null, ...(t2.members ? { members: t2.members } : {}) };
+      }
+      if (misfit && t2.kind === "team") {
+        notice.value = "The row in this link no longer fits (wuwa_calc was updated or your echoes changed): this is the team at your account now.";
         t2 = { kind: "team", teamKey: t2.teamKey, rowKey: null, picks: null, ...(t2.members ? { members: t2.members } : {}) };
       }
       if (t2.kind === "chars") chars = t2.chars;
@@ -169,7 +182,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
         if (t2.picks) picks = t2.picks;
       }
       // a saved team's own account: its members on the builds it pins (a row's own picks keep the account it came with)
-      if (teamAccounts && !picks) opts = { ...opts, account: teamAccounts.ofComposition(chars) };
+      if (teamAccounts && !picks) opts = { ...opts, account: teamAccounts.ofComposition(chars, t.kind === "code" ? null : t.saved) };
       const hidden = chars.filter((c) => blocked.includes(c));
       if (hidden.length) {
         run.value = null;
@@ -183,9 +196,13 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
       const asked = key && !keys.includes(key) ? [key, ...keys] : keys;
       phase.value = "solving";
       progress.value = { done: 0, total: asked.length };
-      const solves = await client.solveMine(asked, { ...opts, onProgress: (done, total) => (progress.value = { done, total }) });
+      const solved = await client.solveMine(asked, { ...opts, onProgress: (done, total) => (progress.value = { done, total }) });
+      // "My echoes" is the gear worn, as Energy check and Teams run it; the other spreads are the solver's best row
+      const own = opts.subs === "mine";
+      const solves = own ? await client.wornOf(solved, opts) : solved;
       variants.value = variantLabels(solves);
-      const chosen = key ? solves.find((s) => s.teamKey === key) : bestOf(solves) ?? undefined;
+      const chosen = key ? solves.find((s) => s.teamKey === key) : (own ? wornBestOf(solves) : bestOf(solves)) ?? undefined;
+      const exact = !!picks;
       if (!picks) {
         if (!chosen?.best) {
           run.value = null;
@@ -193,7 +210,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
           const why = chosen ?? solves.find((s) => s.reason === "notInApp") ?? solves.find((s) => s.reason === "noBuild") ?? solves[0];
           return fail(skipped(why));
         }
-        picks = chosen.best.picks;
+        picks = (chosen.worn ?? chosen.best).picks;
       }
       key = chosen?.teamKey ?? key!;
       teamKey.value = key;
@@ -203,18 +220,19 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
       try {
         traced = await client.tracedRun(key, picks, opts);
       } catch (e) {
-        if ((e as RunError)?.reason !== "stalePicks" || !chosen?.best) throw e;
-        notice.value = "The row in this link no longer fits (wuwa_calc was updated or your echoes changed): this is the team's best row at your account now.";
-        traced = await client.tracedRun(key, chosen.best.picks, opts);
+        if ((e as RunError)?.reason !== "stalePicks" || !exact || !chosen?.best || signal.aborted) throw e;
+        return load(retries, true);
       }
       if (signal.aborted) return;
+      exactRow.value = exact;
+      off.value = exact ? [] : (chosen?.worn?.off ?? []);
       run.value = traced;
       phase.value = "ready";
     } catch (e) {
       if (signal.aborted) return;
       // an abort that was not ours: a memoised promise (the team list, a solve) another load started and then
       // cancelled, handed out in the same tick its cancel came in — ask again, it is gone from the memo by now
-      if (isAbort(e) && retries < 2) return load(retries + 1);
+      if (isAbort(e) && retries < 2) return load(retries + 1, misfit);
       run.value = null;
       const err = e as RunError;
       if (err?.reason === "notInApp") fail({ kind: "notInApp", message: err.message, notInApp: err.notInApp });
@@ -226,15 +244,15 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
 
   // one string, so a hash change that leaves the team alone (the tab) does not run it again
   watch(
-    () => `${target.value ? JSON.stringify(target.value) : ""}|${subs.value}|${account.value.key}|${account.value.buildsKey}|${teamAccounts?.key.value ?? ""}`,
+    () => `${target.value ? JSON.stringify(target.value) : ""}|${subs.value}|${wornAccountKey(account.value)}|${teamAccounts?.key.value ?? ""}`,
     () => void load(),
     { immediate: true },
   );
-  onBeforeUnmount(() => controller?.abort());
+  onScopeDispose(() => controller?.abort());
 
   // wuwa_calc's own warning on the run it traced (his 20c7af0), worded as Build a team, the Tower check and the Matrix
   // plan word it: the cue card plays the rotation as listed, so the player reads it before following the card
   const warning = computed(() => (run.value?.warning ? warningLine(run.value.warning, run.value.warningFloor) : null));
 
-  return { phase, run, model, plan, problem, notice, warning, variants, teams, hues, progress, teamKey, reload: () => load() };
+  return { phase, run, off, exactRow, model, plan, problem, notice, warning, variants, teams, hues, progress, teamKey, reload: () => load() };
 }

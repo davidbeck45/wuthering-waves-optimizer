@@ -1,14 +1,15 @@
 // Wuthering Tools+ — the energy check's engine side: measure a composition (three app characters) with Riley's engine at
 // the player's own account, through whichever seam front door is handed in — `rileyClient()` in the browser (the solver
 // worker), `rileyHeadless()` on the CLI and in tests. Every loadout variant of the composition his list has is solved at
-// `mine`, the best one is run traced, and the run is reduced to `TeamEnergy` (energyNeed.ts). Teams his list doesn't
+// `mine` and run on the gear worn (`wornOf`), the one the player plays (`wornBestOf`) is run traced on it, and the run is reduced to `TeamEnergy` (energyNeed.ts). Teams his list doesn't
 // have, teams with an unreleased member and teams with no build at the account's state come back as `notMeasured`
 // with a reason — never a fallback formula (the community outro rule is licence-encumbered; a guess is worse than
 // "not measured"). Also: the "have" per team slot (the build the team really runs) and the account-wide summaries.
 import type { MineSolve, RileyAccount, RileyPick, RileyTeamInfo, RunError, RunLite } from "../engine/rileyRun";
-import { bestOf } from "../engine/rileyRun";
+import { ENGINE_REFUSED, wornBestOf } from "../engine/rileyRun";
 import { allCharactersList } from "../../characters/characters";
 import { rileyNameOf } from "../rankings/castMapper";
+import { accountKeyOf } from "../rankings/rileyNames";
 import { resolveTeamBuilds } from "../teamContext/resolveTeam";
 import { menuEnergyRegen } from "./energyHave";
 import { checkOf, compositionKey, OVERCAP_FLAG, overcapWeight, teamEnergyOf, type EnergyCheck, type MemberEnergy, type TeamEnergy } from "./energyNeed";
@@ -20,6 +21,8 @@ export interface EnergyEngine {
   commit: string;
   teamKeysFor(characterIds: Array<string | null>): Promise<string[]>;
   solveMine(teamKeys: string[]): Promise<MineSolve[]>;
+  /** the solves with their `worn` rows: the teams on the gear the account wears */
+  wornOf(solves: MineSolve[]): Promise<MineSolve[]>;
   tracedRun(teamKey: string, picks: RileyPick[]): Promise<RunLite>;
 }
 /* eslint-enable no-unused-vars */
@@ -39,7 +42,7 @@ export const NOT_MEASURED_TEXT: Record<NotMeasuredReason, string> = {
   error: "wuwa_calc could not run it",
 };
 
-/** Measure one composition: solve every variant at `mine`, trace the best, reduce it. Never throws for a team the
+/** Measure one composition: solve every variant at `mine`, trace the one the player's gear plays best, reduce it. Never throws for a team the
  *  engine refuses (a `notMeasured` comes back); rejects only when the engine itself fails (worker died, aborted). */
 export async function measureComposition(engine: EnergyEngine, characterIds: ReadonlyArray<string | null | undefined>): Promise<TeamMeasure> {
   const ids = characterIds.filter((id): id is string => Boolean(id));
@@ -51,25 +54,25 @@ export async function measureComposition(engine: EnergyEngine, characterIds: Rea
 
 /** Measure his keys of one composition (the scan already has them grouped). */
 export async function measureKeys(engine: EnergyEngine, keys: string[]): Promise<TeamMeasure> {
-  const solves = await engine.solveMine(keys);
-  const best = bestOf(solves);
-  if (!best?.best) {
+  const solves = await engine.wornOf(await engine.solveMine(keys));
+  const best = wornBestOf(solves);
+  if (!best) {
     const hidden = solves.find((s) => s.reason === "notInApp");
     if (hidden) return { status: "notMeasured", reason: "notInApp", message: hidden.message ?? NOT_MEASURED_TEXT.notInApp, notInApp: hidden.notInApp };
     if (solves.length && solves.every((s) => s.reason === "noBuild")) return { status: "notMeasured", reason: "noBuild", message: NOT_MEASURED_TEXT.noBuild };
     const why = solves.find((s) => s.message)?.message;
-    return { status: "notMeasured", reason: "error", message: why ? `${NOT_MEASURED_TEXT.error}: ${why}` : NOT_MEASURED_TEXT.error };
+    return { status: "notMeasured", reason: "error", message: why?.startsWith(ENGINE_REFUSED) ? why : why ? `${NOT_MEASURED_TEXT.error}: ${why}` : NOT_MEASURED_TEXT.error };
   }
   let run: RunLite;
   try {
-    run = await engine.tracedRun(best.teamKey, best.best.picks);
+    run = await engine.tracedRun(best.teamKey, best.worn.picks);
   } catch (e) {
     // the engine stopped this team's run (since Riley's f63d70a a press not valid at the account's state throws):
     // this composition is not measured, worded; a worker that died or an abort still rejects
     if ((e as RunError)?.reason !== "error") throw e;
     return { status: "notMeasured", reason: "error", message: (e as Error).message };
   }
-  return { status: "ok", energy: teamEnergyOf(run, keys.length) };
+  return { status: "ok", energy: teamEnergyOf(run, keys.length, best.worn.off) };
 }
 
 /* ------------------------------------------------------------------------------------------- have per slot */
@@ -100,8 +103,9 @@ export async function teamHaves(team: { characterIds: Array<string | null>; buil
   } catch {
     /* an unresolvable team keeps the active builds */
   }
+  // a team saved with the other form of a Rover reads the form the account plays: wuwa_calc runs that build for it
   const out: SlotHave[] = [];
-  for (const id of ids) out.push({ characterId: id, have: await menuEnergyRegen(id, resolved, inventoryEchoes).catch(() => null), buildName: names.get(id) ?? null });
+  for (const id of ids) out.push({ characterId: id, have: await menuEnergyRegen(accountKeyOf(id, resolved), resolved, inventoryEchoes).catch(() => null), buildName: names.get(id) ?? null });
   return out;
 }
 

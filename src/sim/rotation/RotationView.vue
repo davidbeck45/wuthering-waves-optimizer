@@ -59,6 +59,7 @@
           <div class="rot-run__side">
             <RotationHeader
               :run="run"
+              :off="off"
               :hues="hues"
               :variants="variants"
               :team-key="teamKey"
@@ -98,6 +99,7 @@ import { readPrefs, writePrefs } from "./prefs";
 import RotationHeader from "./RotationHeader.vue";
 import RotationPicker from "./RotationPicker.vue";
 import RotationTimeline from "./RotationTimeline.vue";
+import { spreadTextOf } from "./exportText";
 import { membersOfCode } from "./teamCode";
 import { useRotationRun } from "./useRotationRun";
 import Notice from "../ui/Notice.vue";
@@ -107,7 +109,7 @@ import SkelRows from "../ui/SkelRows.vue";
 import { TRY_AGAIN } from "../display/terms";
 import SegControl from "../ui/SegControl.vue";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
-import { savedTeamOf } from "../teamLinks/teamLinks";
+import { savedTeamFor } from "../teamLinks/teamRef";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import "./rotation.css";
 
@@ -124,7 +126,7 @@ const accounts = useRileyTeamAccounts();
 const account = accounts.base;
 const client = rileyClient();
 
-const { phase, run, model, plan, problem, notice, warning, variants, hues, progress, teamKey, reload } = useRotationRun(
+const { phase, run, off, exactRow, model, plan, problem, notice, warning, variants, hues, progress, teamKey, reload } = useRotationRun(
   computed(() => parsed.value.target),
   computed(() => parsed.value.subs),
   account,
@@ -132,12 +134,14 @@ const { phase, run, model, plan, problem, notice, warning, variants, hues, progr
   accounts,
 );
 
-// the team's three as the other team pages name them, and the saved team they are (when exactly one is)
+// the team's three as the other team pages name them, and the saved team they are (the one the link names, where two are)
 const memberKeys = computed(() => run.value?.members.map((m) => m.appKey) ?? []);
 const teamsStore = useTeamRotationsStore();
-const savedId = computed(() => (memberKeys.value.length === 3 ? savedTeamOf(memberKeys.value, (teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>) : null));
+/** the saved team the link names, where its trio is saved twice */
+const savedHere = computed(() => (parsed.value.target?.kind === "code" ? undefined : parsed.value.target?.saved));
+const keepSaved = (t: RotationTarget): RotationTarget => (t.kind !== "code" && savedHere.value ? { ...t, saved: savedHere.value } : t);
+const savedId = computed(() => (memberKeys.value.length === 3 ? (savedTeamFor((teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>, memberKeys.value, { id: savedHere.value })?.id ?? null) : null));
 const toolsTarget = computed(() => guardedTarget(parsed.value.target, memberKeys.value));
-const exactRow = computed(() => parsed.value.target?.kind === "team" && !!parsed.value.target.rowKey);
 // what the loop asks of the hands: inputs a minute off the cue card's own chips (effort.ts)
 const effort = computed(() => (model.value ? effortOf(model.value) : null));
 const rowSubs = computed<SubsMode>(() => {
@@ -169,12 +173,8 @@ const notOwnedText = computed(() => {
 const mainDpsKey = computed(() => run.value?.members.find((m) => m.mainDps)?.appKey ?? null);
 const names = computed(() => (run.value ? teamLabel(run.value.members.map((m) => m.appKey), mainDpsKey.value ?? undefined) : ""));
 const heading = computed(() => names.value || "Rotation");
-// the spread the run wore: a /rankings row carries its own (mixed where its members differ)
-const spreadLabel = computed(() => {
-  const subs = exactRow.value ? rowSubs.value : parsed.value.subs;
-  const spread = subs === "standard" ? "ChemX32 substats" : subs === "high" ? "High Invest substats" : subs === "mine" ? "my echoes" : "mixed substats";
-  return exactRow.value ? `Team rankings row, ${spread}` : spread;
-});
+// the spread the run wore, for the copied text: a /rankings row carries its own (mixed where its members differ)
+const spreadLabel = computed(() => spreadTextOf(exactRow.value ? rowSubs.value : parsed.value.subs, exactRow.value, run.value));
 /** A problem's message as a sentence (the solver's own messages start lower-case and carry no full stop). */
 const sentence = (s: string): string => {
   const t = s.trim();
@@ -223,10 +223,10 @@ const setTab = (tab: RotationTab): void => go(parsed.value.target, { tab });
 function setSubs(subs: SubsMode): void {
   const t = parsed.value.target;
   // a Team rankings row carries its own spread in its picks: another spread is the team's best row in that spread
-  if (t?.kind === "team" && t.rowKey) go({ kind: "team", teamKey: t.teamKey, rowKey: null, picks: null }, { subs });
+  if (t?.kind === "team" && t.rowKey) go(keepSaved({ kind: "team", teamKey: t.teamKey, rowKey: null, picks: null }), { subs });
   else go(t, { subs });
 }
-const setVariant = (key: string): void => go({ kind: "team", teamKey: key, rowKey: null, picks: null });
+const setVariant = (key: string): void => go(keepSaved({ kind: "team", teamKey: key, rowKey: null, picks: null }));
 const openRankings = (code: string): void => void router.push({ path: "/rankings", hash: `#team=${encodeURIComponent(code)}` });
 
 /* preferences (beep, text size, pace, HP line, last team) */

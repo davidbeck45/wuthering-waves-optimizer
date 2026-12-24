@@ -8,19 +8,10 @@
 // Pure: no Vue, no stores, no engine.
 import { mainEchoesData } from "../../echoes/index";
 import { echoSetLabelMap } from "../../echoes/stats";
+import { echoIdOf, LAYOUT_COSTS, mainStatSlots, normName, piecesOf, RILEY_LAYOUTS, setIdOf, type RileyLayout } from "../engine/gearNames";
 import type { EnergyNeedLite, RunMember } from "../engine/rileyRun";
 
-/** The cost layouts Riley's builds come in (his `mainstatOptions()`): one 4-cost, two 3-costs, two 1-costs; two
- *  4-costs and three 1-costs; one 4-cost and four 1-costs (only on loadouts that offer HP 1-costs). */
-export type RileyLayout = "43311" | "44111" | "41111";
-export const RILEY_LAYOUTS: readonly RileyLayout[] = ["43311", "44111", "41111"];
-
-/** Costs per slot for each layout, highest first (the order his names list them in). */
-export const LAYOUT_COSTS: Record<RileyLayout, readonly number[]> = {
-  "43311": [4, 3, 3, 1, 1],
-  "44111": [4, 4, 1, 1, 1],
-  "41111": [4, 1, 1, 1, 1],
-};
+export { LAYOUT_COSTS, RILEY_LAYOUTS, type RileyLayout } from "../engine/gearNames";
 
 export interface SetPlan {
   /** the app's set key (`echoSetLabelMap`), e.g. "MoonlitClouds" */
@@ -72,56 +63,27 @@ export interface MemberPlan {
   unmapped: string[];
 }
 
-const norm = (s: string): string =>
-  s
-    .toLowerCase()
-    .replace(/['’`]/g, "")
-    .replace(/[^a-z0-9]+/g, "");
-
-/** Riley's set names that do not normalise onto the app's label (none as of wuwa_calc 653fee7 — every one of his
- *  48 set pieces maps; `buildTeam.test.ts` walks his whole loadout list so a new name fails loudly). */
-export const SET_NAME_OVERRIDES: Readonly<Record<string, string>> = {};
-
-/** Riley's main-slot echo names that differ from the app's echo names — four as of wuwa_calc 653fee7 (he drops the
- *  article, an epithet or a "Reminiscence -" prefix); `buildTeam.test.ts` walks his whole loadout list. */
-export const ECHO_NAME_OVERRIDES: Readonly<Record<string, string>> = {
-  "False Sovereign": "The False Sovereign",
-  "Nightmare: Adam Smasher": "Reminiscence - Nightmare: Adam Smasher",
-  "Reminiscence: Suhsin": "Reminiscence: Suhsin the Inevitable",
-  "Reminiscence: Threnodian - Voidborne": "Reminiscence: Threnodian - Voidborne Construct",
-};
-
 let setIndex: Map<string, string> | null = null;
 /** An app set key for one of Riley's set names ("Moonlit Clouds 5pc" → "MoonlitClouds"), or null. */
 export function setKeyOf(name: string): string | null {
-  const base = name.replace(/\s*\d+\s*pc$/i, "").trim();
-  const override = SET_NAME_OVERRIDES[base];
-  if (override) return override;
   if (!setIndex) {
     setIndex = new Map();
     for (const [key, label] of Object.entries(echoSetLabelMap)) {
-      setIndex.set(norm(label), key);
-      setIndex.set(norm(key), key);
+      setIndex.set(normName(label), key);
+      setIndex.set(normName(key), key);
     }
   }
-  return setIndex.get(norm(base)) ?? null;
-}
-
-/** The piece count in one of his set names ("Crown of Valor 3pc" → 3); 5 when he names none. */
-export function piecesOf(name: string): number {
-  const m = /(\d+)\s*pc$/i.exec(name.trim());
-  return m ? Number(m[1]) : 5;
+  return setIndex.get(setIdOf(name)) ?? null;
 }
 
 let echoIndex: Map<string, string[]> | null = null;
 /** Every app echo key that plays as Riley's main-slot echo `name`: the echo whose name matches, plus its "Phantom:"
  *  skin (same echo, same buffs). Empty when the app has no such echo. */
 export function echoKeysOf(name: string): string[] {
-  const wanted = norm(ECHO_NAME_OVERRIDES[name] ?? name);
   if (!echoIndex) {
     echoIndex = new Map();
     for (const [key, echo] of Object.entries(mainEchoesData as Record<string, { name: string }>)) {
-      const base = norm(String(echo.name).replace(/^Phantom:\s*/i, ""));
+      const base = echoIdOf(String(echo.name));
       const list = echoIndex.get(base) ?? [];
       // the echo itself first, its Phantom skin after
       if (/^Phantom:/i.test(echo.name)) list.push(key);
@@ -129,45 +91,13 @@ export function echoKeysOf(name: string): string[] {
       echoIndex.set(base, list);
     }
   }
-  return [...(echoIndex.get(wanted) ?? [])];
+  return [...(echoIndex.get(echoIdOf(name)) ?? [])];
 }
-
-/** Riley's main-stat labels (mainstats.ts `label()`: initials for multi-word stats, the element alone for a 3-cost
- *  element, lowercase for a 1-cost) as the app's main-stat keys (`statsTable`). */
-const STAT_OF_LABEL: Record<string, string> = {
-  CR: "CritRate",
-  CD: "CritDMG",
-  ATK: "ATK",
-  HP: "HP",
-  DEF: "DEF",
-  ER: "EnergyRegen",
-  Glacio: "Glacio",
-  Fusion: "Fusion",
-  Electro: "Electro",
-  Aero: "Aero",
-  Spectro: "Spectro",
-  Havoc: "Havoc",
-};
 
 /** "43311 CD ATK Fusion atk atk" → the layout and the app's main stat per slot; null when it does not read. */
 export function parseMainStats(label: string): MainStatPlan | null {
-  const parts = label.trim().split(/\s+/);
-  const layout = parts[0] as RileyLayout;
-  if (!RILEY_LAYOUTS.includes(layout)) return null;
-  const words = parts.slice(1);
-  const costs = LAYOUT_COSTS[layout];
-  if (words.length !== costs.length) return null;
-  const slots: string[] = [];
-  for (let i = 0; i < words.length; i++) {
-    const word = words[i]!;
-    const cost = costs[i]!;
-    // a 1-cost is written lowercase; everything else as printed
-    const stat = cost === 1 ? STAT_OF_LABEL[word.toUpperCase()] : STAT_OF_LABEL[word];
-    if (!stat) return null;
-    if (cost === 1 && !["ATK", "HP", "DEF"].includes(stat)) return null;
-    slots.push(stat);
-  }
-  return { layout, slots, byCost: byCostOf(costs, slots), label };
+  const read = mainStatSlots(label);
+  return read && { ...read, byCost: byCostOf(LAYOUT_COSTS[read.layout], read.slots), label };
 }
 
 function byCostOf(costs: readonly number[], slots: readonly string[]): Record<number, string[]> {

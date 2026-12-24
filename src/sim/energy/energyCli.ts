@@ -27,6 +27,7 @@ import {
 } from "./energyCheck";
 import { menuEnergyRegen } from "./energyHave";
 import { showHave, showNeed } from "./energyNeed";
+import { wornOffLines } from "../engine/wornWords";
 import { getCharacterRosterDisplayName } from "../../characters/characters";
 
 const nameOf = (id: string): string => getCharacterRosterDisplayName(id) || id;
@@ -36,6 +37,7 @@ export const engineOfHeadless = (riley: HeadlessRiley): EnergyEngine => ({
   commit: riley.engine.commit,
   teamKeysFor: async (ids) => riley.teamKeysFor(ids),
   solveMine: async (keys) => riley.solveMine(keys),
+  wornOf: async (solves) => riley.wornOf(solves),
   tracedRun: async (key, picks) => riley.tracedRun(key, picks),
 });
 
@@ -140,6 +142,12 @@ export function printEnergy(r: EnergyReport): void {
   if (r.floors.length) {
     console.log("\nER floor per character (the highest need among your saved teams — what substat weights count ER up to)");
     console.log(table([["  Character", "Need", "Team"], ...r.floors.map((f) => [`  ${nameOf(f.characterId)}`, pct(showNeed(f.need)), f.team.name])]));
+  }
+  const off = new Map<string, string>();
+  for (const t of r.teams) if (t.measure.status === "ok") for (const l of wornOffLines(t.measure.energy.members)) off.set(l.text, l.text);
+  if (off.size) {
+    console.log("\nNot exactly as worn");
+    for (const text of off.values()) console.log(`  ${text}`);
   }
   // a kit whose own team buffs grow with Energy Regen past its need (Lily, Suisui, Shorekeeper): once per character
   const ceilings = new Map<string, string>();

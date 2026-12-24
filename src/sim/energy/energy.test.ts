@@ -17,7 +17,7 @@ import { ENERGY_CACHE_KEY, energyCacheKey, keepable, loadEnergyCache, saveEnergy
 import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
 import { engineOfHeadless } from "./energyCli";
 import { teamTitle } from "../display/teamName";
-import { kpiReading, measureNote, nameOf, needLabel, stockSpreadNote, unmeasuredDetail } from "./energyFormat";
+import { kpiReading, measureNote, nameOf, needLabel, unmeasuredDetail } from "./energyFormat";
 import { erSignature, KIT_CONSTANT_ER, memoMenuEr, menuEnergyRegen } from "./energyHave";
 import {
   bandOf,
@@ -550,19 +550,5 @@ describe("energySummary", () => {
     const check = (characterId: string) => ({ characterId, status: "ok", have: null, need: 100 }) as unknown as Parameters<typeof energySummary>[0][number]["checks"] extends Array<infer C> | null ? C : never;
     const s = energySummary([{ checks: ["Aemeath", "Mornye", "Lynae"].map(check) }, { checks: ["Aemeath", "Chisa", "Denia"].map(check) }, { checks: null }]);
     expect(s).toMatchObject({ teams: 3, measured: 2, members: 6, resonators: 5 });
-  });
-});
-
-describe("stockSpreadNote", () => {
-  const mine = { appKey: "Cartethyia", spread: "My build" };
-
-  it("says nothing when every member ran their own echoes", () => {
-    expect(stockSpreadNote([mine, { ...mine, appKey: "Chisa" }])).toBe("");
-    expect(stockSpreadNote(undefined)).toBe("");
-  });
-
-  it("names who ran ChemX32 instead, so \"on your echoes\" stays true", () => {
-    expect(stockSpreadNote([mine, { appKey: "Chisa", spread: "ChemX32 - ATK Basic" }])).toBe(" (Chisa has none: ChemX32 stands in)");
-    expect(stockSpreadNote([{ appKey: "Ciaccona", spread: "ChemX32 - ER" }, { appKey: "Chisa", spread: "ChemX32 - ATK Basic" }])).toBe(" (Ciaccona and Chisa have none: ChemX32 stands in)");
   });
 });

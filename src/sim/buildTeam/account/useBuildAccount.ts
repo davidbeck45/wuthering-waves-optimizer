@@ -288,6 +288,7 @@ export function useBuildAccount() {
     return {
       teamKeysFor: (ids) => client.teamKeysFor(ids, signal),
       solveMine: (keys, subs) => client.solveMine(keys, { account: acc, subs: subs ?? "mine", signal }),
+      wornOf: (solves) => client.wornOf(solves, { account: acc, signal }),
       tracedRun: (key, picks) => client.tracedRun(key, picks, { account: acc, signal }),
     };
   }

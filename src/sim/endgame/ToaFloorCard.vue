@@ -123,7 +123,7 @@
                 <!-- whole on a phone: the row opens nothing, so a name or a figure cut here can't be read anywhere ("Aemeath · Mornye +…", "your team · 36…" at 360 px / 130 %) -->
                 <div class="text-[0.8rem] sm:text-sm font-medium sm:line-clamp-2 break-words" :title="gearText(r.team)">{{ shortNames(r.team) }}</div>
                 <div class="toa-sub text-[0.7rem] sm:truncate">
-                  <span v-if="r.team.saved" class="badge badge-primary badge-sm font-semibold" data-test-toa-your-team>your team</span>{{ r.team.saved ? " " : "" }}{{ compact(r.team.dps) }} DPS<span v-if="r.result.dps" class="max-sm:hidden"> · {{ compact(r.result.dps) }} on this floor</span>
+                  <span v-if="r.team.saved" class="badge badge-primary badge-sm font-semibold" data-test-toa-your-team>your team</span><template v-if="!r.team.refused">{{ r.team.saved ? " " : "" }}{{ compact(r.team.dps) }} DPS</template><span v-if="r.result.dps" class="max-sm:hidden"> · {{ compact(r.result.dps) }} on this floor</span>
                 </div>
                 <p v-if="r.team.warning" class="toa-team__warning" role="note" data-test-toa-team-warning>{{ warningLine(r.team.warning, r.team.warningFloor) }}</p>
               </div>

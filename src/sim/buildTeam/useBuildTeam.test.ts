@@ -17,7 +17,7 @@ vi.mock("./buildTeam", async (original) => ({ ...(await original<typeof import("
 vi.mock("./plans", () => ({ plansForTeam: vi.fn(async () => ({ plans: [{ share: null, mainDps: false }, { share: null, mainDps: false }, null], riley: null })) }));
 vi.mock("./workerBackend", () => ({ workerBackend: () => ({ dispose() {} }) }));
 const solveMine = vi.hoisted(() => vi.fn());
-vi.mock("../engine/rileyClient", () => ({ rileyClient: () => ({ solveMine }) }));
+vi.mock("../engine/rileyClient", () => ({ rileyClient: () => ({ wornOf: (solves: any[]) => Promise.resolve(solves.map((s) => ({ ...s, worn: { ...s.best, off: [] } }))), solveMine }) }));
 vi.mock("../engine/rileyAccount", () => ({ rileyAccountOf: vi.fn(() => ({})), rileyAccountForTeam: vi.fn(() => ({})) }));
 vi.mock("../account/investPlan", () => ({ rankedTeamImpact: vi.fn() }));
 
@@ -301,7 +301,7 @@ describe("One team's review and save", () => {
     describe("wuwa_calc's figure", () => {
       const withRiley = async () => {
         const plans = await import("./plans");
-        vi.mocked(plans.plansForTeam).mockResolvedValueOnce({ plans: [{ share: null, mainDps: false }, { share: null, mainDps: false }, null], riley: { teamKey: "k" }, dpsMine: 500 } as never);
+        vi.mocked(plans.plansForTeam).mockResolvedValueOnce({ plans: [{ share: null, mainDps: false }, { share: null, mainDps: false }, null], riley: { teamKey: "k" }, teamKeys: ["k"], dpsMine: 500 } as never);
         return reviewed();
       };
       beforeEach(() => {

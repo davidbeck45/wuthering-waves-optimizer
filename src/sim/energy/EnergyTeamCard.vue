@@ -12,12 +12,15 @@
       <TeamFaces class="en-card__faces" :ids="view.characterIds" :size="34" :dots="false" aria-hidden="true" />
       <span class="en-card__titles">
         <span class="en-card__title" role="heading" aria-level="3" :title="view.name">{{ teamTitle(view.name, view.characterIds) }}</span>
-        <span v-if="view.energy" class="en-card__meta"><span class="plus-num">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(view.energy.members) }}</span>
+        <span v-if="view.energy" class="en-card__meta"><span class="plus-num">{{ intText(view.energy.total) }}</span> DPS in wuwa_calc on your echoes</span>
       </span>
       <span v-if="shortCount" class="plus-tag plus-tag--error en-card__badge" data-test-energy-team-short>{{ shortCount }} short</span>
       <span v-else-if="view.checks" class="plus-tag en-card__badge" :class="closeCount ? 'plus-tag--warn' : unset ? '' : 'plus-tag--ok'">{{ closeCount ? `${closeCount} close` : unset ? "not set up" : "all paid" }}</span>
       <svg v-if="view.checks" class="en-card__caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </component>
+
+    <!-- what a member wears that wuwa_calc has no build for: the figure and the needs above counted the nearest -->
+    <p v-for="l in offLines" :key="l.appKey" class="en-card__off" :data-test-energy-off="l.appKey">{{ l.text }}</p>
 
     <!-- being checked (or the builds' Energy Regen still being read) -->
     <div v-if="stateKind === 'loading'" class="en-card__body" aria-busy="true">
@@ -103,7 +106,8 @@ import { explainEnergyTeam } from "../ai/explain/explainPayloads";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
 import { buffCeilingNote, erBuffCeiling, type BuffCeilingNote } from "./buffCeiling";
-import { gearText, holdsBackText, intText, measureNote, meterTop, nameOf, needLabel, stockSpreadNote } from "./energyFormat";
+import { gearText, holdsBackText, intText, measureNote, meterTop, nameOf, needLabel } from "./energyFormat";
+import { wornOffLines } from "../engine/wornWords";
 import type { TeamView } from "./useEnergyNeeds";
 import "./energy.css";
 
@@ -119,6 +123,7 @@ const stateKind = computed(() => {
 });
 /** a team the player saved opens Build my team on itself; any other on its three */
 const savedTeamId = computed(() => (props.view.source === "saved" ? props.view.id : null));
+const offLines = computed(() => wornOffLines(props.view.energy?.members));
 /** one scale for the card's meters, so the three bars can be compared */
 const scaleTop = computed(() => meterTop((props.view.checks ?? []).filter((c) => c.status !== "noGate").flatMap((c) => [c.have, c.need])));
 const isFine = (c: { status: string }): boolean => c.status === "ok" || c.status === "noGate";
@@ -182,6 +187,14 @@ button.en-card__head:focus-visible {
   font-size: var(--plus-fs-small);
   line-height: 1.4;
   color: var(--en-ink-2);
+}
+.en-card__off {
+  margin: 0;
+  padding: 0 1rem 0.7rem;
+  font-size: var(--plus-fs-small);
+  line-height: 1.4;
+  color: var(--en-ink-2);
+  overflow-wrap: anywhere;
 }
 .en-card__badge {
   flex: none;

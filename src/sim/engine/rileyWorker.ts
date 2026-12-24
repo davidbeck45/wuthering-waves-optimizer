@@ -1,9 +1,9 @@
 // Wuthering Tools+ — the Riley run seam's worker protocol (Wave 0). `createRileyHandler(engine, post)` answers the
 // seam's messages over whatever engine modules it is handed: src/sim/rankings/solver.worker.ts wires it to its
 // `@skittle/*` imports (the existing worker entry — no second one), tests wire it to the fork's sources under
-// Node. Requests queue and run one unit at a time (one team of a solve, one traced run), yielding between units
+// Node. Requests queue and run one unit at a time (one team of a solve, one worn or traced run), yielding between units
 // so a cancel can land; everything posted is plain data (structured-clone and JSON safe).
-import { listTeams, solveOne, tracedRun, type FightCurve, type MineSolve, type RileyEngine, type RileyPick, type RileyTeamInfo, type RunLite, type RunOptions } from "./rileyRun";
+import { listTeams, solveOne, tracedRun, wornOrError, type FightCurve, type MineSolve, type RileyEngine, type RileyPick, type RileyTeamInfo, type RunLite, type RunOptions, type WornRow } from "./rileyRun";
 import { floorCurve, type FloorProfileSpec } from "../endgame/effects";
 
 export const RILEY_MESSAGE = "wtplus:riley";
@@ -13,6 +13,8 @@ export const RILEY_PROGRESS = "wtplus:riley:progress";
 export type RileyRequest =
   | { type: typeof RILEY_MESSAGE; id: number; op: "teams" }
   | { type: typeof RILEY_MESSAGE; id: number; op: "solveMine"; teamKeys: string[]; opts: RunOptions }
+  // solved teams on the gear the player wears: each solve's picks in, one row (or a refusal's words) per team out
+  | { type: typeof RILEY_MESSAGE; id: number; op: "worn"; teams: Array<{ teamKey: string; picks: RileyPick[] }>; opts: RunOptions }
   | { type: typeof RILEY_MESSAGE; id: number; op: "trace"; teamKey: string; picks: RileyPick[] | null; opts: RunOptions }
   // the ToA clear check: fixed picks against each floor profile (null = the engine's own enemy), one curve per profile;
   // `spread`: each hit's crit rides along (traced where a profile can change crit, borrowed elsewhere — effects.ts)
@@ -20,7 +22,9 @@ export type RileyRequest =
 export interface RileyCancel { type: typeof RILEY_CANCEL; id: number }
 
 export interface RileyTeamsResult { commit: string; teams: RileyTeamInfo[] }
-export type RileyResult = RileyTeamsResult | MineSolve[] | RunLite | FightCurve[];
+/** One team of a "worn" request. */
+export type WornAnswer = WornRow | { error: string };
+export type RileyResult = RileyTeamsResult | MineSolve[] | WornAnswer[] | RunLite | FightCurve[];
 
 export type RileyResponse =
   | { type: typeof RILEY_MESSAGE; id: number; ok: true; result: RileyResult; ms: number }
@@ -35,6 +39,7 @@ interface Job {
   req: RileyRequest;
   next: number;
   solves: MineSolve[];
+  worn: WornAnswer[];
   curves: FightCurve[];
   /** a `spread` curves job: the traced curve the other profiles borrow their crits from */
   spread: { ref: FightCurve | null } | null;
@@ -85,6 +90,11 @@ export function createRileyHandler(E: RileyEngine, post: (message: RileyResponse
           post({ type: RILEY_PROGRESS, id: req.id, done: job.next, total: req.profiles.length });
         }
         if (job.next >= req.profiles.length) finish(job, job.curves);
+      } else if (req.op === "worn") {
+        const team = req.teams[job.next++];
+        if (team) job.worn.push(wornOrError(E, team.teamKey, team.picks, req.opts));
+        job.ms += now() - t0;
+        if (job.next >= req.teams.length) finish(job, job.worn);
       } else {
         if (job.next < req.teamKeys.length) {
           job.solves.push(solveOne(E, req.teamKeys[job.next++]!, req.opts));
@@ -108,7 +118,7 @@ export function createRileyHandler(E: RileyEngine, post: (message: RileyResponse
       }
       return true;
     }
-    queue.push({ req: data, next: 0, solves: [], curves: [], spread: data.op === "curves" && data.spread ? { ref: null } : null, ms: 0 });
+    queue.push({ req: data, next: 0, solves: [], worn: [], curves: [], spread: data.op === "curves" && data.spread ? { ref: null } : null, ms: 0 });
     schedule();
     return true;
   };

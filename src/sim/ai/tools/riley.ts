@@ -5,7 +5,7 @@
 // Also the one reading of a team argument the Riley tools share: a saved team, or three characters by name.
 import type { ExportFile } from "../../cli/exportShape";
 import { findTeam } from "../../cli/engine";
-import { savedTeamOf as savedCompositionOf } from "../../engine/rileyAccount";
+import { savedTeamFor } from "../../teamLinks/teamRef";
 import type { FightCurve, MineSolve, RileyAccount, RileyPick, RileyTeamInfo, RunLite, SubsMode } from "../../engine/rileyRun";
 import type { FloorProfileSpec } from "../../endgame/effects";
 import { resolveTeamBuilds } from "../../teamContext/resolveTeam";
@@ -22,9 +22,11 @@ export interface RileyToolEngine {
   teams(): Promise<RileyTeamInfo[]>;
   /** his keys for a composition (app character keys, any order): every loadout variant of those three */
   teamKeysFor(characterIds: Array<string | null>): Promise<string[]>;
-  /** the best `mine` row per key ("mine" = the account's echoes, "high" = his High Invest spread) */
+  /** the best `mine` row per key ("mine" = the account's substats on the engine's own sets, "high" = his High Invest spread) */
   solveMine(teamKeys: string[], opts?: { subs?: SubsMode }): Promise<MineSolve[]>;
   /** the traced run on these picks (null: the best `mine` row) */
+  /** the solves with their `worn` rows: the teams on the gear the account wears, as every page that says "your echoes" */
+  wornOf(solves: MineSolve[]): Promise<MineSolve[]>;
   tracedRun(teamKey: string, picks: RileyPick[] | null, opts?: { subs?: SubsMode }): Promise<RunLite>;
   /** an untraced run of fixed picks against each enemy profile, as its damage curve (the ToA check); `spread`: with each
    *  hit's crit (the clear odds) */
@@ -82,10 +84,10 @@ export const memberKeysOf = (target: Pick<TeamTarget, "characterIds" | "saved">)
 const SEPARATORS = /\s*(?:,|\+|·|\/|&|\band\b)\s*/i;
 
 /** The saved team of exactly these three, if the player has one (its name, builds and pins then apply). A Rover in
- *  either gender (engine/rileyAccount.ts `savedTeamOf` compares by wuwa_calc's names): a saved team may list the
+ *  either gender (teamLinks/teamRef.ts): a saved team may list the
  *  other gender than the one a key or a name resolves to, and it is still that team. */
 function savedTeamOf(ids: string[], exp: ExportFile): Record<string, any> | null {
-  return ids.length === 3 ? (savedCompositionOf(exp.teams as Array<Record<string, any>>, ids) ?? null) : null;
+  return ids.length === 3 ? savedTeamFor(exp.teams as Array<Record<string, any>>, ids) : null;
 }
 
 /** A team argument: a saved team (loose name, id or 1-based index) or three characters ("Aemeath, Mornye, Lynae"). */

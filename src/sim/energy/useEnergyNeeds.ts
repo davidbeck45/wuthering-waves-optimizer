@@ -34,6 +34,7 @@ import {
   type TeamMeasure,
 } from "./energyCheck";
 import { menuEnergyRegen } from "./energyHave";
+import { savedTeamFor } from "../teamLinks/teamRef";
 import { compositionKey, type TeamEnergy } from "./energyNeed";
 import { countsFor, isPlayed as isPlayedIn, isPlayedWhole as isPlayedWholeIn, loadPlayTeams, PLAY_TEAMS_KEY, savePlayTeams, withoutPlayed, withPlayed, type PlayTeam } from "./energyPlay";
 import { getCharacterRosterDisplayName } from "../../characters/characters";
@@ -74,6 +75,8 @@ export interface ScanState {
 /* eslint-disable no-unused-vars -- the parameters of an interface's method types */
 export interface EnergyNeeds {
   account: ComputedRef<RileyAccount>;
+  /** changes with any account a figure here is worked out at: the active builds or a saved team's pinned ones */
+  accountKey: ComputedRef<string>;
   commit: string;
   savedTeams: ComputedRef<TeamView[]>;
   /** every other composition measured for this account (on demand, or by the scan), fieldable ones */
@@ -104,10 +107,11 @@ export interface EnergyNeeds {
   /** start measuring (idempotent): every page that shows the check calls it on mount, `release` on unmount */
   activate(): void;
   release(): void;
-  measure(characterIds: ReadonlyArray<string | null>, options?: { force?: boolean }): Promise<void>;
+  /** `teamId`: the saved team meant, where two hold the same three */
+  measure(characterIds: ReadonlyArray<string | null>, options?: { force?: boolean; teamId?: string | null }): Promise<void>;
   measureSaved(options?: { force?: boolean }): Promise<void>;
   /** the view of any composition (a /my-rankings preset row); `name` for the label */
-  viewOf(characterIds: ReadonlyArray<string | null>, name?: string): TeamView;
+  viewOf(characterIds: ReadonlyArray<string | null>, name?: string, options?: { teamId?: string | null }): TeamView;
   floorFor(characterId: string): CharacterFloor | null;
   /** resolves once the saved teams and the builds' ER are in (or after `timeoutMs`) */
   ready(timeoutMs?: number): Promise<void>;
@@ -153,6 +157,7 @@ export function engineOfClient(client: RileyClient, account: RileyAccount, signa
     commit: client.commit,
     teamKeysFor: (ids) => client.teamKeysFor(ids, signal),
     solveMine: (keys) => client.solveMine(keys, { account, signal }),
+    wornOf: (solves) => client.wornOf(solves, { account, signal }),
     tracedRun: (key, picks) => client.tracedRun(key, picks, { account, signal }),
   };
 }
@@ -195,9 +200,9 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     for (const [key, entry] of disk) if (key.startsWith(p) && !measures[key]) measures[key] = entry.m;
   };
 
-  function measure(characterIds: ReadonlyArray<string | null>, options: { force?: boolean; account?: RileyAccount } = {}): Promise<void> {
+  function measure(characterIds: ReadonlyArray<string | null>, options: { force?: boolean; account?: RileyAccount; teamId?: string | null } = {}): Promise<void> {
     const ids = characterIds.filter((id): id is string => Boolean(id));
-    const acc = options.account ?? accounts.ofComposition(ids);
+    const acc = options.account ?? savedTeamFor(saved.value, ids, { id: options.teamId })?.account ?? accounts.ofComposition(ids);
     const key = keyOf(ids, acc);
     const running = inflight.get(key);
     if (running) return running;
@@ -327,7 +332,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     // the watchers belong to the shared scope, not to the component that happened to activate first
     stopWatching = scope.run(() => {
       const a = watch([characters, () => inventoryStore.echoes, teams, autoTeamBuffs], onDataChange, { deep: true });
-      const b = watch(() => `${account.value.key}|${account.value.buildsKey}|${accounts.key.value}`, onDataChange);
+      const b = watch(accounts.key, onDataChange);
       return () => (a(), b());
     })!;
     refresh();
@@ -401,9 +406,9 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
   const summary = computed(() => energySummary(savedTeams.value.map((t) => ({ checks: t.checks }))));
   const busy = computed(() => havesRunning.value || savedTeams.value.some((t) => t.state?.status === "loading") || playedTeams.value.some((t) => t.state?.status === "loading"));
 
-  function viewOf(characterIds: ReadonlyArray<string | null>, name?: string): TeamView {
+  function viewOf(characterIds: ReadonlyArray<string | null>, name?: string, options: { teamId?: string | null } = {}): TeamView {
     const ids = characterIds.filter((id): id is string => Boolean(id));
-    const savedTeam = saved.value.find((t) => compositionKey(t.characterIds) === compositionKey(ids));
+    const savedTeam = savedTeamFor(saved.value, ids, { id: options.teamId });
     if (savedTeam) return savedTeams.value.find((t) => t.id === savedTeam.id)!;
     return viewFrom(ids, compositionKey(ids), name ?? ids.join(" + "), "checked", null);
   }
@@ -490,6 +495,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
 
   return {
     account,
+    accountKey: accounts.key,
     commit,
     savedTeams,
     checkedTeams,

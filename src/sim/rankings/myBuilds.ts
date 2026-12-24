@@ -38,10 +38,12 @@ export interface BuildRolls {
   echoes: number;
 }
 
-/** A short stable key for a roll list (djb2), so a changed build gets fresh rows. */
-export function rollsKey(rolls: BuildRoll[]): string {
+/** A short stable key for a roll list, so a changed build gets fresh rows. */
+export const rollsKey = (rolls: BuildRoll[]): string => textKey(rolls.map((r) => `${r.kind}:${r.value}`).join("|"));
+
+/** djb2 in base 36. */
+export function textKey(text: string): string {
   let h = 5381;
-  const text = rolls.map((r) => `${r.kind}:${r.value}`).join("|");
   for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
 }

@@ -141,16 +141,16 @@ describe("one team, one number", () => {
   });
 
   it("wuwa_calc's figures name their substat spread, and the pages say why they differ (audits D9, new-screens M3, L14)", () => {
-    // /energy, /rotation, /endgame and Build my team run the player's own echoes; /rankings and Sync my teams the bar's
-    expect(spreadLabel("mine")).toBe("your echoes");
+    // /energy, /rotation, /endgame and Build my team run the gear worn (one-number test below); /rankings and Sync my teams the bar's
+    expect(spreadLabel("mine")).toBe("your substats, best set");
     expect(spreadLabel("")).toBe("ChemX32 substats"); // the bar's default (hash sb unset)
     expect(spreadLabel("standard")).toBe("ChemX32 substats");
     expect(spreadLabel("h")).toBe("High Invest substats");
     expect(spreadOf("m")).toBe("mine");
     expect(rankingsMineNote("")).toMatch(/ChemX32 substats, not your echoes\. Pick My builds/);
-    expect(rankingsMineNote("m")).toMatch(/echoes each resonator wears.*My account and My roster rankings use this app's calculator/);
-    expect(rankingsMineNote("", true)).toBe("ChemX32 substats, not your echoes: pick My builds above to match Energy check and Rotation.");
-    expect(rankingsMineNote("m", true)).toMatch(/^Your own echoes/);
+    expect(rankingsMineNote("m")).toMatch(/own substats and the best set.*the sets and main stats you wear.*My account and My roster rankings use this app's calculator/);
+    expect(rankingsMineNote("", true)).toBe("ChemX32 substats, not your echoes: pick My builds above for your own.");
+    expect(rankingsMineNote("m", true)).toMatch(/^Your own substats on the best set/);
     expect(WHY_ENGINES_DIFFER).toMatch(/damage per rotation.*damage per second/);
     // the share sheet's note shows over the wuwa_calc pages only
     expect(["/rotation", "/energy", "/endgame", "/rankings"].every(isWuwaCalcPage)).toBe(true);

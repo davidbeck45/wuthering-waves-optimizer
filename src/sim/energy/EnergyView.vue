@@ -63,7 +63,7 @@
       <!-- a visit whose measurements are kept draws the list once, in its order (perf-10: the cards changed places) -->
       <SkelRows v-if="!settled && !order.length && opening" :rows="Math.min(teams.length, 4)" height="16rem" />
       <div v-else class="en-grid">
-        <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" :expanded="t.id === focusTeam" :page-failed="!!failure" @retry="energy.measure(t.characterIds, { force: true })" />
+        <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" :expanded="t.id === focusTeam" :page-failed="!!failure" @retry="energy.measure(t.characterIds, { force: true, teamId: t.id })" />
       </div>
       <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="plus-btn self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
         {{ showAllTeams ? `Show the first ${TEAM_LIMIT}` : `Show all ${filteredTeams.length} teams` }}
@@ -132,7 +132,7 @@
               <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
               <div class="en-list__meta">
                 <template v-if="t.only"><span data-test-energy-play-only>Counts for {{ t.only.map(shortName).join(" and ") }} only</span> · </template>
-                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes</template>
+                <template v-if="t.energy"><span class="tabular-nums">{{ intText(t.energy.total) }}</span> DPS in wuwa_calc on your echoes{{ wornOffNote(t.energy.members) }}</template>
                 <template v-else-if="t.state?.status === 'loading' || !t.state">Checking…</template>
                 <template v-else-if="t.state?.status === 'error'">Could not be checked</template>
                 <template v-else>Not a team wuwa_calc knows, so it has no need to read</template>
@@ -202,7 +202,7 @@
               <TeamFaces :ids="t.characterIds" :size="32" />
               <div class="min-w-0">
                 <div class="en-list__name" :title="t.name">{{ teamTitle(t.name, t.characterIds) }}</div>
-                <div class="en-list__meta"><span class="tabular-nums">{{ intText(t.energy?.total) }}</span> DPS in wuwa_calc on your echoes{{ stockSpreadNote(t.energy?.members) }}</div>
+                <div class="en-list__meta"><span class="tabular-nums">{{ intText(t.energy?.total) }}</span> DPS in wuwa_calc on your echoes{{ wornOffNote(t.energy?.members) }}</div>
               </div>
             </div>
             <div class="en-list__chips">
@@ -281,7 +281,8 @@ import { useCharacterStore } from "../../stores/character";
 import EnergyChip from "./EnergyChip.vue";
 import EnergySheet from "./EnergySheet.vue";
 import EnergyTeamCard from "./EnergyTeamCard.vue";
-import { haveText, intText, kpiReading, needText, pctText, stockSpreadNote } from "./energyFormat";
+import { haveText, intText, kpiReading, needText, pctText } from "./energyFormat";
+import { wornOffNote } from "../engine/wornWords";
 import { needsRaisedBy, type RaisedNeed } from "../echoLab/EchoLabTransducersNeedsPick";
 import { characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";

@@ -1,6 +1,7 @@
 // Wuthering Tools+ — /endgame keeps a check only when it timed every team (2026-11-08 hunt F4): a worker that ran out
 // of memory mid-team left David's first saved team out of every visit's floors and plan, stored as a whole check. The
 // real season data and check; the engine is a fake runner.
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, h, ref } from "vue";
 import { mount } from "@vue/test-utils";
@@ -40,6 +41,7 @@ const solve = (teamKey: string): MineSolve => ({
 const runner: ToaRunner = {
   commit: "test",
   teams: async () => Object.entries(comp).map(([key, names]) => ({ key, members: names.map((n) => ({ name: n, appKey: n, mainDps: n === names[2], free: n === "Mortefi" })) })),
+  wornOf: wornAsSolved,
   solveMine: async (keys, o) => {
     engine.solves++;
     if (engine.gate) await engine.gate;

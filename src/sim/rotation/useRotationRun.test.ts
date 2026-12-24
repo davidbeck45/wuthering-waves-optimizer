@@ -1,6 +1,7 @@
 // Wuthering Tools+: /rotation runs a team the player saved at the builds it pins — the figure Teams and /energy show
 // for it — and every other team at the active builds (2026-11-09 hunt 2, item 2: "Your teams" read 367,567 for a team
 // whose pins run 362,854). The loader over a fake client; no engine.
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
@@ -23,6 +24,7 @@ function fakeClient() {
     teams: async () => [{ key: "t269", members: members.map((n) => ({ name: n, appKey: n, mainDps: n === "Aemeath" })) }],
     blocked: async () => [],
     teamKeysFor: async (ids: Array<string | null>) => (ids.filter(Boolean).slice().sort().join() === members.slice().sort().join() ? ["t269"] : []),
+    wornOf: wornAsSolved,
     solveMine: async (keys: string[], o: { account?: RileyAccount | null } = {}) => {
       asked.push(["solve", o.account?.buildsKey ?? "-"]);
       return keys.map((teamKey) => ({ teamKey, names: members, appKeys: members, status: "ok", fieldable: true, best: { rowKey: `${teamKey}-x`, picks: [pick, pick, pick], total: total(o.account), bySlot: {}, seconds: 25, members: [] } }) as unknown as MineSolve);
@@ -72,6 +74,19 @@ describe("/rotation on a team the player saved", () => {
   it("leaves a Team rankings row with its own picks at the account Team rankings showed it at", async () => {
     const row = await open({ kind: "team", teamKey: "t269", rowKey: "t269-0.0.0.s0.r1", picks: [pick, pick, pick] }, true);
     expect(row.asked).toEqual([["solve", "active"], ["trace", "active"]]);
+  });
+
+  it("asks for the saved team the link names, where one trio is saved twice", async () => {
+    const { client } = fakeClient();
+    const asked: Array<string | null | undefined> = [];
+    const accounts = { ofComposition: (_: unknown, id?: string | null) => (asked.push(id), id === "second" ? pins : base), key: ref("") };
+    for (const target of [{ kind: "chars", chars: members, saved: "second" }, { kind: "team", teamKey: "t269", rowKey: null, picks: null, saved: "second" }] as RotationTarget[]) {
+      let run!: ReturnType<typeof useRotationRun>;
+      mount(defineComponent({ setup: () => ((run = useRotationRun(ref(target), ref("mine" as const), ref(base), client, accounts)), () => h("div")) }));
+      for (let i = 0; i < 50 && run.phase.value !== "ready" && run.phase.value !== "error"; i++) await new Promise((r) => setTimeout(r, 2));
+      expect((run.run.value as unknown as { total: number }).total).toBe(362_854);
+    }
+    expect(asked).toEqual(["second", "second"]);
   });
 
   it("runs again when a saved team's account moves (a pin changed, a pinned build's echoes did)", async () => {
@@ -135,14 +150,44 @@ describe("/rotation on a link from before one of Riley's updates", () => {
     expect(old.run.phase.value).toBe("ready");
     expect(old.traced).toEqual([[pick, pick, pick]]);
     expect(old.run.notice.value).toContain("made before wuwa_calc's last update");
+    // it is the team at the account, not the row: the page says "on the echoes you wear", not "as in the row you opened"
+    expect(old.run.exactRow.value).toBe(false);
+    expect(old.run.off.value).toHaveLength(3);
     // made on this commit ("test" is the fake client's): the row's own picks, no notice
     const now = await runWith({ ...row, engine: "test" });
     expect(now.traced).toEqual([[stalePick, stalePick, stalePick]]);
     expect(now.run.notice.value).toBeNull();
+    expect(now.run.exactRow.value).toBe(true);
     // no mark (a link from before batch 26): nothing tells, so it runs as written
     const unmarked = await runWith({ ...row, engine: null });
     expect(unmarked.traced).toEqual([[stalePick, stalePick, stalePick]]);
     expect(unmarked.run.notice.value).toBeNull();
+  });
+
+  // batch 36's check: such a link fell back to the solver's own pick under "as in the Team rankings row you opened", on
+  // the active builds, where the same team on Teams and Energy check reads the gear worn at the builds it pins
+  it("runs a row whose picks no longer fit as the team at the account: the gear worn, a saved team's own builds", async () => {
+    const { client } = fakeClient();
+    const gone: RileyPick = { ...pick, mainstat: 99 };
+    const worn: RileyPick = { ...pick, echo: 7 };
+    const traced: Array<[RileyPick[] | null, string]> = [];
+    const c = {
+      ...client,
+      wornOf: async (s: MineSolve[]) => (await wornAsSolved(s)).map((x) => ({ ...x, worn: { ...x.worn!, picks: [worn, worn, worn], off: [[], [], []] } })),
+      tracedRun: async (teamKey: string, p: RileyPick[] | null, o: { account: RileyAccount }) => {
+        if (p?.[0]?.mainstat === 99) throw Object.assign(new Error("these picks no longer fit"), { reason: "stalePicks" });
+        traced.push([p, o.account.buildsKey]);
+        return { teamKey, total: 1, members: [] } as unknown as RunLite;
+      },
+    } as unknown as RileyClient;
+    const target: RotationTarget = { kind: "team", teamKey: "t269", rowKey: "t269-x", picks: [gone, gone, gone], members, engine: "test" };
+    let run!: ReturnType<typeof useRotationRun>;
+    mount(defineComponent({ setup: () => ((run = useRotationRun(ref(target), ref("mine" as const), ref(base), c, { ofComposition: () => pins, key: ref("") })), () => h("div")) }));
+    for (let i = 0; i < 50 && run.phase.value !== "ready" && run.phase.value !== "error"; i++) await new Promise((r) => setTimeout(r, 2));
+    expect(run.phase.value).toBe("ready");
+    expect(traced).toEqual([[[worn, worn, worn], "pins"]]);
+    expect(run.exactRow.value).toBe(false);
+    expect(run.notice.value).toContain("no longer fits");
   });
 
   // a dead link read "wuwa_calc 64ab416 has no team t9999 — team keys move with his updates"

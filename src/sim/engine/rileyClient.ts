@@ -16,9 +16,9 @@
 import { notInApp } from "../rankings/importFromRankings";
 import { rileyTeamKeysFor } from "../rankings/syncTeams";
 import { WUWA_CALC_COMMIT } from "./engineCommit";
-import { bestOf, blockedKeysOf, DEFAULT_SUBS, memoKey, type FightCurve, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "./rileyRun";
+import { bestOf, blockedKeysOf, DEFAULT_SUBS, memoKey, withWorn, type FightCurve, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode, type WornRow } from "./rileyRun";
 import { profileSignature, type FloorProfileSpec } from "../endgame/effects";
-import { RILEY_CANCEL, RILEY_MESSAGE, RILEY_PROGRESS, type RileyRequest, type RileyResponse, type RileyResult, type RileyTeamsResult } from "./rileyWorker";
+import { RILEY_CANCEL, RILEY_MESSAGE, RILEY_PROGRESS, type RileyRequest, type RileyResponse, type RileyResult, type RileyTeamsResult, type WornAnswer } from "./rileyWorker";
 
 /** What the client needs of a worker — a real `Worker`, or an in-process stand-in in tests. */
 export interface WorkerLike {
@@ -47,6 +47,15 @@ export interface RileyClient {
    *  `matrix`: every Matrix Buff on (the Endstate Matrix plan, src/sim/matrix/) — a team none of whose kits carries one
    *  is the plain solve, asked and remembered as such */
   solveMine(teamKeys: string[], opts?: ClientRunOptions & { onProgress?: (done: number, total: number) => void; matrix?: boolean }): Promise<MineSolve[]>;
+  /** the same solves with `worn` filled in: each team once more on the gear the player wears (`RileyAccount.gear`), its
+   *  weapon, sequence and spread as solved. Skipped teams pass through; one the engine refuses on that gear is skipped.
+   *  `wornBestOf` (rileyRun.ts) then says which variant the player plays */
+  wornOf(solves: readonly MineSolve[], opts?: ClientRunOptions): Promise<MineSolve[]>;
+  /** one team on the gear worn, for a page that keeps the solve's picks and asks again after an edit: `total` (DPS),
+   *  `seconds`, `bySlot`, the `members` as worn, the picks run and `off`, what the engine has no entry for. About 10 ms;
+   *  rejects with a `RunError` where the engine refuses it. Solve again first when a sequence or a weapon changed:
+   *  another loop or variant may be best then */
+  wornRun(teamKey: string, picks: RileyPick[], opts?: ClientRunOptions): Promise<WornRow>;
   /** the best row across a composition's variants, null when none solves */
   bestFor(characterIds: Array<string | null>, opts?: ClientRunOptions): Promise<MineSolve | null>;
   /** the traced run on these picks (null: the best `mine` row); rejects with a `RunError` (reason "notInApp",
@@ -318,6 +327,22 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
     return waitUnder(teamList, signal);
   };
 
+  /** `teams` on the gear worn, one answer each, in the order asked */
+  const askWorn = (teams: Array<{ teamKey: string; picks: RileyPick[] }>, opts: ClientRunOptions): Promise<WornAnswer[]> =>
+    askAgainIfCancelledElsewhere(opts.signal, async () => {
+      const { blocked } = await teamData(opts.signal);
+      const account = opts.account ?? null;
+      const subs = opts.subs ?? DEFAULT_SUBS;
+      const keys = teams.map(({ teamKey, picks }) => `worn|${account?.gearKey ?? "-"}|${memoKey({ op: "trace", commit: WUWA_CALC_COMMIT, account, subs, teamKey, picks })}`);
+      const found = keys.map((k) => recall<WornAnswer>(k));
+      const missing = teams.flatMap((_, i) => (found[i] ? [] : [i]));
+      if (missing.length) {
+        const batch = request<WornAnswer[]>({ op: "worn", teams: missing.map((i) => teams[i]!), opts: { account, subs, blocked } }, opts.signal);
+        missing.forEach((i, j) => (found[i] = remember(keys[i]!, batch.then((r) => r[j]!))));
+      }
+      return Promise.all(found as Array<Promise<WornAnswer>>);
+    });
+
   const client: RileyClient = {
     commit: WUWA_CALC_COMMIT,
     teams: async (signal) => (await teamData(signal)).teams,
@@ -347,6 +372,18 @@ export function createRileyClient(options: RileyClientOptions = {}): RileyClient
         } else opts.onProgress?.(teamKeys.length, teamKeys.length);
         return Promise.all(teamKeys.map((k) => found.get(k)!));
       }),
+
+    async wornOf(solves, opts = {}) {
+      const solved = solves.flatMap((s) => (s.best ? [{ teamKey: s.teamKey, picks: s.best.picks }] : []));
+      const answers = solved.length ? await askWorn(solved, opts) : [];
+      return solves.map((s) => (s.best ? withWorn(s, answers.shift()!) : s));
+    },
+
+    async wornRun(teamKey, picks, opts = {}) {
+      const [row] = await askWorn([{ teamKey, picks }], opts);
+      if ("error" in row!) throw Object.assign(new Error(row.error), { reason: "error" }) as RunError;
+      return row!;
+    },
 
     async bestFor(ids, opts = {}) {
       const keys = await client.teamKeysFor(ids, opts.signal);

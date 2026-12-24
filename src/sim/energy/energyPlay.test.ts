@@ -1,6 +1,7 @@
 // Wuthering Tools+ batch 8: "Teams I play". A played team counts for the Energy Regen needs as a saved team does, and
 // `needsEpoch` moves when the played list or one of its measurements changes, and at no other time (each move makes the
 // Echo Lab read every echo again). The page's shared state over the fake client of useEnergyNeeds.test.ts.
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed, nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
@@ -20,6 +21,7 @@ vi.mock("../engine/rileyClient", () => {
   const client = {
     commit: "test",
     teamKeysFor: async () => ["t404"],
+    wornOf: wornAsSolved,
     solveMine: async (keys: string[]) => {
       engine.asked += 1;
       return keys.map((teamKey) => ({ teamKey, names: IDS, appKeys: IDS, status: "ok", fieldable: true, best: { rowKey: `${teamKey}-x`, picks: [], total: 367_567, bySlot: {}, seconds: 25, members: [] } }) as unknown as MineSolve);

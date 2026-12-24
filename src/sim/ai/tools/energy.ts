@@ -1,5 +1,6 @@
 // Wuthering Tools+ AI tools — the /energy page headless: how much Energy Regen each member needs in a team, measured by
 // Riley's engine at the player's account (src/sim/energy/energyCheck.ts), beside the ER their build has in this app.
+import { wornOffLines } from "../../engine/wornWords";
 import { characterFloors, energySummary, measureComposition, memberChecks, NOT_MEASURED_TEXT, teamHaves, type EnergyEngine, type MemberCheck, type TeamMeasure } from "../../energy/energyCheck";
 import { buffCeilingNote, erBuffCeiling } from "../../energy/buffCeiling";
 import { showHave, showNeed, TIGHT_MARGIN } from "../../energy/energyNeed";
@@ -10,6 +11,7 @@ const engineOf = (riley: RileyToolEngine): EnergyEngine => ({
   commit: riley.commit,
   teamKeysFor: (ids) => riley.teamKeysFor(ids),
   solveMine: (keys) => riley.solveMine(keys),
+  wornOf: (solves) => riley.wornOf(solves),
   tracedRun: (key, picks) => riley.tracedRun(key, picks),
 });
 
@@ -32,6 +34,8 @@ function memberRow(c: MemberCheck, teamKey: string): Record<string, unknown> {
   };
   if (c.status === "short") Object.assign(row, { shortByPoints: c.short, erRollsShort: c.rolls });
   if (c.buildName) row.build = c.buildName;
+  const off = wornOffLines([m])[0];
+  if (off) row.notAsWorn = off.text; // the needs and the DPS counted the nearest gear wuwa_calc lists
   if (!m.owned) row.notOnAccount = `not on your account: wuwa_calc ran them at S${m.sequence} with ${m.weapon} R${m.refinement}`;
   if (m.overcap && m.overcap.share > 0.005) row.damageAtFullCritRatePct = round(m.overcap.share * 100, 1);
   row.teamDpsSharePct = round(m.share * 100, 1);

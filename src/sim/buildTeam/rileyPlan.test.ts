@@ -20,6 +20,7 @@ beforeAll(async () => {
 const source = (): RileySource => ({
   teamKeysFor: async (ids) => h.teamKeysFor(ids),
   solveMine: async (keys, subs) => h.solveMine(keys, { subs: subs ?? "mine" }),
+  wornOf: async (solves) => h.wornOf(solves),
   tracedRun: async (key, picks) => h.tracedRun(key, picks),
 });
 

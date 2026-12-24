@@ -50,6 +50,7 @@ export async function runBuildTeam(exp: ExportFile, arg: string, opts: BuildTeam
   const source: RileySource = {
     teamKeysFor: async (ids) => riley.teamKeysFor(ids),
     solveMine: async (keys, subs) => riley.solveMine(keys, { subs: subs ?? "mine" }),
+    wornOf: async (solves) => riley.wornOf(solves),
     tracedRun: async (key, picks) => riley.tracedRun(key, picks),
   };
   const plans = await plansForTeam(team.characterIds, source, { currentEchoes: (id) => currentEchoesOf(id, exp.characters, exp.inventory.echoes) });

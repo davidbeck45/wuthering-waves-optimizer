@@ -3,6 +3,7 @@
 // his pick. On an account that plays Rover Aero (Male), Rover Aero · Suisui + Cartethyia read "Your current build"
 // and "no measured need" for him, called him Main DPS and served him echoes first, ahead of Cartethyia, who deals 92 %
 // of that team's damage in the same run.
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { describe, expect, it } from "vitest";
 import type { MineSolve, RunLite, RunMember } from "../engine/rileyRun";
 import { plansForTeam, type RileySource } from "./plans";
@@ -38,6 +39,7 @@ const cartethyia = member({ name: "Cartethyia", appKey: "Cartethyia", mainDps: t
 const riley: RileySource = {
   teamKeysFor: async () => ["t77"],
   solveMine: async () => [{ teamKey: "t77", names: ["Aero Rover", "Suisui", "Cartethyia"], appKeys: ["RoverAeroFemale", "Suisui", "Cartethyia"], status: "ok", fieldable: true, best: { rowKey: "t77-x", picks: [], total: 134_176, bySlot: {}, seconds: 25, members: [rover, suisui, cartethyia] } } satisfies MineSolve],
+  wornOf: wornAsSolved,
   tracedRun: async () => ({ needs: { "Aero Rover": { bar: 128.4, minEr: 0 } } }) as unknown as RunLite,
 };
 
@@ -77,10 +79,8 @@ describe("wuwa_calc's warning on the row (his 20c7af0)", () => {
     expect(out.rileyWarning).toBe("wuwa_calc warns: Suisui on 43311 HP ATK ATK hp hp cannot fill their Energy bar using 5 ER rolls. Its DPS assumes every Liberation is cast on time anyway.");
   });
 
-  it("reads the traced run's when the row has none, and says nothing when neither has one", async () => {
-    expect((await plansForTeam(["Cartethyia", "RoverAeroFemale", "Suisui"], warned(undefined, "Cartethyia on 43311 CR Aero Aero atk atk shows under their 50% Crit Rate"), { high: false })).rileyWarning).toBe(
-      "wuwa_calc warns: Cartethyia on 43311 CR Aero Aero atk atk shows under their 50% Crit Rate. Its DPS assumes every Liberation is cast on time anyway.",
-    );
+  it("is today's row's own: what the plan's run warns about is gear nobody wears yet", async () => {
+    expect((await plansForTeam(["Cartethyia", "RoverAeroFemale", "Suisui"], warned(undefined, "Cartethyia on 43311 CR Aero Aero atk atk shows under their 50% Crit Rate"), { high: false })).rileyWarning).toBeNull();
     expect((await plansForTeam(["Cartethyia", "RoverAeroFemale", "Suisui"], warned(), { high: false })).rileyWarning).toBeNull();
   });
 });

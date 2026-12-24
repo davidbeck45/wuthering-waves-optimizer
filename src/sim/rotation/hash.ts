@@ -20,6 +20,9 @@
 //   #team=<team code>                   a /rankings team code (his teamcode.ts): its team, at the player's account
 //                                       (teamCode.ts reads the team part; the code's own sequences / weapons are not used)
 //
+//   …&saved=<id>                        which saved team, where one trio is saved more than once: each pins builds of its
+//                                       own. Written only for the one the three alone would not name (teamRef.ts)
+//
 // A `team=` value is never used as a team key unread (his rule: `hashTeam()`, never `hashParams().get("team")`). Pure.
 import type { RileyPick, SubsMode } from "../engine/rileyRun";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
@@ -34,8 +37,9 @@ export type RotationTarget =
       /** a row key's wuwa_calc commit (`e=`): absent = made now (the link is stamped with this build's commit),
        *  null = a link that carried none (made before batch 26), a string = the commit it was made on */
       engine?: string | null;
+      saved?: string;
     }
-  | { kind: "chars"; chars: string[] }
+  | { kind: "chars"; chars: string[]; saved?: string }
   | { kind: "code"; code: string };
 
 export type RotationTab = "cue" | "timeline";
@@ -85,6 +89,8 @@ export function parseRotationHash(hash: string): RotationHash {
     const list = chars.split(",").map((c) => c.trim()).filter(Boolean);
     if (list.length === 3) target = { kind: "chars", chars: list };
   }
+  const saved = params.get("saved")?.trim();
+  if (saved && target && target.kind !== "code") target.saved = saved;
   return { target, subs, tab };
 }
 
@@ -103,6 +109,7 @@ export function buildRotationHash(h: Partial<RotationHash> & { target: RotationT
   }
   else if (t?.kind === "chars") parts.push(`chars=${t.chars.map(encodeURIComponent).join(",")}`);
   else if (t?.kind === "code") parts.push(`team=${encodeURIComponent(t.code)}`);
+  if (t && t.kind !== "code" && t.saved) parts.push(`saved=${encodeURIComponent(t.saved)}`);
   if (h.subs && h.subs !== "mine") parts.push(`subs=${h.subs}`);
   if (h.tab === "timeline") parts.push("tab=timeline");
   return parts.length ? `#${parts.join("&")}` : "";

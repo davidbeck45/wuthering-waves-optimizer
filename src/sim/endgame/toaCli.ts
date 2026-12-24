@@ -5,7 +5,7 @@ import type { ExportFile } from "../cli/exportFile";
 import { table } from "../cli/format";
 import { rileyAccountForTeam } from "../engine/rileyAccount";
 import { rileyHeadless } from "../engine/rileyNode";
-import { solveMine, warningLine } from "../engine/rileyRun";
+import { solveMine, warningLine, wornOf } from "../engine/rileyRun";
 import { appKeyOf } from "../rankings/castMapper";
 import { floorCurves } from "./effects";
 import { clockText } from "./crests";
@@ -37,6 +37,7 @@ export async function toaCheck(exp: ExportFile, opts: { limit?: number; now?: nu
     teams: async () => riley.teams,
     // the check names the account per team: a saved team's own (its pinned builds), else the export's active builds
     solveMine: async (keys, o = {}) => solveMine(E, keys, { account: o.account ?? riley.account, blocked: riley.blocked, onProgress: o.onProgress }),
+    wornOf: async (solves, o = {}) => wornOf(E, solves, { account: o.account ?? riley.account, blocked: riley.blocked }),
     curves: async (teamKey, picks, profiles, o = {}) => floorCurves(E, teamKey, picks, profiles, { account: o.account ?? riley.account, blocked: riley.blocked }, !!o.spread),
   };
   const t0 = performance.now();
@@ -76,7 +77,7 @@ export function printToa(season: ToaSeason, r: ToaCliResult): void {
           const odds = floorOdds(f.goals, result.odds);
           return [
             `  ${team.names.join(" · ")}${team.saved ? " (saved)" : ""}${team.warning ? " !" : ""}`,
-            Math.round(team.dps).toLocaleString("en-US"),
+            team.refused ? "-" : Math.round(team.dps).toLocaleString("en-US"),
             `${clockText(result.seconds)}${result.extrapolated ? " *" : ""}`,
             "★".repeat(result.crests) || "-",
             odds ? [odds.clearText, ...odds.crests.map((c) => c.text)].join(" / ") : "-",

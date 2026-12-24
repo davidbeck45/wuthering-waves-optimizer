@@ -62,7 +62,7 @@ import { intText } from "../energy/energyFormat";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import type { RotationTarget } from "../rotation/hash";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { notSetUpText, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
+import { notSetUpText, savedRotationOf, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
 
 const props = withDefaults(
   defineProps<{
@@ -95,20 +95,21 @@ function readOpenTeam(): void {
     openTeamId.value = null;
   }
 }
+type SavedTeam = { id: string; characterIds: Array<string | null> };
 const teamsStore = useTeamRotationsStore();
 const savedTeamId = computed(() => {
   if (!chars.value) return null;
   if (props.teamId) return props.teamId;
   if (props.linksOnly) return null;
-  return savedTeamIdFor(chars.value, openTeamId.value, (teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>);
+  return savedTeamIdFor(chars.value, openTeamId.value, (teamsStore.teams ?? []) as SavedTeam[]);
 });
 const links = computed(() =>
-  chars.value ? teamPlusLinks(chars.value, { savedTeamId: savedTeamId.value, omit: props.omit, only: props.only, rotationTarget: props.rotationTarget, buffsFor: props.buffsFor }) : [],
+  chars.value ? teamPlusLinks(chars.value, { savedTeamId: savedTeamId.value, omit: props.omit, only: props.only, rotationTarget: props.rotationTarget ?? savedRotationOf(chars.value, savedTeamId.value, (teamsStore.teams ?? []) as SavedTeam[]), buffsFor: props.buffsFor }) : [],
 );
 
 /* ---- the Teams editor's measurement (not in links-only) ---- */
 const energy = props.linksOnly ? null : useEnergyNeeds();
-const view = computed(() => (energy && chars.value ? energy.viewOf(chars.value) : null));
+const view = computed(() => (energy && chars.value ? energy.viewOf(chars.value, undefined, { teamId: savedTeamId.value }) : null));
 const state = computed<"loading" | "ok" | "none">(() => {
   const s = view.value?.state;
   if (!s || s.status === "loading") return "loading";
@@ -126,15 +127,15 @@ function measureSoon(): void {
   // the account key moves on every build edit in the calculator: settle first
   timer = setTimeout(() => {
     timer = null;
-    if (chars.value) void energy.measure(chars.value);
+    if (chars.value) void energy.measure(chars.value, { teamId: savedTeamId.value });
   }, 400);
 }
 onMounted(() => {
   readOpenTeam();
-  if (energy && chars.value) void energy.measure(chars.value);
+  if (energy && chars.value) void energy.measure(chars.value, { teamId: savedTeamId.value });
 });
 watch(() => chars.value?.join("+") ?? "", readOpenTeam);
-if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${energy.account.value.key}|${energy.account.value.buildsKey}`, measureSoon);
+if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${savedTeamId.value ?? ""}|${energy.accountKey.value}`, measureSoon);
 </script>
 
 <style scoped>

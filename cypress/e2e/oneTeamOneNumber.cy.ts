@@ -159,7 +159,7 @@ describe("one team, one number", () => {
     cy.get("[data-test-rankings-basis]").should("contain.text", "with your own echoes");
     cy.get("[data-test-rankings-own-echoes]").should("not.exist");
     cy.get("[data-test-rankings-beta]").click();
-    cy.get("[data-test-rankings-basis-why]").should("contain.text", "echoes each resonator wears").and("contain.text", "this app's calculator");
+    cy.get("[data-test-rankings-basis-why]").should("contain.text", "own substats and the best set").and("contain.text", "this app's calculator");
     cy.get("[data-test-rankings-beta]").click();
     // Riley's heading in words, each figure's seconds called a loop
     cy.get(".skittle-root .tgrid .c.dprhead", ENGINE).should("have.text", "Avg damage / rotation");

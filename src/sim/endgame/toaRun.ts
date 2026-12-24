@@ -5,7 +5,7 @@
 // Pure orchestration: no Vue, no stores. The release guard rides on the runner (`solveMine` skips a team with a
 // member the app hasn't released (Lily until 3.8, nobody today) and `curves` refuses one), and `fieldableKeys` only offers teams whose
 // every member the account owns.
-import { ENGINE_REFUSED, type EnergyFloor, type FightCurve, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunMember } from "../engine/rileyRun";
+import { ENGINE_REFUSED, type EnergyFloor, type FightCurve, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunMember, type SolvedRow, wornAccountKey, wornBestOf } from "../engine/rileyRun";
 import { rampAt, type FloorProfileSpec } from "./effects";
 import { crestsFor, teamSignature } from "./crests";
 import { killTime, type TimeFactor } from "./killTime";
@@ -20,11 +20,13 @@ export interface ToaRunner {
   readonly commit: string;
   teams(signal?: AbortSignal): Promise<RileyTeamInfo[]>;
   solveMine(teamKeys: string[], opts?: { account?: RileyAccount | null; signal?: AbortSignal; onProgress?: (done: number, total: number) => void }): Promise<MineSolve[]>;
+  /** the solves with their `worn` rows: the teams on the gear the account wears (`rileyClient().wornOf`) */
+  wornOf(solves: MineSolve[], opts?: { account?: RileyAccount | null; signal?: AbortSignal }): Promise<MineSolve[]>;
   /** `spread`: each hit's crit rides along on the curves (the clear odds, src/sim/critLuck/killOdds.ts) */
   curves(teamKey: string, picks: RileyPick[], profiles: Array<FloorProfileSpec | null>, opts?: { account?: RileyAccount | null; signal?: AbortSignal; spread?: boolean }): Promise<FightCurve[]>;
 }
 
-/** One team the check times: the best loadout variant of a composition the account can field. */
+/** One team the check times: a composition the account can field, on the gear its members wear. */
 export interface CandidateTeam {
   /** the composition, whoever sits where (`teamSignature`) */
   id: string;
@@ -46,6 +48,9 @@ export interface CandidateTeam {
   warning?: string;
   /** beside `warning`, where only the kit's own Energy Regen floor was missed (`EnergyFloor`, engine/rileyRun.ts) */
   warningFloor?: EnergyFloor;
+  /** the engine cannot run the team on the gear worn, in the seam's words: it is listed, not timed, and has no DPS (0):
+   *  the solver's own pick is not what the player wears */
+  refused?: string;
 }
 
 export interface FloorResult {
@@ -90,8 +95,9 @@ export interface Progress {
 }
 
 /** What a check holds beyond kill times — bump it when a stored check must run again to show something new
- *  ("odds1": each result's crit-luck kill-time distribution). */
-export const CHECK_CONTENT = "odds1";
+ *  ("odds1": each result's crit-luck kill-time distribution; "worn1": the teams are timed on the gear worn, not on the
+ *  sets and main stats the solver would pick). */
+export const CHECK_CONTENT = "worn1";
 
 /** A saved team for the check: three app keys, a name, and the account it runs at when its pins run other builds than
  *  the active ones (`rileyAccountForTeam`; absent or the check's own account: the active builds). */
@@ -101,7 +107,7 @@ export interface SavedToaTeam {
   account?: RileyAccount | null;
 }
 
-const accountSig = (a: RileyAccount | null | undefined): string => `${a?.key ?? "-"}.${a?.buildsKey ?? "-"}`;
+const accountSig = wornAccountKey;
 
 /** The saved teams that run at an account of their own, by team signature: the first saved team of a composition
  *  speaks for it, as its name does. */
@@ -125,6 +131,7 @@ export const checkKey = (commit: string, account: RileyAccount | null, season: T
     commit,
     account?.key ?? "-",
     account?.buildsKey ?? "-",
+    account?.gearKey ?? "-",
     `s${season.season}`,
     season.generatedAt,
     [...saved].sort().join(","),
@@ -166,20 +173,37 @@ export function pickCandidates(solves: MineSolve[], saved: Map<string, string>, 
   }
   return ranked
     .filter(([id]) => chosen.has(id))
-    .map(([id, s]) => ({
-      id,
-      teamKey: s.teamKey,
-      rowKey: s.best!.rowKey,
-      names: s.names,
-      appKeys: s.appKeys,
-      mainDps: s.best!.members.find((m) => m.mainDps)?.appKey ?? null,
-      dps: s.best!.total,
-      saved: saved.get(id) ?? null,
-      picks: s.best!.picks,
-      members: s.best!.members.map((m) => ({ name: m.name, appKey: m.appKey, mainDps: m.mainDps, sequence: m.sequence, weapon: m.weapon, refinement: m.refinement })),
-      ...(s.best!.warning ? { warning: s.best!.warning } : {}),
-      ...(s.best!.warning && s.best!.warningFloor ? { warningFloor: s.best!.warningFloor } : {}),
-    }));
+    .map(([id, s]) => candidateOf(id, s, s.best!, saved.get(id) ?? null));
+}
+
+const candidateOf = (id: string, s: MineSolve, row: SolvedRow, saved: string | null): CandidateTeam => ({
+  id,
+  teamKey: s.teamKey,
+  rowKey: row.rowKey,
+  names: s.names,
+  appKeys: s.appKeys,
+  mainDps: row.members.find((m) => m.mainDps)?.appKey ?? null,
+  dps: row.total,
+  saved,
+  picks: row.picks,
+  members: row.members.map((m) => ({ name: m.name, appKey: m.appKey, mainDps: m.mainDps, sequence: m.sequence, weapon: m.weapon, refinement: m.refinement })),
+  ...(row.warning ? { warning: row.warning } : {}),
+  ...(row.warning && row.warningFloor ? { warningFloor: row.warningFloor } : {}),
+});
+
+/** The same teams on the gear worn: each composition's variants run once more on it (`wornOf`), the one the player
+ *  plays kept (`wornBestOf`, as on Energy check, Rotation and Teams), strongest first. A team the engine refuses on that
+ *  gear stays in the list with the reason. */
+export async function wornCandidates(candidates: CandidateTeam[], solves: MineSolve[], wornOf: (variants: MineSolve[], teamId: string) => Promise<MineSolve[]>): Promise<CandidateTeam[]> {
+  const variants = new Map<string, MineSolve[]>();
+  for (const s of solves) if (s.status === "ok" && s.best && s.fieldable) variants.set(teamSignature(s.appKeys), [...(variants.get(teamSignature(s.appKeys)) ?? []), s]);
+  const out: CandidateTeam[] = [];
+  for (const c of candidates) {
+    const worn = await wornOf(variants.get(c.id) ?? [], c.id);
+    const best = wornBestOf(worn);
+    out.push(best ? candidateOf(c.id, best, best.worn, c.saved) : { ...c, dps: 0, refused: worn.find((s) => s.message)?.message ?? "wuwa_calc could not run this team on the echoes it wears" });
+  }
+  return out.sort((a, b) => b.dps - a.dps || (a.id < b.id ? -1 : 1));
 }
 
 /** A floor's time-dependent damage factor (its DMG-taken ramps), 1 where it has none. */
@@ -316,6 +340,10 @@ export async function runToaCheck(
     const results: FloorResult[] = [];
     for (let i = 0; i < candidates.length; i++) {
       const team = candidates[i]!;
+      if (team.refused) {
+        results.push(...failed(season, team, team.refused));
+        continue;
+      }
       const kept = timed.get(`${team.id}|${team.rowKey}`);
       // a team the first pass could not time is tried again, not carried into the check
       if (kept && !kept.some((r) => r.error)) {
@@ -372,12 +400,15 @@ export async function runToaCheck(
     }
     return list.map((k) => out.get(k)!);
   }
+  /** the timed teams on the gear worn, each at its own account */
+  const onGearWorn = (picked: CandidateTeam[], from: MineSolve[]): Promise<CandidateTeam[]> =>
+    wornCandidates(picked, from, (variants, teamId) => runner.wornOf(variants, { account: accountFor(teamId), signal }));
   const savedKeys = opts.onPartial ? keys.filter((k) => saved.has(signatureOf(k))) : [];
   const solves: MineSolve[] = [];
   if (opts.onPartial && savedKeys.length && savedKeys.length < keys.length) {
     const first = await solve(savedKeys, "Working out your saved teams first");
     solves.push(...first);
-    const mine = pickCandidates(first, saved, limit).filter((c) => c.saved);
+    const mine = await onGearWorn(pickCandidates(first, saved, limit).filter((c) => c.saved), first);
     if (mine.length) {
       const results = await time(mine, (team) => `Timing each floor with your ${team.names.join(" · ")}`);
       opts.onPartial({ key: `${key}|partial`, season: season.season, computedAt: now(), candidates: mine, results, scanned: first.length, skipped: skippedOf(first), partial: true });
@@ -388,7 +419,7 @@ export async function runToaCheck(
   const done = new Set(solves.map((s) => s.teamKey));
   const rest = keys.filter((k) => !done.has(k));
   if (rest.length) solves.push(...(await solve(rest, "Working out the other teams you can field")));
-  const candidates = pickCandidates(solves, saved, limit);
+  const candidates = await onGearWorn(pickCandidates(solves, saved, limit), solves);
   const results = await time(candidates, (team) => `Timing each floor with ${team.names.join(" · ")}`);
   opts.onProgress?.({ phase: "floors", done: candidates.length, total: candidates.length, label: "Done" });
   return {

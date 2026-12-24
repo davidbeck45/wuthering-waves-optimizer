@@ -1,5 +1,6 @@
 // The ToA clear check's pure pieces: season data and its release guard, kill time off a damage curve, crests and
 // calibration, the Vigor plan, the effect DSL, and the candidate pick (released content only).
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { describe, expect, it } from "vitest";
 import type { MineSolve, RileyAccount, RileyEngine, RileyTeamInfo } from "../engine/rileyRun";
 import { clearSecondsUsed, clockText, crestBoundaries, crestsFor, defaultPace, nextCrest, paceOf, parseClock, readClearLog, teamSignature, type ClearLog } from "./crests";
@@ -819,6 +820,7 @@ describe("candidates", () => {
         { key: "t1", members: ["A", "B", "C"].map((n) => ({ name: n, appKey: n, mainDps: n === "C" })) },
         { key: "t2", members: ["A", "B", "Mortefi"].map((n) => ({ name: n, appKey: n, mainDps: n === "Mortefi", free: n === "Mortefi" })) },
       ],
+      wornOf: wornAsSolved,
       solveMine: async (keys) => keys.map((k) => solve(k, k === "t1" ? ["A", "B", "C"] : ["A", "B", "Mortefi"], dps[k]!)),
       curves: async (k, _p, specs) => specs.map(() => ({ teamKey: k, rowKey: k, commit: "test", total: dps[k]!, ...curve(dps[k]!) })),
     };
@@ -840,6 +842,28 @@ describe("candidates", () => {
     expect(plan.crests).toBeGreaterThan(0);
   });
 
+  it("times the variant the gear worn plays, and lists a team refused on that gear without timing it (batch 36)", async () => {
+    const season = await S41();
+    const comp: Record<string, string[]> = { t1: ["A", "B", "C"], t3: ["B", "A", "C"], t2: ["A", "B", "Mortefi"] };
+    const worn: Record<string, number> = { t1: 100_000, t3: 150_000 };
+    const refusal = `${ENGINE_REFUSED} (A · B · Mortefi): no`;
+    const timed: Array<[string, string]> = [];
+    const runner: ToaRunner = {
+      commit: "test",
+      teams: async () => Object.entries(comp).map(([key, m]) => ({ key, members: m.map((n, i) => ({ name: n, appKey: n, mainDps: i === 2, free: n === "Mortefi" })) })),
+      solveMine: async (keys) => keys.map((k) => solve(k, comp[k]!, k === "t1" ? 300_000 : 200_000)),
+      wornOf: async (solves) =>
+        solves.map((s) => (s.teamKey === "t2" ? { ...s, status: "skipped" as const, reason: "error" as const, message: refusal, best: null } : { ...s, worn: { ...s.best!, rowKey: `${s.teamKey}-worn`, total: worn[s.teamKey]!, off: [[], [], []] } })),
+      curves: async (k, _p, specs) => (timed.push([k, "curves"]), specs.map(() => ({ teamKey: k, rowKey: k, commit: "test", total: worn[k]!, ...curve(worn[k]!) }))),
+    };
+    const check = await runToaCheck(runner, season, { account, limit: 5 });
+    expect(check.candidates.find((c) => c.id === teamSignature(["A", "B", "C"]))).toMatchObject({ teamKey: "t3", rowKey: "t3-worn", dps: 150_000 });
+    expect(timed.map(([k]) => k)).toEqual(["t3"]);
+    expect(stoppedTeams(check)).toEqual([{ teamId: teamSignature(["A", "B", "Mortefi"]), message: refusal }]);
+    // the solver's own 200,000 is not a figure of the gear worn: the refused team has none
+    expect(check.candidates.find((c) => c.id === teamSignature(["A", "B", "Mortefi"]))).toMatchObject({ dps: 0, refused: refusal });
+  });
+
   it("times the saved teams first when asked, and ends on the same check", async () => {
     const season = await S41();
     const dps: Record<string, number> = { t1: 300_000, t2: 30_000, t3: 200_000 };
@@ -849,6 +873,7 @@ describe("candidates", () => {
     const runner: ToaRunner = {
       commit: "test",
       teams: async () => Object.entries(comp).map(([key, names]) => ({ key, members: names.map((n) => ({ name: n, appKey: n, mainDps: n === names[2], free: n === "Mortefi" })) })),
+      wornOf: wornAsSolved,
       solveMine: async (keys) => {
         solved.push([...keys]);
         return keys.map((k) => solve(k, comp[k]!, dps[k]!));
@@ -890,6 +915,7 @@ describe("candidates", () => {
     const runner: ToaRunner = {
       commit: "test",
       teams: async () => Object.entries(comp).map(([key, names]) => ({ key, members: names.map((n) => ({ name: n, appKey: n, mainDps: n === names[2], free: n === "Mortefi" })) })),
+      wornOf: wornAsSolved,
       solveMine: async (keys, o) => {
         solved.push([[...keys], o?.account?.buildsKey]);
         return keys.map((k) => solve(k, comp[k]!, dpsAt(k, o?.account?.buildsKey)));
@@ -932,6 +958,7 @@ describe("candidates", () => {
       return {
         commit: "test",
         teams: async () => Object.entries(comp).map(([key, names]) => ({ key, members: names.map((n) => ({ name: n, appKey: n, mainDps: n === names[2], free: n === "Mortefi" })) })),
+        wornOf: wornAsSolved,
         solveMine: async (keys) => keys.map((k) => solve(k, comp[k]!, dps[k]!)),
         curves: async (k, _p, specs) => {
           if (k === "t1" && tries++ < fails) throw new Error("The rankings engine worker failed: Uncaught Error: renderer ran out of memory");
