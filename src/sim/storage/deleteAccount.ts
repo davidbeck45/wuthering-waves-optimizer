@@ -173,6 +173,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "wtplus:account:deletedAt", area: "local", fate: "stays", backup: "marker", why: "when Delete your data last ran, in any tab: the other tabs drop their own copies when they see it" },
   { key: "wtplus:account:deleteSeen", area: "session", fate: "stays", backup: "session", why: "the last Delete this tab has acted on" },
   { key: "wtplus:chunkReloadAt", area: "session", fate: "stays", backup: "marker", why: "when this tab last reloaded for a new deploy" },
+  { key: "wtplus:chunkAsked", area: "session", fate: "stays", backup: "marker", why: "which files this tab asked for again since that reload" },
   { key: "wtplus:storage:probe", area: "local", fate: "stays", backup: "marker", why: "a scratch key, never left behind" },
 
   // ---- the automatic backups (src/sim/backup/)
