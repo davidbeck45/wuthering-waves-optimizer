@@ -43,15 +43,18 @@ export const syncState = {
 };
 export type SyncSubs = SpreadMode;
 
-/** The team changed since it was read, or may have: a sync replaces what the player did. */
-const mayReplace = (t: SyncChoice): boolean => t.edited || t.unknown;
+const REPLACED = "actions, rotation time or enemy settings";
 
+/** What a sync would replace is said in two ways: a change the site knows of (the player ticked that team), and the teams
+ *  saved before it kept track of changes. Those stand ticked, so the sentence asks to untick the changed ones. */
 export function questionText(q: Pick<SyncQuestionAsked, "teams" | "own" | "spread">, ticked: ReadonlySet<string>): string {
   const on = q.teams.filter((t) => ticked.has(t.id));
   const n = on.length;
   if (!n) return "No team is ticked.";
-  const theirs = on.filter(mayReplace).length;
-  const replaced = !theirs ? "" : ` Changes you made to ${n === 1 ? "its" : theirs === n ? "their" : theirs === 1 ? "one team's" : `${theirs} teams'`} actions, rotation time or enemy settings are replaced.`;
+  const edited = on.filter((t) => t.edited).length;
+  const older = on.filter((t) => t.unknown && !t.edited).length;
+  const replaced = !edited ? "" : ` Changes you made to ${n === 1 ? "its" : edited === n ? "their" : edited === 1 ? "one team's" : `${edited} teams'`} ${REPLACED} are replaced.`;
+  const untold = !older ? "" : ` ${older === n ? (n === 1 ? "It was" : "They were") : older === 1 ? "One was" : `${older} were`} saved before the site kept track of your changes: if you changed ${n === 1 ? "its" : "a team's"} ${REPLACED}, untick it.`;
   const own = q.own ? ` ${plural(q.own, "team")} you built or renamed ${q.own === 1 ? "is" : "are"} left alone.` : "";
-  return `Bring ${plural(n, "team")} up to date with your account, on ${q.spread}?${replaced}${own} You can undo it afterwards.`;
+  return `Bring ${plural(n, "team")} up to date with your account, on ${q.spread}?${replaced}${untold}${own} You can undo it afterwards.`;
 }
