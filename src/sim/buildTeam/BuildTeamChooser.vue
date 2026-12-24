@@ -35,17 +35,18 @@ import { useRouter } from "vue-router";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterDisplayName } from "../display/names";
 import { chosenTeamQuery } from "./chosenTeam";
-import { ownKeyOf } from "./teamForAccount";
+import { standsForKit } from "../rankings/rileyNames";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const props = defineProps<{ teams: any[]; characters: Record<string, any> }>();
 const router = useRouter();
-const picked = ref<string[]>(kept.map((id) => (props.characters?.[id]?.weapon ? id : "")));
+// with both forms of a Rover set up, the one that counts on every page: wuwa_calc's figures beside the plan are that one's
+const offered = (id: string): boolean => !!props.characters?.[id]?.weapon && standsForKit(id, props.characters);
+const picked = ref<string[]>(kept.map((id) => (offered(id) ? id : "")));
 watch(picked, (ids) => (kept = [...ids]), { deep: true });
 const options = computed(() =>
   Object.keys(props.characters ?? {})
-    // an account with both forms of a Rover offers the one it plays
-    .filter((id) => props.characters[id]?.weapon && ownKeyOf(id, props.characters) === id)
+    .filter(offered)
     .map((id) => ({ id, name: characterDisplayName(id) }))
     .sort((a, z) => a.name.localeCompare(z.name)),
 );

@@ -490,4 +490,23 @@ describe("the team a request stands for", () => {
     // anyone but a Rover is never renamed
     expect(teamSpecOf({ members: ["Cartethyia", "Chisa"] }, [], his)!.characterIds).toEqual(["Cartethyia", "Chisa", null]);
   });
+
+  // batch 36: "Re-gear from your echoes" in the row of the female form opened on the male one, and My account's check of
+  // that form said its team was not in this browser's data any more
+  it("with both forms set up gears the one the player named, and the one that counts for a team from wuwa_calc", () => {
+    const worn = { echoes: { 0: { echoId: "e1" } } };
+    const both = { RoverAeroMale: { weapon: "BloodpactsPledge", ...worn }, RoverAeroFemale: { weapon: "EmeraldOfGenesis" }, Ciaccona: { weapon: "w" }, Cartethyia: { weapon: "w" } };
+    const three = ["Cartethyia", "Ciaccona", "RoverAeroFemale"];
+    const saved = { id: "t1", name: "Rover", characterIds: ["Cartethyia", "Ciaccona", "RoverAeroMale"], actions: [{ slot: 0, key: "BasicAttack1", type: "basic", count: 1 }] };
+    const idsOf = (request: Parameters<typeof teamSpecOf>[0], characters: Record<string, any> = both) => teamSpecOf(request, [saved], characters)!.characterIds;
+    expect(idsOf({ members: ["RoverAeroFemale"], only: "RoverAeroFemale" })).toEqual(["RoverAeroFemale", null, null]);
+    expect(idsOf({ members: ["RoverAeroMale"], only: "RoverAeroMale" })).toEqual(["RoverAeroMale", null, null]);
+    // in a team of three too, and the saved team that has the other form is not it
+    expect(teamSpecOf({ members: three, only: "RoverAeroFemale" }, [saved], both)).toMatchObject({ id: null, characterIds: three });
+    // a team as wuwa_calc names it, whole or for a teammate alone: the form that counts, and so the saved team
+    expect(teamSpecOf({ members: three }, [saved], both)!.id).toBe("t1");
+    expect(teamSpecOf({ members: three, only: "Cartethyia" }, [saved], both)!.id).toBe("t1");
+    // named, but only opened in the calculator: the form that is set up
+    expect(idsOf({ members: ["RoverAeroFemale"], only: "RoverAeroFemale" }, { ...both, RoverAeroFemale: { weapon: null } })).toEqual(["RoverAeroMale", null, null]);
+  });
 });
