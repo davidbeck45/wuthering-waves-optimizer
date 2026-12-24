@@ -20,6 +20,8 @@ export interface NextStep {
   /** where the button goes; without it the page does the step itself (`check`) or opens the drawer (`invest`) */
   to: RouteLocationRaw | null;
   button: string | null;
+  /** nobody has looked for better echoes yet, and one of them may beat this step: offered beside it */
+  offerCheck?: boolean;
 }
 
 export interface NextStepInput {
@@ -28,7 +30,8 @@ export interface NextStepInput {
   items: readonly InvestItem[] | null;
   rankingReady: boolean;
   planRunning: boolean;
-  /** the saved teams are still being measured: which shortfall is the worst is not known yet */
+  /** the saved teams are still being measured, or a kept echo check is still being read: which step is first is not
+   *  known yet */
   energyBusy?: boolean;
   /** the scoring or the list of what to invest in ended in an error: nothing is on its way */
   failed?: boolean;
@@ -83,6 +86,7 @@ export function nextStepOf({ rows, check, items, rankingReady, planRunning, ener
       gain: null,
       to: link.to,
       button: short.alsoLink?.label ?? short.link.label,
+      offerCheck: rankingReady && (check.state === "idle" || check.state === "error"),
     };
   }
   const stopped: NextStep = { ...none, kind: "failed", title: "No next step yet", text: "The scoring did not finish. Start it again and your next step shows here" };

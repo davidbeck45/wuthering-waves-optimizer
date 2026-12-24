@@ -98,6 +98,7 @@
 import { computed, ref } from "vue";
 import { CHECK_AGAIN } from "../display/terms";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
+import { fmtAgo } from "../display/format";
 import { characterShortName } from "../display/names";
 import { pct } from "../myRankings/format";
 import WorkFailed from "../ui/WorkFailed.vue";
@@ -146,8 +147,7 @@ const summary = computed((): string => {
   if (c.skipped.length) parts.push(`${c.skipped.length} couldn't be built (their details say why)`);
   // an engine error (a character's run, or the team it is scored on): counted here, never silently dropped
   if (c.errors.length) parts.push(`${c.errors.length} could not be scored`);
-  const when = c.computedAt ? new Date(c.computedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
-  const tail = props.status.restored ? ` · checked at ${when}, kept for this tab` : "";
+  const tail = props.status.restored ? ` · last checked ${fmtAgo(Date.parse(c.computedAt))}` : "";
   return `${parts.join(" · ")}${tail}.`;
 });
 </script>

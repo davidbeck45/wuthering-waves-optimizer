@@ -39,6 +39,13 @@ describe("nextStepOf", () => {
     expect(nextStepOf({ ...busy, check: { ...base.check, state: "done" }, rows: [echoes("Lynae", 0.05, 0.042)] }).kind).toBe("echoes");
   });
 
+  it("offers the echo check beside an Energy Regen step while nobody has run it", () => {
+    const rows = [energy("Mornye", "8.0%")];
+    expect(nextStepOf({ ...base, rows }).offerCheck).toBe(true);
+    expect(nextStepOf({ ...base, rows, check: { ...base.check, state: "done" } }).offerCheck).toBe(false);
+    expect(nextStepOf({ ...base, rows, rankingReady: false }).offerCheck).toBe(false);
+  });
+
   it("then the echo check nobody has run, and the best paid step once it has", () => {
     expect(nextStepOf({ ...base, items: [seq("Aemeath", 0.5, 0.4)] })).toMatchObject({ kind: "check", button: "Check my echoes" });
     const done = { ...base, check: { ...base.check, state: "done" as const }, items: [seq("Chisa", 0.9, 0.1), seq("Aemeath", 0.5, 0.4)] };

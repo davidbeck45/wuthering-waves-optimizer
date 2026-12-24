@@ -1,6 +1,6 @@
 // Wuthering Tools+ — /account "With what you own": the page's state. "Check my echoes" runs the echo check
 // (echoCheck.ts) on demand, through the workers Build my team already uses (upstream's optimizer workers, the wuwa_calc
-// solver worker; no new worker entry), with progress and Cancel, kept for this tab (echoCheckCache.ts); it also asks
+// solver worker; no new worker entry), with progress and Cancel, kept in this browser (echoCheckCache.ts); it also asks
 // the Echo Lab worker for the Tuner plan when Tuners are entered. The Tuner budget is read from Echo Lab's own storage,
 // the Energy Regen shortfalls from the app's shared energy check. Nothing here writes a build. The check, the optimizer
 // backend and Echo Lab's state are imported when first needed, so /account itself loads none of their code.
@@ -20,7 +20,7 @@ import { EMPTY_BUDGET, TUNER_BUDGET_KEY, readTunerBudget, type TunerBudget } fro
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
 import type { EchoCheck, EchoUpgrade } from "./echoCheck";
 import { rankingResultKey } from "../myRankings/rankingCache";
-import { echoCheckKey, inventoryFingerprint, readCachedEchoCheck, writeCachedEchoCheck } from "./echoCheckCache";
+import { echoCheckFingerprint, echoCheckKey, inventoryFingerprint, readCachedEchoCheck, savedChecks, writeCachedEchoCheck } from "./echoCheckCache";
 import { ownUpgradeRows, type OwnRow } from "./ownUpgrades";
 import type { useAccountData } from "./useAccountData";
 
@@ -32,7 +32,7 @@ export interface EchoCheckStatus {
   total: number;
   /** the character being checked */
   label: string;
-  /** served from this tab's cache */
+  /** a check kept from before, not run on this visit */
   restored: boolean;
   /** the last run was stopped (its rows so far are shown, never cached) */
   cancelled: boolean;
@@ -100,7 +100,15 @@ export function useOwnUpgrades(data: ReturnType<typeof useAccountData>) {
     return inputs ? JSON.stringify(inputs) : null;
   };
 
-  /** The check for this exact data, when this tab ran it; else nothing (never another state's rows). */
+  const show = (kept: EchoCheck | null): void => {
+    check.value = kept;
+    status.value = kept ? { ...idle(), state: "done", restored: true, done: kept.done, total: kept.total, computedAt: kept.computedAt } : { ...idle(), left: leftAt };
+  };
+  /** the browser's saved check is being read: "none yet" is not known */
+  const reading = ref(false);
+  let lookup = 0;
+
+  /** The check for this exact data, when this browser ran it; else nothing (never another state's rows). */
   function restore(): void {
     if (status.value.state === "running") {
       // the check reads the data as it was when it started: say so while it runs, and drop it as current when it ends
@@ -108,10 +116,20 @@ export function useOwnUpgrades(data: ReturnType<typeof useAccountData>) {
       if (moved !== status.value.moved) status.value = { ...status.value, moved };
       return;
     }
+    const mine = ++lookup;
+    const inputs = inputsNow();
     const key = keyNow();
     const cached = key ? readCachedEchoCheck(key) : null;
-    check.value = cached;
-    status.value = cached ? { ...idle(), state: "done", restored: true, done: cached.done, total: cached.total, computedAt: cached.computedAt } : { ...idle(), left: leftAt };
+    show(cached);
+    reading.value = !!inputs && !cached;
+    if (!inputs || !key || cached) return;
+    void savedChecks.read(echoCheckFingerprint(...inputs)).then((hit) => {
+      if (mine !== lookup) return;
+      reading.value = false;
+      if (!hit || status.value.state !== "idle" || keyNow() !== key) return;
+      writeCachedEchoCheck(key, hit.value);
+      show(hit.value);
+    });
   }
 
   function rileySource(signal: AbortSignal): RileySource {
@@ -130,8 +148,9 @@ export function useOwnUpgrades(data: ReturnType<typeof useAccountData>) {
    *  are entered). Rows appear as each character finishes. */
   async function checkEchoes(): Promise<void> {
     const ranking = data.ranking.value;
+    const inputs = inputsNow();
     const key = keyNow();
-    if (!ranking || !key) return;
+    if (!ranking || !inputs || !key) return;
     controller?.abort();
     const ctrl = new AbortController();
     controller = ctrl;
@@ -182,6 +201,8 @@ export function useOwnUpgrades(data: ReturnType<typeof useAccountData>) {
         return;
       }
       if (whole) writeCachedEchoCheck(key, out);
+      // past this tab only without an error (it would repeat until the account changes), and not after a Clear pressed meanwhile
+      if (whole && !out.errors.length && keyNow() === key) void savedChecks.write(echoCheckFingerprint(...inputs), out);
       check.value = out;
       status.value = {
         ...idle(),
@@ -238,5 +259,5 @@ export function useOwnUpgrades(data: ReturnType<typeof useAccountData>) {
     energy.release();
   });
 
-  return { rows, check, status, echoItems, budget, energyBusy, tunerRunning, checkEchoes, cancel };
+  return { rows, check, status, reading, echoItems, budget, energyBusy, tunerRunning, checkEchoes, cancel };
 }

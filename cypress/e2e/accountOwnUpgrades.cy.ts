@@ -78,7 +78,7 @@ function runCheck(): void {
 const CART = '[data-test-account-own-row="Cartethyia:echoes"]';
 
 describe("my account: with what you own", () => {
-  it("asks for Tuners without a figure, re-gears each character from the inventory on demand, and keeps the check for the tab", () => {
+  it("asks for Tuners without a figure, re-gears each character from the inventory on demand, and keeps the check in the browser", () => {
     cy.viewport(1440, 900);
     cy.visit("/account", seed());
     cy.get("[data-test-account-own]").should("have.attr", "data-state", "idle");
@@ -117,9 +117,15 @@ describe("my account: with what you own", () => {
     // a reload shows the same check from the tab's cache, without running it
     cy.reload();
     cy.get('[data-test-account-own][data-state="done"]', RUN).should("exist");
-    cy.get("[data-test-account-own-summary]").should("contain.text", "kept for this tab");
+    cy.get("[data-test-account-own-summary]").should("contain.text", "last checked");
     cy.get(CART).should("exist");
     cy.get("[data-test-account-own-check]").should("contain.text", CHECK_AGAIN);
+    // so does a new tab, which starts without this one's copy: the browser keeps it, and the next step stands on it
+    cy.window().then((win) => win.sessionStorage.clear());
+    cy.reload();
+    cy.get('[data-test-account-own][data-state="done"]', RUN).should("exist");
+    cy.get(CART).should("exist");
+    cy.get('[data-test-account-next][data-kind="echoes"]').should("contain.text", "Re-gear");
   });
 
   it("opens /build-team on that team with only her re-geared, and that run prints the row's own figure", () => {

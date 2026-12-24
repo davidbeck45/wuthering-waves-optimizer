@@ -19,20 +19,29 @@
     <div class="acc-next__actions">
       <RouterLink v-if="step.to && step.button" :to="step.to" class="plus-btn plus-btn--primary" data-test-account-next-go>{{ step.button }}</RouterLink>
       <button v-else-if="step.button" type="button" class="plus-btn plus-btn--primary" data-test-account-next-go @click="act">{{ step.button }}</button>
-      <button type="button" class="plus-btn plus-btn--ghost" data-test-account-next-all @click="emit('all')">All next steps</button>
+      <button v-if="step.offerCheck" type="button" class="plus-btn" title="Looks for better echoes you already own, about a second for each resonator. Nothing is saved." data-test-account-next-check @click="startCheck">Check my echoes</button>
+      <button ref="all" type="button" class="plus-btn plus-btn--ghost" :class="{ 'acc-next__all--spare': step.offerCheck }" data-test-account-next-all @click="emit('all')">All next steps</button>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 // Wuthering Tools+ — the one next step under /account's best team (nextStep.ts says which).
+import { nextTick, ref } from "vue";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import type { NextStep } from "./nextStep";
 
 const props = defineProps<{ step: NextStep }>();
 const emit = defineEmits<{ check: []; open: [characterId: string]; all: [] }>();
+const all = ref<HTMLButtonElement | null>(null);
+/** the pressed button goes while the check runs: the focus stays in the card */
+async function startCheck(): Promise<void> {
+  emit("check");
+  await nextTick();
+  all.value?.focus({ preventScroll: true });
+}
 function act(): void {
-  if (props.step.kind === "check") emit("check");
+  if (props.step.kind === "check") void startCheck();
   else if (props.step.characterId) emit("open", props.step.characterId);
 }
 </script>
@@ -117,6 +126,10 @@ function act(): void {
   }
   .acc-next__text {
     min-height: 0;
+  }
+  /* three buttons take two rows: the list "All next steps" goes to is the next thing on the page */
+  .acc-next__all--spare {
+    display: none;
   }
 }
 @media (pointer: coarse) {

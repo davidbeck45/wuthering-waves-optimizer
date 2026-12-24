@@ -8,7 +8,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { useInventoryStore } from "../../stores/inventory";
 import type { EchoCheck } from "./echoCheck";
 import { checkOwnEchoes } from "./echoCheck";
-import { clearEchoCheckMemory, ECHO_CHECK_CACHE_KEY } from "./echoCheckCache";
+import { clearEchoCheckMemory, ECHO_CHECK_CACHE_KEY, savedChecks } from "./echoCheckCache";
 import type { RosterRanking } from "../myRankings/rankRoster";
 import type { useAccountData } from "./useAccountData";
 import { useOwnUpgrades, type EchoCheckStatus } from "./useOwnUpgrades";
@@ -76,6 +76,66 @@ describe("Check my echoes", () => {
     const again = page(data);
     expect(again.own.status.value).toMatchObject({ state: "done", restored: true });
     expect(again.own.check.value?.items[0]?.gain).toBe(0.026);
+  });
+
+  describe("in a new tab", () => {
+    // the browser's store in memory: what `write` keeps, `read` gives back for the same data only
+    let kept: { fingerprint: string; value: EchoCheck } | null;
+    beforeEach(() => {
+      kept = null;
+      vi.spyOn(savedChecks, "write").mockImplementation(async (fingerprint, value) => ((kept = { fingerprint, value }), true));
+      vi.spyOn(savedChecks, "read").mockImplementation(async (fingerprint) => (kept?.fingerprint === fingerprint ? { value: kept.value, savedAt: 1 } : null));
+    });
+    afterEach(() => vi.restoreAllMocks());
+    const newTab = (): void => {
+      sessionStorage.clear();
+      clearEchoCheckMemory();
+    };
+
+    it("is still there, and nothing is said to be missing while it is read", async () => {
+      const { fp, data } = accountData();
+      vi.mocked(checkOwnEchoes).mockResolvedValueOnce(check(0.026));
+      const { own } = page(data);
+      await own.checkEchoes();
+      newTab();
+      const again = page(data);
+      expect(again.own.reading.value).toBe(true);
+      await settle();
+      expect(again.own.reading.value).toBe(false);
+      expect(again.own.status.value).toMatchObject({ state: "done", restored: true });
+      expect(again.own.check.value?.items[0]?.gain).toBe(0.026);
+      // never for another state of the account
+      newTab();
+      fp.value = "fp-r1";
+      const moved = page(data);
+      await settle();
+      expect(moved.own.status.value.state).toBe("idle");
+      expect(moved.own.reading.value).toBe(false);
+    });
+
+    it("is not kept when a resonator could not be checked: it would repeat until the account changes", async () => {
+      const { data } = accountData();
+      vi.mocked(checkOwnEchoes).mockResolvedValueOnce({ ...check(0.026), errors: ["Aemeath: failed"] });
+      const { own } = page(data);
+      await own.checkEchoes();
+      expect(own.status.value.state).toBe("done");
+      expect(savedChecks.write).not.toHaveBeenCalled();
+    });
+
+    it("does not land over a check started meanwhile", async () => {
+      const { data } = accountData();
+      vi.mocked(checkOwnEchoes).mockResolvedValueOnce(check(0.026));
+      await page(data).own.checkEchoes();
+      newTab();
+      const finish = heldCheck(check(0.01));
+      const { own } = page(data);
+      const running = own.checkEchoes();
+      await settle();
+      expect(own.status.value.state).toBe("running");
+      finish();
+      await running;
+      expect(own.check.value?.items[0]?.gain).toBe(0.01);
+    });
   });
 
   it("run in a page load that lost a chunk is shown as not fully scored and never kept: a reload repeated it as whole (F1)", async () => {

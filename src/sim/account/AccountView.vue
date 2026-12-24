@@ -239,7 +239,8 @@ const nextStep = computed(() =>
     items: freshItems.value,
     rankingReady: !!ranking.value,
     planRunning: planStatus.value.state === "running",
-    energyBusy: own.energyBusy.value,
+    // a kept check can only be there where the ranking was kept too: after a fresh scoring the step does not wait for it
+    energyBusy: own.energyBusy.value || (own.reading.value && rankingStatus.value.restored),
     failed: rankingStatus.value.state === "error" || planStatus.value.state === "error",
     investBy: prefs.investBy,
   }),
