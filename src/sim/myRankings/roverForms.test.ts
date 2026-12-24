@@ -133,6 +133,18 @@ describe.each(FORMS)("$element Rover", (f) => {
     },
     T,
   );
+
+  it(
+    "counts a saved team that names the form the account does not play, with its pins and handoffs (batch 36)",
+    async () => {
+      const saved = { id: "mine", name: "Mine", characterIds: [f.female, "Mornye", "Lynae"], buildIds: ["plan", null, null], handoffs: { Mornye: [f.female] }, actions: [{}] };
+      const { candidates, skipped } = await teamCandidatesOf({ [f.male]: built, Mornye: built, Lynae: built }, [saved]);
+      expect(skipped).toBe(0);
+      expect(candidates.find((c) => c.id === "mine")!.team).toMatchObject({ characterIds: [f.male, "Mornye", "Lynae"], buildIds: ["plan", null, null], handoffs: { Mornye: [f.male] } });
+      expect(saved.characterIds[0]).toBe(f.female); // the saved team itself stays as it is
+    },
+    T,
+  );
 });
 
 describe("a stock team for the account", () => {

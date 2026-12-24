@@ -706,7 +706,7 @@ Rules:
   Both rows name each other (`echoIds`). The note never says "save one, then check again": a saved build is a new build,
   it takes no echo off anyone and leaves `equipped` alone, so the other row goes on offering that echo.
 - Team figures follow the paid list: exact (the rankings' scorer on the strongest fieldable team with the new build worn)
-  or absent with the reason (not in a team you can field / another build in that team / Tuner expectation / ER).
+  or absent with the reason (not in a team of three set-up resonators / another build in that team / Tuner expectation / ER).
 
 Things learned:
 - On David's 9-16 export the check takes ~18 s for 24 characters on a quiet machine (33–38 s with two other headless
@@ -2588,7 +2588,7 @@ through `useDocumentTitle`.
 | `buildTeam/workerBackend.ts` | the browser backend: upstream's `generator.worker.ts` / `processor.worker.ts` driven from the main thread exactly as `optimizeWithWorkers` drives them (init → ready → start, pull-based `continue`, slim `process` batches, merged top-N), one generator shard, processors per Settings › Preferences (`splitOptimizerWorkerCount`); `score()` reuses a processor initialised with a top-N above any batch as the swap pass's batch scorer. Calculator.vue's private `serializeEchoes` / `createSerializableContext` are re-stated (`serializeOptimizerEchoes`, a JSON round trip) |
 | `buildTeam/allocate.ts` | pure, the optimizer comes in as `AllocationApi`: greedy in priority order with an exclusion set; every order (≤ 4 members) when the members' pools overlap; a swap pass (a member takes one echo from a teammate, who backfills with the echo given up or one of the 16 likeliest free echoes, scored exactly) kept only when the allocation is better — more members on a loadout, then more ER floors met, then a higher team value — and no floor that held is lost |
 | `buildTeam/buildTeam.ts` | the store-free orchestrator `buildMyTeam(input, backend, hooks)`: team context through `resolveTeamCharacters` (pins, builds named for the team, auto team buffs — the Team Rotations switch), objective = **the team's own slot actions** (one unit: the team's damage) or each member's best rotation (`rotationCandidates` + `scoreRotation`, the /my-rankings pick, weighted by Riley's share over today's damage); per member the relax levels in two passes (floor met; else the most ER at the strictest level that fills, then the most damage of the loadouts tied on it); **today's build competes** (when it keeps the plan's sets and nobody before took its echoes), so the result is never worse than what they wear for no reason. Then every number is the calculator's: `calcCharacterRotationDamage` on the draft build, the character-screen ER (`alwaysEnabledOnly`), the team total with every draft pinned (`calcTeamRotationDamage`), the source of every echo (already worn / unworn / a teammate's / worn outside the team). `draftBuildFields` = the slot's build with the echoes as inventory pointers (`buildEchoLoadoutFromIds`), slot 0 as `mainEcho` with the run's buff settings, `echoSetBonus` from `getSetBonusEffects` (what the echoes panel writes), the run's set-passive settings |
-| `buildTeam/apply.ts` | after the player confirms: a **new** build per member named for the team ("Built for Mornye + Lynae", " (2)" … never an existing name — resolveTeam's by-name rule reads it too), pinned through upstream's `setTeamCharacterBuild` (`team.buildIds`); "Also make active" = upstream's `equipBuild`. Undo (`wtplus:buildTeam:undo:v1`, the last apply): created ids, previous pins, members whose builds list was synthesized, and with make-active their records and the `equipped` / `equippedPresets` maps; restored verbatim while the touched records still fingerprint as right after the apply, else only what is still unused is removed and the page says what it kept. Storage refused → the undo lives in page memory and the page says so |
+| `buildTeam/apply.ts` | after the player confirms: a **new** build per member named for the team ("Built for Mornye + Lynae", " (2)" … never an existing name — resolveTeam's by-name rule reads it too), pinned through upstream's `setTeamCharacterBuild` (`team.buildIds`); "Also make active" = upstream's `equipBuild` (since batch 36 on from the start for a member whose open build is bare: "One bar for a team's tools"). Undo (`wtplus:buildTeam:undo:v1`, the last apply): created ids, previous pins, members whose builds list was synthesized, and with make-active their records and the `equipped` / `equippedPresets` maps; restored verbatim while the touched records still fingerprint as right after the apply, else only what is still unused is removed and the page says what it kept. Storage refused → the undo lives in page memory and the page says so |
 | `buildTeam/useBuildTeam.ts`, `BuildTeamView.vue`, `BuildTeamPlanCard.vue`, `BuildTeamResultCard.vue`, `BuildTeamEchoTile.vue`, `BuildTeamPicker.vue`, `BuildTeamSwitch.vue`, `buildTeamView.ts`, `buildTeam.css` | the page: picker (saved teams, set-up first) → **Plan** (per member: priority with up/down, plan source, sets, main echo, layout chips, an editable ER floor with today's ER, the objective; options in `localStorage["wtplus:buildTeam:options:v1"]`, known booleans only) → **Build** (progress per member, combinations checked, Cancel) → **Review & save** (team rotation before → after, Riley's DPS at the account before → after with the new echoes, the gap to his High Invest, per member now → built with Δ, ER vs need, why it changed — an ER trade, a relaxed plan, buffs switched on, same echoes — five echo tiles with their source, a Save tick per member, the save bar with "Also make active", Undo). Phone: one member card at a time behind a portrait switcher, tiles two a row, the Build / Save bars fixed at the bottom |
 | `buildTeam/buildTeamCli.ts` + `cli/index.ts` | `npm run cli -- build-team <team \| "A,B,C"> [--any-set] [--any-main-stat] [--keep-main-echo] [--take-from-others] [--one-order] [--er "Mornye=260,Lynae=none"] [--order a,b,c] [--no-auto-buffs] [--pretty]` — read-only, prints the plan and the result |
 | hooks | `main.ts` (upstream, one route line), `shell/plusPages.ts`, `myRankings/MyRankingsTeams.vue` (a wrench link per row: the saved team, or `?members=` for a preset row — the page uses a saved team of the same three when there is one), `rankings/controller.ts` (`BUILD_TEAM_LINK` + `pointBuildTeamLink` in the Import box: the row's three, main DPS first, and its team key; an icon on a phone), `skittle-theme.css` (two rules) |
@@ -3057,7 +3057,7 @@ that gave the list half the screen. Every high and medium finding is fixed here;
 | `RankingsAccountBar.vue` — phones | the chip row starts with **Search** (opens Riley's aside, `controller.ts toggleRankingsSearch`); every control 40 px tall; the info chip reads "24 set up"; the ⋯ menu holds Substats, Only teams I can import, Sync / Undo, Saved views, How to read, My roster rankings and the engine credit. Riley's Main DPS picker tags a free resonator the account never set up "free · S6" |
 | `RankingsCards.vue` | a phone list heads itself (it was a toolbar row): "104 teams · % of top", "Team avg DMG per rotation · wuwa_calc at your account · ChemX32 substats" (the spread the bar picked), the DPR / DPS switch; it scrolls away with the cards. The empty My account state offers the calculator, Settings import and phone-screenshot echoes |
 | `controller.ts` `setSide` + `skittle-theme.css` | over the cards Riley's toolbar is hidden until the sheet opens; open, it is the sheet's header with ✕ and the sheet drops from it (`--wt-sheet-top`, measured) instead of rising from the bottom edge over the v3 bottom bar. The toolbar button reads "Search & compare" with a magnifier |
-| `RankingsMemberStrip.vue` + `skittle-theme.css` | phones: the strip is the switch for the Equipment table, which shows the chosen member's column only (`data-wt-col` on his root hides the other `.c` cells of his `display: contents` rows), label : value, as wide as the screen; main DPS first. Back, "+ rotations", Import and the build link are 40 px tall |
+| `RankingsMemberStrip.vue` + `skittle-theme.css` | phones: the strip is the switch for the Equipment table, which shows the chosen member's column only (`data-wt-col` on his root hides the other `.c` cells of his `display: contents` rows), label : value, as wide as the screen; main DPS first. Back, "Save rotations too", Import and the build link are 40 px tall |
 | `tierMemory.ts` | a hashless /rankings opens on the tier last picked in the bar, else **My account** once anything is set up (it opened on Riley's S0R1, a table led by Lily). Specs that read Riley's default seed `wtplus:rankings:tier:v1 = ""` |
 | `shell/plusBar.ts` (the shell track's `usePlusBar`) | /build-team's Build and Save bars and the Echo plan's phone bar lift the Ask button through `--plus-bar-h` (Shell audit fixes above). This track built the same lift as a `v-fab-clear` directive; at the merge onto plus-night the directive was dropped for `usePlusBar`, which kept this track's rule: `<html>`'s variable is written only when the height moves (a write per measure restarted a dialog's opening transition). The extra phone page-end padding this track gave /account, /my-rankings, /weapons (4.5 rem) and /build-team (9 rem) went too: phone.css § 16 already keeps every page's end clear of Ask and any plus bar, and the two stacked left a ~270 px empty band under /account's footer |
 | `account/AccountHero.vue`, `AccountView.vue`, `myRankings/MyRankingsKpis.vue`, `MyRankingsView.vue`, `weaponValue/WeaponValueView.vue` | phones keep a short line under every KPI ("of 24 set up", "weapons at R5", "equipped", "teams you can field") and a one-line intro; the hero names its engine ("this app's engine · your builds"), its link "This team in wuwa_calc", adds "wuwa_calc's best teams at my account" and "Strongest character: … per rotation"; /my-rankings' teams KPI is "Saved teams you can field"; /weapons reads "24 · 15 more have no weapon yet" and keeps 2 × 2 tiles at 360 px |
@@ -3354,8 +3354,8 @@ Rules:
   has the last word between the greedy and the improved split.
 - **ER first, like Build my team:** a loadout that meets the member's Energy Regen need beats one that does not, so the plan
   can score below today when today's builds miss their need; the review counts the needs met and says so in words.
-- **Nothing is written without the confirm**; new builds only; the active build changes only with "Also make active";
-  echoes are never taken off anyone. Undo on the page, and every character's build before the plan in Build history.
+- **Nothing is written without the confirm**; new builds only; the active build changes only with "Also make active", or for
+  a member whose open build wears no echoes (batch 36, a box of its own that can be unticked); echoes are never taken off anyone. Undo on the page, and every character's build before the plan in Build history.
 - Without "Also make active" the plan is a set of saved builds (and pins in your saved teams) to switch to; with it every
   planned character wears their plan and no echo is worn twice among them. That includes a member whose team already pins
   a build with these echoes (an earlier save leaves exactly that): they get a new build too, or they would stay on an active
@@ -7500,7 +7500,7 @@ picker opened in the thrown-away instance and vanished.
 The batch 21 audit's rankings rows, on Riley's DOM from the outside (never his files):
 
 - **Theme:** his root takes `color-scheme` from DaisyUI's theme on `<html>` (`inherit`) and ticks in the primary, so a light theme no longer draws unticked boxes as dark squares. The share of the top team (phone chip, desktop Compare column), the rotation log's member names, the donut's figures and his table headings are in the page's ink (`--ink` / `--ink-2`); the heat, the member colour and the slice colour stay as backgrounds and bars. `cypress/e2e/rankingsThemes.cy.ts` sweeps all nine themes by switching `data-theme` in place.
-- **Keyboard:** `keyboardPass` (one of the post-render passes) makes the slot, ranking and share headings, each row's view rotation, share and pin buttons and links with names; `onTableKey` turns Enter and Space into his own click. No `role="tab"` (radioTabs.ts). `donutPass` names his donut and points to the member strip for who is who: his slices carry no member names in the DOM.
+- **Keyboard:** `keyboardPass` (one of the post-render passes) makes the slot, ranking and share headings, each row's view rotation, share and pin buttons and links with names, a row's own with its team (`teamOf`); `onTableKey` turns Enter and Space into his own click. No `role="tab"` (radioTabs.ts). `donutPass` names his donut and points to the member strip for who is who: his slices carry no member names in the DOM.
 - **Phone:** Riley's controls get 44 px rows and 24 px boxes under 640 px (his tabs keep his text size: at 130 % four no longer fit a row that does not scroll); the list head keeps the count whole and the unit line says what the % chip is; a phone on its side (`max-height: 520px`) scrolls the page and gives his table one screen.
 - **The page group switch** (`PageGroupTabs`) heads the account bar on a desktop and a tablet; a phone keeps its one-row bar.
 - **Second stretch (after 02:47).** The phone header's Tools+ trigger says "Tools+" under its icon and wears the bottom
@@ -8370,6 +8370,12 @@ only as far as it has to go: the Personal columns shut, "view rotation" becomes 
 what is left before the damage. `tableFit.ts` decides from widths alone, the controller measures. What the reader opened stays open: a press on a Slot
 heading holds the columns, and a compare is read by the Personal figure. With room again all of it comes back.
 
+- **Weapon columns nobody asked for fold first** (`wordsShut`). One opens for a compare, or for a weapon that is not the resonator's usual one on a row
+  in sight and only where there is room; it used to open for a weapon 84 rows down. The words stand on the team's own page.
+- **The rule that sets the columns' widths goes before his table is drawn with other columns** (`ruledColumns`, `dropColumnRule`, `drawTable`). Left on, his
+  cells fall into the wrong tracks, two teams share a line, a row measures 0 px and his scroll window draws the whole list.
+- **Nothing is drawn or measured while the page is away** (`owedDraw`): every box measures 0 px there. The way back draws what was owed. A pass over the
+  table that measures anything asks `onScreen` first. Spec: `rankingsAway.cy.ts`.
 - **Measured when the width, the columns or the list change**, not at every draw: a solve draws the table many times a second.
 - **The page's width can change without the window's**, when the Ask panel docks. Riley's table listens to the window, so `watchWidth` tells it.
 - It leans on `mods.table.personalOpen`, `renderComparison()` and the classes `.slothead .dprhead .huehead .pinhead .gotodetail .tclayout.stack`.
@@ -8415,7 +8421,14 @@ team last opened, then the saved ones by DPS (Energy check keeps the worst first
 - The Tower plan sends a saved team where it earns as many crests (`planOwnFirst`; `planAlternatives` takes the planner, and the assistant's
   `toa_check` uses the page's), the check goes on after a reload (`endgame/toaProgress.ts`), and
   Whimpering Wastes names two different teams (`wastes/halfTeams.ts` `picksForHalves`).
-- Build my team's review comes back after a reload from what it was asked with (`wtplus:buildTeam:review`): no figure is kept.
+- Build my team's review comes back after a reload from what it was asked with (`wtplus:buildTeam:review`): no figure is kept. The two "Make active"
+  boxes are kept with it (`open`).
+- **Which new builds open at a save** (`buildTeam/apply.ts` `freeToOpen`, one team and Whole account): a member whose open build wears no echoes, on
+  from the start in a box of their own; the others only with "Also make active". So `makeActive` is a boolean or a list of ids. A member whose new
+  build takes an echo somebody else's open build wears stays off.
+- **A Rover under the key the account plays** (`buildTeam/teamForAccount.ts`): a team that names the other form is read, planned, ranked
+  (`rankRoster.ts` `teamCandidatesOf`) and saved as the account's own. A save rewrites the slot, because a pin on the other form is dropped; the Undo
+  record holds that as `rekeyed`.
 - "Who instead of X" is a link to Team rankings with the other two and without X. "Busiest" (`rotation/effort.ts`) is a count of presses in five
   seconds, never a rating.
 
@@ -8423,6 +8436,10 @@ team last opened, then the saved ones by DPS (Energy check keeps the worst first
 
 - `rankRoster` takes `teamsFirst`: the teams are scored before the resonators, so the first figure stands sooner; the ranking is the same either way.
 - The echo check is a saved result (`savedChecks`, under `echoCheckFingerprint`), with its own version number.
+- **Two counts of teams, two names.** "Teams of your own builds" needs three resonators with a weapon on them; Team rankings, the Tower, Matrix plan and
+  the Energy check also count the ones everybody has. So My account says "not in a team of three set-up resonators", where it once said "not in a team
+  you can field" (older sections here still quote that).
+- `playedBuilds.ts` reads the gear beside a team figure off the build that team plays, and names a saved build that is not the open one.
 - `AccountLook.vue` draws "Worth a look": one line for each thing on a phone, with the height of the last visit held (`AccountPrefs.look`).
 - `sinceChange.ts` is the line about the change just made; `rotationWords.ts` says whose rotation a figure plays, without the engine.
 - Today: `ui/TodayClock.vue` is placed by the layout; `earlierLineOf` (`accountReads.ts`) is the list from before the last change, on purpose.
@@ -8443,6 +8460,13 @@ team last opened, then the saved ones by DPS (Energy check keeps the worst first
 - "Handled" (the notice's Hide, a sync, an Undo) is one mark, `<engine>|<one part per team>`: `markHandledNow` after a sync or Hide, `markPutBack`
   after an Undo, which also holds its teams (`holdTeams`) so that the beta does not bring them up to date again. A team skipped because it was open
   is tried again every five seconds while a page with the notice is open.
+- The account stamp begins with `2|` and is taken from the builds the team plays (`resolveTeamBuilds`). All three syncs read a team there: the one by
+  hand, the beta and `cli sync-teams` (`rileyAccountForTeam`, `byAccount`: teams that play the same builds are solved together).
+- `held` on a team is the player's "leave it", lifted by a sync by hand (`followTeams/hold.ts`). A file with one team does not carry it.
+- `syncNotice/teamName.ts` knows every name the site can have written. **A new name format has to be added there**, or old names stop following; a
+  typed name is never replaced.
+- With the switch off nothing of `follow.ts` is loaded. `isBetaStillOn` reads the stored setting right before a write, and the switches follow another
+  tab without a write (`beta/useBeta.ts` `takeOver`).
 
 ### Where to farm, and how long it takes — `echoLab/echoSources.ts`, `echoLab/farmFields.ts`, `materials/farmTime.ts`
 
@@ -8552,6 +8576,16 @@ The app stores the buffs of a Resonance Chain, not a number, and five places of 
 built like the calculator's own track: Mortefi's and Danjin's Sequence 5 are numbered in their own way (both read S4), and a kit with two stances has some
 buffs once for each, of which the track switches only those of the stance in play. Aemeath lowered to S1 therefore read as S6 on every page: 363,552 DPS
 where S1 makes 170,871. `sequence.test.ts` presses every level of every resonator in every stance, as the track does.
+
+`sequenceWrite.ts` is the writing half: a build put at another sequence on the calculator's own level rules, for every page that says what a sequence
+gives. Before it only the first buff of a node was switched on, so a node with two read too low (Cantarella's S6 +10.1% for +30.0%).
+
+- **`GONE_KEYS` lists chain keys the kits no longer have.** After an upstream sync that renames or removes one, add it, or an old account counts it.
+- `teamContext/resolveTeam.ts` asks `sequenceOf` for a team buff whose key is not the kit's node. It counted the buffs that were on, and a node with two
+  counted twice: Camellya at S3 and Danjin at S5 gave the team the next node's buff.
+- Build history reads a kept version's level off its own buffs (`levelOf`): the number kept with it is what the site read on that day.
+- **Known:** Phrolova's S6 has one effect for on the field and one for off it, and the game gives one of them. The calculator lets both be on, so our
+  gain of that step does too: +86.7% where one of them gives +50 to +55% (on one real build).
 
 ### A page that opens on a team starts at its top — `teamsScreen/teamScroll.ts`
 
