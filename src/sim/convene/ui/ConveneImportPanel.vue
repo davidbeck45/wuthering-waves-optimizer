@@ -156,7 +156,8 @@
       </details>
 
       <!-- progress -->
-      <div v-if="busy" class="rounded-box bg-base-100/60 p-3" role="status" data-test-convene-import-progress>
+      <WorkStatus :busy="busy" busy-text="Reading your pulls" done-text="" />
+      <div v-if="busy" class="rounded-box bg-base-100/60 p-3" data-test-convene-import-progress>
         <div class="flex items-center gap-3 text-sm">
           <span class="loading loading-spinner loading-sm text-primary"></span>
           <span class="flex-1 min-w-0 truncate">{{ progressText }}</span>
@@ -183,6 +184,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref } from "vue";
+import WorkStatus from "../../display/WorkStatus.vue";
 import SegControl from "../../ui/SegControl.vue";
 import {
   CONVENE_FILE_ERRORS,
