@@ -54,7 +54,6 @@ export function measureNote(state: MeasureState | null): string {
   return "";
 }
 
-/** Said where an all-clear would stand when no member has a build of their own to compare. */
 /** Energy Regen past the need, in rolls and as the Crit Rate the same rolls could be (each stat's middle roll). ""
  *  under one whole roll, at a need the kit sets, and for buffs that go on growing with Energy Regen: nothing is spare. */
 export function spareText(c: { margin: number | null; setBy: "loop" | "kit" | null }, growsWithEr: boolean): string {
@@ -63,6 +62,7 @@ export function spareText(c: { margin: number | null; setBy: "loop" | "kit" | nu
   return `${pctText(c.margin)} to spare: ${rolls} Energy Regen roll${rolls === 1 ? "" : "s"}, which as Crit Rate would be about +${pctText(rolls * medianRoll("CritRate"))}.`;
 }
 
+/** Said where an all-clear would stand when no member has a build of their own to compare. */
 export const NO_BUILD_TEXT = "no build to check";
 
 /** A summary tile on /energy: the count and who, or the all-clear, which reaches only as far as what was measured. With
