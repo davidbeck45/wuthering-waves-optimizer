@@ -85,6 +85,23 @@ describe("the pull plan", () => {
     expect(w.get("[data-test-convene-plan-answer]").text()).toContain("by Jan\u00a020");
   });
 
+  it("counts while an amount is typed, leaves the player's text alone until the field is left, and tidies it then", async () => {
+    const w = plan();
+    const have = w.get<HTMLInputElement>("[data-test-convene-advisor-budget]");
+    have.element.focus();
+    have.element.value = "3200.9";
+    await have.trigger("input");
+    await vi.waitFor(() => expect(pulls(w)).toBe("38"));
+    expect(have.element.value).toBe("3200.9");
+    await have.trigger("blur");
+    expect(have.element.value).toBe("3200");
+    // left before the count: nothing typed is lost
+    have.element.value = "6400";
+    await have.trigger("input");
+    w.unmount();
+    expect(prefs.value.budgetAstrite).toBe(6400);
+  });
+
   it("a small chance is not 0%", () => {
     expect([0, 0.004, 0.5, 0.995, 1].map(fmtChance)).toEqual(["0%", "under 1%", "50%", "over 99%", "100%"]);
   });

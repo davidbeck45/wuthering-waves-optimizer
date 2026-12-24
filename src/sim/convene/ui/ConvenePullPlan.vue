@@ -10,15 +10,15 @@
     <div class="plan__have">
       <label class="plan__field plan__field--wide">
         <span>Astrite + Lunite</span>
-        <input type="number" inputmode="numeric" min="0" class="input input-bordered input-sm plus-num" placeholder="0" :value="have || ''" data-test-convene-advisor-budget @change="setHave" />
+        <input type="number" inputmode="numeric" min="0" class="input input-bordered input-sm plus-num" placeholder="0" :value="shown('have', have)" data-test-convene-advisor-budget @input="type('have', $event)" @change="leave('have', $event)" @blur="leave('have', $event)" />
       </label>
       <label class="plan__field">
         <span>Radiant Tides</span>
-        <input type="number" inputmode="numeric" min="0" class="input input-bordered input-sm plus-num" placeholder="0" :value="plan.radiant || ''" data-test-convene-plan-radiant @change="setAmount('radiant', PLAN_LIMITS.tides, $event)" />
+        <input type="number" inputmode="numeric" min="0" class="input input-bordered input-sm plus-num" placeholder="0" :value="shown('radiant', plan.radiant)" data-test-convene-plan-radiant @input="type('radiant', $event)" @change="leave('radiant', $event)" @blur="leave('radiant', $event)" />
       </label>
       <label class="plan__field">
         <span>Forging Tides</span>
-        <input type="number" inputmode="numeric" min="0" class="input input-bordered input-sm plus-num" placeholder="0" :value="plan.forging || ''" data-test-convene-plan-forging @change="setAmount('forging', PLAN_LIMITS.tides, $event)" />
+        <input type="number" inputmode="numeric" min="0" class="input input-bordered input-sm plus-num" placeholder="0" :value="shown('forging', plan.forging)" data-test-convene-plan-forging @input="type('forging', $event)" @change="leave('forging', $event)" @blur="leave('forging', $event)" />
       </label>
     </div>
 
@@ -46,7 +46,7 @@
         </li>
         <li class="plan__line">
           <label for="plan-extra" class="min-w-0 flex-1">Events, codes and the rest <small>Not forecast: type your own number.</small></label>
-          <input id="plan-extra" type="number" inputmode="numeric" min="0" class="input input-bordered input-sm w-24 plus-num" placeholder="0" :value="plan.extra || ''" data-test-convene-plan-extra @change="setAmount('extra', PLAN_LIMITS.astrite, $event)" />
+          <input id="plan-extra" type="number" inputmode="numeric" min="0" class="input input-bordered input-sm w-24 plus-num" placeholder="0" :value="shown('extra', plan.extra)" data-test-convene-plan-extra @input="type('extra', $event)" @change="leave('extra', $event)" @blur="leave('extra', $event)" />
         </li>
       </ul>
       <p class="plan__note">
@@ -85,7 +85,7 @@
 // Wuthering Tools+ — "How far do my pulls get me?" on the Pull advisor (batch 36, P1), where the Budget field was. The
 // answer first; under it what the player has, until when, and the wishes in order with one chance each. The income it
 // counts on is income.ts, the chances pullQueue.ts; the inputs live in Convene's preferences (usePullPlan.ts).
-import { computed, nextTick, ref, toRef } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, toRef } from "vue";
 import type { AdviceTarget, PoolPityInput } from "../advisor";
 import { INCOME, INCOME_CHECKED, isOff, type IncomeLine } from "../income";
 import { PLAN_LIMITS, serverDay, unnamedTargets, wholeAmount } from "../pullPlan";
@@ -133,18 +133,37 @@ const endText = computed(() => {
 });
 
 // ── what the player types ──
-/** what is counted stands in the field: "-5" or "12.5" would stay there beside a sum without it */
-function amountOf(e: Event, max: number): number {
-  const n = wholeAmount(typed(e), max);
-  (e.target as HTMLInputElement).value = n ? String(n) : "";
+type Amount = "have" | "extra" | "radiant" | "forging";
+/** counted this long after the last key, so a long number is one count */
+const COUNT_MS = 250;
+/** the field being typed in keeps the player's own text (and their caret) until it is left; what is counted stands in it then */
+const draft = ref<{ field: Amount; text: string } | null>(null);
+let timer: ReturnType<typeof setTimeout> | undefined;
+const shown = (field: Amount, n: number): string | number => (draft.value?.field === field ? draft.value.text : n || "");
+function count(field: Amount, text: string): number {
+  clearTimeout(timer);
+  timer = undefined;
+  const n = wholeAmount(text, field === "radiant" || field === "forging" ? PLAN_LIMITS.tides : PLAN_LIMITS.astrite);
+  if (n === (field === "have" ? have.value : plan.value[field])) return n;
+  if (field === "have") prefs.value = { ...prefs.value, budgetAstrite: n || null };
+  else change({ [field]: n });
   return n;
 }
-function setHave(e: Event): void {
-  prefs.value = { ...prefs.value, budgetAstrite: amountOf(e, PLAN_LIMITS.astrite) || null };
+function type(field: Amount, e: Event): void {
+  const text = typed(e);
+  draft.value = { field, text };
+  clearTimeout(timer);
+  timer = setTimeout(() => count(field, text), COUNT_MS);
 }
-function setAmount(field: "extra" | "radiant" | "forging", max: number, e: Event): void {
-  change({ [field]: amountOf(e, max) });
+/** "-5" or "12.5" would stay there beside a sum without it */
+function leave(field: Amount, e: Event): void {
+  const n = count(field, typed(e));
+  draft.value = null;
+  (e.target as HTMLInputElement).value = n ? String(n) : "";
 }
+onBeforeUnmount(() => {
+  if (timer !== undefined && draft.value) count(draft.value.field, draft.value.text);
+});
 function setLine(line: IncomeLine, on: boolean): void {
   const rest = plan.value.off.filter((id) => id !== line.id && !(on && id === line.source));
   change({ off: on ? rest : [...rest, line.id] });
