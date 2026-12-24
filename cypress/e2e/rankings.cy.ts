@@ -51,6 +51,10 @@ describe("Team Rankings (wuwa_calc)", () => {
     cy.get("[data-test-rankings-chips]").should("exist");
     cy.get(".skittle-root #app .gotodetail[data-team]", { timeout: 60000 }).first().click();
     cy.get(".wt-account-bar--team h1").should("have.length", 1).and("contain.text", "Cartethyia · ").and("contain.text", " + ");
+    // its tables' heads in sentence case, like the list's
+    for (const head of [".rtable.loadout .c.lbl", ".tsum .rthead .c", ".gridwrap .grid .head .c"]) {
+      cy.get(`.skittle-root ${head}`).first().should("have.css", "text-transform", "none");
+    }
     cy.get("[data-test-rankings-chips]").should("not.exist");
     cy.get("#backLink").should("be.visible").click();
     cy.get("h1").should("have.text", "Team rankings");

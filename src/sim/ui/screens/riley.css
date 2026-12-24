@@ -78,10 +78,8 @@
   text-transform: none;
 }
 /* ...and a team's: "RESONATOR", "SUMMARY", "AVG DMG" shouted beside them. The log's heads are lower case in Riley's page */
-.skittle-root .rtable .rtrow .c.lbl,
-.skittle-root .rtable .rtrow.rthead .c.lbl,
-.skittle-root .rtrow.rthead .c,
-.skittle-root .tsum .rthead .c,
+.skittle-root.wt-detail .rtable.rtable .rtrow .c.lbl,
+.skittle-root.wt-detail .rtrow.rtrow.rthead .c,
 .skittle-root .gridwrap .grid .head .c {
   letter-spacing: 0;
   text-transform: none;
