@@ -51,6 +51,7 @@ import { writeText } from "../ui/liveText";
 import { importForPage, takeOffPage } from "./pageImports";
 import { appKeyOf } from "./rileyNames";
 import { soFarScheduler, type SoFarScheduler } from "./soFar";
+import { fitTable, fitsAgain, type Head, type HeadKind } from "./tableFit";
 import { tabRingStep } from "./tabEscape";
 import { dropUnreleasedTeams, isUnreleasedTeam, listTeams, readShowUnreleased, registerAccount, unreleasedNames, withUnreleasedOwned, writeShowUnreleased } from "./unreleased";
 /** The team keys of his list that field a resonator the app lacks (unreleased.ts): no row, no team page, unless the
@@ -1186,7 +1187,7 @@ function weaponPass(): void {
   const tracks = grid.style.gridTemplateColumns.split(" ");
   const heads = [...(grid.querySelector(".trow.thead")?.children ?? [])];
   if (tracks.length !== heads.length) return; // a table half drawn
-  const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? "minmax(max-content,1fr)" : t)).join(" ");
+  const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? nameTrack : t)).join(" ");
   css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
   foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-table-columns" }));
   if (foldStyle.textContent === css) return;
@@ -1195,12 +1196,103 @@ function weaponPass(): void {
   queueMicrotask(() => window.dispatchEvent(new Event("resize")));
 }
 
+/** The table on a page it is too wide for (tableFit.ts, batch 36): the Personal columns it opened itself shut, the way into
+ *  a team becomes its arrow and the names share what is left before the damage. Measured when the page's width, the
+ *  columns or the list change, not at every draw: scrolling his table and a solve's landings ask nothing of it. */
+const ANY_WIDTH = "minmax(max-content,1fr)";
+let nameTrack = ANY_WIDTH;
+/** the reader pressed a Slot heading: from then on the Personal columns are theirs, none is shut for them */
+let slotsHeld = false;
+/** the reader compares someone's gear or sequences: a compare is read by the Personal figure beside it */
+const comparing = (): boolean => ["weapons", "echoes", "mainstats", "substats", "sequences", "refines"].some((axis) => (mods!.model.filters[axis] as unknown[] | undefined)?.length);
+const onSlotPress = (e: MouseEvent): void => { slotsHeld ||= !!(e.target as Element | null)?.closest?.(".skittle-root .tgrid .slothead"); };
+let fitKey = "";
+let fitRows: { rows: unknown; serial: number } = { rows: null, serial: 0 };
+let folded: { slots: number[]; stood: number } | null = null;
+const HEAD_KINDS: [string, HeadKind][] = [[".slothead", "name"], [".dprhead", "total"], [".huehead", "share"], [".pinhead", "pin"]];
+const HEAD_WORDS: Record<string, HeadKind> = { Personal: "personal", "": "way" };
+const headsOf = (grid: HTMLElement): Head[] => [...(grid.querySelector(".trow.thead")?.children ?? [])].map((el) => ({
+  kind: HEAD_KINDS.find(([sel]) => el.matches(sel))?.[1] ?? HEAD_WORDS[el.textContent?.trim() ?? ""] ?? "gear",
+  width: el.getBoundingClientRect().width,
+}));
+function giveUp(arrow: boolean, name: number | null, room = 0): void {
+  root!.classList.toggle("wt-short-way", arrow);
+  if (arrow) root!.style.setProperty("--wt-room", `${room}px`);
+  const track = name === null ? ANY_WIDTH : `${name}px`;
+  if (nameTrack === track) return;
+  nameTrack = track;
+  weaponPass(); // writes the columns' rule
+}
+/** His table drawn once more with other Personal columns; the caret stays in his search if it was there. */
+function redrawTable(): true {
+  const caret = (document.activeElement as HTMLElement | null)?.id === "optionSearch";
+  mods!.table.renderComparison();
+  const search = caret ? root!.querySelector<HTMLInputElement>("#optionSearch") : null;
+  if (search && document.activeElement !== search) search.focus({ preventScroll: true });
+  return true;
+}
+/** true: his table was drawn again, and what the passes before this one did to it is to be done again */
+function fitPass(): boolean {
+  const grid = app.querySelector<HTMLElement>(".tgrid");
+  const main = grid?.closest<HTMLElement>("main");
+  if (!root || !mods || !grid || !main || renderedKey || phoneMedia?.matches) {
+    if (root) giveUp(false, null);
+    fitKey = "";
+    return false;
+  }
+  const open = mods.table.personalOpen as boolean[];
+  const rows = mods.model.visibleRows;
+  if (refreshing === 0 && fitRows.rows !== rows) fitRows = { rows, serial: fitRows.serial + 1 };
+  const stacked = !!grid.closest(".tclayout.stack");
+  const keyNow = (): string => [main.clientWidth, stacked, open.join(), mods!.table.teamMode, fitRows.serial, foldStyle?.textContent].join("|");
+  if (keyNow() === fitKey) return false;
+  giveUp(false, null); // measured as it stands with nothing given up
+  const { paddingLeft, paddingRight } = getComputedStyle(main);
+  const reach = main.clientWidth - parseFloat(paddingLeft), room = reach - parseFloat(paddingRight);
+  if (folded && fitsAgain(folded.stood, room)) {
+    for (const i of folded.slots) open[i] = true;
+    folded = null;
+    return redrawTable();
+  }
+  if (stacked) { // beside his Settings box the table fits: his fitSide() saw to it
+    const heads = headsOf(grid);
+    const fit = fitTable(heads, { room, reach, held: slotsHeld || comparing() });
+    if (fit.shut.length) {
+      folded = { slots: fit.shut, stood: heads.reduce((a, h) => a + h.width, 0) };
+      for (const i of fit.shut) open[i] = false;
+      return redrawTable();
+    }
+    giveUp(fit.arrow, fit.name, room);
+  }
+  fitKey = keyNow();
+  return false;
+}
+/** The page's width changes with the window's, which his table hears of itself, and when the Ask panel docks beside it
+ *  (phone.css § 34), which it does not: the panel's page then cut the table, or his Settings box beside it. */
+let fitWatch: ResizeObserver | null = null;
+let pageWide = 0, windowWide = 0;
+function watchWidth(): void {
+  if (typeof ResizeObserver === "undefined" || !root) return;
+  fitWatch ??= new ResizeObserver(([entry]) => {
+    const wide = Math.round(entry!.contentRect.width), alone = windowWide === window.innerWidth && pageWide > 0;
+    if (!wide || wide === pageWide) return;
+    pageWide = wide;
+    windowWide = window.innerWidth;
+    if (alone && mods && booted) requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  });
+  fitWatch.observe(root);
+}
+
 function runPasses(): void {
   passObserver?.disconnect();
   try {
-    comparePass();
-    wordsPass();
-    weaponPass();
+    // a table drawn again to fit is dressed again; it fits the second time, the third is a guard
+    for (let round = 0; round < 3; round += 1) {
+      comparePass();
+      wordsPass();
+      weaponPass();
+      if (!fitPass()) break;
+    }
     stickyLogPass();
     cardsPass();
     rotationPass();
@@ -2045,8 +2137,10 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
   document.addEventListener("keydown", onTabEscape, true);
   document.addEventListener("focusin", onTableFocusIn);
   document.addEventListener("click", onBaselineClick, true);
+  document.addEventListener("click", onSlotPress, true);
   phoneMedia ??= matchMedia(PHONE_QUERY);
   phoneMedia.addEventListener("change", onPhoneChange);
+  watchWidth();
   observeRenders();
   // for as long as the tab lives: a pass goes on under another page of the app
   deletedBefore = deleteStamp();
@@ -2125,6 +2219,9 @@ export function unmountRankings(): void {
   byKeyboard = false;
   lastKeyAt = -Infinity;
   document.removeEventListener("click", onBaselineClick, true);
+  document.removeEventListener("click", onSlotPress, true);
+  fitWatch?.disconnect();
+  pageWide = 0;
   phoneMedia?.removeEventListener("change", onPhoneChange);
   openSide(false);
   setOverlayAside();

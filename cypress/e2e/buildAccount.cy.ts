@@ -208,7 +208,7 @@ describe("build my whole account", () => {
 
   it("a tab older than the site says to reload, with a button that does, instead of a Try again that cannot work", () => {
     cy.viewport(1440, 1000);
-    cy.intercept("**/src/workers/processor.worker.ts*", { forceNetworkError: true });
+    cy.intercept(/processor\.worker[^/]*$/, { forceNetworkError: true });
     cy.visit("/build-team?mode=account", seed());
     cy.get('[data-test-build-account][data-phase="choose"]', RUN).should("exist");
     cy.get("[data-test-build-account-run]").click();

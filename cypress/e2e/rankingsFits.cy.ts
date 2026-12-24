@@ -79,3 +79,79 @@ describe("Team rankings fits a 1440 px window", () => {
     edges(true);
   });
 });
+
+// batch 36: at My account a slot's Personal column opens itself beside its Weapon column (someone there wears a weapon Riley
+// has to name), all three on David's account: 1,156 px. On a tablet the team's damage was cut in half at the page's edge and
+// the way into a team stood 330 px outside it (rankings/tableFit.ts). Here one resonator wears a battle pass sword
+describe("Team rankings on a page the table is too wide for", () => {
+  const row = ".skittle-root .tgrid .trow[data-team]";
+  const open = (): void => {
+    cy.visit("/rankings#tc=mine", {
+      onBeforeLoad(win: Window) {
+        const stored = JSON.parse(configOptimizer.data.character);
+        const worn = stored.characters.Cartethyia;
+        worn.weapon = "RedSpring";
+        worn.weapons = { ...(worn.weapons ?? {}), RedSpring: { refinement: "1" } };
+        win.localStorage.setItem("character", JSON.stringify(stored));
+        win.localStorage.setItem("inventory", configOptimizer.data.inventory);
+      },
+    });
+    cy.get(row, { timeout: 180000 }).should("have.length.greaterThan", 3);
+  };
+  /** the team's damage and the way into the team, whole and side by side, inside the page */
+  const onScreen = (): void => {
+    cy.get(row).first().should(($r) => {
+      const main = $r.closest("main")[0]!.getBoundingClientRect();
+      const at = (q: string): DOMRect => $r.find(q)[0]!.getBoundingClientRect();
+      expect(at(".gotodetail").right, "the way into the team ends inside the page").to.be.at.most(main.right + 0.5);
+      expect(at(".gotodetail").width, "and is a target").to.be.at.least(35);
+      expect(at(".teamdpr").right, "the damage ends before it").to.be.at.most(at(".gotodetail").left + 0.5);
+      expect(at(".teamdpr").left, "and stands on the page").to.be.greaterThan(main.left);
+    });
+  };
+  const personal = (n: number): void => {
+    cy.get(".skittle-root .tgrid .thead > .c").should(($c) => expect([...$c].filter((c) => c.textContent === "Personal").length, "Personal columns").to.eq(n));
+  };
+
+  it("on a tablet the damage and the way into a team stay on screen, and the column comes back with the room", () => {
+    for (const [w, h] of [[820, 1180], [768, 1024]] as const) {
+      cy.viewport(w, h);
+      open();
+      personal(0);
+      onScreen();
+    }
+    cy.viewport(1440, 900);
+    personal(1);
+    cy.get(".skittle-root .tgrid .trow[data-team] .gotodetail").first().should(($g) => {
+      expect($g[0]!.getBoundingClientRect().width, "the way in has its words again").to.be.greaterThan(60);
+    });
+    cy.viewport(820, 1180);
+    personal(0);
+    onScreen();
+    cy.get(`${row} .gotodetail`).first().click();
+    cy.get(".skittle-root.wt-detail", { timeout: 60000 }).should("exist");
+  });
+
+  it("a Slot heading still opens its column there, and it stays open", () => {
+    cy.viewport(820, 1180);
+    open();
+    personal(0);
+    cy.get('.skittle-root .tgrid .slothead[data-slot="2"]').click();
+    personal(1);
+    cy.viewport(768, 1024);
+    personal(1);
+  });
+
+  it("beside the docked assistant at 1440 px", () => {
+    cy.viewport(1440, 900);
+    open();
+    personal(1);
+    cy.get("[data-test-ai-open]:visible").first().click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    personal(0);
+    onScreen();
+    cy.get("[data-test-ai-close]").first().click();
+    cy.get("html").should("not.have.class", "wt-ai-docked");
+    personal(1);
+  });
+});

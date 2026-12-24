@@ -194,7 +194,7 @@ describe("build my team", () => {
 
   it("a tab older than the site says to reload, with a button that does, instead of a Try again that cannot work", () => {
     cy.viewport(360, 800); // the narrowest phone at David's 130 % text: the card's two buttons still fit
-    cy.intercept("**/src/workers/processor.worker.ts*", { forceNetworkError: true });
+    cy.intercept(/processor\.worker[^/]*$/, { forceNetworkError: true });
     cy.visit(`/build-team?team=${TEAM_ID}`, seed({ fontScale: 1.3 }));
     cy.get('[data-test-build-team][data-phase="plan"]', RUN).should("exist");
     cy.get("[data-test-build-team-run]").click();
@@ -205,7 +205,7 @@ describe("build my team", () => {
     cy.window().then((win) => {
       (win as unknown as { __sameTab: boolean }).__sameTab = true;
     });
-    cy.intercept("**/src/workers/processor.worker.ts*", (req) => req.continue());
+    cy.intercept(/processor\.worker[^/]*$/, (req) => req.continue());
     cy.get("[data-test-build-team-reload]").click();
     cy.window(RUN).should((win) => expect((win as unknown as { __sameTab?: boolean }).__sameTab, "the page was reloaded").to.eq(undefined));
     cy.get('[data-test-build-team][data-phase="plan"]', RUN).should("exist");

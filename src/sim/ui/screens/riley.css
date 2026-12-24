@@ -14,6 +14,46 @@
 .skittle-root .tgrid .c.teamdpr .looptime {
   margin-inline-start: 0.4em;
 }
+/* a page the table is too wide for, 768 px and up (rankings/tableFit.ts, batch 36): "view rotation" is its arrow alone and
+   stays at the page's right edge, the team's damage ends beside it. At 820 px the damage was cut in half at the edge and
+   the way into a team stood 330 px outside it. The share of the top row and the pin are a scroll sideways away */
+.skittle-root.wt-short-way .tgrid .trow > .c.gotodetail,
+.skittle-root.wt-short-way .tgrid .trow.thead > .c:nth-last-child(2) {
+  position: sticky;
+  right: calc(-1 * var(--plus-gutter)); /* the page's edge: `right: 0` stands inside main's own padding, on the damage */
+  z-index: 1;
+  box-sizing: border-box;
+  width: 36px;
+  min-width: 36px;
+  padding-inline: 0;
+}
+.skittle-root.wt-short-way .tgrid .trow.thead > .c:nth-last-child(2) {
+  z-index: 6;
+}
+.skittle-root.wt-short-way .tgrid .trow:not(.thead) > .c.gotodetail {
+  text-align: center;
+  font-size: 0;
+  background: var(--surface);
+  box-shadow: inset 1px 0 0 var(--line-2);
+}
+.skittle-root.wt-short-way .tgrid .trow:not(.thead):hover > .c.gotodetail {
+  background: var(--surface-2);
+}
+.skittle-root.wt-short-way .tgrid .c.gotodetail > .arrow {
+  margin-left: 0;
+  font-size: 18px;
+  line-height: 17px; /* the row's own, or each row grows by 6 px */
+  vertical-align: top;
+}
+/* the longest name whole at 768 px ("Aemeath (Rupture) S6R5" was cut to "S6…") */
+.skittle-root.wt-short-way .tgrid .trow > .c.name {
+  padding-inline-end: 4px;
+}
+/* ...and the line over the table ends where the page does, not where the table does */
+.skittle-root.wt-short-way .tcbody > .summary-label {
+  left: 0;
+  max-width: var(--wt-room);
+}
 /* the line over a team solved again at the account as it is now (controller.ts reopenAtAccount) */
 .skittle-root .wt-account-moved {
   flex: 0 0 100%;
