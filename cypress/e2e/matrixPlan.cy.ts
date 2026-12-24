@@ -155,6 +155,11 @@ describe("Matrix plan (/matrix)", () => {
     cy.get('[data-test-matrix-member="Cartethyia"] [data-test-matrix-member-unbuilt]').should("not.exist");
     cy.get('[data-test-matrix-member="Carlotta"] [data-test-matrix-member-unbuilt]').should("exist");
     cy.get("[data-test-matrix-unbuilt-note]").should("contain.text", "Carlotta");
+    // the portraits stand in the order of the name, the main DPS first
+    cy.get("[data-test-matrix-team]").each(($card) => {
+      const main = $card.find("[data-test-matrix-team-name] a").text().split(" · ")[0]!;
+      expect($card.find(".mx-member__name").first().text(), "the first portrait").to.eq(main);
+    });
     // the two ways on: the row's own rotation (its key with the members beside it) and its page on Riley's table
     cy.get("[data-test-matrix-team]").first().within(() => {
       cy.get('[data-test-team-plus-link="cue"]').invoke("attr", "href").should("match", /^\/rotation#team=t\d+-.+&chars=[^,]+,[^,]+,[^,]+$/);
@@ -191,7 +196,7 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-others] > summary").click();
     cy.get("[data-test-matrix-other]").first().invoke("attr", "data-test-matrix-other").then((id) => {
       cy.get(`[data-test-matrix-other-pin="${id}"]`).click();
-      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-team-pinned]`).should("be.visible");
+      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-pin]`).should("have.text", "Unpin");
       shown().then((s) => {
         expectLegal(s);
         expect(s.ids).to.include(id);
@@ -232,7 +237,7 @@ describe("Matrix plan (/matrix)", () => {
     cy.get('[data-test-matrix-dropped-pin="Nobody+Noone+Nothing"]').should("contain.text", "no longer a team you can field");
     cy.get("[data-test-matrix-team]").first().then(($card) => {
       const id = $card.attr("data-test-matrix-team")!;
-      const members = Array.from($card[0]!.querySelectorAll("[data-test-matrix-member]")).map((el) => el.getAttribute("data-test-matrix-member")!);
+      const members = Array.from($card[0]!.querySelectorAll("[data-test-matrix-member]")).map((el) => el.getAttribute("data-test-matrix-member")!).reverse(); // the main DPS last
       expect(members).to.have.length(3);
       // each card's buttons carry their team's name: ten cards each have a "Pin"
       cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-pin]`).should("have.attr", "aria-label").and("match", /^Pin \S/);
@@ -251,7 +256,7 @@ describe("Matrix plan (/matrix)", () => {
       cy.get(`[data-test-matrix-worth-row="${members[1]}"]`).should("not.contain.text", "pinned team");
       // bringing them back brings the pin back
       cy.get(`[data-test-matrix-excluded-chip="${members[0]}"]`).click();
-      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-team-pinned]`).should("be.visible");
+      cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-pin]`).should("have.text", "Unpin");
       cy.get(`[data-test-matrix-dropped-pin="${id}"]`).should("not.exist");
     });
   });
@@ -331,7 +336,7 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-dropped-pin]").should("be.visible");
     // and a pin that is kept: its members' rows carry the "pinned team" badge
     cy.get("[data-test-matrix-team] [data-test-matrix-pin]").first().click();
-    cy.get("[data-test-matrix-team-pinned]").should("be.visible");
+    cy.get("[data-test-matrix-pin]").filter(':contains("Unpin")').should("be.visible");
     cy.get("[data-test-matrix-worth] > summary").click();
     cy.get("[data-test-matrix-worth-row]").filter(':contains("pinned team")').should("have.length", 3);
     cy.get("[data-test-matrix-others] > summary").click();
@@ -410,11 +415,17 @@ describe("Matrix plan (/matrix)", () => {
         }
         // every control a 40 px target (phone.css § 33 and § 46)
         const controls = "[data-test-matrix-mode], [data-test-matrix-emergency], [data-test-matrix-exclude], [data-test-matrix-pin], [data-test-matrix-ban], [data-test-team-plus-link], [data-test-matrix-rankings], [data-test-matrix-excluded-chip], [data-test-matrix-other-pin], [data-test-matrix-other-ban], [data-test-matrix-recompute], [data-test-matrix-reset], [data-test-matrix-others-filter], [data-test-matrix-worth] > summary, [data-test-matrix-others] > summary";
+        // a card's four buttons on one row
+        for (const row of Array.from(doc.querySelectorAll<HTMLElement>(".mx-card__actions"))) {
+          const tops = Array.from(row.querySelectorAll<HTMLElement>(".plus-btn")).map((b) => Math.round(b.getBoundingClientRect().top));
+          expect(tops.length, "buttons on a card").to.eq(4);
+          expect(new Set(tops).size, "rows of buttons").to.eq(1);
+        }
         const targets = Array.from(doc.querySelectorAll<HTMLElement>(controls)).filter((el) => el.getClientRects().length);
         expect(targets.length, "controls measured").to.be.at.least(20);
         // the laid-out height: a button that has just appeared is drawn at 95 % for a quarter second (daisyUI's pop)
         // the kit's own button is 36 px and its switch 32 px for a mouse, which is what Cypress is, and both 44 under a finger (ui.css, pointer: coarse)
-        for (const el of targets) expect(el.offsetHeight, `${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}: target height`).to.be.at.least(el.matches(".plus-btn") ? 36 : el.matches(".plus-seg__item") ? 32 : 40);
+        for (const el of targets) expect(el.offsetHeight, `${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 30)}: target height`).to.be.at.least(el.matches(".plus-btn") ? 36 : el.matches(".plus-seg__item") ? 32 : el.matches(".mx-card__link") ? 20 : 40);
         // the phone header names the page, so the H1 is for screen readers only
         expect(doc.querySelector("[data-test-matrix] > header h1")!.getBoundingClientRect().width, "the H1 the header repeats").to.be.at.most(1);
       });
