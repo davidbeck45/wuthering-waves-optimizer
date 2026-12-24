@@ -18,7 +18,7 @@ const lines = (name: string, owned: string[]) => {
 describe("who a featured resonator plays with", () => {
   it("nobody owned: the strongest team, both partners unticked unless everyone has them", () => {
     const [best] = lines("Anna", []);
-    expect(best!.lead).toBe("Strongest team: with");
+    expect(best!.lead).toBe("Plays best with");
     expect(best!.mates).toHaveLength(2);
     expect(best!.mates.every((m) => m.key !== "Anna")).toBe(true);
     expect(best!.mates.some((m) => !m.owned)).toBe(true);
@@ -27,7 +27,7 @@ describe("who a featured resonator plays with", () => {
   it("with exactly those two: both ticked, and no second line", () => {
     const mates = lines("Anna", [])[0]!.mates.map((m) => m.key);
     const mine = lines("Anna", mates);
-    expect(mine).toEqual([{ lead: "Strongest team: with", mates: mates.map((key) => ({ key, owned: true })) }]);
+    expect(mine).toEqual([{ lead: "Plays best with", mates: mates.map((key) => ({ key, owned: true })) }]);
   });
 
   it("without one of the strongest team: a second line with two the player has", () => {
@@ -41,6 +41,6 @@ describe("who a featured resonator plays with", () => {
 
   it("owned: the strongest team the account can field", () => {
     const everyone = KIT_INDEX_ENTRIES.map((k) => k.appKey);
-    expect(lines("Anna", everyone)).toMatchObject([{ lead: "Strongest team you can field: with", mates: [{ owned: true }, { owned: true }] }]);
+    expect(lines("Anna", everyone)).toMatchObject([{ lead: "Plays best with", mates: [{ owned: true }, { owned: true }] }]);
   });
 });

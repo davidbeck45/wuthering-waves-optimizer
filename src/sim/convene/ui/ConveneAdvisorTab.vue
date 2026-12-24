@@ -244,6 +244,7 @@
         <li><b>A sequence</b> switches on that node and scores the same rotation again. <b>A signature weapon</b> you don't use yet is shown with its passive at full stacks; "stats only" is the same weapon with the passive off. A refinement of the weapon you use keeps your own passive settings.</li>
         <li><b>Cost</b> uses the odds page's pity curve (about 54.1 pulls to any 5★, 81.15 to a featured one from zero), your pity and guarantee, and a 50/50 on every later copy of a resonator. 160 Astrite a pull. The average is exact.</li>
         <li><b>The pulls you will have</b> are your Astrite and Lunite plus the steady income until that day (the lines under "Where they come from"), 160 each, and the tides of that kind. A row's chance is for that step alone; the chances under "In this order" are for one wish after another.</li>
+        <li><b>Plays best with</b> is the strongest of Riley's standard teams with that resonator, for one you own the strongest you can field. Your own builds can put another team first.</li>
         <li><b>Not counted:</b> 4★s, Afterglow Coral and the Wavebands it buys, what a copy does for teammates, and anything that is not damage. For a resonator you don't own, <b>Check … on my account</b> asks wuwa_calc what one copy would add to your teams, in its own DPS.</li>
       </ul>
     </Fold>

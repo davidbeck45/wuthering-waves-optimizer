@@ -17,8 +17,8 @@ export function playsWith(a: Pick<OnAccount, "team" | "wanted" | "ifPulled">, ri
     const missing = new Set("missing" in t ? t.missing.map((m) => m.name) : []);
     return { lead, mates: t.team.members.flatMap((m, i) => (m.name === riley ? [] : [{ key: t.keys[i]!, owned: !missing.has(m.name) }])) };
   };
-  if (a.team) return [line("Strongest team you can field: with", a.team)];
-  const lines = a.wanted ? [line("Strongest team: with", a.wanted)] : [];
+  if (a.team) return [line("Plays best with", a.team)];
+  const lines = a.wanted ? [line("Plays best with", a.wanted)] : [];
   if (a.ifPulled && lines[0]?.mates.some((m) => !m.owned)) lines.push(line("With who you have:", a.ifPulled));
   return lines;
 }
