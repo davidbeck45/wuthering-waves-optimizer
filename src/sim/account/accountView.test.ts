@@ -134,6 +134,8 @@ describe("roster cards", () => {
       sort: "name",
       investBy: "own",
     });
+    expect(readAccountPrefs(JSON.stringify({ look: { width: 412, height: 135 } })).look).toEqual({ width: 412, height: 135 });
+    expect(readAccountPrefs(JSON.stringify({ look: { width: 412 } })).look).toBeUndefined();
     expect(readAccountPrefs(JSON.stringify({ sort: "nope", filter: { build: "x" } }))).toEqual(DEFAULT_PREFS);
   });
 });

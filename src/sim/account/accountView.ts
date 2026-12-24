@@ -217,6 +217,9 @@ export interface AccountPrefs {
   sort: RosterSortKey;
   /** the investment list's order: own damage or the team's */
   investBy: "own" | "team";
+  /** the height "Worth a look" settled at on the last visit, and the window width it had it at: its room is kept while
+   *  its rows arrive */
+  look?: { width: number; height: number };
 }
 export const DEFAULT_PREFS: AccountPrefs = { filter: DEFAULT_FILTER, sort: "damage", investBy: "team" };
 export const PREFS_KEY = "wtplus:account:prefs";
@@ -235,6 +238,7 @@ export function readAccountPrefs(raw: string | null): AccountPrefs {
       },
       sort: ROSTER_SORTS.some((s) => s.key === p?.sort) ? (p!.sort as RosterSortKey) : DEFAULT_PREFS.sort,
       investBy: p?.investBy === "own" ? "own" : "team",
+      look: Number.isFinite(p?.look?.width) && Number.isFinite(p?.look?.height) ? { width: p!.look!.width, height: Math.min(p!.look!.height, 2000) } : undefined,
     };
   } catch {
     return DEFAULT_PREFS;

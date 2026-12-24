@@ -42,18 +42,8 @@
         </div>
       </div>
 
-      <!-- under the answer, never over it (batch 21, account-01), and one block for all of them, a row each: a saved team
-           read before an update, a build with two buffs that cannot be on together, an account with no copy outside this browser. -->
-      <section class="plus-card acc-block acc-look" aria-labelledby="acc-look-title" data-test-account-notices>
-        <SectionHead id="acc-look-title" title="Worth a look" />
-        <!-- each row draws itself and is not there while it has nothing to say; without a row the block is not there (CSS below) -->
-        <div class="acc-look__rows">
-          <SyncNotice />
-          <!-- builds with two buffs on that the game does not allow together, and what that does to the figures (src/sim/buffConflicts/) -->
-          <BuffConflictNotices quiet compact :level="3" @changed="refresh()" />
-          <BackupStatus variant="account" />
-        </div>
-      </section>
+      <!-- under the answer, never over it (batch 21, account-01) -->
+      <AccountLook v-model:kept="prefs.look" class="acc-block" @changed="refresh()" />
 
       <div class="acc-lines acc-block">
         <SinceLastVisit />
@@ -157,6 +147,7 @@ import { ONE_ENEMY_TEXT } from "../display/ownEnemy";
 import { DMG_ROT_LONG, OWN_ENGINE, SCORE_AGAIN } from "../display/terms";
 import { PARTIAL_RANKING_TEXT } from "../myRankings/rankingCache";
 import AccountHero from "./AccountHero.vue";
+import AccountLook from "./AccountLook.vue";
 import AccountNextStep from "./AccountNextStep.vue";
 import AccountTiles from "./AccountTiles.vue";
 import SinceLastVisit from "./SinceLastVisit.vue";
@@ -173,14 +164,9 @@ import EnergySummaryTile from "../energy/EnergySummaryTile.vue";
 import TodayCard from "../today/TodayCard.vue"; // Wuthering Tools+ /today at a glance
 import WhatsNewCard from "../whatsNew/WhatsNewCard.vue";
 import NumbersMovedCard from "../numbersLog/NumbersMovedCard.vue";
-import SectionHead from "../ui/SectionHead.vue";
-import BuffConflictNotices from "../buffConflicts/BuffConflictNotices.vue";
-import SyncNotice from "../syncNotice/SyncNotice.vue";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 
-// when a copy of the account last left this browser, with Share and Download; loaded after the page (src/sim/backup/)
-const BackupStatus = defineAsyncComponent(() => import("../backup/BackupStatus.vue"));
 // every equipped echo coloured by Echo Lab's roll rating, loaded after the page (src/sim/gearMap/)
 const GearMap = defineAsyncComponent(() => import("../gearMap/GearMap.vue"));
 
@@ -324,20 +310,6 @@ onAccountAdopted(() => void refresh());
 .acc-block {
   margin-top: var(--plus-gap-item);
 }
-/* one block, one weight: only a row's icon is amber. The rows bring their own frames (a Notice, the conflicts' box): off here */
-.acc-look:not(:has(> .acc-look__rows > *)) {
-  display: none;
-}
-.acc-look__rows :deep(> * + *) {
-  border-top: 1px solid oklch(var(--bc) / 0.1);
-}
-.acc-look__rows :deep(:is(.plus-notice, .wt-syncn)) {
-  margin: 0;
-  padding: 0.5rem 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
 .acc-gone {
   margin-bottom: var(--plus-gap-item);
 }
@@ -402,6 +374,12 @@ onAccountAdopted(() => void refresh());
       "roster invest"
       "teams invest";
     align-items: start;
+  }
+}
+/* a 360 px phone at 130 %: the best team and the next step fill the first screen, the page's own sentence gives way */
+@media (max-width: 385px) {
+  .acc :deep(.plus-head__sub) {
+    display: none;
   }
 }
 @media (max-width: 767px) {
