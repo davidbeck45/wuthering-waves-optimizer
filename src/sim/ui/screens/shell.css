@@ -37,6 +37,13 @@ html[data-wt-arriving] .nav-bottom-bar[data-test-nav-bottom-bar] {
   transition: none;
 }
 
+/* Pastel's primary at a quarter is the bar's own grey: the page you are on was not marked at all (batch 36, shell 6). A
+   stronger tint and an edge, in that theme only. */
+html[data-theme="pastel"] :is(.nav-rail .nav-rail__item--active .nav-rail__pill, .nav-rail .plus-nav__tab--on .plus-nav__pill, .nav-bottom-bar .nav-bottom-bar__item--active .nav-bottom-bar__pill) {
+  background: color-mix(in oklab, oklch(var(--p)) 38%, oklch(var(--b1)));
+  box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.35);
+}
+
 /* Toasts on a phone (shell-05): three toasts stood from 94 to 458 px of a 360 × 780 screen, over the header's Tools+
    and Ask and the top of the page. Below 768 px the newest two show (an older one comes back as these leave; the
    screen reader already heard it, shell/toastAnnouncer.ts), a size smaller, and the stack sits above the bottom bar,
