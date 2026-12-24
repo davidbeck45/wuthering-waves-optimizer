@@ -261,7 +261,7 @@ export function useAccountData() {
       // one run per fingerprint in this tab: /my-rankings or /weapons may have started it (rankingCache.ts)
       const shared = sharedRanking(
         fp,
-        (onProgress) => rankRoster(data.characters, data.echoes, data.teams, { investment: true, autoTeamBuffs: autoTeamBuffs.value, onProgress }),
+        (onProgress) => rankRoster(data.characters, data.echoes, data.teams, { investment: true, teamsFirst: true, autoTeamBuffs: autoTeamBuffs.value, onProgress }),
         {
           onProgress: ({ done, total, label }, finished) => {
             if (gen !== generation) return;
