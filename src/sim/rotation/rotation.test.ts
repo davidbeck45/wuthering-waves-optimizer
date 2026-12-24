@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import fixture from "../engine/__fixtures__/runLite.json";
 import type { RunLite, RunRow } from "../engine/rileyRun";
 import { cuePlan, durationText, loopsIn, nextStep, prevStep, visitPresses } from "./cueModel";
-import { DISCORD_LIMIT, discordMessage, discordText } from "./exportText";
+import { DISCORD_LIMIT, discordMessage, discordText, spreadTextOf } from "./exportText";
 import { clockOf, covered, damageCovered, extractRotation, isPress, splitBuffName, union, uptime } from "./extract";
 import { buildRotationHash, parseRotationHash, picksOfRowKey, rotationPath, staleRowKey, targetId, unguardedKey } from "./hash";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
@@ -626,4 +626,15 @@ describe("on the real engine", () => {
       expect(membersOfCode(now)!.map((m) => m.sequence)).toEqual([6, 6, 6]);
     }
   }, 60_000);
+});
+
+describe("the copied text's substats", () => {
+  it("says my echoes only where someone wears some, and never for a Team rankings row", () => {
+    const run = (...spreads: string[]) => ({ members: spreads.map((spread) => ({ spread })) });
+    expect(spreadTextOf("mine", false, run("ChemX32", "My build", "ChemX32"))).toBe("my echoes");
+    expect(spreadTextOf("mine", false, run("ChemX32", "ChemX32", "ChemX32"))).toBe("ChemX32 substats");
+    expect(spreadTextOf("mine", true, run("My build", "My build", "My build"))).toBe("Team rankings row, my substats, best set");
+    expect(spreadTextOf("", true, run("My build", "ChemX32", "ChemX32"))).toBe("Team rankings row, mixed substats");
+    expect(spreadTextOf("standard", false, null)).toBe("ChemX32 substats");
+  });
 });

@@ -54,3 +54,11 @@ export function discordMessage(model: RotationModel, plan: CuePlan, opts: Export
   const bare = discordText(model, plan, { ...opts, cancels: false });
   return { text: bare, fits: bare.length <= DISCORD_LIMIT, cancels: false };
 }
+
+/** The substats a run wore, in the copied text's words. "My echoes" with nobody's echoes in the run (a first visit) is
+ *  wuwa_calc's standard spread; a Team rankings row on the player's substats wore the best set, not theirs. */
+export function spreadTextOf(subs: string, exactRow: boolean, run: { members: ReadonlyArray<{ spread: string }> } | null | undefined): string {
+  const own = run?.members.some((m) => m.spread === "My build");
+  const text = subs === "high" ? "High Invest substats" : subs === "standard" || (subs === "mine" && !own) ? "ChemX32 substats" : subs === "mine" ? (exactRow ? "my substats, best set" : "my echoes") : "mixed substats";
+  return exactRow ? `Team rankings row, ${text}` : text;
+}
