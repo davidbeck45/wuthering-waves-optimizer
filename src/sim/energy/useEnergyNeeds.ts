@@ -37,10 +37,7 @@ import { menuEnergyRegen } from "./energyHave";
 import { savedTeamFor } from "../teamLinks/teamRef";
 import { compositionKey, type TeamEnergy } from "./energyNeed";
 import { countsFor, isPlayed as isPlayedIn, isPlayedWhole as isPlayedWholeIn, loadPlayTeams, PLAY_TEAMS_KEY, savePlayTeams, withoutPlayed, withPlayed, type PlayTeam } from "./energyPlay";
-import { getCharacterRosterDisplayName } from "../../characters/characters";
-
-const characterName = (id: string): string => getCharacterRosterDisplayName(id);
-
+import { teamLabel } from "../display/names";
 
 export type MeasureState = { status: "loading" } | { status: "error"; message: string } | TeamMeasure;
 
@@ -346,10 +343,14 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
   }
 
   // ---- views
-  function viewFrom(ids: string[], id: string, name: string, source: TeamView["source"], slots: SlotHave[] | null, acc: RileyAccount = account.value): TeamView {
+  /** `named` null: a composition without a name of its own is named as on every other page (`teamLabel`), its main damage
+   *  dealer first once it is measured */
+  function viewFrom(ids: string[], id: string, named: string | null, source: TeamView["source"], slots: SlotHave[] | null, acc: RileyAccount = account.value): TeamView {
     const key = compositionKey(ids);
     const state = measures[keyOf(ids, acc)] ?? null;
     const energy = state?.status === "ok" ? state.energy : null;
+    const main = energy?.members.find((m) => m.mainDps);
+    const name = named ?? teamLabel(ids, main && memberIdOf(main, ids));
     const checks = energy && havesReady.value ? memberChecks(energy, slots ?? haves, ids) : null;
     return { key, id, name, source, characterIds: ids, state, energy, checks };
   }
@@ -363,13 +364,13 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
       const asked = key.slice(p.length).split("+").filter(Boolean);
       if (savedKeys.value.has(compositionKey(asked)) || !state.energy.members.every((m) => m.owned)) continue;
       const ids = state.energy.members.map((m) => memberIdOf(m, asked));
-      out.push(viewFrom(ids, compositionKey(ids), ids.map(characterName).join(" + "), "checked", null));
+      out.push(viewFrom(ids, compositionKey(ids), null, "checked", null));
     }
     return out.sort((a, b) => (b.energy?.total ?? 0) - (a.energy?.total ?? 0));
   });
   const playedTeams = computed(() =>
     played.value.map((t) => {
-      const view = viewFrom(t.characterIds, compositionKey(t.characterIds), t.characterIds.map(characterName).join(" + "), "played", null, accounts.ofComposition(t.characterIds));
+      const view = viewFrom(t.characterIds, compositionKey(t.characterIds), null, "played", null, accounts.ofComposition(t.characterIds));
       return t.only ? { ...view, only: countsFor(t) } : view;
     }),
   );
@@ -410,7 +411,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     const ids = characterIds.filter((id): id is string => Boolean(id));
     const savedTeam = savedTeamFor(saved.value, ids, { id: options.teamId });
     if (savedTeam) return savedTeams.value.find((t) => t.id === savedTeam.id)!;
-    return viewFrom(ids, compositionKey(ids), name ?? ids.join(" + "), "checked", null);
+    return viewFrom(ids, compositionKey(ids), name ?? null, "checked", null);
   }
 
   /** the latest builds'-ER job, followed through when a data change superseded the one being awaited */
