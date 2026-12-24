@@ -706,6 +706,7 @@ import { useUiText } from "../i18n/ui";
 import { dpsReadingText } from "../i18n/ui/labels";
 import { echoSkillText } from "../i18n/passiveText";
 import { characterDisplayName, echoDisplayName } from "../i18n/displayNames";
+import { roverName } from "../sim/display/names"; // Wuthering Tools+
 import { kitAttack, kitSkill } from "../i18n/kitText";
 import { computed, defineAsyncComponent, ref } from "vue";
 import { displayDamage } from "../utils/numbers";
@@ -776,7 +777,7 @@ function skillText(exportName: string): { name?: string; description?: string } 
 
 const charName = computed(() => {
   const basic = props.chosenChar?.value?.basic;
-  return basic?.name ? characterDisplayName(props.character, basic.name) : null;
+  return basic?.name ? characterDisplayName(props.character, roverName(props.character) ?? basic.name) : null; // Wuthering Tools+: roverName
 });
 
 // Frame data first, then the typed duration (ADR 0048).

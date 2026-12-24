@@ -22,6 +22,7 @@ import {
   type SubstatWeight,
 } from "../substats/substatWeights";
 import { teamForAccount } from "../buildTeam/teamForAccount";
+import { roverName } from "../display/names";
 import { resolveTeamBuilds, resolveTeamCharacters, type SlotResolution } from "../teamContext/resolveTeam";
 import type { ExportFile } from "./exportShape";
 import { conflictsOfCharacter } from "../buffConflicts/buffConflicts";
@@ -199,7 +200,7 @@ export async function calcCharacter(
   const weapon: string | null = data.weapon ?? null;
   const result: CharacterCalc = {
     id,
-    name: built.chosenChar?.basic?.name ?? id,
+    name: roverName(id) ?? built.chosenChar?.basic?.name ?? id,
     level: built.characterLevel,
     weapon,
     refinement: weapon ? Number(data.weapons?.[weapon]?.refinement ?? 1) : null,
@@ -374,7 +375,7 @@ function findRotation(input: string, candidates: RotationCandidate[]): RotationC
 
 export async function calcSubstatWeights(id: string, exp: ExportFile, options: WeightsOptions = {}): Promise<WeightsCalc> {
   if (!exp.characters[id]) throw new Error(`Character ${id} is not set up in this export`);
-  const name = ((await getCharByName(id)) as any)?.basic?.name ?? id;
+  const name = roverName(id) ?? ((await getCharByName(id)) as any)?.basic?.name ?? id;
   /** the records the extra roll is laid on: the account's, or on a team the builds that team runs (below) */
   let characters: Record<string, any> = exp.characters;
 

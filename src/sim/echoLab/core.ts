@@ -14,6 +14,7 @@ import { getSetBonusEffects } from "../../echoes/sets";
 import { getEchoStats, type EchoObject } from "../../echoes/stats";
 import { RANKING_ENEMY, isSetUp, rotationCandidates, scoreRotation, type RotationSource } from "../myRankings/rankRoster";
 import { SUBSTAT_KEYS, expectedRoll, withSubstat, type SubstatKey } from "../substats/substatWeights";
+import { roverName } from "../display/names";
 import { accountFingerprint } from "./fingerprint";
 
 /** What the lab reads: the stores' plain data (or an export file's). Never mutated. */
@@ -196,7 +197,7 @@ export async function prepareCharacter(session: LabSession, id: string, pace?: P
   if (!isSetUp(data)) return skip("no weapon equipped");
   let name: string;
   try {
-    name = ((await getCharByName(id)) as any)?.basic?.name ?? id;
+    name = roverName(id) ?? ((await getCharByName(id)) as any)?.basic?.name ?? id;
   } catch {
     return skip(NOT_IN_APP);
   }

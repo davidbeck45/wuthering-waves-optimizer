@@ -3,6 +3,7 @@
 import { getCharByName } from "../../../characters/characters";
 import { nodeOf, sequenceOf, isSetUp } from "../../myRankings/rankRoster";
 import { describeBreakpoints, loadSequenceBreakpoints } from "../../presets";
+import { roverName } from "../../display/names";
 import { teamCountedNodes } from "../../teamContext/resolveTeam";
 import { characterName, compactJson, defineTool, resolveAnyCharacter } from "./shared";
 
@@ -91,7 +92,7 @@ export const getKitTool = defineTool<{ character: string; sequence?: number }>({
         };
       });
     return compactJson({
-      character: String(basic.name ?? characterName(id)),
+      character: String(roverName(id) ?? basic.name ?? characterName(id)),
       element: basic.element ?? null,
       weapon: basic.weapon ?? null,
       rarity: basic.rarity ?? null,
