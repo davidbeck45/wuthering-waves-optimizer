@@ -17,7 +17,7 @@ import { ENERGY_CACHE_KEY, energyCacheKey, keepable, loadEnergyCache, saveEnergy
 import { characterFloors, energySummary, measureComposition, memberChecks, memberIdOf, membersWithoutNeed, scanCandidates, type EnergyEngine, type TeamMeasure } from "./energyCheck";
 import { engineOfHeadless } from "./energyCli";
 import { teamTitle } from "../display/teamName";
-import { kpiReading, measureNote, nameOf, needLabel, unmeasuredDetail } from "./energyFormat";
+import { kpiReading, measureNote, nameOf, needLabel, spareText, unmeasuredDetail } from "./energyFormat";
 import { erSignature, KIT_CONSTANT_ER, memoMenuEr, menuEnergyRegen } from "./energyHave";
 import {
   bandOf,
@@ -550,5 +550,15 @@ describe("energySummary", () => {
     const check = (characterId: string) => ({ characterId, status: "ok", have: null, need: 100 }) as unknown as Parameters<typeof energySummary>[0][number]["checks"] extends Array<infer C> | null ? C : never;
     const s = energySummary([{ checks: ["Aemeath", "Mornye", "Lynae"].map(check) }, { checks: ["Aemeath", "Chisa", "Denia"].map(check) }, { checks: null }]);
     expect(s).toMatchObject({ teams: 3, measured: 2, members: 6, resonators: 5 });
+  });
+});
+
+describe("Energy Regen to spare", () => {
+  it("says the whole rolls past the need and what they would be as Crit Rate, and nothing where none is spare", () => {
+    expect(spareText({ margin: 19.4, setBy: "loop" }, false)).toBe("19.4% to spare: 2 Energy Regen rolls, which as Crit Rate would be about +15.0%.");
+    expect(spareText({ margin: 9.1, setBy: "loop" }, false)).toBe("");
+    expect(spareText({ margin: 40, setBy: "kit" }, false)).toBe("");
+    expect(spareText({ margin: 40, setBy: "loop" }, true), "Suisui, Lily and Shorekeeper: their buffs grow with it").toBe("");
+    expect(spareText({ margin: null, setBy: "loop" }, false)).toBe("");
   });
 });

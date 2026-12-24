@@ -2,6 +2,7 @@
 import { fmtInt, fmtPctPoints } from "../display/format";
 import { characterShortName } from "../display/names";
 import { showHave, showNeed, type EnergyStatus } from "./energyNeed";
+import { medianRoll } from "../substats/substatWeights";
 import type { MeasureState } from "./useEnergyNeeds";
 import { NOT_MEASURED_TEXT } from "./energyCheck";
 
@@ -54,6 +55,14 @@ export function measureNote(state: MeasureState | null): string {
 }
 
 /** Said where an all-clear would stand when no member has a build of their own to compare. */
+/** Energy Regen past the need, in rolls and as the Crit Rate the same rolls could be (each stat's middle roll). ""
+ *  under one whole roll, at a need the kit sets, and for buffs that go on growing with Energy Regen: nothing is spare. */
+export function spareText(c: { margin: number | null; setBy: "loop" | "kit" | null }, growsWithEr: boolean): string {
+  const rolls = c.margin == null ? 0 : Math.floor(c.margin / medianRoll("EnergyRegen") + 1e-9);
+  if (rolls < 1 || c.setBy !== "loop" || growsWithEr) return "";
+  return `${pctText(c.margin)} to spare: ${rolls} Energy Regen roll${rolls === 1 ? "" : "s"}, which as Crit Rate would be about +${pctText(rolls * medianRoll("CritRate"))}.`;
+}
+
 export const NO_BUILD_TEXT = "no build to check";
 
 /** A summary tile on /energy: the count and who, or the all-clear, which reaches only as far as what was measured. With
