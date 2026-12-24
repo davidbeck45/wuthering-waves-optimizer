@@ -83,7 +83,7 @@
     <p v-if="energyBusy && !views.some((v) => v.row.kind === 'energy')" class="own__hint own__hint--small">Measuring your teams' Energy Regen needs…</p>
 
     <button v-if="views.length > limit" type="button" class="own__more" :aria-expanded="expanded" data-test-account-own-more @click="expanded = !expanded">
-      {{ expanded ? "Show fewer" : `Show all ${views.length}` }}
+      {{ expanded ? "Show fewer" : `Show ${views.length - limit} more` }}
     </button>
     <RouterLink v-if="views.some((v) => v.row.kind === 'energy')" to="/energy" class="plus-link own__energy" data-test-account-own-energy>Open Energy check</RouterLink>
   </section>
