@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import enemies from "../../enemies";
 import type { TeamRank } from "../myRankings/rankRoster";
-import { leadStage, resistedMost, teamsForHalf, withCues, type OwnTeam } from "./halfTeams";
-import { ownTeamsOf } from "./useOwnTeams";
+import { leadStage, picksForHalves, resistedMost, teamsForHalf, withCues, type OwnTeam } from "./halfTeams";
+import { ownTeamsOf, savedAsOwn } from "./useOwnTeams";
 import { decodeWastesSeason, type WastesEnemy } from "./wastesData";
 
 const season = (n: number) => decodeWastesSeason(JSON.parse(readFileSync(`src/sim/wastes/__fixtures__/season${n}.json`, "utf8")), n)!;
@@ -31,8 +31,8 @@ describe("an enemy resists its own attribute most", () => {
 
 describe("teamsForHalf", () => {
   const teams = [team("a", "Havoc"), team("b", "Glacio"), team("c", "Fusion"), team("d", "Aero"), team("e", "Electro")];
-  it("leaves out the teams whose main DPS deals what is listed most, keeps the order, three at most", () => {
-    expect(teamsForHalf(teams, [enemy("x", "Havoc", 3), enemy("y", "Glacio")]).map((t) => t.id)).toEqual(["b", "c", "d"]);
+  it("leaves out the teams whose main DPS deals what is listed most, keeps the order", () => {
+    expect(teamsForHalf(teams, [enemy("x", "Havoc", 3), enemy("y", "Glacio")]).map((t) => t.id)).toEqual(["b", "c", "d", "e"]);
   });
   it("leaves out both attributes of a tie", () => {
     const half = [enemy("x", "Havoc", 2), enemy("y", "Glacio", 2), enemy("z", "Aero")];
@@ -40,8 +40,38 @@ describe("teamsForHalf", () => {
     expect(teamsForHalf(teams, half).map((t) => t.id)).toEqual(["c", "d", "e"]);
   });
   it("leaves nobody out where Physical, or an attribute the page does not know, is listed most", () => {
-    expect(teamsForHalf(teams, [enemy("x", "Physical", 4), enemy("y", "Havoc")]).map((t) => t.id)).toEqual(["a", "b", "c"]);
+    expect(teamsForHalf(teams, [enemy("x", "Physical", 4), enemy("y", "Havoc")]).map((t) => t.id)).toEqual(["a", "b", "c", "d", "e"]);
     expect(resistedMost([enemy("x", "Unknown attribute", 2)])).toEqual([]);
+  });
+});
+
+describe("picksForHalves", () => {
+  const of = (id: string, element: string, ...members: string[]): OwnTeam => ({ id, name: id, members, element });
+  const havoc = [enemy("x", "Havoc", 3)];
+  const aero = [enemy("x", "Aero", 3)];
+  const teams = [of("a", "Fusion", "Aemeath", "Mornye", "Lynae"), of("b", "Electro", "Xuanling", "Suisui", "Mornye"), of("c", "Aero", "Cartethyia", "Ciaccona", "Chisa"), of("d", "Fusion", "Aemeath", "Chisa", "Denia")];
+  it("gives each half a team of its own that shares nobody with the other's, and others with main DPS of their own", () => {
+    const [one, two] = picksForHalves(teams, [havoc, aero]);
+    expect([one!.bring!.id, two!.bring!.id]).toEqual(["c", "a"]);
+    expect(one!.others.map((t) => t.id)).toEqual(["a", "b"]);
+    expect(two!.others.map((t) => t.id)).toEqual(["b"]);
+  });
+  it("spends the strongest team where it costs the other half nothing", () => {
+    expect(picksForHalves([teams[0]!, teams[1]!, teams[2]!], [havoc, havoc]).map((p) => p.bring!.id)).toEqual(["a", "c"]);
+  });
+  it("Rover's forms are one resonator; with no second team the half says so", () => {
+    const rovers = [of("m", "Electro", "Roverelectromale", "Mornye", "Lynae"), of("f", "Havoc", "RoverHavocfemale", "Chisa", "Denia")];
+    expect(picksForHalves(rovers, [aero, aero]).map((p) => p.bring?.id ?? null)).toEqual(["m", null]);
+  });
+  it("a stage with one part keeps its best team", () => {
+    expect(picksForHalves(teams, [aero])[0]!.bring!.id).toBe("a");
+  });
+});
+
+describe("savedAsOwn", () => {
+  it("the saved teams wuwa_calc played, the strongest first, the main DPS first in each", () => {
+    const row = (id: string, main: string | null, dps: number | null) => ({ id, title: id, chars: ["Mornye", "Aemeath", "Lynae"], main, dps });
+    expect(savedAsOwn([row("weak", "Aemeath", 1), row("none", null, null), row("strong", "Lynae", 2)]).map((t) => [t.id, t.members[0]])).toEqual([["strong", "Lynae"], ["weak", "Aemeath"]]);
   });
 });
 

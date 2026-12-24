@@ -1,7 +1,8 @@
-// Wuthering Tools+ — /wastes: the player's own teams out of the roster ranking this browser saved (batch 31). It reads
-// and never scores: a page about the season must not start a run of minutes. Without a ranking for the account as it
-// is now, one line says so with the way to make one.
-import { onScopeDispose, reactive, toRaw, watch } from "vue";
+// Wuthering Tools+ — /wastes: the player's own teams out of the roster ranking this browser saved (batch 31). A page about
+// the season must not start a run of minutes, so without a ranking for the account as it is now it takes the saved
+// teams, the strongest first by the energy check's kept DPS (a second each at most; batch 36), and names the ranking as
+// the way to every team the account can field.
+import { computed, onScopeDispose, reactive, ref, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
@@ -10,6 +11,7 @@ import { characterElement } from "../echoPlan/names";
 import { rankingFingerprint, rankingInFlight, readCachedRanking, readSavedRanking } from "../myRankings/rankingCache";
 import type { TeamRank } from "../myRankings/rankRoster";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
+import { useTeamRows, type TeamRowEntry } from "../teamLinks/useTeamRows";
 import { withCues, type OwnTeam } from "./halfTeams";
 
 export interface OwnTeams {
@@ -39,11 +41,31 @@ export function ownTeamsOf(ranked: readonly TeamRank[]): OwnTeam[] {
     .filter((t) => t.element);
 }
 
+/** The saved teams as this page needs them, the strongest first: those wuwa_calc could play, their main DPS known. */
+export const savedAsOwn = (rows: ReadonlyArray<Pick<TeamRowEntry, "id" | "title" | "chars" | "main" | "dps">>): OwnTeam[] =>
+  [...rows]
+    .filter((r) => r.main && r.dps != null && r.chars.length === 3)
+    .sort((a, b) => b.dps! - a.dps!)
+    .map((r) => ({ id: r.id, name: r.title, members: [r.main!, ...r.chars.filter((c) => c !== r.main)], element: characterElement(r.main!) ?? "", cue: true }))
+    .filter((t) => t.element);
+
 export function useOwnTeams(): OwnTeams {
   const { characters } = storeToRefs(useCharacterStore()) as unknown as { characters: { value: Record<string, unknown> } };
   const inventory = useInventoryStore();
   const { teams } = storeToRefs(useTeamRotationsStore()) as unknown as { teams: { value: unknown[] } };
   const out = reactive<OwnTeams>({ teams: [], note: "", link: null });
+  /** no ranking kept: the saved teams answer */
+  const fromSaved = ref(false);
+  const { rows } = useTeamRows({ ready: () => fromSaved.value });
+  const saved = computed(() => (fromSaved.value && rows.value.length && rows.value.every((r) => r.settled) ? savedAsOwn(rows.value) : null));
+  const RANK = { to: "/my-rankings", label: "Rank my teams" };
+  const fromSavedNow = (): void => {
+    if (!fromSaved.value) return;
+    if (rows.value.length && !saved.value) Object.assign(out, { teams: [], note: "Looking at your saved teams.", link: null });
+    else if (saved.value?.length) Object.assign(out, { teams: saved.value, note: "These are your saved teams. Rank your teams once to see every team you can field.", link: RANK });
+    else Object.assign(out, { teams: [], note: "Rank your teams once to see which of them suit each half.", link: RANK });
+  };
+  watch(saved, fromSavedNow);
   let turn = 0;
   let again: ReturnType<typeof setTimeout> | undefined;
 
@@ -51,7 +73,9 @@ export function useOwnTeams(): OwnTeams {
     const mine = ++turn;
     clearTimeout(again);
     const say = (note: string, link: OwnTeams["link"], list: OwnTeam[] = []): void => {
-      if (mine === turn) Object.assign(out, { teams: list, note, link });
+      if (mine !== turn) return;
+      fromSaved.value = false;
+      Object.assign(out, { teams: list, note, link });
     };
     if (!Object.keys(characters.value ?? {}).length) return say("Import your account to see which of your own teams suit each half.", { to: "/account", label: "My account" });
     // /account and /my-rankings score with the investment estimates on; a player can have them off on /my-rankings
@@ -67,7 +91,10 @@ export function useOwnTeams(): OwnTeams {
         return say("Your teams are being ranked now. They show here once that is done.", null);
       }
     }
-    if (!ranking) return say("Rank your teams once to see which of them suit each half.", { to: "/my-rankings", label: "Rank my teams" });
+    if (!ranking) {
+      fromSaved.value = true;
+      return fromSavedNow();
+    }
     const list = ownTeamsOf(ranking.teams);
     if (!list.length) return say("No team of yours has a rotation the rankings can score yet.", { to: "/teams", label: "Teams" });
     say("", null, list);

@@ -76,16 +76,16 @@ describe("Whimpering Wastes: the running season from the game's data", () => {
       win.localStorage.setItem("inventory", data.inventory as string);
       win.localStorage.setItem("teamRotations", data.teamRotations);
     });
-    // no ranking kept yet: one line, no list, and nothing is scored here
+    // no ranking kept yet: the saved team answers, with the way to the full list
     cy.get("[data-test-wastes-teams-note]", { timeout: 30000 }).should("contain.text", "Rank your teams once").find("a").should("have.attr", "href", "/my-rankings");
-    cy.get("[data-test-wastes-team]").should("not.exist");
+    cy.get('[data-test-wastes-stage="Infinite Torrents"] [data-test-wastes-bring]', { timeout: 60000 }).should("have.length", 1).and("contain.text", "Cartethyia");
     // ranked once on the page that does it, the team stands under each half its main DPS (Aero) suits
     cy.get("[data-test-wastes-teams-note] a").click();
     cy.get('[data-test-my-rankings-team="Mine"]', { timeout: 60000 }).should("exist");
     cy.get("[data-test-my-rankings-team-skeleton]", { timeout: 60000 }).should("not.exist");
     cy.go("back");
     cy.get('[data-test-wastes-stage="Infinite Torrents"] a[data-test-wastes-team]', { timeout: 30000 }).should("have.length.at.least", 1).first().should("contain.text", "Cartethyia").and("have.attr", "href").and("match", /^\/rotation/);
-    cy.get('[data-test-wastes-stage="Infinite Torrents"] [data-test-wastes-teams]').first().should("contain.text", "From the attributes only: the game's data has no HP or resistances here.");
+    cy.get('[data-test-wastes-stage="Infinite Torrents"] [data-test-wastes-basis]').should("have.length", 1).and("contain.text", "the game's data has no HP or resistances here");
     cy.get("[data-test-wastes-teams-note]").should("not.exist");
   });
 
