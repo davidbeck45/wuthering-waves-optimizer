@@ -1644,6 +1644,8 @@ function keepRoleMark(): void {
 }
 /** The history-state key marking an entry whose address this page has already read in Riley's roles. */
 const ROLES_READ = "wtRolesRead";
+/** The entry on screen is one this page has read before: a reload, or Back to it. */
+export const openedBefore = (): boolean => !!(history.state as Record<string, unknown> | null)?.[ROLES_READ];
 
 /** The same translation for a stored hash (a saved view), once the engine is loaded; the hash as given before. */
 export function legacyRoleHashNow(hash: string): string {
@@ -1909,7 +1911,9 @@ function solvesAhead(): boolean {
   const p = new URLSearchParams(location.hash.replace(/^#/, ""));
   if (p.get("tc") !== "mine" || p.has("team") || p.has("t")) return false;
   try {
-    return !(localStorage.getItem("wuwa.solves.v1") ?? "").includes(`|mine.${account.key}|`);
+    // his solve keys (solve/solver.ts `bestKey`) end on the spread, the standard one's on the members
+    const spread = { m: "\\|mine", h: "\\|high" }[p.get("sb") ?? ""] ?? "";
+    return !new RegExp(`\\|mine\\.${account.key}\\|[^|"]*${spread}"`).test(localStorage.getItem("wuwa.solves.v1") ?? "");
   } catch {
     return true;
   }

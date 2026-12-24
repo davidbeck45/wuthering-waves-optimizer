@@ -19,9 +19,10 @@
            keeps the bar to two rows (its card list heads itself with the spread): the line sits in ⋯ by the Substats pick -->
       <template v-if="isMine"
         ><span data-test-rankings-basis>{{ mineIntro(subsMode, ownedOnly) }}</span>
+        <span v-if="subsMode === 'm'" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span>
         {{ " " }}<button v-if="subsMode !== 'm'" type="button" class="plus-link" data-test-rankings-own-echoes @click="setSubs('m')">Use my echoes</button></template
       >
-      <template v-else>Every team on Riley31415's wuwa_calc, strongest first, everyone at the same investment.</template>
+      <template v-else>Every team on Riley31415's wuwa_calc, strongest first, everyone at the same investment.<span v-if="subsMode === 'm'" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span></template>
     </PlusPageHeader>
     <div class="wt-bar-row flex gap-2" :class="compact ? 'items-start' : 'items-center'">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
@@ -60,7 +61,6 @@
             <option value="m">My builds (my echoes)</option>
           </select>
         </label>
-        <span v-if="!compact && subsMode === 'm'" class="text-xs opacity-60" data-test-rankings-subs-hint>{{ builtCount }} resonator{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run standard substats</span>
 
         <!-- Main DPS / With / Without: Riley's own resonator filter (hash m= / r= / xm= + xr=) as chips; on a phone the row starts with
              Search (Riley's aside, docked under its header), which used to take a toolbar row of its own -->
@@ -188,7 +188,7 @@
             <option value="h">High investment</option>
             <option value="m">My builds (my echoes)</option>
           </select>
-          <span v-if="subsMode === 'm'" class="opacity-60" data-test-rankings-subs-hint>{{ builtCount }} resonator{{ builtCount === 1 ? "" : "s" }} with echoes in the app; the rest run standard substats</span>
+          <span v-if="subsMode === 'm'" class="opacity-60" data-test-rankings-subs-hint>{{ wearersText }}</span>
           <span v-if="isMine" class="leading-snug opacity-75" data-test-rankings-basis>{{ rankingsMineNote(subsMode, true) }}</span>
         </label>
         <label v-if="unreleasedNames.length" class="wt-opt mt-2 cursor-pointer" :title="unreleasedTitle">
@@ -368,7 +368,7 @@ import { markHandled, takeSyncRequest } from "../syncNotice/syncNotice";
 import { notInApp } from "./importFromRankings";
 import { appKeyOf } from "./rileyNames";
 import { humanKey, isWuwaCalcTeam, type SyncReport, type SyncStatus, type TeamLike } from "./syncTeams";
-import { rememberTier } from "./tierMemory";
+import { mineSubs, rememberSubs, rememberTier } from "./tierMemory";
 import { applySyncUndo, fillsToUndo, readSyncUndo, saveSyncUndo, settleSyncUndo, syncWithUndo, type SyncUndoOutcome, type SyncUndoRecord } from "./syncUndo";
 import { planRotationDurations, readDurationUndo, revertRotationDurations, rotationsWithDurations, saveDurationUndo, type DurationFill, type DurationPlan } from "./rotationDurations";
 import {
@@ -423,10 +423,13 @@ const ownedOnly = computed(() => params.value.get("own") !== "0");
 const subsMode = computed(() => params.value.get("sb") ?? "");
 const subsTitle = "the substat spread every row runs: Riley's ChemX32 default, Riley's High Invest spread for every member, or the echoes each resonator has equipped in the app";
 const builtCount = computed(() => props.builtCount ?? 0);
+/** who "my echoes" speaks for: a resonator without echoes runs the standard substats */
+const wearersText = computed(() => `${builtCount.value} resonator${builtCount.value === 1 ? " wears" : "s wear"} echoes, the rest run standard substats.`);
 function setSubs(code: string): void {
   const p = new URLSearchParams(params.value);
   if (code === "h" || code === "m") p.set("sb", code);
   else p.delete("sb");
+  if (isMine.value) rememberSubs(code);
   void go(p);
 }
 const summaryText = computed(() => `${props.account.summary.owned} of ${props.account.summary.characters} set up · ${props.account.summary.s6} at S6`);
@@ -455,6 +458,8 @@ function setTier(code: string): void {
   if (code) p.set("tc", code);
   else p.delete("tc");
   p.delete("own");
+  // the spread picked at My account stays there: Riley's tiers are everyone on the same substats
+  if (isMine.value) p.delete("sb");
   lastTier = code;
   rememberTier(code);
   void go(p);
@@ -508,6 +513,9 @@ function setMine(on: boolean): void {
   }
   const p = new URLSearchParams(params.value);
   p.set("tc", "mine");
+  const subs = mineSubs(builtCount.value);
+  if (subs) p.set("sb", subs);
+  else p.delete("sb");
   rememberTier("mine");
   void go(p);
 }

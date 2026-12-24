@@ -117,6 +117,7 @@
 // publishes them in his table's order, phoneCards.ts builds them). The controller re-attaches the host
 // inside his page after each of his draws and hides his grid while this is mounted; tapping a card opens
 // the team's rotation detail the same way his "view rotation" link does.
+import { rememberSubs } from "./tierMemory";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { AccountState } from "../account/accountState";
@@ -151,6 +152,7 @@ const spreadLabel = computed(() =>
 function useOwnEchoes(): void {
   const p = new URLSearchParams((route.hash ?? "").replace(/^#/, ""));
   p.set("sb", "m");
+  rememberSubs("m");
   void router.replace({ path: route.path, query: route.query, hash: `#${p.toString()}` });
 }
 /** the bar's Without names (hash `x=`, also "Only teams I can import"): on a phone their chips sit past the right edge

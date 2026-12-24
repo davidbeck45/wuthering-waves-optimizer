@@ -321,7 +321,7 @@ describe("wuwa_calc rankings: one substat spread for every row (Wuthering Tools+
     // the player's own builds: Cartethyia's equipped echoes, ChemX32 for a teammate without any
     cy.get("[data-test-rankings-subs]").select("m");
     cy.location("hash", { timeout: 60000 }).should("include", "sb=m");
-    cy.get("[data-test-rankings-subs-hint]").should("contain.text", "1 resonator with echoes");
+    cy.get("[data-test-rankings-subs-hint]").should("contain.text", "1 resonator wears echoes");
     cy.get(".skittle-root #loading", { timeout: 180000 }).should("have.attr", "hidden");
     cy.get(".skittle-root .trow:not(.thead):not(.tghost) .gotodetail[data-team]", { timeout: 60000 }).first().click();
     cy.location("hash", { timeout: 60000 }).should("match", /\.u[0-9a-z]+/);
@@ -480,6 +480,30 @@ describe("wuwa_calc rankings: the account bar's tier, chips and Compare column (
     // the neutral "Beta · how to read" chip replaces his README box
     cy.get("[data-test-rankings-beta]").click();
     cy.get("[data-test-rankings-howto]").should("be.visible").and("contain.text", "% of top").and("contain.text", "Riley31415");
+  });
+
+  // batch 36: the tier was remembered and the substats were not, so every visit began on somebody else's echoes
+  it("opens My account on the player's own echoes, and on the substats last picked after that", () => {
+    cy.visit("/");
+    cy.importCharacterData(configOptimizer);
+    cy.visit("/rankings");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("include", "sb=m");
+    cy.get("[data-test-rankings-basis]").should("contain.text", "with your own echoes");
+    cy.get(rows, { timeout: 180000 }).should("have.length.greaterThan", 0);
+    // Riley's tiers are everyone on the same substats, and My account comes back as it was
+    cy.get("[data-test-rankings-riley]").click();
+    cy.location("hash").should("not.include", "sb=");
+    cy.get("[data-test-rankings-mine]").click();
+    cy.location("hash").should("include", "tc=mine").and("include", "sb=m");
+    // the standard substats, once picked, stay picked: at a reload, at the next visit and from the app's own links
+    cy.get("[data-test-rankings-subs]").select("");
+    cy.location("hash").should("include", "tc=mine").and("not.include", "sb=");
+    cy.reload();
+    cy.get("[data-test-rankings-subs]", { timeout: 60000 }).should("have.value", "");
+    cy.visit("/account");
+    cy.visit("/rankings");
+    cy.location("hash", { timeout: 60000 }).should("include", "tc=mine").and("not.include", "sb=");
+    cy.get("[data-test-rankings-subs]").should("have.value", "");
   });
 
   // batch 31: a plain /rankings while the page was open read as Riley's S0R1, and the player's own list was gone
