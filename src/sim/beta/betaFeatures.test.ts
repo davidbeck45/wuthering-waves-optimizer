@@ -9,7 +9,7 @@ import { CORE_PAGES } from "../shell/paletteItems";
 import { BETA_FEATURES, betaKey, type BetaFeature } from "./betaFeatures";
 import PlusBetaLabs from "./PlusBetaLabs.vue";
 import { testerFacts, testerNote } from "./testerNote";
-import { betaPaused, isBetaOn, setBeta, useBeta } from "./useBeta";
+import { asksForOff, betaPaused, isBetaOn, setBeta, useBeta } from "./useBeta";
 
 const features: readonly BetaFeature[] = BETA_FEATURES;
 const stubs = { RouterLink: { props: ["to"], template: "<a :href='to'><slot /></a>" } };
@@ -58,6 +58,20 @@ describe("the switches", () => {
     expect(isBetaOn(id)).toBe(false);
     betaPaused.value = false;
     expect(isBetaOn(id)).toBe(true);
+  });
+  it("?beta=off is read off the address the page was loaded with, not the one two links later", () => {
+    const loadedAs = (name?: string): void => void vi.spyOn(performance, "getEntriesByType").mockReturnValue((name ? [{ name }] : []) as never);
+    loadedAs("https://site.test/kit?beta=off");
+    window.history.replaceState(null, "", "/teams");
+    expect(asksForOff()).toBe(true);
+    loadedAs("https://site.test/teams"); // loaded again without it
+    expect(asksForOff()).toBe(false);
+    loadedAs(); // a browser that does not say: the address bar
+    expect(asksForOff()).toBe(false);
+    window.history.replaceState(null, "", "/teams?beta=off");
+    expect(asksForOff()).toBe(true);
+    window.history.replaceState(null, "", "/");
+    vi.restoreAllMocks();
   });
   it("stand in Settings, Labs with a name, and offer the page once they are on", async () => {
     const page = mount(PlusBetaLabs, { global: { stubs } });

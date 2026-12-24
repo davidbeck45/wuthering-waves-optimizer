@@ -10,7 +10,13 @@ import { useSettingsStore } from "../../stores/settings";
 import { isLabEnabled } from "../../utils/labs";
 import { betaKey, type BetaId } from "./betaFeatures";
 
-const asksForOff = (): boolean => typeof location !== "undefined" && new URLSearchParams(location.search).get("beta") === "off";
+/** Read off the address the page was LOADED with: this file comes with the first page that needs it, and by then a click or
+ *  two on the site's own links have taken the query off the address bar. */
+export function asksForOff(): boolean {
+  if (typeof location === "undefined") return false;
+  const loaded = typeof performance === "undefined" ? undefined : performance.getEntriesByType?.("navigation")[0]?.name;
+  return new URL(loaded || location.href, location.href).searchParams.get("beta") === "off";
+}
 
 /** every beta feature is off for this visit, by the address */
 export const betaPaused = ref(asksForOff());
