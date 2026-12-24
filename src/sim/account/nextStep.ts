@@ -53,7 +53,7 @@ export function nextStepOf({ rows, check, items, rankingReady, planRunning, ener
     return {
       ...none,
       kind: "checking",
-      title: "Checking the echoes you own",
+      title: "Checking your echoes",
       text: check.label ? `${check.label}, ${check.done} of ${check.total || "…"} resonators done` : "Getting your teams ready",
     };
   }

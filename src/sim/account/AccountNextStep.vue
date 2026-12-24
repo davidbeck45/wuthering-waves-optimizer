@@ -132,6 +132,19 @@ function act(): void {
     display: none;
   }
 }
+/* a 360 px phone at 130 %: without the face the title keeps one line, and the button stays over the bottom bar */
+@media (max-width: 385px) {
+  .acc-next {
+    gap: 0.35rem;
+    padding-block: 0.6rem;
+  }
+  .acc-next__words {
+    min-height: 3.4rem;
+  }
+  .acc-next__row > :first-child:not(.acc-next__words) {
+    display: none;
+  }
+}
 @media (pointer: coarse) {
   .acc-next__actions {
     min-height: var(--plus-tap);
