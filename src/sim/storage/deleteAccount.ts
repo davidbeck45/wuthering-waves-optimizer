@@ -122,6 +122,7 @@ export const STORAGE_RULES: readonly StorageRule[] = [
   { key: "echoScanner.guideSeen", area: "local", fate: "stays", backup: "preference", why: "the scanner's guide was seen" },
   { key: "echoScanner.captureCue", area: "local", fate: "stays", backup: "preference", why: "the scanner's capture sound" },
   { key: "wt-classic-ui-session-reported", area: "session", fate: "stays", backup: "marker", why: "a once-per-tab marker" },
+  { key: "wtplus:ai:question", area: "session", fate: "goes", backup: "session", why: "a question Ask could not work on, until its code is there" },
   { key: "wtplus:ai:docked", area: "session", fate: "stays", backup: "session", why: "the Ask panel stands open beside the page in this tab" },
   { key: "wtplus:ai:key", area: "local+session", fate: "stays", backup: "secret", why: "the assistant's API key" },
   { key: "wtplus:ai:settings", area: "local", fate: "stays", backup: "preference", why: "the assistant's model, effort and budget" },

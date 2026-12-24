@@ -345,7 +345,7 @@ const wide = ref(wideQuery?.matches ?? false);
 const onWideChange = (): void => {
   wide.value = wideQuery?.matches ?? false;
 };
-if (wide.value && wasDocked()) assistant.reopen(); // it was open beside the page before the reload
+if (!assistant.takeBackQuestion() && wide.value && wasDocked()) assistant.reopen(); // it was open beside the page before the reload
 watch(
   () => shouldDock(assistant.state, wide.value ? DOCK_MIN_WIDTH : 0),
   (docked) => {

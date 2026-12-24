@@ -3,7 +3,9 @@
 // Most pages, the damage chart and the echo importer now load as separate chunks (see src/sim/README.md, "Bundle
 // diet"). A tab opened before a deploy still runs the old index.html, whose chunk names no longer exist, so the next
 // lazy import fails. Vite's preload helper announces that as a `vite:preloadError` event on window; reloading once
-// picks up the new build (index.html is served no-store). The error is left alone (it surfaces as before) when:
+// picks up the new build (index.html is served no-store). The import fails for whoever asked for it all the same: until
+// batch 36 the event was cancelled, Vite then hands out `undefined` in the file's place, and a page that stayed after all
+// had panels that were neither there nor failed. No reload when:
 // - a reload already happened in the last minute, so a chunk that is really broken shows its error instead of looping;
 // - sessionStorage cannot record the reload (storage blocked), since nothing would then stop that loop. In such a browser
 //   perf/appShell.ts puts storage that lasts as long as the page in its place: it takes the note and forgets it with the
@@ -27,7 +29,16 @@
 //   the next try gets it, also where the page keeps its work and does not reload.
 // The next page pressed within the minute may be held as missing too. It shows its error, and is reloaded once more when
 // files that nobody asked for since that reload were refused and all of them are there now: each such reload needs a new
-// file, so it ends by itself.
+// file, so it ends by itself. It stands aside while the player has typed something into a field.
+//
+// Asking takes up to three seconds, and the page is still in the player's hands meanwhile (last/reload.md). The reload is
+// called off, and the failed load gets its words after all (`ifCalledOff`), when:
+// - the player has opened another page by then: it would take that press back;
+// - the page has begun to hold work;
+// - every question was refused by the network itself: there is none, whatever the browser says, and a reload would put the
+//   browser's error page over the page being read;
+// - the page is still here five seconds after the reload was asked for: "Leave site?" was answered with Stay.
+// Until then a failed load says nothing (`reloadUnderWay`): the reload may well bring what is missing.
 
 export const CHUNK_RELOAD_KEY = "wtplus:chunkReloadAt";
 /** the files asked for past the cache since that reload (sessionStorage, a JSON list) */
@@ -37,6 +48,8 @@ const RETRY_WINDOW_MS = 60_000;
 const ASK_AGAIN_MS = 3_000;
 /** what the browser holds as missing is refused at once: by then the watcher has it all */
 const REFUSED_BY_MS = 200;
+/** a page that is still here this long after its reload was asked for stays */
+const STAYS_MS = 5_000;
 
 /** What a page says when its worker's script is gone and "Try again" can only fail the same way. */
 export const STALE_TAB_ERROR = "This tab is older than the site, so the optimizer cannot start here. Reload the page, then run it again.";
@@ -45,7 +58,7 @@ interface ReloadHost {
   addEventListener: (type: string, listener: (event: Event) => void) => void;
   sessionStorage?: Pick<Storage, "getItem" | "setItem">;
   navigator?: { onLine?: boolean };
-  document?: { documentElement: Pick<Element, "getAttribute">; querySelectorAll?: (selector: string) => Iterable<unknown> };
+  document?: { documentElement: Pick<Element, "getAttribute">; querySelectorAll?: (selector: string) => Iterable<unknown>; activeElement?: unknown };
   location: { reload: () => void; assign: (url: string) => void; pathname: string; search: string };
   fetch?: (url: string, init: { cache: "reload" }) => Promise<{ ok?: boolean; arrayBuffer?: () => Promise<unknown> } | unknown>;
 }
@@ -79,11 +92,12 @@ export function watchMissingFiles(): void {
   }
 }
 
-/** A worker whose script would not load says so itself: noted, and asked for past the cache at once. The listener is the
- *  worker's first, so whoever started it finds the file noted. */
+/** A worker whose script would not load says so itself: noted, and asked for past the cache at once, one question for all
+ *  the workers of a pool. The listener is the worker's first, so whoever started it finds the file noted. */
 export function watchWorkers(scope: { Worker?: typeof Worker; fetch?: ReloadHost["fetch"] } = window as never): void {
   const Native = scope.Worker;
   if (!Native) return;
+  const asking = new Set<string>();
   scope.Worker = class extends Native {
     constructor(script: string | URL, options?: WorkerOptions) {
       super(script, options);
@@ -91,7 +105,10 @@ export function watchWorkers(scope: { Worker?: typeof Worker; fetch?: ReloadHost
         const url = new URL(script, document.baseURI).href;
         if (!workerWouldNotLoad(event) || !ours(url)) return;
         missing.add(url);
-        scope.fetch?.(url, { cache: "reload" }).catch(() => undefined);
+        if (asking.has(url)) return;
+        asking.add(url);
+        const done = (): void => void asking.delete(url);
+        scope.fetch?.(url, { cache: "reload" }).then(done, done);
       });
     }
   };
@@ -104,16 +121,18 @@ function lostFiles(host: ReloadHost): string[] {
   return [...new Set([...missing, ...ahead.filter((url) => ours(url) && !arrived.has(url))])];
 }
 
-/** `files` once more past the browser's cache, for three seconds at most: what each answered in that time. */
-async function askAgain(files: readonly string[], host: ReloadHost): Promise<Map<string, boolean>> {
+/** `files` once more past the browser's cache, for three seconds at most: what each answered in that time, and whether the
+ *  network refused every one. */
+async function askAgain(files: readonly string[], host: ReloadHost): Promise<{ answers: Map<string, boolean>; noNetwork: boolean }> {
   const answers = new Map<string, boolean>();
   const asked = files.map(async (url) => {
     const answer = (await host.fetch!(url, { cache: "reload" })) as { ok?: boolean; arrayBuffer?: () => Promise<unknown> } | null | undefined;
     answers.set(url, answer?.ok !== false);
     await answer?.arrayBuffer?.(); // to the end, so that the page finds the whole file after the reload
   });
-  await Promise.race([Promise.allSettled(asked), new Promise((resolve) => setTimeout(resolve, ASK_AGAIN_MS))]);
-  return answers;
+  const all = Promise.allSettled(asked).then((ends) => !answers.size && ends.every((end) => end.status === "rejected"));
+  const noNetwork = await Promise.race([all, new Promise<boolean>((resolve) => setTimeout(() => resolve(false), ASK_AGAIN_MS))]);
+  return { answers, noNetwork };
 }
 
 const askedSince = (storage: Pick<Storage, "getItem">): string[] => {
@@ -125,41 +144,79 @@ const askedSince = (storage: Pick<Storage, "getItem">): string[] => {
   }
 };
 
-/** The second try within the minute (see the top of this file). The caller's error is on the screen meanwhile. */
-async function mendAgain(host: ReloadHost, storage: Pick<Storage, "getItem" | "setItem">, go: () => void): Promise<void> {
-  const here = `${host.location.pathname}${host.location.search}`;
-  await new Promise((resolve) => setTimeout(resolve, REFUSED_BY_MS));
-  const before = askedSince(storage);
-  const files = lostFiles(host).filter((url) => !before.includes(url));
-  const refused = files.filter((url) => missing.has(url));
-  if (!refused.length || !host.fetch) return;
-  const answers = await askAgain(files, host);
-  const stays = `${host.location.pathname}${host.location.search}` === here && !holds.some((busy) => busy());
-  if (underWay || !stays || !refused.every((url) => answers.get(url))) return;
-  try {
-    storage.setItem(CHUNK_ASKED_KEY, JSON.stringify([...before, ...answers.keys()]));
-  } catch {
-    return; // nothing would end it
-  }
-  underWay = true;
-  go();
-}
-
 let underWay = false;
+const calledOff: Array<() => void> = [];
 /** A guarded reload has been asked for and this page is about to go: a failed load on it needs no words. */
 export const reloadUnderWay = (): boolean => underWay;
+/** `then` runs if the reload under way does not come after all (see the top of this file): whoever kept quiet for it speaks. */
+export function ifCalledOff(then: () => void): void {
+  if (underWay) calledOff.push(then);
+}
+function callOff(): void {
+  underWay = false;
+  for (const then of calledOff.splice(0)) then();
+}
+/** The page went, and what was kept quiet is not to be said when Back brings it from the browser's memory. */
+const went = (): void => {
+  underWay = false;
+  calledOff.length = 0;
+};
+function leave(go: () => void): void {
+  underWay = true;
+  globalThis.addEventListener?.("pagehide", went, { once: true });
+  go();
+  setTimeout(callOff, STAYS_MS);
+}
+
+/** how often the player has come to another page (`watchPendingRoute`) */
+let moves = 0;
+const holdsWork = (): boolean => holds.some((busy) => busy());
+const TYPED_IN = /^(text|search|number|url|email|tel|password|textarea)$/;
+/** the player's caret stands in a field with something in it */
+function typing(host: ReloadHost): boolean {
+  const field = host.document?.activeElement as Partial<HTMLInputElement> | null | undefined;
+  return TYPED_IN.test(field?.type ?? "") && !!field?.value?.trim();
+}
+
+let mending = false;
+/** The second try within the minute (see the top of this file). The caller's error is on the screen meanwhile. */
+async function mendAgain(host: ReloadHost, storage: Pick<Storage, "getItem" | "setItem">, go: () => void): Promise<void> {
+  if (mending) return;
+  mending = true;
+  try {
+    const began = moves;
+    await new Promise((resolve) => setTimeout(resolve, REFUSED_BY_MS));
+    const before = askedSince(storage);
+    const files = lostFiles(host).filter((url) => !before.includes(url));
+    const refused = files.filter((url) => missing.has(url));
+    if (!refused.length || !host.fetch) return;
+    const { answers } = await askAgain(files, host);
+    if (underWay || moves !== began || holdsWork() || typing(host) || !refused.every((url) => answers.get(url))) return;
+    storage.setItem(CHUNK_ASKED_KEY, JSON.stringify([...before, ...answers.keys()]));
+    leave(go);
+  } catch {
+    // the list could not be kept: nothing would end it
+  } finally {
+    mending = false;
+  }
+}
 
 /** The one guarded reload: to `target` when that is another page of this site, else this page again. False when the
  *  guard stands aside (see the top of this file) and the caller's own error has to speak. */
 export function reloadOnce(target: string | null = null, host: ReloadHost = window, now: () => number = Date.now): boolean {
-  if (host.navigator?.onLine === false || holds.some((busy) => busy())) return false;
+  if (host.navigator?.onLine === false || holdsWork()) return false;
   const at = now();
-  const elsewhere = target !== null && /^\/(?!\/)/.test(target) && target.split("#")[0] !== `${host.location.pathname}${host.location.search}`;
-  const go = (): void => (elsewhere ? host.location.assign(target) : host.location.reload());
+  const go = (): void => {
+    // the address is looked at only now: after a Back the router has put the old one back by the time the files are here
+    const elsewhere = target !== null && /^\/(?!\/)/.test(target) && target.split("#")[0] !== `${host.location.pathname}${host.location.search}`;
+    if (elsewhere) host.location.assign(target);
+    else host.location.reload();
+  };
   const storage = host.sessionStorage;
+  let last = 0;
   try {
     if (!storage || host.document?.documentElement.getAttribute("data-wt-storage") === "blocked") return false;
-    const last = Number(storage.getItem(CHUNK_RELOAD_KEY)) || 0;
+    last = Number(storage.getItem(CHUNK_RELOAD_KEY)) || 0;
     if (at - last < RETRY_WINDOW_MS) {
       if (!underWay) void mendAgain(host, storage, go);
       return false;
@@ -171,28 +228,31 @@ export function reloadOnce(target: string | null = null, host: ReloadHost = wind
   }
   underWay = true;
   const files = lostFiles(host);
-  if (!files.length || !host.fetch) go();
-  else
-    void askAgain(files, host).then((answers) => {
+  if (!files.length || !host.fetch) leave(go);
+  else {
+    const began = moves;
+    void askAgain(files, host).then(({ answers, noNetwork }) => {
+      const stays = noNetwork || moves !== began || holdsWork();
       try {
         storage.setItem(CHUNK_ASKED_KEY, JSON.stringify([...answers.keys()]));
+        if (stays) storage.setItem(CHUNK_RELOAD_KEY, String(last)); // no reload happened: the next press may have one
       } catch {
         // the list stays empty: the next page within the minute asks for one file more than it had to
       }
-      go();
+      if (stays) callOff();
+      else leave(go);
     });
+  }
   return true;
 }
 
 export function installChunkReload(host: ReloadHost = window, now: () => number = Date.now, pendingRoute: () => string | null = () => null): void {
-  host.addEventListener("vite:preloadError", (event) => {
-    if (reloadOnce(pendingRoute(), host, now)) event.preventDefault();
-  });
+  host.addEventListener("vite:preloadError", () => void reloadOnce(pendingRoute(), host, now));
 }
 
 interface RouteHooks {
   beforeEach: (guard: (to: { fullPath: string }) => void) => unknown;
-  afterEach: (hook: () => void) => unknown;
+  afterEach: (hook: (to?: { path: string }, from?: { path: string }, failure?: unknown) => void) => unknown;
   onError: (hook: () => void) => unknown;
 }
 
@@ -206,7 +266,10 @@ export function watchPendingRoute(router: RouteHooks): () => string | null {
   const settled = (): void => {
     pending = null;
   };
-  router.afterEach(settled);
+  router.afterEach((to, from, failure) => {
+    if (!failure && to?.path !== from?.path) moves++;
+    settled();
+  });
   router.onError(settled);
   return () => pending;
 }

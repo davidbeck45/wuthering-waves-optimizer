@@ -79,10 +79,25 @@ describe("a page that could not be loaded", () => {
     w.unmount();
   });
 
-  it("says nothing while the guarded reload is on its way", async () => {
+  it("says nothing while the guarded reload is on its way, and says it after all when that is called off", async () => {
     const { router } = site("/");
-    watchFailedPages(router, { titleOf: () => null, reloading: () => true });
+    let calledOff = (): void => undefined;
+    watchFailedPages(router, { titleOf: () => null, reloading: () => true, otherwise: (say) => (calledOff = say) });
     await router.push("/kit").catch(() => {});
+    expect(failedPage.value).toBeNull();
+    calledOff();
+    expect(failedPage.value).toMatchObject({ path: "/kit", times: 1 });
+  });
+
+  it("… unless the player is on another page by then", async () => {
+    const { router } = site("/");
+    router.addRoute({ path: "/today", component: Page });
+    let calledOff = (): void => undefined;
+    watchFailedPages(router, { titleOf: () => null, reloading: () => true, otherwise: (say) => (calledOff = say) });
+    await router.push("/");
+    await router.push("/kit").catch(() => {});
+    await router.push("/today");
+    calledOff();
     expect(failedPage.value).toBeNull();
   });
 
@@ -102,6 +117,44 @@ describe("reloadTo", () => {
     expect(at.assign).not.toHaveBeenCalled();
     reloadTo("/kit?x=1", at);
     expect(at.assign).toHaveBeenCalledWith("/kit?x=1");
+  });
+});
+
+describe("a panel whose file is lost while the guarded reload is on its way", () => {
+  /** a page whose reload waits for its files; `refuse()` is the network failing them all */
+  async function waiting() {
+    vi.resetModules();
+    const [guard, load, lazy] = await Promise.all([import("./chunkReload"), import("./pageLoad"), import("./lazyPanel")]);
+    let refuse = (): void => undefined;
+    const host = {
+      addEventListener: () => undefined,
+      sessionStorage: { getItem: () => null, setItem: () => undefined },
+      document: { documentElement: document.createElement("html"), querySelectorAll: () => [{ href: "https://site.test/assets/Ask.js" }] },
+      location: { reload: vi.fn(), assign: vi.fn(), pathname: "/", search: "" },
+      fetch: () => new Promise((_, reject) => (refuse = () => reject(new TypeError("Failed to fetch")))),
+    };
+    expect(guard.reloadOnce(null, host)).toBe(true);
+    return { ...load, ...lazy, refuse: () => (refuse(), flushPromises()) };
+  }
+  const quiet = { global: { config: { errorHandler: () => {}, warnHandler: () => {} } } };
+
+  it("the shell's closes only once the reload is known not to come", async () => {
+    const page = await waiting();
+    const failed = vi.fn();
+    mount(page.shellPanel(() => Promise.reject(gone()), failed), quiet);
+    await flushPromises();
+    expect(failed).not.toHaveBeenCalled();
+    await page.refuse();
+    expect(failed).toHaveBeenCalledWith(1);
+  });
+
+  it("one in the page has its line only then", async () => {
+    const page = await waiting();
+    const w = mount({ render: () => h("div", [h(page.lazyPanel(() => Promise.reject(gone())))]) }, quiet);
+    await flushPromises();
+    expect(w.text()).toBe("");
+    await page.refuse();
+    expect(w.text()).toBe(page.PANEL_LOAD_ERROR);
   });
 });
 

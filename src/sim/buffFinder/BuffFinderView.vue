@@ -160,7 +160,7 @@ import { sonataName } from "../echoPlan/catalog";
 import briefsUrl from "../kits/data/kits.json?url"; // the file's address, not its contents: fetched when a resonator is picked
 import { kitPath, kitSlug, kitsInApp, type KitsFile } from "../kits/kits";
 import { BriefsError, KIT_INDEX_ENTRIES, loadKits } from "../kits/load";
-import { reloadOnce } from "../perf/chunkReload";
+import { ifCalledOff, reloadOnce } from "../perf/chunkReload";
 import { accountKeyOf, roverTwinOf, sameKit } from "../rankings/rileyNames";
 import {
   EFFECT_GROUPS,
@@ -315,8 +315,9 @@ async function loadBriefs(): Promise<void> {
   } catch (err) {
     // a tab older than the site asks for a briefs file the new build no longer has: one guarded reload fetches the
     // new page, as the brief page does (KitBriefView.vue); a dropped connection stays here, where Try again works
-    if (err instanceof BriefsError && err.kind === "stale" && reloadOnce()) return;
-    briefs.value = "failed";
+    const failed = (): void => void (briefs.value = "failed");
+    if (err instanceof BriefsError && err.kind === "stale" && reloadOnce()) ifCalledOff(failed);
+    else failed();
   }
 }
 watch(

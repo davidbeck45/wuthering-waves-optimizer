@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { CHUNK_ASKED_KEY, CHUNK_RELOAD_KEY, holdReload, installChunkReload, reloadOnce, watchMissingFiles, watchPendingRoute, watchWorkers, workerWouldNotLoad } from "./chunkReload";
 
 function fakeHost() {
@@ -25,12 +25,12 @@ function fakeHost() {
 }
 
 describe("installChunkReload", () => {
-  it("reloads once on a failed chunk import and swallows the error", () => {
+  it("reloads once on a failed chunk import, which fails all the same: a cancelled event would hand out nothing in the file's place", () => {
     const { host, fire, store } = fakeHost();
     installChunkReload(host, () => 1_000_000);
     const event = fire();
     expect(host.location.reload).toHaveBeenCalledTimes(1);
-    expect(event.defaultPrevented).toBe(true);
+    expect(event.defaultPrevented).toBe(false);
     expect(store.get(CHUNK_RELOAD_KEY)).toBe("1000000");
   });
 
@@ -38,9 +38,8 @@ describe("installChunkReload", () => {
     const { host, fire, store } = fakeHost();
     store.set(CHUNK_RELOAD_KEY, String(1_000_000));
     installChunkReload(host, () => 1_030_000);
-    const event = fire();
+    fire();
     expect(host.location.reload).not.toHaveBeenCalled();
-    expect(event.defaultPrevented).toBe(false);
   });
 
   it("reloads again once the minute has passed", () => {
@@ -54,9 +53,8 @@ describe("installChunkReload", () => {
   it("leaves the error alone offline: a reload would only show the browser's offline page", () => {
     const { host, fire, store } = fakeHost();
     installChunkReload({ ...host, navigator: { onLine: false } }, () => 1_000_000);
-    const event = fire();
+    fire();
     expect(host.location.reload).not.toHaveBeenCalled();
-    expect(event.defaultPrevented).toBe(false);
     expect(store.has(CHUNK_RELOAD_KEY)).toBe(false);
   });
 
@@ -71,9 +69,9 @@ describe("installChunkReload", () => {
       },
     };
     installChunkReload({ ...host, sessionStorage: blocked }, () => 1_000_000);
-    expect(fire().defaultPrevented).toBe(false);
+    fire();
     installChunkReload({ ...host, sessionStorage: undefined }, () => 1_000_000);
-    expect(fire().defaultPrevented).toBe(false);
+    fire();
     expect(host.location.reload).not.toHaveBeenCalled();
   });
 });
@@ -99,7 +97,7 @@ describe("a file the browser holds as missing", () => {
     let answer = (_: unknown): void => undefined;
     const fetch = vi.fn(() => new Promise((resolve) => (answer = resolve)));
     installChunkReload({ ...host, fetch }, () => 1_000_000);
-    expect(fire().defaultPrevented).toBe(true);
+    fire();
     expect(fetch.mock.calls).toEqual([[URL_GONE, { cache: "reload" }]]);
     expect(host.location.reload).not.toHaveBeenCalled();
     answer({ ok: true });
@@ -168,7 +166,7 @@ describe("a file the browser holds as missing", () => {
     expect(back.host.location.reload).toHaveBeenCalledTimes(1);
   });
 
-  it("holds the reload back three seconds at most, and a failed answer not at all", async () => {
+  it("holds the reload back three seconds at most, and an answer of any kind not at all", async () => {
     vi.useFakeTimers();
     const slow = fakeHost();
     expect(reloadOnce("/teams", { ...slow.host, fetch: () => new Promise(() => undefined) }, () => 1_000_000)).toBe(true);
@@ -176,10 +174,10 @@ describe("a file the browser holds as missing", () => {
     expect(slow.host.location.assign).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(200);
     expect(slow.host.location.assign).toHaveBeenCalledWith("/teams");
-    const offline = fakeHost();
-    reloadOnce(null, { ...offline.host, fetch: () => Promise.reject(new TypeError("Failed to fetch")) }, () => 1_000_000);
+    const still = fakeHost();
+    reloadOnce(null, { ...still.host, fetch: () => Promise.resolve({ ok: false }) }, () => 1_000_000);
     await vi.advanceTimersByTimeAsync(0);
-    expect(offline.host.location.reload).toHaveBeenCalledTimes(1);
+    expect(still.host.location.reload).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
@@ -225,6 +223,19 @@ describe("a worker whose script would not load", () => {
     await vi.waitFor(() => expect(host.location.assign).toHaveBeenCalledWith("/?screen=optimizer"));
   });
 
+  it("one question for a whole pool: eight solvers asked for the same file nine times", async () => {
+    const fetch = vi.fn((_: string, __: unknown) => Promise.resolve({ ok: true }));
+    const scope = { Worker: FakeWorker as unknown as typeof Worker, fetch };
+    watchWorkers(scope);
+    const pool = Array.from({ length: 8 }, () => new scope.Worker("/assets/solver.worker-Cd34.js") as unknown as FakeWorker);
+    for (const w of pool) w.fail(new Event("error"));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    // a later try that fails again asks again
+    await new Promise((r) => setTimeout(r, 0));
+    pool[0].fail(new Event("error"));
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it("one that threw while running, or is not the site's file, is left alone", () => {
     const threw = start("/assets/solver.worker-Ab12.js");
     threw.worker.fail(new ErrorEvent("error", { message: "x is not a function" }));
@@ -235,14 +246,136 @@ describe("a worker whose script would not load", () => {
   });
 });
 
+describe("a page still in the player's hands while its files are asked for", () => {
+  const lost = "https://site.test/assets/TeamsView-1.js";
+  let guard: typeof import("./chunkReload");
+  let said: ReturnType<typeof vi.fn<() => void>>;
+  let toPage: (path: string, from?: string) => void;
+  beforeEach(async () => {
+    vi.resetModules(); // a page loaded afresh
+    guard = await import("./chunkReload");
+    vi.stubGlobal("PerformanceObserver", undefined);
+    vi.useFakeTimers();
+    said = vi.fn<() => void>();
+    let after: (to?: { path: string }, from?: { path: string }, failure?: unknown) => void = () => undefined;
+    guard.watchPendingRoute({ beforeEach: () => undefined, afterEach: (fn) => void (after = fn), onError: () => undefined });
+    toPage = (path, from = "/privacy") => after({ path }, { path: from });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  /** the page's one lost file, answered as `fetch` says; whoever asked for it keeps quiet until the reload is called off */
+  const press = (fetch: () => Promise<unknown>, target: string | null = "/teams", at = 1_000_000, before?: number) => {
+    const { host, store } = fakeHost();
+    if (before !== undefined) store.set(guard.CHUNK_RELOAD_KEY, String(before));
+    const head = { documentElement: document.createElement("html"), querySelectorAll: () => [{ href: lost }] };
+    const page = { ...host, fetch, document: head as typeof head & { activeElement?: unknown } };
+    const coming = guard.reloadOnce(target, page, () => at);
+    guard.ifCalledOff(said);
+    return { page, store, coming };
+  };
+  const in2s = (answer: unknown = { ok: true }) => () => new Promise((resolve) => setTimeout(() => resolve(answer), 2_000));
+
+  it("keeps what is on the screen when the network refuses every question, says so, and lets the next press try again", async () => {
+    const { page, store, coming } = press(() => Promise.reject(new TypeError("Failed to fetch")));
+    expect(coming).toBe(true);
+    expect(guard.reloadUnderWay()).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(page.location.assign, "it would put the browser's error page over the page being read").not.toHaveBeenCalled();
+    expect(said).toHaveBeenCalledTimes(1);
+    expect(guard.reloadUnderWay()).toBe(false);
+    expect(store.get(guard.CHUNK_RELOAD_KEY), "none happened").toBe("0");
+  });
+
+  it("does not take back a page the player opened meanwhile", async () => {
+    const { page, store } = press(in2s(), "/teams", 1_000_000, 500_000);
+    await vi.advanceTimersByTimeAsync(700);
+    toPage("/today");
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(page.location.assign).not.toHaveBeenCalled();
+    expect(said).toHaveBeenCalledTimes(1);
+    expect(store.get(guard.CHUNK_RELOAD_KEY)).toBe("500000");
+  });
+
+  it("a tab or a filter pressed meanwhile is no other page: the reload comes", async () => {
+    const { page } = press(in2s(), null);
+    toPage("/privacy", "/privacy");
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(page.location.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not throw away work begun meanwhile", async () => {
+    let busy = false;
+    guard.holdReload(() => busy);
+    const { page } = press(in2s());
+    busy = true;
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(page.location.assign).not.toHaveBeenCalled();
+    expect(said).toHaveBeenCalledTimes(1);
+  });
+
+  it("speaks again after Stay on \"Leave site?\": five seconds later the page is still there", async () => {
+    const { page } = press(in2s());
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(page.location.assign).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(4_900);
+    expect(said).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(said).toHaveBeenCalledTimes(1);
+    expect(guard.reloadUnderWay()).toBe(false);
+  });
+
+  it("says nothing on a page that did go and is brought back by Back", async () => {
+    press(in2s());
+    await vi.advanceTimersByTimeAsync(2_000);
+    window.dispatchEvent(new Event("pagehide"));
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(said).not.toHaveBeenCalled();
+  });
+
+  it("goes to the page Back asked for: the router has put the old address back by the time the files are here", async () => {
+    const { page } = press(in2s(), "/teams");
+    page.location.pathname = "/teams"; // Back changes the address first
+    await vi.advanceTimersByTimeAsync(500);
+    page.location.pathname = "/privacy";
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(page.location.assign).toHaveBeenCalledWith("/teams");
+    expect(page.location.reload).not.toHaveBeenCalled();
+  });
+
+  describe("the second try within the minute", () => {
+    class Observer {
+      observe = vi.fn();
+      takeRecords = () => [{ name: lost, responseStatus: 404 }];
+    }
+    /** @param field what the caret stands in */
+    const second = async (field?: { type: string; value: string }) => {
+      vi.stubGlobal("PerformanceObserver", Observer);
+      guard.watchMissingFiles();
+      const fetch = vi.fn(in2s());
+      const { page, coming } = press(fetch, null, 1_030_000, 1_000_000);
+      page.document.activeElement = field;
+      guard.reloadOnce(null, page, () => 1_030_000); // and once more, as each worker of a pool does
+      expect(coming).toBe(false);
+      await vi.advanceTimersByTimeAsync(2_500);
+      expect(fetch, "one question per file").toHaveBeenCalledTimes(1);
+      return page.location.reload;
+    };
+    it("comes when the file is there again", async () => expect(await second()).toHaveBeenCalledTimes(1));
+    it("comes over an empty search box", async () => expect(await second({ type: "search", value: "" })).toHaveBeenCalledTimes(1));
+    it("stands aside while the player types", async () => expect(await second({ type: "text", value: "wt1_a" })).not.toHaveBeenCalled());
+    it("a ticked box is no text", async () => expect(await second({ type: "checkbox", value: "on" })).toHaveBeenCalledTimes(1));
+  });
+});
+
 describe("a route the failed chunk was for", () => {
   it("goes there rather than back to the page it left: a reload dropped the click that caused it", () => {
     const { host, fire } = fakeHost();
     installChunkReload(host, () => 1_000_000, () => "/my-rankings?tab=2#row");
-    const event = fire();
+    fire();
     expect(host.location.assign).toHaveBeenCalledWith("/my-rankings?tab=2#row");
     expect(host.location.reload).not.toHaveBeenCalled();
-    expect(event.defaultPrevented).toBe(true);
   });
 
   it("reloads when no navigation is under way: a chunk a page asked for, the page stays", () => {
@@ -273,9 +406,8 @@ describe("a route the failed chunk was for", () => {
     const { host, fire, store } = fakeHost();
     store.set(CHUNK_RELOAD_KEY, String(1_000_000));
     installChunkReload(host, () => 1_030_000, () => "/my-rankings");
-    const event = fire();
+    fire();
     expect(host.location.assign).not.toHaveBeenCalled();
-    expect(event.defaultPrevented).toBe(false);
   });
 });
 

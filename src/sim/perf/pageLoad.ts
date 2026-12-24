@@ -10,7 +10,7 @@
 // again, so the next press mounts it afresh and asks for its file again.
 import { defineAsyncComponent, shallowRef, type Component } from "vue";
 import type { Router } from "vue-router";
-import { reloadUnderWay } from "./chunkReload";
+import { ifCalledOff, reloadUnderWay } from "./chunkReload";
 
 export interface FailedPage {
   /** the address the player asked for */
@@ -36,23 +36,33 @@ interface Watching {
   online?: () => boolean;
   /** the guarded reload is on its way: this page is about to go, there is nothing to say on it */
   reloading?: () => boolean;
+  /** … unless the reload is called off: then it is said after all */
+  otherwise?: (say: () => void) => void;
 }
 
 /** Keeps `failedPage` for a router. Returns the stop. */
-export function watchFailedPages(router: Pick<Router, "onError" | "afterEach">, { titleOf, online = isOnline, reloading = reloadUnderWay }: Watching): () => void {
+export function watchFailedPages(router: Pick<Router, "onError" | "afterEach">, { titleOf, online = isOnline, reloading = reloadUnderWay, otherwise = ifCalledOff }: Watching): () => void {
+  let moves = 0;
   const stopError = router.onError((_error, to, from) => {
-    if (reloading()) return;
-    const before = failedPage.value;
-    failedPage.value = {
-      path: to.fullPath,
-      title: titleOf(to.path) ?? "",
-      first: from.matched.length === 0,
-      offline: !online(),
-      times: before?.path === to.fullPath ? before.times + 1 : 1,
+    const pressedAt = moves;
+    const say = (): void => {
+      if (moves !== pressedAt) return; // on another page by now: that press was the later one
+      const before = failedPage.value;
+      failedPage.value = {
+        path: to.fullPath,
+        title: titleOf(to.path) ?? "",
+        first: from.matched.length === 0,
+        offline: !online(),
+        times: before?.path === to.fullPath ? before.times + 1 : 1,
+      };
     };
+    if (reloading()) otherwise(say);
+    else say();
   });
-  const stopAfter = router.afterEach((_to, _from, failure) => {
-    if (!failure) failedPage.value = null;
+  const stopAfter = router.afterEach((to, from, failure) => {
+    if (failure) return;
+    if (to.path !== from.path) moves++;
+    failedPage.value = null;
   });
   return () => {
     stopError();
@@ -86,7 +96,9 @@ export function shellPanel(loader: () => Promise<Component | { default: Componen
       }),
     onError(_error, _retry, fail) {
       times++;
-      if (!reloadUnderWay()) onFail(times);
+      const say = (): void => onFail(times);
+      if (reloadUnderWay()) ifCalledOff(say);
+      else say();
       fail();
     },
   });
