@@ -161,10 +161,20 @@
   .skittle-root.wt-detail main {
     padding-inline: max(var(--plus-gutter), calc((100% - var(--plus-page-max)) / 2 + var(--plus-gutter)));
   }
+  /* ...and end where the page does: the gear and the Summary stopped at 1107 px of 1440, the log at 1361 px, the bar over
+     them at 1416 px. The gear takes what the Summary leaves, the log's box goes to the edge (its columns are as wide as
+     what they hold, and a log wider than the page still scrolls) */
   .skittle-root.wt-detail .rtables {
-    justify-content: start;
+    grid-template-columns: minmax(max-content, 1fr) auto;
+    justify-content: stretch;
   }
-  .skittle-root.wt-detail .rotation-block {
+  .skittle-root.wt-detail .rotation-block,
+  .skittle-root.wt-detail .gridwrap {
+    min-width: max-content;
+    width: auto;
     margin-inline: 0;
+  }
+  .skittle-root.wt-detail .gridwrap {
+    background: var(--surface);
   }
 }

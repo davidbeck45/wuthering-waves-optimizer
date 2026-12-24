@@ -19,5 +19,16 @@ describe("a team open on Team rankings", () => {
       });
     });
   });
+  it("ends where the page does: the bar, the Summary and the log at one right edge", () => {
+    for (const [w, h] of [[1440, 900], [1920, 1080]] as const) {
+      openTeam(w, h);
+      cy.get(".skittle-root.wt-detail").should(($r) => {
+        const right = (q: string): number => $r.find(q)[0]!.getBoundingClientRect().right;
+        const edge = right(".wt-import");
+        expect(right(".rtable.tsum"), `${w}: the Summary`).to.be.closeTo(edge, 1.5);
+        expect(right(".gridwrap"), `${w}: the log`).to.be.closeTo(edge, 1.5);
+      });
+    }
+  });
   // more
 });
