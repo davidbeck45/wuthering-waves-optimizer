@@ -1017,13 +1017,25 @@ function wordsPass(): void {
  *  its pin are plain divs, so a keyboard never reached them and a screen reader heard no names (rankings-01). Each is
  *  made a focusable button or link with a name; `onTableKey` turns Enter and Space into his own click. Rows drawn as
  *  placeholders (`.tghost`, aria-hidden) are left alone. No `role="tab"` here: see radioTabs.ts. */
+/** Whose row a control stands in, the main DPS (his Slot 1, the last) first and each as the row names them: 59 links read
+ *  "View rotation". Read once a row, he makes new ones at every draw. */
+const teamNames = new WeakMap<Element, string>();
+function teamOf(el: HTMLElement): string {
+  const row = el.parentElement!;
+  let names = teamNames.get(row);
+  if (names === undefined) {
+    names = [...row.children].filter((c) => c.classList.contains("name")).map((c) => c.textContent!.trim()).reverse().join(", ");
+    teamNames.set(row, names);
+  }
+  return names;
+}
 const KEY_TARGETS: [selector: string, role: string, name: ((el: HTMLElement) => string) | null][] = [
   [".tgrid .thead .slothead", "button", null],
   [".tgrid .thead .dprhead", "button", null],
   [".tgrid .thead .huehead", "button", null],
-  [".tgrid .trow:not(.thead):not(.tghost) .c.gotodetail", "link", () => "View rotation"],
-  [".tgrid .trow:not(.thead):not(.tghost) .c.baseline[data-team]", "button", (el) => `Measure every team against this one (${el.textContent?.trim() ?? ""} of the top)`],
-  [".tgrid .trow:not(.thead):not(.tghost) .c.pin", "button", (el) => (el.classList.contains("on") ? "Unpin this team" : "Pin this team")],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.gotodetail", "link", (el) => `Rotation: ${teamOf(el)}`],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.baseline[data-team]", "button", (el) => `Measure every team against ${teamOf(el)} (${el.textContent?.trim() ?? ""} of the top)`],
+  [".tgrid .trow:not(.thead):not(.tghost) .c.pin", "button", (el) => `${el.classList.contains("on") ? "Unpin" : "Pin"} ${teamOf(el)}`],
 ];
 function keyboardPass(): void {
   for (const [selector, role, name] of KEY_TARGETS) {
