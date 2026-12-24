@@ -85,7 +85,8 @@ describe("Echo Lab Tuner plan and roll quality", () => {
     // (a scroll closes the panel, so the click must not start one)
     cy.scrollTo("top");
     cy.get("[data-test-echo-lab-info=plan]").click({ scrollBehavior: false });
-    cy.get("[data-test-echo-lab-info-panel=plan]").should("be.visible").and("contain.text", "+5n");
+    // (the panel scrolls inside: its first lines are what is seen when it opens)
+    cy.get("[data-test-echo-lab-info-panel=plan]").should("contain.text", "+5n").find("p").first().should("be.visible");
   });
 
   it("rates a roll in the inventory row's detail: percentile, rating and the lines to hope for", () => {

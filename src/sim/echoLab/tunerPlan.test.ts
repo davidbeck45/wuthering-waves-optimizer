@@ -12,7 +12,7 @@ import { linesPlan, rerollAdvice } from "./rerollAdvice";
 import { rollQuality } from "./rollQuality";
 import { outcomeCount } from "./rolls";
 import { tunerCandidates, tuneToMaxResources, type FreshSlot, type TunerCandidate } from "./tunerPlan";
-import { EMPTY_BUDGET, WEEKS_AHEAD, normalizeBudget, planTuners, readTunerBudget, triesCovered, whenText, writeTunerBudget } from "./tunerBudget";
+import { EMPTY_BUDGET, WEEKS_AHEAD, normalizeBudget, planTuners, readTunerBudget, runsOutText, stopCostText, triesCovered, whenText, writeTunerBudget } from "./tunerBudget";
 import { createEchoLabHost, type EchoLabResponse } from "./workerHost";
 
 const account = fixture as unknown as LabAccount;
@@ -344,6 +344,17 @@ describe("Tuner budget planner", () => {
     // 90 Tuners would pay for one fresh echo, but 86.5k EXP does not
     expect(plan.freshTries).toBe(0);
     expect(triesCovered(90, null, freshSlot.resources)).toBe(1);
+  });
+
+  it("names what runs out first, and what a better echo costs both ways", () => {
+    const perTry = tuneToMaxResources(0);
+    expect(runsOutText(perTry.tuners * 9, perTry.exp * 4, perTry)).toBe("Of what is left, Echo EXP runs out first: Tuners for 9 new echoes to +25, EXP for 4.");
+    expect(runsOutText(perTry.tuners * 2, perTry.exp * 4, perTry)).toBe("Of what is left, Tuners run out first: EXP for 4 new echoes to +25, Tuners for 2.");
+    expect(runsOutText(500, null, perTry)).toBeNull();
+    expect(runsOutText(perTry.tuners, perTry.exp, perTry)).toBeNull();
+    const cost = (tuners: number) => ({ tuners, exp: 1, echoes: 1 });
+    expect(stopCostText({ early: cost(803.4), toTheEnd: cost(1288) })).toBe("About 800 Tuners for a better one if you stop early, 1,290 if every try goes to +25.");
+    expect(stopCostText({ early: cost(63), toTheEnd: cost(15234) })).toContain("About 65 Tuners for a better one if you stop early, 15,200");
   });
 
   it("gives the waiting echoes their week from the typed income, in order, and a fresh-echo rate", () => {

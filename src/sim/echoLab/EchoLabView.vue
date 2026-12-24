@@ -62,14 +62,17 @@
         <Notice v-if="floorsMissing" tone="warn" role="status" title="These scores can read high." :summary="`The Energy check did not finish, so the Energy Regen some builds need is left out. Press ${RUN_AGAIN}.`" data-test-echo-lab-floors-missing />
         <Notice v-if="askedNote" role="status" :summary="askedNote" data-test-echo-lab-left-out />
         <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="judged" :empty-entry="pass?.bestOwner.echoes.some((e) => e.echoId === filters.echo && isBlank(e))" />
-        <EchoLabPlan v-else-if="view === 'level'" :result="levelPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'">
-          <template #odds>
-            <Fold v-if="unfinished" v-model:open="oddsOpen" class="echo-lab__odds" card data-test-echo-lab-odds>
-              <template #title>What each unfinished echo can become <span class="plus-num font-normal" data-test-echo-lab-tune-count>{{ unfinished }}</span></template>
-              <EchoLabTune :result="judged" />
-            </Fold>
-          </template>
-        </EchoLabPlan>
+        <template v-else-if="view === 'level'">
+          <EchoLabTuneNow v-if="judged.characters.length" :characters="judged.characters" :preferred="activeCharacter" />
+          <EchoLabPlan :result="levelPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'">
+            <template #odds>
+              <Fold v-if="unfinished" v-model:open="oddsOpen" class="echo-lab__odds" card data-test-echo-lab-odds>
+                <template #title>What each unfinished echo can become <span class="plus-num font-normal" data-test-echo-lab-tune-count>{{ unfinished }}</span></template>
+                <EchoLabTune :result="judged" />
+              </Fold>
+            </template>
+          </EchoLabPlan>
+        </template>
         <EchoLabFarm
           v-else-if="tab === 'farm'"
           :result="farm"
@@ -138,6 +141,7 @@ import EchoLabSets from "./EchoLabSets.vue";
 import EchoLabTabs from "./EchoLabTabs.vue";
 import EchoLabTransducers from "./EchoLabTransducers.vue";
 import EchoLabTune from "./EchoLabTune.vue";
+import EchoLabTuneNow from "./EchoLabTuneNow.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
 import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, isBlank, leftOutNote, phaseLabel, showsVerdict, withoutBlanks, type VerdictFilters, type VerdictShow } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";

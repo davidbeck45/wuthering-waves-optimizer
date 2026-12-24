@@ -5,6 +5,7 @@
 // weekly income, the rest in order, week by week. Pure (no Vue, no engine), so editing a number is instant.
 import type { EchoResources } from "../../echoes/levelingCost";
 import type { FreshSlot, TunerCandidate } from "./tunerPlan";
+import type { TuneCost } from "./stopRule";
 
 /** localStorage: the budget the player typed (their own input, small; no account data) */
 export const TUNER_BUDGET_KEY = "wtplus:echoLab:tunerBudget";
@@ -86,6 +87,16 @@ const NOTHING = 0.5;
 
 const sumResources = (list: EchoResources[]): EchoResources =>
   list.reduce((s, r) => ({ exp: s.exp + r.exp, tuners: s.tuners + r.tuners, shellCredits: s.shellCredits + r.shellCredits }), { exp: 0, tuners: 0, shellCredits: 0 });
+
+/** Which of the two runs out first on full tunes of a new echo, in one sentence. Null: only one of them is typed, or they
+ *  last equally long. */
+export function runsOutText(tuners: number | null, exp: number | null, perTry: EchoResources): string | null {
+  if (tuners === null || exp === null) return null;
+  const byTuners = triesCovered(tuners, null, perTry);
+  const byExp = Math.floor(exp / perTry.exp);
+  if (byTuners === byExp) return null;
+  return byExp < byTuners ? `Of what is left, Echo EXP runs out first: Tuners for ${byTuners} new echoes to +25, EXP for ${byExp}.` : `Of what is left, Tuners run out first: EXP for ${byExp} new echoes to +25, Tuners for ${byTuners}.`;
+}
 
 /** Full tunes of a fresh echo (`perTry`) that `tuners` and `exp` cover (EXP not entered: not counted). */
 export function triesCovered(tuners: number, exp: number | null, perTry: EchoResources): number {
@@ -188,3 +199,13 @@ export function whenText(when: StepWhen): string {
   if (when.kind === "later") return "Later";
   return "";
 }
+
+/** A cost told in round numbers: it is an average. */
+const about = (n: number): string => {
+  const step = n >= 10_000 ? 100 : n >= 200 ? 10 : 5;
+  return (Math.round(n / step) * step).toLocaleString("en-US");
+};
+
+/** What one better echo costs a slot on average, with the stopping rule and without (tuneSlot.ts). */
+export const stopCostText = (cost: { early: TuneCost; toTheEnd: TuneCost }): string =>
+  `About ${about(cost.early.tuners)} Tuners for a better one if you stop early, ${about(cost.toTheEnd.tuners)} if every try goes to +25.`;
