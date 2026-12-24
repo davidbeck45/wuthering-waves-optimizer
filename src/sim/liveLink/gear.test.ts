@@ -1,6 +1,6 @@
 // Wuthering Tools+: what an edit wrote, and writing the old values over exactly that (gear.ts).
 import { describe, expect, it } from "vitest";
-import { canTakeBack, editOf, gearOf, takeBack, type Edit, type EditStores } from "./gear";
+import { canTakeBack, editOf, gearOf, gearText, takeBack, type Edit, type EditStores } from "./gear";
 
 /* eslint-disable @typescript-eslint/no-explicit-any, no-unused-vars -- plain store data; the parameters of function types */
 const echo = (id: string, stat = "CritRate") => ({ echoId: id, echo: `Echo ${id}`, stat, echoSubStatsType1: "ATK", echoSubStatsValue1: 10 });
@@ -62,6 +62,18 @@ const EDITS: Record<string, (a: Account) => void> = {
     delete a.inventory.equipped.e;
   },
 };
+
+it("a change of stance is an edit: it can move the sequence, and its Undo puts the stance back", () => {
+  const a = account();
+  a.record.activeStance = "Tune Rupture";
+  const before = a.gear();
+  a.record.activeStance = "Fusion Burst";
+  expect(gearText(a.record, a.inventory.echoes)).not.toBe(JSON.stringify(before));
+  const edit = editOf(before, a.gear());
+  expect(edit.record).toEqual([[["activeStance"], "Tune Rupture"]]);
+  takeBack(a.stores, "Aemeath", edit);
+  expect(a.record.activeStance).toBe("Tune Rupture");
+});
 
 describe("one step back", () => {
   it.each(Object.keys(EDITS))("puts everything %s wrote back", (kind) => {

@@ -50,6 +50,13 @@ describe("patchNames", () => {
     const names = Array.from(document.querySelectorAll("input")).map((b) => b.getAttribute("aria-label"));
     expect(names).toEqual(["Select Reminiscence: Fleurdelys, cost 4", "Select My team"]);
   });
+  it("names a Labs switch after the experiment beside it, and leaves one with a label alone (reach-08)", () => {
+    document.body.innerHTML = `<div class="bg-base-200"><div><div><span class="font-bold text-base">Share code v2</span><span class="badge">Labs</span></div><p>Text</p></div>
+      <input type="checkbox" class="toggle" data-test-lab-toggle="v2"></div>
+      <label><input type="checkbox" data-test-lab-toggle="old"><span class="label-text font-bold">Old</span></label>`;
+    patchNames(document);
+    expect(Array.from(document.querySelectorAll("input")).map((b) => b.getAttribute("aria-label"))).toEqual(["Share code v2", null]);
+  });
   it("names the calculator's Forte sliders and icon buttons from the row's skill", () => {
     patchNames(document);
     expect(name("[data-test-workspace-forte-slider=basic]")).toBe("Basic Attack level");

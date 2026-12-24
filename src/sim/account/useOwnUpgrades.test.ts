@@ -256,6 +256,27 @@ describe("the panel", () => {
     expect(note.text()).toMatch(/reload/);
   });
 
+  it("tells a screen reader the start and the end, not each count (batch 36)", async () => {
+    const w = panel({ state: "running", done: 3, total: 27, label: "Aemeath" }, null);
+    await nextTick();
+    const live = () => w.findAll("[aria-live], [role=status]").map((el) => el.text()).filter(Boolean);
+    expect(w.get("[data-test-account-own-progress]").text()).toContain("3 / 27");
+    expect(live()).toEqual(["Checking your echoes"]);
+    await w.setProps({ status: status({ state: "running", done: 4, total: 27, label: "Mornye" }) });
+    expect(live()).toEqual(["Checking your echoes"]);
+    await w.setProps({ status: status({ done: 27, total: 27 }), check: check(0.007) });
+    await vi.waitFor(() => expect(live()).toEqual(["Echo check finished: 1 resonator can wear better echoes"]), { timeout: 3000 });
+    // stopped, failed, and overtaken by a change: each says what it was
+    const said = async (over: Partial<EchoCheckStatus>): Promise<string[]> => {
+      await w.setProps({ status: status({ state: "running" }) });
+      await w.setProps({ status: status(over), check: null });
+      await vi.waitFor(() => expect(live()).not.toEqual(["Checking your echoes"]), { timeout: 3000 });
+      return live();
+    };
+    expect(await said({ cancelled: true })).toEqual(["Echo check stopped"]);
+    expect(await said({ state: "idle", moved: true })).toEqual(["Your data changed during the echo check, so its results are not shown"]);
+  });
+
   it("says why a check that ended on older data shows no rows, and that a running one reads older data", () => {
     expect(panel({ state: "idle", moved: true }, null).find("[data-test-account-own-moved]").text()).toMatch(/from before a change made while it ran/);
     expect(panel({ state: "running", moved: true }, null).find("[data-test-account-own-moved]").text()).toMatch(/Check again when it ends/);

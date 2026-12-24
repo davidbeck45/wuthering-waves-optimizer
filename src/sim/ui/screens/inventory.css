@@ -205,6 +205,11 @@
   color: var(--wt-text-p);
 }
 
+/* the search field's own word read 2.2 to 2.54 : 1 in light, pastel and nord (batch 36): the browser's grey, no theme's */
+.inventory__content .app-filter-panel__bar .input::placeholder {
+  color: oklch(var(--bc) / var(--wt-muted));
+}
+
 /* home-02 (batch 36): four bars before the first echo (its top at 436 px of 900 on a desktop, 631 of 915 on a phone at 130 % text).
    The page's title loses its card and takes the size of a page title, the Echo Lab block is one row
    (../../inventoryQuality/inventoryQuality.css), the pager's padding halves. On a phone the header above already names the page, so

@@ -206,10 +206,14 @@ describe("Matrix plan (/matrix)", () => {
       // rule the pinned team out instead: gone from the plan, listed as ruled out, and allowed again from its chip
       cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-ban]`).click();
       cy.get(`[data-test-matrix-team="${id}"]`).should("not.exist");
+      // the pressed button left with its card: the keyboard is on the team in its place, and the cost is said (batch 36)
+      cy.focused().should("match", "[data-test-matrix-teams] [data-test-matrix-rankings]");
+      cy.get("#wt-announce-polite").invoke("text").should("match", / is ruled out\. Your choices cost (nothing|[\d,]+ damage)/);
       cy.get(`[data-test-matrix-banned-chip="${id}"]`).should("be.visible");
       cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem(PREFS)!)).to.deep.include({ pinned: [], banned: [id] }));
       cy.get(`[data-test-matrix-banned-chip="${id}"]`).click();
       cy.get("[data-test-matrix-banned]").should("not.exist");
+      cy.focused().should("have.id", "mx-teams"); // no chip left: the heading over the teams
     });
 
     // leave a fielded resonator out: in no team, on the bench as left out, with what having them back would add
@@ -382,6 +386,20 @@ describe("Matrix plan (/matrix)", () => {
         expect(low.join("\n"), `${theme}: text under AA`).to.equal("");
       });
     }
+  });
+
+  it("at 200 % text a tile's figure stays in its tile and a card's buttons in their card (batch 36)", () => {
+    cy.viewport(412, 915);
+    cy.visit("/matrix", seed({ fontScale: 2 }));
+    cy.get("[data-test-matrix-teams] [data-test-matrix-team]", SOLVE).should("have.length.at.least", 2);
+    cy.get("[data-test-matrix-progress]").should("not.exist");
+    cy.document().then((doc) => {
+      const inside = (part: string, box: string): void => {
+        for (const el of Array.from(doc.querySelectorAll<HTMLElement>(`[data-test-matrix] ${part}`))) expect(el.getBoundingClientRect().right, `${el.textContent} in its ${box}`).to.be.at.most(el.closest(box)!.getBoundingClientRect().right);
+      };
+      inside(".plus-stat__value > span", ".plus-stat");
+      inside(".mx-card__actions .plus-btn", ".mx-card");
+    });
   });
 
   for (const [width, height, fontScale] of [

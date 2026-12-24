@@ -151,8 +151,8 @@
 }
 
 /* newcomer-09 (batch 36), a phone in German or French: a divider's words never wrap ("Wöchentliches und monatliches Astrite"), so
-   the page was 16 px wider than a 412 px phone and 67 than a 360 px one, and the header and the bottom bar with it. The words
-   wrap; the lines beside them take what is left, so a title that fits looks as before. */
+   the page was 16 px wider than a 412 px phone and 67 than a 360 px one (46 in English at 200 % text), and the header and the bottom
+   bar with it. The words wrap; the lines beside them take what is left, so a title that fits looks as before. */
 @media (max-width: 639px) {
   .page-convene .divider {
     height: auto;

@@ -229,7 +229,7 @@
           </p>
           <CalculatorOptimizerMinStats
             :character="character"
-            :key="`${character}|${repairs}`"
+            :key="`${character}|${repairs}` /* Wuthering Tools+: drawn again after a repair */"
             :min-stats="minStats"
             @updated-min-stats="
               handleUpdatedMinStats

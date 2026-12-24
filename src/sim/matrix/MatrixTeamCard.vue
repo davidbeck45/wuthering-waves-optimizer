@@ -208,6 +208,16 @@ const percent = (x: number): string => fmtPct(x, x < 0.1 ? 1 : 0);
     padding-inline: 0.28rem;
   }
 }
+/* text at 200 %: the row was wider than the card, and the page wider than the phone. Asked of the card, not of the screen: a media
+   query does not know the text size (360 px at 130 % text is 13.5 rem and keeps its one row) */
+.mx-card {
+  container-type: inline-size;
+}
+@container (max-width: 12.5rem) {
+  .mx-card__actions {
+    flex-wrap: wrap;
+  }
+}
 /* phones: the portrait sits above the words, so three members fit a 360 px card at 130 % text */
 @media (max-width: 639px) {
   .mx-member {

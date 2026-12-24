@@ -15,7 +15,7 @@ export interface Gear {
 
 const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 
-const FIELDS = ["weapon", "setOverride", "echoSetBonus", "echoPresetId", "echoPresetSource"] as const;
+const FIELDS = ["activeStance", "weapon", "setOverride", "echoSetBonus", "echoPresetId", "echoPresetSource"] as const;
 /** maps whose entries are told apart: a passive's stacks set after a weapon swap stay when the swap is taken back */
 const MAPS = ["echoes", "weapons", "resonanceChains", "buffs", "weaponPassives"] as const;
 
