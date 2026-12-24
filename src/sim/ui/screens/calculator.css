@@ -619,3 +619,60 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
     order: 1;
   }
 }
+
+/* 26. An echo slot that holds nothing (batch 36, calc-01): five "Empty" rows, Reset and a loud Save for an echo that is not there,
+      371 px a slot on a phone. It keeps what fills it: Browse (your echoes) and Edit (by hand). A slot with a substat but no echo
+      keeps everything. Matches on `/?screen=echoes`: one per empty slot; 0 elsewhere. */
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) :is(:has(> [data-test-echo-item-substat]), [data-test-echo-item-reset], [data-test-echo-item-save]) {
+  display: none;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body {
+  display: grid;
+  grid-template: "picture name actions grip" auto / auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > :has([data-test-echo-item-grip]) {
+  display: contents;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > * > :has(.echo__item__image--empty) {
+  grid-area: picture;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > * > [data-test-echo-item-grip],
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > * > :has(> [data-test-echo-item-grip]) {
+  grid-area: grip;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > :has([data-test-echo-item-browse]) {
+  grid-area: actions;
+  margin-top: 0;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > * > :has(> [data-test-echo-item-browse]) {
+  flex-direction: row;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) [data-test-echo-item-browse] {
+  order: -1; /* the usual way first */
+  background-color: oklch(var(--p) / 0.15);
+}
+@media (max-width: 767px) {
+  /* with nothing worn the score's card says only that there is no score, above "Set up your echoes" */
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) {
+    display: none;
+  }
+  .calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body {
+    grid-template: "picture name grip" auto "picture actions actions" auto / auto minmax(0, 1fr) auto;
+  }
+}
+
+/* 33. An echo's five actions on a phone (batch 36): two rows on each of five cards. Without their little pictures they are one. */
+@media (max-width: 767px) {
+  .calculations__screens .echo__tile .flex-col:has(> [data-test-echo-item-browse]) {
+    gap: 0.25rem;
+  }
+  .calculations__screens .echo__tile[data-test-echo-item] :is([data-test-echo-item-edit], [data-test-echo-item-reset], [data-test-echo-item-save], [data-test-echo-item-browse], [data-test-echo-item-odds]).btn.btn-xs {
+    padding-inline: 0.375rem;
+    font-size: 0.8125rem;
+  }
+  .calculations__screens .echo__tile[data-test-echo-item] :is([data-test-echo-item-edit], [data-test-echo-item-reset], [data-test-echo-item-save], [data-test-echo-item-browse], [data-test-echo-item-odds]).btn > svg {
+    display: none;
+  }
+}

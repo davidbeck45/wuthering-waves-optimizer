@@ -1,0 +1,57 @@
+// Wuthering Tools+: the calculator's tabs on a phone (batch 36, lane "calc"): an empty echo slot, the build card, one
+// rotation's summary, a buff as one row, the rows over Character, the rank in a weapon's passive, the optimizer's sets.
+// The rules: src/sim/ui/screens/calculator.css § 26 to 34, src/sim/calculator/.
+import * as echoLabModule from "../../src/sim/echoLab/__fixtures__/echoLabAccount.json";
+
+type Character = Record<string, unknown>;
+type LabAccount = { characters: Record<string, Character>; echoes: unknown[]; equipped: Record<string, unknown> };
+const lab = ((echoLabModule as unknown as { default?: LabAccount }).default ?? echoLabModule) as unknown as LabAccount;
+
+const rotation = (id: string, name: string, duration: number) => ({ id, name, description: "", duration, echo: null, echoRank: 5, order: 0, actions: [{ id: `${id}-1`, order: 1, key: "BasicAttackStage1DMG", type: "forteCircuit", count: 1, buffs: [], excludeTeamBuffs: false, isDisabled: false }] });
+
+function open(screen: string, { width = 412, change = {} as Character, bare = false } = {}): void {
+  cy.viewport(width, width < 700 ? 915 : 900);
+  cy.visit(`/?screen=${screen}`, {
+    onBeforeLoad(win) {
+      const characters = bare ? { Cartethyia: change } : { ...lab.characters, Cartethyia: { ...lab.characters.Cartethyia, ...change } };
+      win.localStorage.setItem("character", JSON.stringify({ characters, activeCharacter: "Cartethyia", favoriteCharacters: [] }));
+      if (!bare) win.localStorage.setItem("inventory", JSON.stringify({ echoes: lab.echoes, equipped: lab.equipped }));
+      const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+      win.localStorage.setItem("settings", JSON.stringify({ ...settings, config: { ...settings.config, useClassicUi: false } }));
+    },
+    onLoad(win) {
+      if (width < 700) win.document.documentElement.style.fontSize = "130%";
+    },
+  });
+  cy.get(".command-bar", { timeout: 60000 }).should("be.visible");
+  // the screens are keyed on the active build, which the app makes a moment after the first render: they mount again
+  cy.window().its("localStorage").should((storage: Storage) => {
+    const saved = JSON.parse(storage.getItem("character") ?? "{}") as { characters: Record<string, { activeBuildId?: string }> };
+    expect(saved.characters.Cartethyia!.activeBuildId, "the active build").to.be.a("string");
+  });
+}
+const top = ($el: JQuery<HTMLElement>): number => $el[0]!.getBoundingClientRect().top;
+
+describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, () => {
+  it("shows an empty echo slot as its name, Browse and Edit", () => {
+    open("echoes", { bare: true });
+    cy.get("[data-test-echoes-empty-state]", { timeout: 30000 }).should("be.visible");
+    cy.get(".echoes-mobile-score").should("not.be.visible");
+    cy.get('[data-test-echo-item="1"]').within(() => {
+      cy.get("[data-test-echo-item-browse]").should("be.visible");
+      cy.get("[data-test-echo-item-edit]").should("be.visible");
+      cy.get("[data-test-echo-item-reset]").should("not.be.visible");
+      cy.get("[data-test-echo-item-save]").should("not.be.visible");
+      cy.contains("Empty").should("not.be.visible");
+    });
+    cy.get('[data-test-echo-item="1"]').should(($tile) => expect($tile[0]!.offsetHeight, "a slot's height").to.be.lessThan(170));
+  });
+
+  it("keeps every action of a worn echo", () => {
+    open("echoes");
+    cy.get('[data-test-echo-item="0"]', { timeout: 30000 }).within(() => {
+      for (const action of ["edit", "reset", "save", "browse", "odds"]) cy.get(`[data-test-echo-item-${action}]`).should("be.visible");
+    });
+    cy.get(".echoes-mobile-score [data-test-echo-insights-toggle]").should("be.visible");
+  });
+});
