@@ -2,7 +2,7 @@
 // here until somebody looks its place up.
 import { describe, expect, it } from "vitest";
 import { echoSetLabelMap, statsTable } from "../../echoes/stats";
-import { ECHO_PLACES, MAIN_STATS_SOURCE, NO_PLACE_KNOWN, mainShare, mainShareText, placeName, placesOf, whereText } from "./echoSources";
+import { ECHO_PLACES, MAIN_STATS_SOURCE, NO_PLACE_KNOWN, mainShare, mainShareText, placeName, placesOf, whereOf } from "./echoSources";
 
 describe("places", () => {
   it("every Sonata of the app has a place, or stands in the list of those without one", () => {
@@ -16,12 +16,12 @@ describe("places", () => {
   });
 
   it("says where in one line: one field, two that share a Sonata, a nest that costs nothing, one still to check", () => {
-    expect(whereText("TidebreakingCourage")).toBe("Riccioli Islands Tacet Field · 60 Waveplates a claim");
-    expect(whereText("RejuvenatingGlow")).toBe("Central Plains or Port City of Guixu Tacet Field · 60 Waveplates a claim");
-    expect(whereText("DreamoftheLost")).toBe("Fallen Grave Nightmare Nest · no Waveplates");
-    expect(whereText("VowforTomorrow")).toBe("Lawless Zone Tacet Field (check in game) · 60 Waveplates a claim");
-    expect(whereText("ShadowofShatteredDreams")).toBeNull();
-    expect(whereText(null)).toBeNull();
+    expect(whereOf("TidebreakingCourage")).toEqual({ text: "Riccioli Islands Tacet Field", cost: "60 Waveplates a claim" });
+    expect(whereOf("RejuvenatingGlow")).toEqual({ text: "Central Plains or Port City of Guixu Tacet Field", cost: "60 Waveplates a claim" });
+    expect(whereOf("DreamoftheLost")).toEqual({ text: "Fallen Grave Nightmare Nest", cost: "no Waveplates" });
+    expect(whereOf("VowforTomorrow")?.text).toBe("Lawless Zone Tacet Field (check in game)");
+    expect(whereOf("ShadowofShatteredDreams")).toBeNull();
+    expect(whereOf(null)).toBeNull();
   });
 });
 
@@ -36,10 +36,10 @@ describe("main stats", () => {
   });
 
   it("says it as one echo in so many, every element alike", () => {
-    expect(mainShareText(3, "EnergyRegen")).toBe("About 1 Cost 3 echo in 16 has this main stat");
-    for (const element of ["Glacio", "Fusion", "Electro", "Aero", "Spectro", "Havoc"]) expect(mainShareText(3, element)).toBe("About 1 Cost 3 echo in 8 has this main stat");
-    expect(mainShareText(1, "ATK")).toBe("About 1 Cost 1 echo in 3 has this main stat");
-    expect(mainShareText(4, "CritRate")).toBe("About 1 Cost 4 echo in 5 has this main stat");
-    expect(mainShareText(1, "CritRate")).toBeNull();
+    expect(mainShareText(3, "EnergyRegen", "it")).toBe("about 1 Cost 3 echo in 16 drops with it");
+    for (const element of ["Glacio", "Fusion", "Electro", "Aero", "Spectro", "Havoc"]) expect(mainShareText(3, element, "it")).toBe("about 1 Cost 3 echo in 8 drops with it");
+    expect(mainShareText(1, "ATK", "it")).toBe("about 1 Cost 1 echo in 3 drops with it");
+    expect(mainShareText(4, "CritRate", "it")).toBe("about 1 Cost 4 echo in 5 drops with it");
+    expect(mainShareText(1, "CritRate", "Crit Rate")).toBeNull();
   });
 });

@@ -90,8 +90,8 @@ describe("Echo Lab: Farm next", () => {
     cy.get("@first").find("[data-test-echo-lab-farm-main]").invoke("text").should("match", /^Cost 1 · (HP|ATK|DEF) %$/);
     cy.get("@first").find("[data-test-echo-lab-farm-set]").should("contain.text", "Windward Pilgrimage");
     // where it drops, and how often with this main stat
-    cy.get("@first").find("[data-test-echo-lab-farm-where]").should("have.text", "Mournfell Canyon Tacet Field · 60 Waveplates a claim");
-    cy.get("@first").find("[data-test-echo-lab-farm-share]").should("have.text", "About 1 Cost 1 echo in 3 has this main stat");
+    cy.get("@first").find("[data-test-echo-lab-farm-where]").should("have.text", "Mournfell Canyon Tacet Field");
+    cy.get("@first").find("[data-test-echo-lab-farm-share]").should("contain.text", "60 Waveplates a claim, about 1 Cost 1 echo in 3 drops with");
     // by place: one closed line that names the first row's field; open, at most five
     cy.get("[data-test-echo-lab-farm-places]").should("not.have.attr", "open");
     cy.get("[data-test-echo-lab-farm-places] summary").should("contain.text", "first: Mournfell Canyon").click();
@@ -134,7 +134,13 @@ describe("Echo Lab: Farm next", () => {
       const id = $name.attr("data-test-echo-lab-farm-little-pick")!;
       cy.wrap($name).click();
       cy.get("[data-test-echo-lab-farm-character]").should("have.value", id).and("have.focus");
-      cy.get("[data-test-echo-lab-farm-little-one]").should("contain.text", "Little left to gain").and("contain.text", "a try").find("a").should("have.attr", "href").and("contain", `tab=sets&character=${id}`);
+      cy.get("[data-test-echo-lab-farm-little-one]").should("contain.text", "Little left to gain").and("contain.text", "a try").find("a").click();
+      // to the Set lab at that resonator, and Back: still the same build
+      cy.location("search").should("contain", "tab=sets").and("contain", `character=${id}`);
+      cy.get("[data-test-echo-lab-farm]").should("not.exist");
+      cy.go("back");
+      cy.get("[data-test-echo-lab-farm-character]").should("have.value", id);
+      cy.get("[data-test-echo-lab-farm-little-one]").should("be.visible");
       cy.get("[data-test-echo-lab-farm-little]").should("not.exist");
     });
     cy.get("[data-test-echo-lab-farm-character]").select("all");

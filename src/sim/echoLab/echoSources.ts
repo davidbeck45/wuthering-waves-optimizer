@@ -6,6 +6,7 @@
 // two Sonatas are in the 4.0 notes, but no list yet says that the one gives the others: `check` until the wiki does.
 // Main stats: the players' drop log "Wuthering Waves Data Gathering", tab ECHO SUMMARY (versions 2.0 to 2.4), read
 // 2026-12-24. How many of a field's echoes are Cost 3 and how many Cost 1 is in no source, so no "days to an echo".
+import { YIELDS } from "../materials/farmTime";
 
 export interface EchoPlace {
   /** as the game writes it */
@@ -55,8 +56,6 @@ export const ECHO_PLACES: readonly EchoPlace[] = [
 /** the Sonatas nobody has written a place down for: Farm next names none */
 export const NO_PLACE_KNOWN: readonly string[] = ["ShadowofShatteredDreams"];
 
-export const CLAIM_WAVEPLATES = 60;
-
 export const placesOf = (set: string | null | undefined): EchoPlace[] => (set ? ECHO_PLACES.filter((p) => p.sets.includes(set)) : []);
 
 const KIND_NAME: Record<EchoPlace["kind"], string> = { field: "Tacet Field", nest: "Nightmare Nest" };
@@ -65,15 +64,15 @@ const KIND_NAME: Record<EchoPlace["kind"], string> = { field: "Tacet Field", nes
 export const placeName = (place: Pick<EchoPlace, "name" | "kind">): string => `${place.name} ${KIND_NAME[place.kind]}`;
 
 /** What one place asks for: "60 Waveplates a claim", or nothing at a nest. */
-export const placeCost = (place: Pick<EchoPlace, "kind">): string => (place.kind === "field" ? `${CLAIM_WAVEPLATES} Waveplates a claim` : "no Waveplates");
+export const placeCost = (place: Pick<EchoPlace, "kind">): string => (place.kind === "field" ? `${YIELDS.tacet.waveplates} Waveplates a claim` : "no Waveplates");
 
-/** Where to get a Sonata's echoes, in one line: "Central Plains or Port City of Guixu Tacet Field · 60 Waveplates a
- *  claim". Null when no source names a place. */
-export function whereText(set: string | null | undefined): string | null {
+/** Where to get a Sonata's echoes: "Central Plains or Port City of Guixu Tacet Field", and what a visit costs. Null when
+ *  no source names a place. */
+export function whereOf(set: string | null | undefined): { text: string; cost: string } | null {
   const places = placesOf(set);
   if (!places.length) return null;
   const names = [...places.slice(0, -1).map((p) => p.name), placeName(places[places.length - 1])];
-  return `${names.join(" or ")}${places.some((p) => p.check) ? " (check in game)" : ""} · ${placeCost(places[0])}`;
+  return { text: `${names.join(" or ")}${places.some((p) => p.check) ? " (check in game)" : ""}`, cost: placeCost(places[0]) };
 }
 
 /** The six elements share one figure, their average: the log's differences between them (11.6 % to 13.8 %) are noise. */
@@ -90,15 +89,16 @@ const MAIN_SHARE: Record<number, { logged: number; shares: Record<string, number
 /** How often an echo of a cost drops with a main stat, 0 to 1; null for one that cost cannot roll. */
 export const mainShare = (cost: number, main: string): number | null => MAIN_SHARE[cost]?.shares[main] ?? null;
 
-/** "About 1 Cost 3 echo in 16 has this main stat" */
-export function mainShareText(cost: number, main: string): string | null {
+/** "about 1 Cost 3 echo in 16 drops with Energy Regen"; `label` = the main stat as the page writes it */
+export function mainShareText(cost: number, main: string, label: string): string | null {
   const share = mainShare(cost, main);
-  return share ? `About 1 Cost ${cost} echo in ${Math.round(1 / share)} has this main stat` : null;
+  return share ? `about 1 Cost ${cost} echo in ${Math.round(1 / share)} drops with ${label}` : null;
 }
 
 export const PLACES_SOURCE = { name: "Wuthering Waves Wiki", url: "https://wutheringwaves.fandom.com/wiki/Tacet_Suppression", date: "2026-12-24" } as const;
 export const MAIN_STATS_SOURCE = {
   name: "Wuthering Waves Data Gathering",
   url: "https://docs.google.com/spreadsheets/d/1DTM0dzTnKdeGyvkgJdPyyp19K_GmOFdovfB1mwN69Es",
+  /** echoes logged, all three costs */
   logged: Object.values(MAIN_SHARE).reduce((n, c) => n + c.logged, 0),
 } as const;

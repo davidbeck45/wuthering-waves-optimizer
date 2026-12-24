@@ -108,9 +108,8 @@
               <div v-if="!row.target.anySet && row.target.species.length" class="text-xs text-base-content/75">
                 {{ row.slot === 0 ? "Another copy of" : "Echoes:" }} {{ speciesText(row.target.species.map(echoName)) }}
               </div>
-              <!-- a Cost 4 echo comes from its boss -->
-              <div v-if="row.target.cost !== 4 && !row.target.anySet && whereText(row.target.set)" class="mt-1 text-sm font-medium" data-test-echo-lab-farm-where>{{ whereText(row.target.set) }}</div>
-              <div v-if="mainShareText(row.target.cost, row.target.main)" class="text-xs text-base-content/75" data-test-echo-lab-farm-share>{{ mainShareText(row.target.cost, row.target.main) }}</div>
+              <div v-if="whereFor(row)" class="mt-1 text-sm font-medium" data-test-echo-lab-farm-where>{{ whereFor(row)!.text }}</div>
+              <div class="text-xs text-base-content/75" data-test-echo-lab-farm-share>{{ oddsText(row) }}</div>
               <div class="mt-1 text-xs text-base-content/75" data-test-echo-lab-farm-now>
                 In the slot now: {{ echoName(row.current.echo) }} · {{ mainLabel(row.current.main) }}<template v-if="!row.sameAsCurrent"> · {{ setLabel(row.current.set) }}</template>
                 <template v-if="row.current.lines < 5"> ({{ row.current.lines }} of 5 lines)</template>
@@ -223,6 +222,11 @@
   </section>
 </template>
 
+<script lang="ts">
+/** the resonator picked, for this page visit: the way to the Set lab and Back must not lose it */
+let lastPicked = "all";
+</script>
+
 <script setup lang="ts">
 // Wuthering Tools+ Echo Lab — the "Farm next" tab: one ranked list across the account of the echo to farm for every
 // slot of every five-echo build (farmNext.ts in the worker), by expected team gain where it is exact and own gain after,
@@ -235,7 +239,7 @@ import { teamTitle } from "../display/teamName";
 import { fmtDate } from "../display/format";
 import EchoLabFarmPlaces from "./EchoLabFarmPlaces.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
-import { MAIN_STATS_SOURCE, PLACES_SOURCE, mainShareText, whereText } from "./echoSources";
+import { MAIN_STATS_SOURCE, PLACES_SOURCE, mainShareText, whereOf } from "./echoSources";
 import { placesFor } from "./farmFields";
 import { YIELDS } from "../materials/farmTime";
 import Fold from "../ui/Fold.vue";
@@ -257,7 +261,7 @@ const emit = defineEmits<{ (e: "run", force: boolean): void; (e: "team", charact
 const assumptions = FARM_ASSUMPTIONS;
 const PAGE = 12;
 
-const characterFilter = ref(props.focus ?? "all");
+const characterFilter = ref(props.focus ?? lastPicked);
 const sortBy = ref<FarmSort>("team");
 const sortOptions: Array<{ value: FarmSort; label: string }> = [
   { value: "team", label: "Team gain" },
@@ -280,6 +284,15 @@ const rows = computed((): FarmRow[] =>
   }),
 );
 const characters = computed(() => farmCharacters(rows.value, characterName));
+watch(characterFilter, (id) => (lastPicked = id));
+// a build that is gone (another account, an echo taken off) has no rows: show every resonator instead of an empty list
+watch(
+  characters,
+  (list) => {
+    if (list.length && characterFilter.value !== "all" && !list.some((c) => c.id === characterFilter.value)) characterFilter.value = "all";
+  },
+  { immediate: true },
+);
 const sorted = computed(() => sortFarmRows(filterFarmRows(rows.value, characterFilter.value), sortBy.value));
 const shown = computed(() => sorted.value.slice(0, limit.value));
 const PLACES = 5;
@@ -307,6 +320,14 @@ function toggle(key: string): void {
   if (next.has(key)) next.delete(key);
   else next.add(key);
   open.value = next;
+}
+
+/** where the target drops; nothing for a Cost 4 echo (it comes from its boss) or a slot any Sonata fills */
+const whereFor = (row: FarmRow) => (row.target.cost === 4 || row.target.anySet ? null : whereOf(row.target.set));
+/** "60 Waveplates a claim, about 1 Cost 3 echo in 16 drops with Energy Regen" */
+function oddsText(row: FarmRow): string {
+  const text = [whereFor(row)?.cost, mainShareText(row.target.cost, row.target.main, mainLabel(row.target.main))].filter(Boolean).join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** a chance as players read it: "100%" only when the main stat alone already beats yours (substats never cost damage);
