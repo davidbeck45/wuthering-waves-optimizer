@@ -100,7 +100,7 @@ export const PLUS_PAGES: PlusPage[] = [
     path: "/roster-value",
     title: "Roster value",
     description: "Riley31415's value page on your roster: what each resonator you lack would add, and what each you own adds, in Neutral Matrix Score",
-    keywords: ["who should i pull", "who to pull next", "roster value", "who to pull", "pull", "value", "matrix", "endstate matrix", "account dpr", "owned", "worth", "riley", "wuwa_calc"],
+    keywords: ["who to pull next", "roster value", "who to pull", "pull", "value", "matrix", "endstate matrix", "account dpr", "owned", "worth", "riley", "wuwa_calc"],
     icon: "M12 3v18M7 8h7.5a2.5 2.5 0 010 5H9.5a2.5 2.5 0 000 5H17",
     group: "rankings",
   },
