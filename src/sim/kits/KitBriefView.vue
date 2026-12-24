@@ -125,7 +125,7 @@
           <h3 class="kit-h3 mt-3">Next for {{ name }}</h3>
           <ul class="kit-next" data-test-kit-links>
             <li v-for="l in account.links" :key="l.id">
-              <RouterLink :to="l.to" class="kit-next__link" :data-test-kit-link="l.id"><b>{{ l.label }}</b><span class="kit-sub">{{ l.why }}</span></RouterLink>
+              <RouterLink :to="l.to" class="plus-btn" :title="l.why" :data-test-kit-link="l.id">{{ l.label }}</RouterLink>
             </li>
           </ul>
         </section>
@@ -228,26 +228,12 @@
             {{ name }} is at S0 in those, but at S2 in “S6R1 DPS · S2R1 supports” and S6 in “S6R5 all”. What {{ name }}'s own sequences add is under “What each step of investment is worth”.
           </p>
           <div class="kit-list">
-            <details v-for="c in costs" :key="c.cost" class="kit-card kit-cost" :open="c.cost === openCost" :data-test-kit-cost="c.cost">
-              <summary class="kit-cost__head">
-                <h3 class="kit-cost__label">{{ c.label }}<span v-if="c.cost === account.nearest && account.owned" class="kit-chip kit-chip--own ml-2">nearest to yours</span></h3>
-                <span v-if="c.teams[0]" class="kit-cost__best" :data-test-kit-cost-best="c.cost">{{ labelOfTeam(c.teams[0]) }} · <b>{{ dpsText(c.teams[0].dps) }}</b> team DPS</span>
-                <span v-else class="kit-cost__best">No team this app can field</span>
-                <svg v-if="c.teams[0]" class="kit-cost__bar" aria-hidden="true" focusable="false" width="100%" height="100%" :data-test-kit-cost-bar="c.cost">
-                  <rect x="0" y="0" :width="`${((costBar[c.cost] ?? 0) * 100).toFixed(2)}%`" height="100%" rx="2" />
-                </svg>
-              </summary>
-              <p class="kit-muted">{{ c.label }} means: {{ c.means }}.</p>
-              <div v-if="c.teams.length" class="kit-list">
-                <KitTeamRow :team="c.teams[0]!" :subject="kit.name" :cost="c.cost" :characters="characters" />
-                <details v-if="c.teams.length > 1" class="kit-more" :data-test-kit-more-teams="c.cost">
-                  <summary>{{ c.teams.length - 1 }} more {{ c.teams.length === 2 ? "team" : "teams" }} at {{ c.label }}</summary>
-                  <div class="kit-list">
-                    <KitTeamRow v-for="(t, n) in c.teams.slice(1)" :key="n" :team="t" :subject="kit.name" :cost="c.cost" :characters="characters" />
-                  </div>
-                </details>
+            <KitCostCard v-for="c in costsOut" :key="c.cost" v-bind="costProps(c)" />
+            <Fold v-if="costsIn.length" card :title="`At the other ${costsIn.length} Team Costs`" data-test-kit-other-costs>
+              <div class="kit-list">
+                <KitCostCard v-for="c in costsIn" :key="c.cost" v-bind="costProps(c)" />
               </div>
-            </details>
+            </Fold>
           </div>
         </section>
 
@@ -298,7 +284,7 @@
           </ul>
           <p v-for="l in late" :key="l.title" class="kit-text mt-2">{{ l.title }} has no loop below S{{ l.minSequence }}.</p>
 
-          <h3 class="kit-h3 mt-4">Every sequence</h3>
+          <Fold title="Every sequence, with Riley's notes" class="mt-3" data-test-kit-every-sequence>
           <p class="kit-muted">
             What each level adds to team DPS over the level below, in {{ name }}'s best {{ ladderCost }} team, and Riley's own note on how wuwa_calc
             models it.
@@ -316,6 +302,7 @@
               <p v-else-if="!s.name" class="kit-note">Likely not modelled yet: it changes no figure here.</p>
             </div>
           </div>
+          </Fold>
         </section>
 
         <!-- ---------------------------------------------------------------------------- ladder -->
@@ -464,6 +451,7 @@ import { accountKeyOf } from "../rankings/rileyNames";
 import { rotationPath } from "../rotation/hash";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import KitBarChart from "./KitBarChart.vue";
+import KitCostCard from "./KitCostCard.vue";
 import KitTeamRow from "./KitTeamRow.vue";
 import { costWidths, holdsListedWeapon, rankChart, sameWeaponName, sequenceChart, sequenceStrip, weaponChart } from "./ladderChart";
 import {
@@ -779,6 +767,23 @@ const rankBars = computed(() =>
   rankChart(ranks.value, kit.value?.ladder && account.value?.owned && sameWeaponName(ownWeaponName.value, kit.value.ladder.held.weapon) ? account.value.refinement : null),
 );
 const costBar = computed(() => costWidths(costs.value));
+/** what stands out of the fold: the Team Cost that opens by itself, the one nearest to the account, and the first of the others */
+const costsOut = computed(() => {
+  const nearest = account.value?.owned ? account.value.nearest : null;
+  const own = costs.value.filter((c) => c.cost === openCost.value || c.cost === nearest);
+  const first = costs.value.find((c) => !own.includes(c));
+  return costs.value.filter((c) => own.includes(c) || c === first);
+});
+const costsIn = computed(() => costs.value.filter((c) => !costsOut.value.includes(c)));
+const costProps = (c: (typeof costs.value)[number]) => ({
+  c,
+  open: c.cost === openCost.value,
+  nearest: account.value?.owned === true && c.cost === account.value.nearest,
+  bestLabel: c.teams[0] ? labelOfTeam(c.teams[0]) : "",
+  bar: costBar.value[c.cost] ?? 0,
+  subject: kit.value?.name ?? "",
+  characters: characters.value,
+});
 const shortLevels = computed(() => list(steps.value.filter((s) => s.short).map((s) => `S${s.level}`)));
 /** "The signature is worth +13.5 % team DPS over the best other weapon here." */
 const signatureLine = computed(() => {

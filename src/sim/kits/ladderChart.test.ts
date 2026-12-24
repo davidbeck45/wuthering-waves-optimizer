@@ -112,7 +112,9 @@ describe("the sequence strip", () => {
     expect(owned.steps.filter((s) => s.current).map((s) => s.level)).toEqual([3]);
     expect(owned.steps.filter((s) => s.kind).map((s) => s.level)).toEqual([2, 4]);
     expect(owned.first).toBe(4);
-    expect(sequenceStrip(rows, 6).first).toBe(2);
+    // nothing left to reach: their own sequence, not the first change they have long had
+    expect(sequenceStrip(rows, 6).first).toBe(6);
+    expect(sequenceStrip(rows, 4).first).toBe(4);
     expect(sequenceStrip(rows, null).first).toBe(2);
     expect(sequenceStrip(rows, null).steps.some((s) => s.have || s.current)).toBe(false);
     expect(sequenceStrip(rows.map((r) => ({ level: r.level })), 0).first).toBe(1);
