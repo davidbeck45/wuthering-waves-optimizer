@@ -86,6 +86,27 @@ describe("the phone's bars", () => {
     });
   });
 
+  it("a message stands over the bottom bar, and comes down with the page's bar when the bottom bar is tucked away", () => {
+    cy.viewport(412, 915);
+    cy.visit("/today", v3(1.3));
+    cy.get(ITEM, { timeout: 60000 }).should("be.visible");
+    // a page's own bar (the live team line) is 60 px here, and a stack stands in the message layer
+    cy.document().then((doc) => {
+      doc.documentElement.style.setProperty("--plus-bar-h", "60px");
+      const stack = doc.createElement("div");
+      stack.className = "toast toast-top toast-end";
+      stack.dataset.testProbe = "";
+      doc.querySelector(".toast-layer")!.append(stack);
+    });
+    const gap = (name: string) => cy.get("[data-test-probe]").then(($t) => cy.wrap(parseFloat(getComputedStyle($t[0]!).bottom)).as(name));
+    gap("up");
+    cy.scrollTo(0, 900);
+    cy.get("[data-test-nav-bottom-bar]").should("have.class", "nav-bottom-bar--tucked");
+    gap("tucked");
+    cy.get("@tucked").should("be.closeTo", 60 + 0.5 * 16 * 1.3, 1);
+    cy.get("@up").should("be.greaterThan", 60 + 0.5 * 16 * 1.3 + 40);
+  });
+
   it("Beta features at the sheet's foot opens Settings, Labs", () => {
     cy.viewport(360, 780);
     cy.visit("/today", v3(1.3));

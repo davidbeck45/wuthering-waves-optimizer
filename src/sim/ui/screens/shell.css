@@ -62,6 +62,11 @@ html[data-theme="pastel"] :is(.nav-rail .nav-rail__item--active .nav-rail__pill,
     top: auto;
     bottom: calc(var(--nav-bottom-h, 0px) + var(--plus-bar-h, 0px) + 0.5rem);
   }
+  /* the bottom bar is slid away and the page's own bar has dropped to the screen's edge (phone.css § 16): the stack follows it,
+     it stood 84 px over the live team line (look, batch 36) */
+  html.wt-nav-tucked:not(.wt-ask-sheet) .toast-layer .toast.toast-top.toast-end {
+    bottom: calc(var(--plus-bar-h, 0px) + 0.5rem);
+  }
 }
 
 /* Escape on one of Ryan's focus dropdowns in the chrome (a11y-04): shell/dropdownEscape.ts marks it shut and puts focus
