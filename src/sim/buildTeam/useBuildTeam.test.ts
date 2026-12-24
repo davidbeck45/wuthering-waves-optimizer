@@ -92,6 +92,18 @@ describe("One team's review and save", () => {
     expect(again.saveSlots.value).toEqual(bt.saveSlots.value);
   });
 
+  it("a reload after the page was left and opened again still makes the review (leaving threw its plan away)", async () => {
+    const bt = await review();
+    bt.cancel(); // what the page does when it is left
+    const back = useBuildTeam();
+    await back.load({ teamId: "t1", members: [] });
+    expect(back.phase.value).toBe("result");
+    reload();
+    const again = useBuildTeam();
+    await again.load({ teamId: "t1", members: [] });
+    expect(again.phase.value).toBe("result");
+  });
+
   it("a reload opens the plan where the account has moved, or Change plan put the review down", async () => {
     await review();
     reload();

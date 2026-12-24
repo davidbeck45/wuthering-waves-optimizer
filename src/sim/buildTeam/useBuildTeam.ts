@@ -434,7 +434,8 @@ export function useBuildTeam() {
 
   function cancel(): void {
     controller?.abort();
-    forgetReviewPlan();
+    // a review stands when its page is left: Back brings it, and a reload after that makes it again
+    if (phase.value !== "result") forgetReviewPlan();
     phase.value = plans.value ? "plan" : "pick";
   }
 
