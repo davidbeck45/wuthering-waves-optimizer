@@ -1,13 +1,14 @@
 // Wuthering Tools+: the beta features' list and their switches (betaFeatures.ts, useBeta.ts, PlusBetaLabs.vue).
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useSettingsStore } from "../../stores/settings";
 import { RECOMMENDED_TEAMS_LAB } from "../../utils/labs";
 import { PLUS_PAGES } from "../shell/plusPages";
 import { CORE_PAGES } from "../shell/paletteItems";
 import { BETA_FEATURES, betaKey, type BetaFeature } from "./betaFeatures";
 import PlusBetaLabs from "./PlusBetaLabs.vue";
+import { testerFacts, testerNote } from "./testerNote";
 import { betaPaused, isBetaOn, setBeta, useBeta } from "./useBeta";
 
 const features: readonly BetaFeature[] = BETA_FEATURES;
@@ -69,5 +70,35 @@ describe("the switches", () => {
     expect(card.find("[data-test-beta-try]").exists()).toBe(true);
     await card.get("input").setValue(false);
     expect(isBetaOn(id)).toBe(false);
+  });
+});
+
+describe("the details for a report", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+  it("name the version, what is on, the last page without its search, and the browser; nothing of the account", () => {
+    const { id, title } = BETA_FEATURES[0];
+    setBeta(id, true);
+    localStorage.setItem("wtplus:palette:recent", JSON.stringify(["/settings", "/teams?team=my-own-team", "/account"]));
+    localStorage.setItem("characters", JSON.stringify({ Aemeath: { note: "private" } }));
+    const text = testerNote(testerFacts(useSettingsStore(), false));
+    expect(text).toMatch(/^Version: .*\+[0-9a-f]{7}\+/m);
+    expect(text).toContain(`Beta features on: ${title}\n`);
+    expect(text).toContain("Page before Settings: /teams\n");
+    expect(text).toContain(navigator.userAgent);
+    expect(text).not.toMatch(/my-own-team|Aemeath|private/);
+  });
+  it("go on the clipboard, and stand on the page where that is refused", async () => {
+    const page = mount(PlusBetaLabs, { global: { stubs } });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { userAgent: "test", clipboard: { writeText } });
+    await page.get("[data-test-beta-note]").trigger("click");
+    expect(writeText.mock.calls[0][0]).toContain("Wuthering Tools+\nVersion:");
+    expect(page.find("[data-test-beta-note-text]").exists()).toBe(false);
+    writeText.mockRejectedValueOnce(new Error("denied"));
+    await page.get("[data-test-beta-note]").trigger("click");
+    await vi.waitFor(() => expect((page.get("[data-test-beta-note-text]").element as HTMLTextAreaElement).value).toContain("What I saw:"));
   });
 });
