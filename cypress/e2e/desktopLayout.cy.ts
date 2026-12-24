@@ -285,6 +285,18 @@ describe("desktop and tablet layouts", () => {
     }
   });
 
+  it("beside the docked assistant at 1440 px the leaderboard on Teams names each team whole, on a third line where it needs one", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/teams", { onBeforeLoad: syncedTeams });
+    cy.get("[data-test-team-rotations-leaderboard]", RUN).should("have.length.at.least", 3);
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    // "Xuanling · Suisui + Chisa · S6R3 DPS · S0R5/S0R1 team…"
+    cy.get("[data-test-team-rotations-leaderboard] > .font-semibold").should(($names) => {
+      for (const name of $names) expect(name.scrollHeight, `"${name.textContent}" whole`).to.be.at.most(name.clientHeight + 1);
+    });
+  });
+
   it("the docked assistant is still beside the page after a reload, without taking the keyboard; closed or narrower it stays closed", () => {
     cy.viewport(1440, 900);
     cy.visit("/share", seedAccount);
