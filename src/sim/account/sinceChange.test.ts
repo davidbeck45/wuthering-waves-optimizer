@@ -23,6 +23,25 @@ describe("sinceLastChange", () => {
   it("the same team at another figure", () => {
     expect(sinceLastChange([entry(2_400_000, T0), entry(2_600_000, T0 + MIN, undress)], NAMES, T0 + 2 * MIN)).toMatchObject({ lead: "Aaa · Bbb · Ccc", before: "2.40M", after: "2.60M", up: true });
   });
+  it("the best team can no longer be fielded, or a new one can: who has no weapon, or has one now", () => {
+    const all = entry(2_400_000, T0);
+    const bare = (e: LogEntry): LogEntry => ({ ...e, teams: e.teams.filter((t) => t.id !== "t-mine"), characters: e.characters.filter((c) => c.id !== "Bbb") });
+    expect(sinceLastChange([all, bare(entry(2_400_000, T0 + MIN))], NAMES, T0 + 2 * MIN)).toMatchObject({ after: "2.00M", why: "Bbb wears no weapon now, so the old team can't be fielded." });
+    expect(sinceLastChange([bare(all), entry(2_400_000, T0 + MIN)], NAMES, T0 + 2 * MIN)).toMatchObject({ after: "2.40M", why: "Bbb has a weapon now, so this team can be fielded." });
+    const deleted = (e: LogEntry): LogEntry => ({ ...e, teams: e.teams.filter((t) => t.id !== "t-mine") });
+    expect(sinceLastChange([all, deleted(entry(2_400_000, T0 + MIN))], NAMES, T0 + 2 * MIN)!.why).toBe("The old team is no longer among your teams.");
+  });
+  it("both teams rose: the reason is the one that rose past the other's", () => {
+    const at = (mine: number, other: number, t: number, setting: string): LogEntry => {
+      const a = account();
+      a.characters.Ddd = { weapon: "GunOne", echoes: {}, buffs: {}, setting };
+      if (t > T0) undress(a);
+      const r = ranking({}, { teams: [teamRank("t-mine", mine), teamRank("wuwa_calc:other", other, ["Aaa", "Ddd", "Ccc"])], characters: ["Aaa", "Bbb", "Ccc", "Ddd"].map((id) => charRank(id, 1)) });
+      return entryFromRanking(r, a, { at: t, build: "b", autoTeamBuffs: true }) as LogEntry;
+    };
+    const line = sinceLastChange([at(2_400_000, 2_000_000, T0, "a"), at(2_410_000, 3_000_000, T0 + MIN, "b")], NAMES, T0 + 2 * MIN)!;
+    expect(line).toMatchObject({ lead: "Your best team is now Aaa · Ddd · Ccc, not Aaa · Bbb · Ccc:", why: "Ddd's build changed." });
+  });
   it("says nothing when the best team stands, the record is old, the app was updated, or there is one record", () => {
     const a = entry(2_400_000, T0);
     expect(sinceLastChange([a, entry(2_400_000, T0 + MIN, undress)], NAMES, T0 + 2 * MIN)).toBeNull();

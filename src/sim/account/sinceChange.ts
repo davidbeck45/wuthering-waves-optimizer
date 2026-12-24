@@ -15,6 +15,23 @@ const top = (e: LogEntry): TeamFigure | null => e.teams.reduce<TeamFigure | null
 const who = (t: TeamFigure): string => t.members.map((id) => characterShortName(id) || id).join(" · ");
 const trio = (t: TeamFigure): string => [...t.members].sort().join("|");
 
+const armed = (e: LogEntry, id: string): boolean => !!e.characters.find((c) => c.id === id)?.sig.weapon;
+const listed = (e: LogEntry, t: TeamFigure): boolean => e.teams.some((o) => o.id === t.id || trio(o) === trio(t));
+const shorts = (ids: string[]): string => ids.map((id) => characterShortName(id) || id).join(" and ");
+
+/** Why the old best team is not in the newest record at all: no figure of it moved, so the log has no cause for it. */
+function goneWhy(t: TeamFigure, now: LogEntry): string {
+  if (listed(now, t)) return "";
+  const bare = t.members.filter((id) => !armed(now, id));
+  return bare.length ? `${shorts(bare)} ${bare.length === 1 ? "wears" : "wear"} no weapon now, so the old team can't be fielded.` : "The old team is no longer among your teams.";
+}
+/** The same for a best team the record before did not have. */
+function newWhy(t: TeamFigure, then: LogEntry): string {
+  if (listed(then, t)) return "";
+  const bare = t.members.filter((id) => !armed(then, id));
+  return bare.length ? `${shorts(bare)} ${bare.length === 1 ? "has" : "have"} a weapon now, so this team can be fielded.` : "It is new among your teams.";
+}
+
 export interface SinceChange {
   /** the sentence before the figure */
   lead: string;
@@ -36,14 +53,20 @@ export function sinceLastChange(entries: readonly LogEntry[], names: Namer, now 
   const same = trio(is) === trio(was);
   if (same && Math.abs(is.damage - was.damage) / was.damage < MIN_CHANGE) return null;
   const { moves } = compareEntries(before, newest, [newest]);
-  const teamMove = (t: TeamFigure) => moves.find((m) => m.kind === "team" && (m.id === t.id || [...m.members].sort().join("|") === trio(t)));
-  // the reason is the old team's when it fell, and the new one's when that rose past it
-  const move = teamMove(was) ?? teamMove(is);
+  const teamMove = (t: TeamFigure) => moves.find((m) => m.kind === "team" && m.id === t.id) ?? moves.find((m) => m.kind === "team" && [...m.members].sort().join("|") === trio(t));
+  const words = (t: TeamFigure): string => {
+    const move = teamMove(t);
+    return move ? causeText(move.cause, names, false, "team") : "";
+  };
+  // the reason is the old team's when it fell or can no longer be fielded, and the new one's when that rose past it
+  const old = teamMove(was);
+  const oldFell = !!old && old.after < old.before;
+  const why = same || oldFell ? words(was) || words(is) : goneWhy(was, newest) || newWhy(is, before) || words(is) || words(was);
   return {
     lead: same ? who(is) : `Your best team is now ${who(is)}, not ${who(was)}:`,
     before: fmtCompact(was.damage),
     after: fmtCompact(is.damage),
     up: is.damage >= was.damage,
-    why: move ? causeText(move.cause, names, false, "team") : "",
+    why,
   };
 }
