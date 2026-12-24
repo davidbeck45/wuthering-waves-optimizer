@@ -7,10 +7,10 @@
         <ul class="space-y-1.5">
           <li><b>Solid:</b> about 16 useful lines. Five each of Crit Rate and Crit DMG, two each of the three stats this build wants most, and one of every other stat: 24 lines. The spread is Riley31415's ChemX32 from wuwa_calc.</li>
           <li><b>Every line useful:</b> 25 lines, all on stats that add damage here. Fewer useful lines with better values can still beat it.</li>
-          <li><b>Perfect:</b> the same 25 lines, each at its best value.</li>
+          <li><b>Perfect:</b> 25 lines, each at its best value.</li>
         </ul>
         <p>The bar is damage per rotation and ends at Perfect. Open a resonator to see the five echoes behind each mark.</p>
-        <p>Compare builds of one resonator, not resonators with each other. Team buffs are worth nothing in one resonator's damage, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the resonator's saved teams and the teams you marked as played (the Energy check) every build counts damage × (1 − ER deficit), and the solid build spends its Energy Regen lines there first.</p>
+        <p>Compare builds of one resonator, not resonators with each other. Team buffs are worth nothing in one resonator's damage, so supports read low. Energy Regen is a floor: up to the need wuwa_calc measures in the resonator's saved teams and the teams you marked as played (the Energy check) every build counts damage × (1 − ER deficit), and the solid build and the one with every line useful spend their Energy Regen lines there first.</p>
       </EchoLabPopover>
       <div class="ml-auto flex items-center gap-2">
         <button type="button" class="btn btn-sm" :disabled="status.running" data-test-echo-lab-benchmark-run @click="emit('run', true)">
@@ -34,7 +34,7 @@
         <span><i class="bench-key__line"></i>Solid</span>
         <span><i class="bench-key__line bench-key__line--useful"></i>Every line useful</span>
         <span>Bar's end: perfect</span>
-        <span class="md:hidden">%: against solid</span>
+        <span class="bench-key__figure">%: against solid</span>
       </span>
       <span class="bench-row__score text-right font-semibold">Against solid</span>
       <span class="bench-row__more"></span>
@@ -181,7 +181,7 @@ function markNote(r: BenchmarkResult): string {
     return `${compact(r.R)} per rotation: ${lines} lines at their middle value, ${useful} of them on the five stats this build wants most.`;
   }
   const lines = r.perfect.reduce((n, l) => n + l.rolls, 0);
-  return mark.value === "useful" ? `${compact(r.M)} per rotation: ${lines} lines on stats that add damage here, at their middle value.` : `${compact(r.P)} per rotation: the same ${lines} lines, each at its best value.`;
+  return mark.value === "useful" ? `${compact(r.M)} per rotation: ${lines} lines on stats that add damage here, at their middle value.` : `${compact(r.P)} per rotation: ${lines} lines, each at its best value.`;
 }
 
 const cell = (line: SpreadLine | undefined): string => {
@@ -226,6 +226,12 @@ function spreadRows(r: BenchmarkResult): Array<{ key: SubstatKey; label: string;
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 1rem;
+}
+/* a phone alone needs the figure explained here: a desktop has it as the column's title */
+@media (min-width: 768px) {
+  .bench-key > .bench-key__figure {
+    display: none;
+  }
 }
 .bench-key > span {
   display: inline-flex;
