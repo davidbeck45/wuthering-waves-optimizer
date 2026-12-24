@@ -6,18 +6,21 @@
         <h4 class="wastes-half__title">{{ halfName(h, stage.halves.length) }}</h4>
         <p class="wastes-half__mix" data-test-wastes-mix>{{ mixLine(half.enemies) }}</p>
 
-        <div v-if="teams.teams.length" class="wastes-teams" data-test-wastes-teams>
-          <template v-if="picks[h]!.bring">
-            <p class="wastes-half__label">Bring</p>
-            <div class="wastes-list"><TeamRow v-bind="rowOf(picks[h]!.bring!)" data-test-wastes-team data-test-wastes-bring /></div>
-          </template>
-          <p v-else class="wastes-quiet" data-test-wastes-none>{{ noneText(half.enemies, h) }}</p>
-          <template v-if="picks[h]!.others.length">
-            <p class="wastes-half__label">Others that suit it</p>
-            <ul class="wastes-list">
-              <li v-for="t in picks[h]!.others" :key="t.id"><TeamRow v-bind="rowOf(t)" data-test-wastes-team /></li>
-            </ul>
-          </template>
+        <!-- while the teams are being read, the same rows without their words: the room they will take -->
+        <div ref="rooms" class="wastes-room-teams">
+          <div v-if="shown.length" class="wastes-teams" :class="{ 'wastes-teams--coming': coming }" :inert="coming || undefined" :aria-hidden="coming || undefined" :data-test-wastes-coming="coming ? '' : undefined" :data-test-wastes-teams="mark">
+            <template v-if="picks[h]!.bring">
+              <p class="wastes-half__label">Bring</p>
+              <div class="wastes-list"><TeamRow v-bind="rowOf(picks[h]!.bring!)" :data-test-wastes-team="mark" :data-test-wastes-bring="mark" /></div>
+            </template>
+            <p v-else class="wastes-quiet" :data-test-wastes-none="mark"><span class="wastes-words">{{ noneText(half.enemies, h) }}</span></p>
+            <template v-if="picks[h]!.others.length">
+              <p class="wastes-half__label">Others that suit it</p>
+              <ul class="wastes-list">
+                <li v-for="t in picks[h]!.others" :key="t.id"><TeamRow v-bind="rowOf(t)" :data-test-wastes-team="mark" /></li>
+              </ul>
+            </template>
+          </div>
         </div>
 
         <dl class="wastes-attrs">
@@ -39,7 +42,7 @@
         </ul>
       </section>
   </div>
-    <p v-if="teams.teams.length" class="wastes-quiet" data-test-wastes-basis>
+    <p v-if="shown.length" class="wastes-quiet" data-test-wastes-basis>
       The two teams under Bring share nobody. Teams whose main DPS deals the attribute a half lists most are left out; the game's data has no HP or resistances here.
     </p>
     <Fold v-if="stage.rule" title="The stage's rule">
@@ -51,7 +54,8 @@
 <script setup lang="ts">
 // Wuthering Tools+ — /wastes: what one stage holds: for each half what is listed there most, the player's own
 // teams for it (halfTeams.ts) and the enemies; then the stage's rule.
-import { computed } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
+import { scrollBehavior } from "../a11y/shellA11y";
 import { teamLabel } from "../display/names";
 import { teamPlusLinks } from "../teamLinks/teamLinks";
 import Fold from "../ui/Fold.vue";
@@ -69,7 +73,23 @@ function halfName(i: number, of: number): string {
   return `Part ${i + 1}`;
 }
 
-const picks = computed(() => picksForHalves(props.teams.teams, props.stage.halves.map((h) => h.enemies)));
+/** the teams are still being read: `shown` is what is expected (useOwnTeams.ts `comingTeams`), drawn without its words */
+const coming = computed(() => !props.teams.teams.length && props.teams.coming.length > 0);
+const shown = computed(() => (coming.value ? props.teams.coming : props.teams.teams));
+/** the tests' names, on the player's teams only */
+const mark = computed(() => (coming.value ? undefined : ""));
+const picks = computed(() => picksForHalves(shown.value, props.stage.halves.map((h) => h.enemies)));
+// what was expected can be wrong (a team wuwa_calc does not have): the difference closes in 160 ms, not in one step
+const rooms = ref<HTMLElement[]>([]);
+watch(coming, async (now, before) => {
+  if (now || !before || scrollBehavior() === "auto") return;
+  const held = rooms.value.map((room) => [room, room.offsetHeight] as const);
+  await nextTick();
+  for (const [room, from] of held) {
+    const to = room.offsetHeight;
+    if (Math.abs(to - from) > 1) room.animate?.([{ height: `${from}px`, overflow: "clip" }, { height: `${to}px`, overflow: "clip" }], { duration: 160, easing: "ease-out" });
+  }
+});
 const rowOf = (t: OwnTeam) => {
   const title = teamLabel(t.members, t.members[0]);
   return { chars: t.members, main: t.members[0], title, ...(t.cue ? { to: cueOf(t.members), "aria-label": `Cue card: ${title}` } : {}) };
@@ -122,8 +142,36 @@ function mixLine(enemies: readonly WastesEnemy[]): string {
   font-size: var(--plus-fs-small, 0.8rem);
   font-weight: 600;
 }
+.wastes-room-teams {
+  display: flow-root; /* its height holds the block's margin too */
+}
 .wastes-teams {
   margin-bottom: 0.7rem;
+}
+/* on their way: each row stands as it will, a bar where its name goes and a disc for each face */
+.wastes-teams--coming {
+  animation: wastes-coming 1.6s ease-in-out infinite alternate;
+}
+.wastes-teams--coming :deep(.team-row__name),
+.wastes-teams--coming .wastes-words {
+  justify-self: start;
+  border-radius: 0.35rem;
+  background: oklch(var(--bc) / 0.1);
+  color: transparent;
+}
+.wastes-teams--coming :deep(.team-row__faces img),
+.wastes-teams--coming :deep(.team-row__go) {
+  visibility: hidden;
+}
+@keyframes wastes-coming {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wastes-teams--coming {
+    animation: none;
+  }
 }
 .wastes-list {
   display: grid;
