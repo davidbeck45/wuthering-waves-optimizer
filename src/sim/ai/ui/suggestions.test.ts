@@ -28,7 +28,7 @@ describe("suggestionsFor", () => {
   });
 
   it("builds the page context (the open team only on /teams)", () => {
-    expect(pageContextFor("/teams?x=1", { activeCharacterKey: "Aemeath", openTeam: "Hypercarry" })).toEqual({ route: "/teams", title: "Team rotations", activeCharacter: "Aemeath", openTeam: "Hypercarry" });
+    expect(pageContextFor("/teams?x=1", { activeCharacterKey: "Aemeath", openTeam: "Hypercarry" })).toEqual({ route: "/teams", title: "Teams", activeCharacter: "Aemeath", openTeam: "Hypercarry" });
     expect(pageContextFor("/inventory", { openTeam: "Hypercarry" }).openTeam).toBeNull();
     expect(pageContextFor("/build-team?team=t1", { openTeam: "Hypercarry" }).openTeam).toBe("Hypercarry");
   });
