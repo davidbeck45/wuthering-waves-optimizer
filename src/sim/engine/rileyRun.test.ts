@@ -1,6 +1,7 @@
 // @vitest-environment node
 // The Riley run seam (Wave 0) on the fork's real engine, loaded the way the CLI loads it (rileyNode.ts), on the
 // synthetic account of __fixtures__/syntheticAccount.ts — no player's data.
+import { wornAsSolved } from "./__fixtures__/wornAsSolved";
 import { beforeAll, describe, expect, it } from "vitest";
 import fixture from "./__fixtures__/runLite.json";
 import { SYNTHETIC_ACCOUNT, SYNTHETIC_TEAM } from "./__fixtures__/syntheticAccount";
@@ -487,7 +488,7 @@ describe("a run his engine stops (since his f63d70a a press not valid at its sta
     };
     expect(await measureKeys(engine, [best.teamKey])).toEqual({ status: "notMeasured", reason: "error", message: refused!.message });
     // a worker that died still rejects: that is not one team's fault
-    const dead: EnergyEngine = { ...engine, tracedRun: () => Promise.reject(new Error("worker died")) };
+    const dead: EnergyEngine = { ...engine, wornOf: wornAsSolved, tracedRun: () => Promise.reject(new Error("worker died")) };
     await expect(measureKeys(dead, [best.teamKey])).rejects.toThrow("worker died");
   });
 });

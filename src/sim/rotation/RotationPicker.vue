@@ -126,7 +126,7 @@ async function measureMine(): Promise<void> {
     again = false;
     for (const t of mine.value) {
       if (left) break;
-      await energy.measure(t.chars);
+      await energy.measure(t.chars, { teamId: t.id });
     }
   } while (again && !left);
   measuring = false;
