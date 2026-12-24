@@ -100,7 +100,7 @@ describe("one team, one number", () => {
     cy.visit("/rotation#chars=Aemeath,Mornye,Lynae", seed({ fontScale: 1.3 }));
     cy.get("body").type("{ctrl}k");
     cy.get("[data-test-palette-input]", LAZY).type("aemeath mornye");
-    cy.get(`[data-test-palette-item="team:${TEAM_ID}"]`).should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5").and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
+    cy.get(`[data-test-palette-item="team:${TEAM_ID}"]`).should("contain.text", ONE_NAME).and("not.contain.text", "S6R5").and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
     cy.get("[data-test-palette-input]").clear().type("share this team");
     cy.get(`[data-test-palette-item="context:team:${TEAM_ID}:share"]`).click();
     cy.get("dialog[open]", LAZY).should("contain.text", `Share team · ${ONE_NAME}`).and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
@@ -129,7 +129,7 @@ describe("one team, one number", () => {
     cy.get("[data-test-energy-why]").should("be.visible").and("contain.text", "two different simulations");
 
     cy.visit("/share", seed({ fontScale: 1.3 }));
-    cy.get("[data-test-share-pick-team] option", LAZY).first().should("contain.text", ONE_NAME).and("contain.text", "main DPS S6R5").and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
+    cy.get("[data-test-share-pick-team] option", LAZY).first().should("contain.text", ONE_NAME).and("not.contain.text", "S6R5").and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");
 
     cy.visit("/rotation", seed({ fontScale: 1.3 }));
     cy.get("[data-test-rotation-picker-team]", ENGINE).first().should("contain.text", ONE_NAME).and("not.contain.text", "wuwa_calc Aemeath").and("not.contain.text", "(wuwa_calc)");

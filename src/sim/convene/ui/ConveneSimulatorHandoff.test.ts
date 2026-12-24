@@ -17,6 +17,7 @@ vi.mock("./ConveneAdvisorTab.vue", () => ({
   __esModule: true,
   __isTeleport: false,
   __isKeepAlive: false,
+  // eslint-disable-next-line no-unused-vars -- the parameters of a function type
   default: { emits: ["prefill"], setup: (_: unknown, { emit }: { emit: (e: string, r: unknown) => void }) => () => h("button", { "data-odds": "", onClick: () => emit("prefill", request) }) },
 }));
 
