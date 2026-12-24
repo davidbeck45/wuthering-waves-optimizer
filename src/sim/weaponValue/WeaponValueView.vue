@@ -56,7 +56,10 @@
                 <span class="wv-kpi__sub">once a resonator is scored</span>
               </span>
             </span>
-            <span v-else class="wv-kpi__sub">Nothing left to add</span>
+            <span v-else class="wv-kpi__none" data-test-weapons-kpi-empty="top">
+              <span class="wv-kpi__sub">{{ emptyText("top") }}</span>
+              <button v-if="offerOwn === 'top'" type="button" class="plus-btn" data-test-weapons-kpi-own @click="prefs.scope = 'own'">See the gain on their own</button>
+            </span>
           </div>
           <div class="wv-kpi">
             <span class="wv-kpi__label">Best next refinement, {{ scopeWord }}</span>
@@ -76,7 +79,10 @@
                 <span class="wv-kpi__sub">once a resonator is scored</span>
               </span>
             </span>
-            <span v-else class="wv-kpi__sub">Nothing left to add</span>
+            <span v-else class="wv-kpi__none" data-test-weapons-kpi-empty="refine">
+              <span class="wv-kpi__sub">{{ emptyText("refine") }}</span>
+              <button v-if="offerOwn === 'refine'" type="button" class="plus-btn" data-test-weapons-kpi-own @click="prefs.scope = 'own'">See the gain on their own</button>
+            </span>
           </div>
           <!-- while scoring: "…" until a row is in (it read "0 held · 0 at R5 · 0 not held" for seconds), then "so far" -->
           <div class="wv-kpi" data-test-weapons-kpi-signatures>
@@ -276,7 +282,7 @@ import { fmtEarlier } from "../display/format";
 import { OWN_ENGINE, SCORE_AGAIN, TRY_AGAIN } from "../display/terms";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
-import { PREFS_KEY, at, axisOf, axisTicks, barModel, filterCounts, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
+import { PREFS_KEY, at, axisOf, axisTicks, barModel, emptyKpi, filterCounts, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { useModalSheet } from "../a11y/modalSheet";
 
@@ -356,6 +362,14 @@ const axisLines = computed(() => axisTicks(axis.value));
 const kpis = computed(() => kpisOf(bars.value));
 const notSetUp = computed(() => result.value?.notSetUp ?? Object.keys(characters.value ?? {}).filter((id) => !ownedKeys.value.includes(id)));
 const characterMap = computed<Record<string, Record<string, any>>>(() => characters.value ?? {});
+/** a tile without a figure says why, and the first that has none for want of a team leads to the other measure */
+const empty = computed(() => ({ top: emptyKpi(kpis.value, "top"), refine: emptyKpi(kpis.value, "refine") }));
+const EMPTY_KPI = { "all-held": "No signature left to get", nothing: "Nothing left to add" };
+const emptyText = (tile: "top" | "refine"): string => {
+  const why = empty.value[tile];
+  return why === "no-figure" ? (prefs.scope === "team" ? "No team figure yet" : "No figure yet") : EMPTY_KPI[why];
+};
+const offerOwn = computed(() => (prefs.scope !== "team" ? null : !kpis.value.top && empty.value.top === "no-figure" ? "top" : !kpis.value.topRefine && empty.value.refine === "no-figure" ? "refine" : null));
 const scopeWord = computed(() => (prefs.scope === "team" ? "in their team" : "on their own"));
 const unscoredCount = computed(() => unscored(result.value));
 
@@ -462,6 +476,13 @@ onMounted(() => {
 }
 .wv-kpi__go {
   margin-left: auto;
+}
+.wv-kpi__none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
 }
 .wv-kpi__avatar-room {
   flex: none;

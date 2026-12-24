@@ -202,6 +202,16 @@ export interface WeaponKpis {
   topRefine: { id: string; label: string; value: number } | null;
 }
 
+/** What a headline tile says when it has no figure. "Nothing left to add" stood over a row at R1 with a copy to add,
+ *  because the scope had no team figure for it (batch 36, newcomer-05):
+ *   no-figure   a signature is there to get (or to refine), and the scope has no figure for it
+ *   all-held    the first tile only: every signature is held, what is left is refining
+ *   nothing     nothing to get, nothing to refine */
+export function emptyKpi(k: Pick<WeaponKpis, "missing" | "refining">, tile: "top" | "refine"): "no-figure" | "all-held" | "nothing" {
+  if (tile === "refine") return k.refining > 0 ? "no-figure" : "nothing";
+  return k.missing > 0 ? "no-figure" : k.refining > 0 ? "all-held" : "nothing";
+}
+
 export function kpisOf(bars: BarModel[]): WeaponKpis {
   let top: WeaponKpis["top"] = null;
   let topRefine: WeaponKpis["topRefine"] = null;
