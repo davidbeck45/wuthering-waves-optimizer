@@ -166,7 +166,7 @@
 
       <!-- who is left -->
       <section v-if="plan.bench.length" aria-labelledby="mx-bench" data-test-matrix-bench>
-        <SectionHead id="mx-bench" title="Vigor left" :count="benchAtLimit ? null : plan.bench.length" />
+        <SectionHead id="mx-bench" title="Resonators with Vigor left" :count="benchAtLimit ? null : plan.bench.length" />
         <!-- at the team limit everyone else is left over: one line, not thirty rows -->
         <p v-if="benchAtLimit" class="plus-section-sub" data-test-matrix-bench-limit>The team limit is reached: {{ plan.bench.length }} other resonators keep their Vigor.</p>
         <ul v-else class="mx-bench">
@@ -261,7 +261,7 @@
       <ul class="mx-help list-disc pl-5">
         <li>Stage rewards count the enemy waves you defeat in total. Up to 3.8 they counted points.</li>
         <li>Reach 56,000 points in Singularity Expansion during Nightmare's End, and you can skip Stability Accords in the next phase of this cycle: its rewards unlock at once.</li>
-        <li>Computational Support, in Singularity Expansion, twice per phase: choose three 5★ resonators you own with full Vigor. It uses up all their Vigor, and enemies take 45% more damage.<template v-if="supporters >= 3"> Under "Vigor left" you have {{ supporters }} of them.</template> This plan does not count it.</li>
+        <li>Computational Support, in Singularity Expansion, twice per phase: choose three 5★ resonators you own with full Vigor. It uses up all their Vigor, and enemies take 45% more damage.<template v-if="supporters >= 3"> Under "Resonators with Vigor left" you have {{ supporters }} of them.</template> This plan does not count it.</li>
       </ul>
       <p class="mx-help">From <a :href="KURO_NOTICE_URL(MATRIX_4_0_ARTICLE)" target="_blank" rel="noopener noreferrer" class="plus-link">Kuro's notice on Endstate Matrix in version 4.0</a>, read on Dec 24, 2026.</p>
     </Fold>
@@ -271,7 +271,7 @@
     <!-- the rules and the credits -->
     <Fold card data-test-matrix-rules>
       <div class="plus-prose mx-rules">
-        <p v-if="check" data-test-matrix-checked>{{ fmtInt(check.scanned) }} team builds worked out, {{ fmtInt(check.teams.length) }} teams you can field, at your own sequences, weapons and echoes with Matrix Buffs on. The figures come from a simulation played perfectly.</p>
+        <p v-if="check" data-test-matrix-checked>{{ fmtInt(check.scanned) }} team builds worked out, {{ fmtInt(check.teams.length) }} teams you can field, at your own sequences, weapons and substats, each on the best set for the team, with Matrix Buffs on. The figures come from a simulation played perfectly.</p>
         <p><b>The game's rules this plan follows.</b> A team is 3 resonators. Each time a resonator takes part in a challenge, 1 Vigor is spent, and a resonator with 0 Vigor cannot be deployed. Stability Accords takes at most 3 teams, Singularity Expansion any number, and Vigor is counted separately for the two. The plan reads each team's run as one challenge, so a resonator with 2 Vigor may stand in two teams.</p>
         <p>
           <b>Vigor per resonator:</b> 2 for {{ twoVigorText }}, 1 for everyone else, and Rover is one resonator whatever the element.
@@ -281,7 +281,7 @@
           <b>Matrix Buffs.</b> A resonator's own Matrix Buff is in the figures only where Riley's simulator models one: among your teams, for {{ buffs.modelled.length ? list(buffs.modelled.map(nameOf).sort()) : "nobody" }} (▲ on a card).
           <template v-if="buffs.none.length">The simulator models none for {{ list(buffs.none.map(nameOf).sort()) }}, so they play without one here, also where the game gives them one.</template>
         </p>
-        <p><b>Weapons and echoes.</b> The game lets no two resonators use the same weapon or echo, and gear a resonator has already fought with in the phase stays theirs. Everyone is read on what they wear in your account, which cannot clash. "No echoes yet" and "≈" (a stand-in weapon) mark gear a team still needs.</p>
+        <p><b>Weapons and echoes.</b> The game lets no two resonators use the same weapon or echo, and gear a resonator has already fought with in the phase stays theirs. Everyone is read with the weapon and the substats they wear in your account, which cannot clash. The echo sets are the best for each team, so a set may still have to be farmed. "No echoes yet" and "≈" (a stand-in weapon) mark gear a team still needs.</p>
         <p>
           <b>Not in the plan:</b> this phase's bosses, their attributes and resistances, the Power Circuits, trial resonators, and which team meets which boss.
           Kits, rotations, the way the teams are shared out and the neutral score are Riley31415's wuwa_calc.
@@ -338,7 +338,7 @@ const MATRIX_4_0_ARTICLE = 5956;
 
 useDocumentTitle(
   "Matrix plan — Wuthering Waves Calculator & Optimizer",
-  "Endstate Matrix team planner: the teams to field for the most damage within each resonator's Vigor, solved on your own sequences, weapons and echoes with Matrix Buffs on.",
+  "Endstate Matrix team planner: the teams to field for the most damage within each resonator's Vigor, solved on your own sequences, weapons and substats with Matrix Buffs on.",
 );
 
 /** the phase the game is running, out of the game-data feed: null until the guard is sure (useMatrixPhase) */

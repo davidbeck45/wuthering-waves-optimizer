@@ -5,5 +5,5 @@ import { spreadOf } from "../display/numberBasis";
 export function mineIntro(mode: string | null | undefined, ownedOnly: boolean): string {
   const s = spreadOf(mode);
   const substats = s === "mine" ? "with your own substats on the best set" : `with ${s === "high" ? "high-investment" : "standard"} substats instead of yours`;
-  return `Every team${ownedOnly ? " you can field" : ""}, at your own sequences and weapons, ${substats}.`;
+  return `${ownedOnly ? "The teams you can field" : "Every team"}, at your own sequences and weapons, ${substats}.`;
 }
