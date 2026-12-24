@@ -357,6 +357,13 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     loaded();
     box("Verina").should("be.checked");
     cy.get("[data-test-riley-owned-line]").should("contain.text", "Riley's default roster is ticked");
+    // nobody set up: there is no account to switch to, from a link neither
+    cy.get("[data-test-riley-tier]").should("be.enabled");
+    cy.get("[data-test-riley-mine]").should("not.exist");
+    cy.visit("/tier-list#tc=mine");
+    loaded();
+    cy.get("[data-test-riley-tier]").should("be.enabled").and("have.value", "");
+    cy.get("[data-test-riley-mine-on]").should("not.exist");
   });
 
   for (const width of [412, 360]) {

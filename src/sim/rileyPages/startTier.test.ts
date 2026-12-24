@@ -35,6 +35,11 @@ describe("which investment Tier list and Roster value open on", () => {
     rememberTier("mine");
     expect(startHash("value", "", "", null)).toBeNull();
   });
+  it("a link to My account with nobody set up opens on a tier and keeps the rest of the link", () => {
+    expect(startHash("tierlist", "#tc=mine", "", null)).toBe("");
+    expect(startHash("tierlist", "#tc=mine&dps=true", "", null)).toBe("#dps=true");
+    expect(startHash("tierlist", "#tc=mine", KEY, null)).toBeNull();
+  });
   it("another account's teams, another substat setting or the other page's Matrix setting are not this page's", () => {
     expect(solvesKept("tierlist", KEY, kept(PLAIN, "a1xb2"))).toBe(false);
     expect(solvesKept("tierlist", KEY, kept(PLAIN, KEY, "|mine"))).toBe(false);

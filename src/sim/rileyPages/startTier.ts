@@ -12,8 +12,14 @@ export function solvesKept(kind: RileyPageKind, key: string, solves: string | nu
   return new RegExp(kind === "value" ? `${at}(?:[01]{6},)*m[01]{6}` : `${at}[01]{6}(?:,[01]{6})*"`).test(solves);
 }
 
-/** The hash to open on, or null to leave the address alone. `key` is the account's, "" with nobody set up. */
+/** The hash to open on, or null to leave the address alone. `key` is the account's, "" with nobody set up: a link to My
+ *  account opens on a tier then, as there is no account to show and no switch to leave it by. */
 export function startHash(kind: RileyPageKind, hash: string, key: string, solves: string | null): string | null {
+  if (!key && /(^#|&)tc=mine(&|$)/.test(hash)) {
+    const rest = new URLSearchParams(hash.slice(1));
+    rest.delete("tc");
+    return rest.size ? `#${rest}` : "";
+  }
   const start = initialTierHash(hash, solvesKept(kind, key, solves) ? 1 : 0);
   return start === "#tc=mine" && !key ? null : start;
 }

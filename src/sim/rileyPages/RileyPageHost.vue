@@ -174,7 +174,8 @@ const account = computed(() =>
 );
 const registration = computed(() => {
   const entries = rileyAccountEntries(account.value);
-  return { entries, key: accountKeyOf(entries) };
+  // nobody set up: no account (a hash of nothing is still a key, and My account then showed Riley's defaults as yours)
+  return { entries, key: account.value.summary.owned ? accountKeyOf(entries) : "" };
 });
 
 function startingHash(): string | null {
@@ -182,13 +183,11 @@ function startingHash(): string | null {
   try {
     solves = localStorage.getItem("wuwa.solves.v1");
   } catch { /* no storage: nothing kept */ }
-  // an account with nobody set up still has a key (a hash of nothing): it opens on a tier
-  const key = account.value.summary.owned ? registration.value.key : "";
-  return startHash(props.kind, route.hash, key, solves);
+  return startHash(props.kind, route.hash, registration.value.key, solves);
 }
 async function open(): Promise<void> {
   const hash = startingHash();
-  if (hash) await router.replace({ query: route.query, hash });
+  if (hash !== null) await router.replace({ query: route.query, hash });
   if (host.value) void mountRileyPage(props.kind, host.value, router, registration.value);
 }
 onMounted(open);
@@ -198,7 +197,7 @@ watch(() => route.fullPath, (_now, was) => {
   // the page's own link pressed in a menu while it is open (a push that drops the hash): it opens as from anywhere else, as
   // Team rankings does (RankingsView.vue). An empty address alone is Riley's S0R1, so the press took My account away
   const hash = !route.hash && was.includes("#") && window.history.state?.back === was ? startingHash() : null;
-  if (hash) void router.replace({ query: route.query, hash });
+  if (hash !== null) void router.replace({ query: route.query, hash });
   else onRileyPageLocation(props.kind);
 });
 onBeforeUnmount(() => {
