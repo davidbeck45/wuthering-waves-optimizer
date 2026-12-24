@@ -1,15 +1,15 @@
 // Wuthering Tools+ — "Sync my teams" without a browser (`npm run cli -- sync-teams`). Loads the fork's
 // engine (vendor/wuwa_calc, the `mine` Team Cost) straight from its TypeScript under tsx, registers the
-// export's Account State, solves each saved wuwa_calc team's composition at that state, runs the best row
+// export's Account State, solves each saved wuwa_calc team's composition at that state (a team pinned to another build at
+// that build, as the site's sync does since batch 36), runs the best row
 // traced and hands it to the same `prepareTeamImport` the page uses; the result is a new teams array
 // (and, with `rotations`, characters) for `writeSyncedExport` — the export on disk is never touched.
 // Node-only: nothing under src/ that Vite bundles may import this module.
-import { accountKeyOf, accountStateOf, rileyAccountEntries } from "../account/accountState";
 import type { ExportFile } from "../cli/exportFile";
+import { byAccount, rileyAccountForTeam, rileyAccountOf } from "../engine/rileyAccount";
 import { prepareTeamImport, type ImportResult } from "./importFromRankings";
-import { runTeamOrRefuse } from "../engine/rileyRun";
-import { buildRollsOf } from "./myBuilds";
-import { runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
+import { registerAccount, runTeamOrRefuse, type RileyEngine } from "../engine/rileyRun";
+import { joinReports, runSync, type SolvedBest, type SyncReport, type TeamLike } from "./syncTeams";
 import { writePreparedTeam } from "./writePrepared";
 export { writePreparedTeam };
 
@@ -49,12 +49,8 @@ export async function syncTeamsHeadless(exp: ExportFile, options: HeadlessSyncOp
   const { S, T, R, St, SUB } = await loadEngine();
   if (typeof S.setAccountState !== "function") throw new Error("this engine has no `mine` Team Cost — vendor/wuwa_calc must be the fork's plus branch");
 
-  const state = accountStateOf(exp.characters, exp.inventory, exp.teams);
-  const entries = rileyAccountEntries(state);
-  const account = accountKeyOf(entries);
-  S.setAccountState(entries, account);
+  const base = rileyAccountOf(exp.characters, exp.inventory, exp.teams);
   const subs: SubsMode = options.subs ?? "standard";
-  if (subs === "mine") for (const b of buildRollsOf(exp.characters, exp.inventory.echoes)) S.setMySubstat(b.name, SUB.customSubstats("My build", b.rolls), b.key);
   const filters = { ...S.defaultFilters(), cost: "mine", scope: "all", subs };
 
   // Riley's teams by key, as page/model.ts builds TEAMS
@@ -84,11 +80,16 @@ export async function syncTeamsHeadless(exp: ExportFile, options: HeadlessSyncOp
   const importInto = async (team: TeamLike, best: SolvedBest): Promise<ImportResult> => {
     // a composition his engine stopped: that saved team fails with the words, the others still sync
     if (best.ref instanceof Error) throw best.ref;
-    return writePreparedTeam(teams, characters, team.id, await prepareTeamImport(engine, best.ref), { rotations: options.rotations, atOpenBuilds: true });
+    return writePreparedTeam(teams, characters, team.id, await prepareTeamImport(engine, best.ref), { rotations: options.rotations });
   };
 
-  const report = await runSync({ teams: exp.teams as TeamLike[], rileyTeams, solveBest, importInto });
-  return { report, teams, characters, account, subs, seconds: (Date.now() - t0) / 1000 };
+  const saved = exp.teams as TeamLike[];
+  const reports: SyncReport[] = [];
+  for (const group of byAccount(saved, (team) => rileyAccountForTeam(team, exp.characters, exp.inventory, exp.teams, { base }))) {
+    registerAccount({ solver: S, substats: SUB } as RileyEngine, group.account);
+    reports.push(await runSync({ teams: group.teams, rileyTeams, solveBest, importInto }));
+  }
+  return { report: joinReports(reports, saved), teams, characters, account: base.key, subs, seconds: (Date.now() - t0) / 1000 };
 }
 
 /** The traced run of one solved row, as Sync's `solveBest` hands it on. A run his engine stops (since his f63d70a: a

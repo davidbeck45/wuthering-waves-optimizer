@@ -591,15 +591,15 @@ describe("Sync my teams on the CLI: what lands in the new export", () => {
     expect(mixed[0]!.enemyConfig).toEqual({ ...prepared.enemyConfig, enemyResistByElement: null, laterEnemyField: "kept" });
     expect(mixed[0]!.enemyConfig).toMatchObject({ enemyLevel: 100, enemyResist: 0.2 });
     expect("enemyResistByElement" in twice.teams[1].enemyConfig).toBe(false);
-    // the CLI's run is read at the open builds: a team pinned to another one is stamped as behind, not as current
+    // both syncs read a team at the builds it plays: one pinned to another build than the open one is stamped as current
     const at = (n: number): any => ({ weapon: "W", weapons: { W: { refinement: 1 } }, resonanceChains: Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`SequenceNode${i}`, { isEnabled: i <= n }])) });
     const two: any = { Cartethyia: { ...at(1), activeBuildId: "s1", builds: [{ id: "s6", name: "Main", ...at(6) }, { id: "s1", name: "S1" }] } };
     const stateAt = (buildIds: Array<string | null>): string | null => {
       const pinned: any[] = [{ id: "p", name: "wuwa_calc X", characterIds: ["Chisa", "Shorekeeper", "Cartethyia"], buildIds, actions: [] }];
-      writePreparedTeam(pinned, two, "p", prepared, { atOpenBuilds: true });
+      writePreparedTeam(pinned, two, "p", prepared);
       return teamStateOf(pinned[0], two);
     };
-    expect([stateAt([null, null, null]), stateAt([null, null, "s6"])]).toEqual(["current", "behind-account"]);
+    expect([stateAt([null, null, null]), stateAt([null, null, "s6"])]).toEqual(["current", "current"]);
     // the base DEF of a picked 4.0 enemy goes the same way: 1600 and 0 are written back to 800, a team without one gets none
     for (const [had, wrote] of [[1600, 800], [0, 800], [800, 800], [undefined, undefined]]) {
       const picked = [{ id: "picked", name: "wuwa_calc X", characterIds: ["Chisa", "Shorekeeper", "Cartethyia"], actions: [], enemyConfig: { enemyLevel: 90, ...(had === undefined ? {} : { enemyBaseDef: had }) } }] as any[];
