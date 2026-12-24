@@ -15,6 +15,7 @@ import { DEFAULT_OPTIONS, type BuildOptions } from "./constraints";
 import { inlineBackend } from "./headlessOptimizer";
 import { plansForTeam, type RileySource, type TeamPlans } from "./plans";
 import { priorityOrder } from "./rileyPlan";
+import { teamForAccount } from "./teamForAccount";
 
 export interface BuildTeamCliOptions extends Partial<BuildOptions> {
   /** "Aemeath=0,Mornye=260" style ER floor overrides (%), "none" for no floor */
@@ -39,7 +40,7 @@ export function teamFromArg(exp: ExportFile, arg: string): TeamSpec {
     const ids = arg.split(/[,+]/).map((s) => s.trim()).filter(Boolean).map((name) => resolveCharacterKey(name, exp.characters));
     return { id: null, name: ids.map((id) => characterDisplayName(id)).join(" + "), characterIds: ids };
   }
-  const t = findTeam(arg, exp.teams);
+  const t = teamForAccount(findTeam(arg, exp.teams), exp.characters);
   return { id: t.id ?? null, name: t.name, characterIds: t.characterIds ?? [], buildIds: t.buildIds, actions: t.actions ?? [], duration: t.duration ?? null, enemyConfig: t.enemyConfig ?? null, handoffs: t.handoffs ?? null };
 }
 

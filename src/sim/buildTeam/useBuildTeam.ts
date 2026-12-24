@@ -16,6 +16,7 @@ import { OPTIONS_KEY, readBuildOptions, type BuildOptions } from "./options";
 import { wornBestOf } from "../engine/rileyRun";
 import { plansForTeam, type RileySource, type TeamPlans } from "./plans";
 import { priorityOrder, type MemberPlan } from "./rileyPlan";
+import { ownKeyOf } from "./teamForAccount";
 import { workerBackend } from "./workerBackend";
 import { accountFingerprint, applyBuildTeam, clearUndo, freeToOpen, newestUndo, type MakeActive, readStoredUndo, readUndo, SaveRefused, saveUndo, undoBuildTeam, UndoRefused, undoFates, undoIsLive, type ApplyOutcome, type BuildTeamStores, type UndoFate, type UndoOutcome, type UndoRecord } from "./apply";
 import { accountStoresRefused } from "../storage/persistGuard";
@@ -268,7 +269,8 @@ export function useBuildTeam() {
     }
     team.value = spec;
     loadedOn = accountFingerprint(stores());
-    only.value = request.only && spec.characterIds.includes(request.only) ? request.only : null;
+    const onlyKey = request.only ? ownKeyOf(request.only, characterStore.characters as Record<string, any>) : null;
+    only.value = onlyKey && spec.characterIds.includes(onlyKey) ? onlyKey : null;
     phase.value = "loading";
     const ctrl = new AbortController();
     controller = ctrl;

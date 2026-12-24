@@ -247,6 +247,7 @@ import TeamBar from "../teamLinks/TeamBar.vue";
 import { lastTeam, startOnLastTeam } from "../teamLinks/currentTeam";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { memberAfter, menuErPercent, teamSlotRotation } from "./buildTeam";
+import { ownKeyOf } from "./teamForAccount";
 import { buildNameFor, saveFailedText, UNDO_CHANGED_TEXT, UndoRefused } from "./apply";
 import { compactNum, conflictText, deltaText, deltaTone, fmtInt, makeActiveLabels, openBuildsText, runSummary, teamChangeNote, teamTickNote, openBefore, undoConfirm, undoDoneText } from "./buildTeamView";
 import { TEAM_CHANGED_TEXT, useBuildTeam, type MemberProgress } from "./useBuildTeam";
@@ -367,7 +368,7 @@ async function loadFromRoute(): Promise<void> {
   // opened without a team: the one last looked at (teamLinks/currentTeam.ts)
   // not where nothing could be built for it: the first steps and the list of teams answer there
   const last = noEchoes.value ? null : lastTeam(teamStore.teams);
-  const buildable = last?.chars.some((id) => characterStore.characters?.[id]?.weapon) ? last : null;
+  const buildable = last?.chars.some((id) => characterStore.characters?.[ownKeyOf(id, characterStore.characters)]?.weapon) ? last : null;
   if (!teamId && !members.length && startOnLastTeam(route, router, buildable, (t) => buildTeamLinkOf(t.chars, { savedTeamId: t.saved }))) return;
   // /account's "Check my echoes" row: re-gear that member alone, teammates keeping their echoes
   const onlyId = typeof q.only === "string" ? q.only : null;

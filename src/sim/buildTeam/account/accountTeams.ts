@@ -5,6 +5,7 @@
 import { isSetUp, RANKING_ENEMY, scoreTeamCandidate, teamCandidatesOf, type RosterRanking, type TeamCandidate } from "../../myRankings/rankRoster";
 import type { RotationSource } from "../../myRankings/rankRoster";
 import type { TeamSpec } from "../buildTeam";
+import { teamForAccount } from "../teamForAccount";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -53,11 +54,13 @@ export interface ChoiceOptions {
 const yieldNow = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** The fieldable teams, strongest first, one row per distinct team. */
-export async function accountTeamChoices(characters: Record<string, any>, echoes: any[], teams: any[], options: ChoiceOptions = {}): Promise<AccountTeamChoice[]> {
+export async function accountTeamChoices(characters: Record<string, any>, echoes: any[], saved: any[], options: ChoiceOptions = {}): Promise<AccountTeamChoice[]> {
+  // a saved team that names the other form of the account's Rover is one it can field
+  const teams = (saved ?? []).map((t) => (t ? teamForAccount(t, characters) : t));
   const { candidates } = await teamCandidatesOf(characters, teams);
   const fieldable = candidates.filter((c) => c.team.characterIds.every((id) => isSetUp(characters[id])));
   const ranked = new Map((options.ranking?.teams ?? []).map((t) => [t.id, t]));
-  const savedById = new Map((teams ?? []).map((t) => [t?.id, t]));
+  const savedById = new Map(teams.map((t) => [t?.id, t]));
   const rows: AccountTeamChoice[] = [];
   const yieldToUi = options.yieldToUi ?? typeof window !== "undefined";
   for (let i = 0; i < fieldable.length; i++) {

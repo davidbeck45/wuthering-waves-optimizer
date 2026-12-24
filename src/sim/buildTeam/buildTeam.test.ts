@@ -460,6 +460,18 @@ describe("the team a request stands for", () => {
     expect(teamSpecOf({ members: ["RoverAeroFemale", "Cartethyia"] }, [])!.name).toBe("Aero Rover + Cartethyia");
   });
 
+  it("opens a saved team under the form of Rover the account plays, with who hands off to whom", () => {
+    const mine = { RoverAeroMale: { weapon: "BloodpactsPledge" }, Ciaccona: { weapon: "w" }, Cartethyia: { weapon: "w" } };
+    const saved = { id: "t1", name: "Rover", characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"], buildIds: [null, null, "b"], actions: [{ slot: 0, key: "BasicAttack1", type: "basic", count: 1 }], handoffs: { RoverAeroFemale: ["Cartethyia"] } };
+    const kept = JSON.stringify(saved);
+    const spec = teamSpecOf({ teamId: "t1" }, [saved], mine)!;
+    expect(spec).toMatchObject({ id: "t1", characterIds: ["Cartethyia", "Ciaccona", "RoverAeroMale"], buildIds: [null, null, "b"], handoffs: { RoverAeroMale: ["Cartethyia"] } });
+    expect(JSON.stringify(saved)).toBe(kept); // opening writes nothing
+    // the three by name find it too, and an account with neither form reads it as it is
+    expect(teamSpecOf({ members: ["RoverAeroFemale", "Cartethyia", "Ciaccona"] }, [saved], mine)!.id).toBe("t1");
+    expect(teamSpecOf({ teamId: "t1" }, [saved], { Cartethyia: { weapon: "w" } })!.characterIds[2]).toBe("RoverAeroFemale");
+  });
+
   // 2026-11-16, second check of the male Rover fix. Team rankings names a Rover by wuwa_calc's one form, the female key,
   // so its "Build from my echoes" link opened this page on a Rover the account does not have: a male Rover's own five
   // echoes counted as "worn by characters outside this team" (106 against 101), Cartethyia took his place as main DPS
