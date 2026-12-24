@@ -76,17 +76,15 @@ function expectNoHorizontalScroll(what: string, width: number): void {
 }
 
 describe("build my whole account", () => {
-  it("calls a team what every other page calls it: its title and tier chips, on the rows and on the buttons' names", () => {
+  it("calls a team what every other page calls it: one title, on the rows and on the buttons' names", () => {
     cy.viewport(412, 915);
     cy.visit("/build-team?mode=account", seed({ names: { bacy1: "wuwa_calc Cartethyia S6R5 DPS · S0R1 team · Ciaccona + Chisa", bacy2: "Cartethyia · Shorekeeper + Ciaccona · S6R1 DPS · S1R1 team (wuwa_calc)" } }));
     cy.get('[data-test-build-account][data-phase="choose"]', RUN).should("exist");
-    cy.get('[data-test-build-account-team="bacy1"] .wt-preset__text').should("have.text", "Cartethyia · Ciaccona + Chisa");
-    cy.get('[data-test-build-account-team="bacy1"] .wt-chip--dps').should("contain.text", "S6R5");
-    cy.get('[data-test-build-account-team="bacy1"] .wt-chip--team').should("contain.text", "S0R1");
-    cy.get('[data-test-build-account-team="bacy2"] .wt-preset__text').should("have.text", "Cartethyia · Shorekeeper + Ciaccona");
-    cy.get('[data-test-build-account-team="bacy2"] .wt-chip--dps').should("contain.text", "S6R1");
-    cy.get("[data-test-build-account-team]").should("not.contain.text", "wuwa_calc Cartethyia").and("not.contain.text", "(wuwa_calc)");
-    cy.get('[data-test-build-account-team="bacy1"] [data-test-build-account-remove]').should("have.attr", "aria-label", "Remove Cartethyia · Ciaccona + Chisa, main DPS S6R5 · supports S0R1");
+    cy.get('[data-test-build-account-team="bacy1"] .ba-row__name').should("have.text", "Cartethyia · Ciaccona + Chisa");
+    cy.get('[data-test-build-account-team="bacy2"] .ba-row__name').should("have.text", "Cartethyia · Shorekeeper + Ciaccona");
+    // the tier in a saved name is the day of its import, not the account's
+    cy.get("[data-test-build-account-team]").should("not.contain.text", "S6R5").and("not.contain.text", "wuwa_calc Cartethyia").and("not.contain.text", "(wuwa_calc)");
+    cy.get('[data-test-build-account-team="bacy1"] [data-test-build-account-remove]').should("have.attr", "aria-label", "Remove Cartethyia · Ciaccona + Chisa");
     expectNoHorizontalScroll("the named rows", 412);
   });
 

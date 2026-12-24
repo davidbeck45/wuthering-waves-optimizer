@@ -49,8 +49,7 @@
           <CharacterAvatar v-for="id in memberIds" :id="id" :key="id" :size="40" />
         </div>
         <div class="bt-team__text">
-          <PresetNameLabel v-if="team.id" :name="team.name" :owned="ownedKeys" :max-chips="2" />
-          <span v-else class="bt-team__name">{{ team.name }}</span>
+          <span class="bt-team__name" :title="team.name">{{ teamTitle(team.name, memberIds, null, { owned: ownedKeys }) }}</span>
           <div class="bt-team__chips">
             <span class="bt-chip" :class="team.id ? 'bt-chip--saved' : 'bt-chip--adhoc'">{{ team.id ? `Saved team, ${team.actions?.length ?? 0} actions` : "Not a saved team" }}</span>
             <span v-if="plans?.riley" class="bt-chip bt-chip--riley" data-test-build-team-riley :title="`wuwa_calc team ${plans.riley.teamKey}, solved at your account's sequences, weapons and echoes`">
@@ -239,7 +238,6 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
-import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterDisplayName, characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";
 import BuildTeamChooser from "./BuildTeamChooser.vue";

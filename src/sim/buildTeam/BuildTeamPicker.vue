@@ -14,7 +14,8 @@
         <RouterLink :to="{ path: '/build-team', query: { team: t.id } }" class="bt-picker__row" :data-test-build-team-pick="t.name">
           <TeamFaces class="bt-picker__trio" :ids="t.ids" :size="34" :dots="false" aria-hidden="true" />
           <span class="bt-picker__text">
-            <PresetNameLabel :name="t.name" :owned="owned" :max-chips="2" />
+            <span class="bt-picker__name" :title="t.name">{{ t.title }}</span>
+            <span v-if="t.note" class="bt-picker__meta">{{ t.note }}</span>
             <span class="bt-picker__meta">
               <template v-if="t.id === last"><b data-test-build-team-last>Last opened</b> · </template>{{ t.actions ? `${t.actions} actions` : "no rotation yet" }}
               <template v-if="t.unready.length"> · <span class="text-warning">not set up: {{ t.unready.map(characterShortName).join(", ") }}</span></template>
@@ -34,8 +35,9 @@
 import { computed } from "vue";
 import SectionHead from "../ui/SectionHead.vue";
 import TeamFaces from "../ui/TeamFaces.vue";
-import PresetNameLabel from "../display/PresetNameLabel.vue";
 import { characterShortName } from "../display/names";
+import { teamTitle } from "../display/teamName";
+import { twinNote } from "../teamLinks/teamRef";
 import { lastOpenedTeam } from "./useBuildTeam";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -48,7 +50,7 @@ const rows = computed(() =>
   (props.teams ?? [])
     .map((t) => {
       const ids = (t.characterIds ?? []).filter(Boolean) as string[];
-      return { id: t.id as string, name: String(t.name ?? "Team"), ids, actions: (t.actions ?? []).length, unready: ids.filter((id) => !props.characters?.[id]?.weapon) };
+      return { id: t.id as string, name: String(t.name ?? "Team"), title: teamTitle(t.name, ids, null, { owned: owned.value }), note: twinNote(t, props.teams), ids, actions: (t.actions ?? []).length, unready: ids.filter((id) => !props.characters?.[id]?.weapon) };
     })
     .filter((t) => t.ids.length)
     .sort((a, b) => Number(b.id === last) - Number(a.id === last) || a.unready.length - b.unready.length || b.actions - a.actions || a.name.localeCompare(b.name)),

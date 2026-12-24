@@ -1,6 +1,6 @@
 // Which saved team three resonators are: one rule for the figure's account, the links and the real-team buffs.
 import { describe, expect, it } from "vitest";
-import { sameTeam, savedTeamFor } from "./teamRef";
+import { sameTeam, savedTeamFor, twinNote } from "./teamRef";
 
 const team = (id: string, ...characterIds: Array<string | null>) => ({ id, characterIds });
 
@@ -31,5 +31,18 @@ describe("savedTeamFor", () => {
     expect(savedTeamFor([female, male], male.characterIds)).toBe(male);
     expect(savedTeamFor([female], ["Cartethyia", "Ciaccona", "RoverHavocFemale"])).toBeNull();
     expect(sameTeam(["Roverelectromale", "Lynae", "Mornye"], ["Mornye", "Lynae", "Roverelectrofemale"])).toBe(true);
+  });
+});
+
+describe("twinNote: what tells two copies of a trio apart", () => {
+  const tier = "Cartethyia · Ciaccona + Chisa · S6R5 DPS · S0R5/S0R1 team (wuwa_calc)";
+  const one = { id: "a", name: tier, characterIds: ["Cartethyia", "Ciaccona", "Chisa"] };
+  it("says nothing about a team saved once: its name holds the ranks of the day it was imported", () => {
+    expect(twinNote(one, [one, { id: "b", characterIds: ["Cartethyia", "Ciaccona", "Shorekeeper"] }])).toBe("");
+  });
+  it("gives each of two copies the tier it was saved with, and a typed name none", () => {
+    const two = { id: "b", name: "My Tower team", characterIds: ["Chisa", "Cartethyia", "Ciaccona"] };
+    expect(twinNote(one, [one, two])).toContain("S6R5");
+    expect(twinNote(two, [one, two])).toBe("");
   });
 });

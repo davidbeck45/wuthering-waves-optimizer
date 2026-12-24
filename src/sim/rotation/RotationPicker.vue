@@ -74,12 +74,13 @@ import { storeToRefs } from "pinia";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { characterDisplayName, teamLabel } from "../display/names";
-import { teamTierLine, teamTitle } from "../display/teamName";
+import { isGeneratedName, teamTitle } from "../display/teamName";
 import type { RileyTeamInfo } from "../engine/rileyRun";
 import { loadWuwaCalcTeamPresets } from "../presets";
 import { rileyNameOf } from "../rankings/rileyNames";
 import { rileyTeamKeysFor } from "../rankings/syncTeams";
 import { savedRotationOf } from "../teamLinks/teamLinks";
+import { twinNote } from "../teamLinks/teamRef";
 import { rotationPath } from "./hash";
 import { SYNC_HASH, SYNC_QUERY, behindTeams, readHandled, showSyncNotice, type TeamOrigin } from "../syncNotice/syncNotice";
 import { olderShown, originOf, stockEntries, type PickerEntry as Entry } from "./pickerTeams";
@@ -107,8 +108,8 @@ const syncDue = computed(() => showSyncNotice(behindTeams(saved.value), readHand
 const mine = computed<Entry[]>(() =>
   (saved.value ?? [])
     .filter((t) => runnable(t.characterIds ?? []))
-    // the team's one name, with a wuwa_calc name's tier below it; a typed name keeps its members below it
-    .map((t) => ({ id: t.id, title: teamTitle(t.name, t.characterIds), subtitle: teamTierLine(t.name) ?? titleOf(t.characterIds as string[]), chars: t.characterIds as string[], origin: originOf(t, syncDue.value) })),
+    // the team's one name; a typed name keeps its members below it, one of two copies of a trio its tier
+    .map((t) => ({ id: t.id, title: teamTitle(t.name, t.characterIds), subtitle: isGeneratedName(t.name) ? twinNote(t, saved.value) : titleOf(t.characterIds as string[]), chars: t.characterIds as string[], origin: originOf(t, syncDue.value) })),
 );
 const energy = useEnergyNeeds();
 const dpsOf = (id: string): number | null => energy.savedTeams.value.find((t) => t.id === id)?.energy?.total ?? null;
@@ -184,9 +185,7 @@ const TeamRow = defineComponent({
                   h("span", { class: "plus-num", "data-test-rotation-picker-dps": "" }, dps == null ? "\u00a0" : `${fmtInt(dps)} DPS`),
                   origin === "older" && older.value.tags
                     ? h("span", { class: "plus-tag plus-tag--warn", title: "Team rankings has a newer version of this team. The cue card always plays the newest; Sync my teams on Teams updates the saved one.", "data-test-rotation-picker-origin": origin }, "older version")
-                    : origin
-                      ? h("span", { "data-test-rotation-picker-origin": origin }, "from Team rankings")
-                      : null,
+                    : null,
                 ]),
           ]),
           h("svg", { class: "rot-row__go", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "aria-hidden": "true" }, [h("path", { d: "M9 6l6 6-6 6", "stroke-linecap": "round", "stroke-linejoin": "round" })]),

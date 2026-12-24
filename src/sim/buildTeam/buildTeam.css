@@ -742,12 +742,6 @@ html[data-theme-style="light"] .bt-savebar__warn {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
   gap: 0.5rem;
 }
-/* a long chip ("Phoebe supports Zani") wraps inside its row on a 360 px phone (batch 31, states-16) */
-.bt :is(.bt-picker__text, .bt-team__text) .wt-chip {
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
 .bt-picker__row {
   color: inherit;
   display: flex;
@@ -774,7 +768,8 @@ html[data-theme-style="light"] .bt-savebar__warn {
   min-width: 0;
   font-size: 0.9rem;
 }
-.bt-picker__row .wt-preset__text {
+.bt-picker__name {
+  overflow-wrap: anywhere;
   font-weight: 600; /* the team's name, as in the cue cards' list */
 }
 .bt-picker__meta {
@@ -892,9 +887,6 @@ html[data-theme-style="light"] .bt-savebar__warn {
   }
   .bt-team__text {
     grid-area: text;
-  }
-  .bt .bt-team__text .wt-preset__text {
-    white-space: normal;
   }
   .bt-team__change {
     grid-area: change;
