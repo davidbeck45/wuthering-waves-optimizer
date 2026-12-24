@@ -139,6 +139,22 @@ describe("an edit", () => {
     expect(live.line.value).toMatchObject({ before: 7000, now: 3000, busy: false });
   });
 
+  it("hidden while it works, it stays away until the next edit", async () => {
+    const live = open();
+    engine.hold = true;
+    setSequence(5);
+    await rest();
+    expect(live.line.value).toMatchObject({ kind: "working" });
+    live.hide();
+    engine.hold = false;
+    for (const a of engine.asked) a.answer();
+    await rest();
+    expect(live.line.value).toBeNull();
+    setSequence(4);
+    await rest();
+    expect(live.line.value).toMatchObject({ before: 7000, now: 5000 });
+  });
+
   it("says that another rotation is the best one now", async () => {
     const live = open();
     setSequence(0);

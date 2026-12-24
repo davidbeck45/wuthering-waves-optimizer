@@ -232,5 +232,11 @@ export function useLiveLink(character: () => string, options: { client?: RileyCl
   );
   onBeforeUnmount(quiet);
 
-  return { line, canUndo, undo, hide: (): void => void (line.value = null) };
+  /** Until the next edit: an answer still on its way is not one, and would put the line back. */
+  function hide(): void {
+    running?.abort();
+    line.value = null;
+  }
+
+  return { line, canUndo, undo, hide };
 }
