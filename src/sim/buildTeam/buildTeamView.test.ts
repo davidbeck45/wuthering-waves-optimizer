@@ -182,6 +182,8 @@ describe("Undo's words", () => {
     const partly = undoDoneText({ kind: "partial", removed, kept: [{ characterId: "Chisa", why: "it is the active build now" }], clashes: [{ kept: "Chisa", wearer: "Aemeath" }] });
     expect(partly.tone).toBe("warning");
     expect(partly.text).toBe("Partly undone: 1 removed; kept Chisa (it is the active build now). Chisa and Aemeath now wear the same echo: their builds share it.");
+    // by the name the question before it used, not the calculator's ("Rover Aero (Male)")
+    expect(undoDoneText({ kind: "partial", removed, kept: [{ characterId: "RoverAeroMale", why: "it is the active build now" }], clashes: [] }).text).toBe("Partly undone: 1 removed; kept Aero Rover (it is the active build now).");
   });
 });
 

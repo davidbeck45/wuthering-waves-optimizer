@@ -389,9 +389,9 @@ export function undoDoneText(out: { kind: "exact" | "partial"; removed: readonly
   const builds = `${n} build${n === 1 ? "" : "s"} removed`;
   if (out.kind === "exact") return { text: `Undone: ${builds} and everything put back as it was.`, tone: "success" };
   if (!out.kept.length) return { text: `Undone: ${builds}.`, tone: "success" };
-  const pairs = out.clashes.map((c) => `${characterDisplayName(c.kept)} and ${characterDisplayName(c.wearer)}`);
+  const pairs = out.clashes.map((c) => namesOf([c.kept, c.wearer]));
   const clash = pairs.length ? ` ${pairs.join(", ")} now wear the same echo: their builds share it.` : "";
-  return { text: `Partly undone: ${n} removed; kept ${out.kept.map((k) => `${characterDisplayName(k.characterId)} (${k.why})`).join(", ")}.${clash}`, tone: "warning" };
+  return { text: `Partly undone: ${n} removed; kept ${out.kept.map((k) => `${namesOf([k.characterId])} (${k.why})`).join(", ")}.${clash}`, tone: "warning" };
 }
 
 /** "Pact of Neonlight Leap 5pc (Neonlight…)" — the buffs switched on, named. */
