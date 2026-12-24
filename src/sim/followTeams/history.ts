@@ -82,6 +82,15 @@ export const withChange = (was: TeamHistory | undefined, change: TeamChange, bef
   after,
 });
 
+/** These teams were put back by hand (Undo of Sync my teams): they stay so until the next sync by hand, as after an Undo
+ *  here. Without it a team is behind again at once and would be brought up to date a moment later. */
+export function holdTeams(ids: readonly string[]): void {
+  if (!ids.length) return;
+  const rec = readHistory();
+  for (const id of ids) rec.teams[id] = { changes: rec.teams[id]?.changes ?? [], held: true };
+  saveHistory(rec);
+}
+
 /** A sync by hand: these teams follow again. Writes only where there is something to lift. */
 export function liftHolds(ids: readonly string[]): void {
   const rec = readHistory();

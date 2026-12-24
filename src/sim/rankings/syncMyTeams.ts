@@ -7,10 +7,11 @@ import { useToast } from "../../composables/useToast";
 import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { spreadLabel } from "../display/numberBasis";
-import { liftHolds } from "../followTeams/history";
+import { isBetaOn } from "../beta/useBeta";
+import { holdTeams, liftHolds } from "../followTeams/history";
 import { commitStaged, oneAtATime, stageTeams, type SyncClient } from "../followTeams/runSync";
 import { parsePresetName } from "../presets/presetName";
-import { markHandledNow } from "../syncNotice/keptNotice";
+import { markHandledNow, markPutBack } from "../syncNotice/keptNotice";
 import { plural, syncState, type SyncChoice, type SyncSubs } from "../syncNotice/syncState";
 import { teamStateOf } from "../syncNotice/teamState";
 import { planRotationDurations, readDurationUndo, revertRotationDurations, rotationsWithDurations, saveDurationUndo, type DurationFill, type DurationPlan } from "./rotationDurations";
@@ -158,6 +159,9 @@ export async function undoLastSync(): Promise<void> {
   saveSyncUndo(null);
   S.undone.value = { restored: out.restored.length, kept: out.kept, loops: unfillLoopTimes(fillsToUndo(fills, rec, out)) };
   S.report.value ??= emptyReport(rec.at);
+  // behind again by the player's own choice: the notice does not say so, and with the beta on they do not follow by themselves
+  if (isBetaOn("followTeams")) holdTeams(out.restored);
+  markPutBack((teamStore().teams as any[]).filter((t) => out.restored.includes(t.id)), characters());
 }
 
 export function closeSyncReport(): void {

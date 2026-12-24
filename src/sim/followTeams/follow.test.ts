@@ -4,7 +4,8 @@ import { nextTick } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setBeta } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
-import { syncMyTeams } from "../rankings/syncMyTeams";
+import { useConfirm } from "../../composables/useConfirm";
+import { syncMyTeams, undoLastSync } from "../rankings/syncMyTeams";
 import { contentHash } from "../syncNotice/teamOrigin";
 import { syncState } from "../syncNotice/syncState";
 import { teamStateOf } from "../syncNotice/teamState";
@@ -206,6 +207,22 @@ describe("the way back", () => {
     move("Aemeath", 1);
     mark = "Newer";
     expect(await followNow({ client: fakeClient() })).toEqual(["a"]);
+  });
+
+  it("Undo of a sync by hand stands too: those teams do not follow a moment later", async () => {
+    move("Aemeath", 3);
+    const run = syncMyTeams("mine", { client: fakeClient() });
+    await vi.waitFor(() => expect(syncState.question.value).not.toBeNull());
+    syncState.question.value!.answer(["a"]);
+    await run;
+    expect(keyOf("a")).toBe("New");
+    const undo = undoLastSync();
+    useConfirm().settle(true);
+    await undo;
+    expect(keyOf("a")).toBe("Old");
+    expect(teamStateOf(byId("a"), chars())).toBe("behind-account");
+    expect(await followNow({ client: fakeClient() })).toEqual([]);
+    expect(keyOf("a")).toBe("Old");
   });
 
   it("still undoes after a later pass that moved nothing, and keeps a name typed since", async () => {
