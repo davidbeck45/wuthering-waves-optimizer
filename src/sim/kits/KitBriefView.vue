@@ -100,7 +100,7 @@
             <KitTeamRow :team="account.team.team" :subject="kit.name" :cost="account.team.cost" :characters="characters" no-alts />
             <KitInstead :file="file!" :team="account.team.team" :cost="account.team.cost" :characters="characters" :owned="ownsMember" />
             <p class="kit-muted mt-1" data-test-kit-team-basis>
-              {{ teamBasisText(account, dpsText(account.team.team.dps)) }}
+              {{ teamBasisText(account, dpsText(account.team.team.dps), kit.name) }}
               <template v-if="!account.hasRanking">
                 No roster ranking is saved in this browser for your account as it is now:
                 <RouterLink to="/my-rankings" class="kit-link" data-test-kit-rank>Rank my teams</RouterLink> scores the teams you can field on your builds.

@@ -52,7 +52,8 @@ export interface OnAccount {
   /** Riley's best team at Riley's default view when the account cannot field one of the listed teams: who is missing */
   wanted: null | { cost: string; costLabel: string; team: KitTeam; keys: string[]; main: string | null; missing: KitMember[] };
   /** not owned (and not a 4★ or Rover form): the best team with them whose teammates the account already has, the
-   *  team a pull would open (same search as `team`); null when none, or when it is `wanted` itself */
+   *  team a pull would open. A pull gives S0 with whatever weapon they have, so only a team Riley lists with them at S0
+   *  R1 counts, beside teammates at no more than the account's own sequences; null when none, or when it is `wanted` itself */
   ifPulled: null | { cost: string; costLabel: string; team: KitTeam; keys: string[]; main: string | null };
   /** their best team in the cached roster ranking: this app's figure on the account's builds; null without a cache or a team */
   ranked: RankedTeam | null;
@@ -108,9 +109,11 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
   const shape = (cost: string, team: KitTeam) => ({ cost, costLabel: costLabel(cost), team, keys: team.members.map(accountKey), main: mainOf(team, kit.name) ? accountKey(mainOf(team, kit.name)!) : null });
 
   let team: OnAccount["team"] = null;
-  const fieldableWith = (): OnAccount["team"] => {
+  // the search went on to Riley's S6R5 rows for someone who owns no Aemeath: "if you pull" said 154K, an S6's figure (b36)
+  const asPulled = (m: KitMember): boolean => (m.name === kit.name ? m.sequence === 0 && m.rank <= 1 : tierOf.get(m.name) === "Free" || m.sequence <= (side(accountKey(m))?.sequence ?? 0));
+  const fieldableWith = (pull = false): OnAccount["team"] => {
     for (const cost of costs) {
-      const fits = teamsWith(file, cost, kit.name, inApp).filter((t) => t.members.every((m) => m.name === kit.name || has(m)));
+      const fits = teamsWith(file, cost, kit.name, inApp).filter((t) => t.members.every((m) => (m.name === kit.name || has(m)) && (!pull || asPulled(m))));
       // the Team Cost picked for one main DPS at the account's sequence is read through a team the resonator leads at
       // it: on Riley's c37c7f4 the first S6R1 DPS row a Phrolova at S6R1 can field is a Xuanling team with Phrolova at
       // S0, which the card called the Team Cost nearest to an S6 account (2026-11-30)
@@ -127,7 +130,7 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
     const best = cost ? fieldableTeams(file, kit.best[cost], inApp)[0] : undefined;
     if (cost && best) wanted = { ...shape(cost, best), missing: best.members.filter((m) => (m.name === kit.name ? !(owned || free) : !has(m))) };
   }
-  const pulled = !owned && !free ? fieldableWith() : null;
+  const pulled = !owned && !free ? fieldableWith(true) : null;
   const sameTeam = (a: { cost: string; keys: string[] }, b: { cost: string; keys: string[] }) => a.cost === b.cost && [...a.keys].sort().join() === [...b.keys].sort().join();
   const ifPulled = pulled && !(wanted && sameTeam(pulled, wanted)) ? pulled : null;
 
@@ -191,11 +194,14 @@ export function nextText(a: Pick<OnAccount, "owned" | "sequence" | "next" | "pas
 }
 
 /** Under the team the account can field: whose figure it is, and why this Team Cost. */
-export function teamBasisText(a: Pick<OnAccount, "team" | "nearest">, figure: string): string {
+export function teamBasisText(a: Pick<OnAccount, "team" | "nearest"> & Partial<Pick<OnAccount, "owned" | "free" | "sequence">>, figure: string, kitName = ""): string {
   if (!a.team) return "";
+  // no team of theirs stands at the account's own sequence: the one further down Riley's menu is said to be above it
+  const listed = a.owned && !a.free ? a.team.team.members.find((m) => m.name === kitName)?.sequence ?? 0 : 0;
+  const above = listed > (a.sequence ?? 0) ? ` That is with ${kitName} at S${listed}: at your S${a.sequence} the team does less.` : "";
   const why =
     a.team.cost === a.nearest ? (a.nearest === "s0r1" ? "" : ", the Team Cost nearest to your sequence") : ", the first of Riley's Team Costs where one of the top teams is one you can field";
-  return `${figure} is wuwa_calc's figure on Riley's standard builds at ${a.team.costLabel}${why}, not on yours.`;
+  return `${figure} is wuwa_calc's figure on Riley's standard builds at ${a.team.costLabel}${why}, not on yours.${above}`;
 }
 
 /** Under the team a pull would open: whose figure it is, at which Team Cost. */
