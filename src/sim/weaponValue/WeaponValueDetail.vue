@@ -188,7 +188,7 @@ function panelsText(o: ValueOption): string {
 }
 .wvd__group th {
   padding-top: 0.6rem !important;
-  font-size: 0.66rem !important;
+  font-size: var(--plus-fs-micro, 0.72rem) !important;
   font-weight: 700 !important;
   color: oklch(var(--bc) / 0.55);
   border-top: 0 !important;
