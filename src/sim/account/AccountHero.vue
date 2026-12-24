@@ -105,7 +105,7 @@ const best = computed(() => props.kpis.bestTeam);
 /** no team yet and the answer is still coming: the saved result being read ("idle", before the run starts) or the run
  *  scoring. The card keeps the finished card's shape. */
 const pending = computed(() => !best.value && (props.status.state === "running" || props.status.state === "idle"));
-const strongestRotation = computed(() => parsePresetName(props.kpis.strongest?.rotation, { owned: props.owned }).title || "their best rotation");
+const strongestRotation = computed(() => parsePresetName(props.kpis.strongest?.rotation, { owned: props.owned }).title || "the best rotation");
 const shares = computed(() => (best.value ? memberShares(best.value) : []));
 const title = computed(() => parsePresetName(best.value?.name, { owned: props.owned }).title);
 const madeFor = computed(() => (best.value && best.value.source !== "yours" ? presetMadeFor(best.value.name) : ""));

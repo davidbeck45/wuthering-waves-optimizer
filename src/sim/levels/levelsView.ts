@@ -72,7 +72,7 @@ export interface PlanTitles {
 /** What the percentages are percentages of, in one paragraph. */
 export function basisLine(plan: LevelPlan, t: PlanTitles): string {
   if (plan.noGain || !plan.base) return "";
-  const parts = [`Own = ${t.name}'s average damage per rotation on their best rotation${t.rotation ? ` (${t.rotation})` : ""}.`];
+  const parts = [`Own = ${t.name}'s average damage per rotation on the best rotation${t.rotation ? ` (${t.rotation})` : ""}.`];
   if (plan.team) parts.push(`Team = the damage of ${t.team ?? plan.team.name}, the strongest team ${t.name} can field.`);
   else if (plan.teamNote) parts.push(`No team figure: ${plan.teamNote}.`);
   if (plan.base.healing > 0 || plan.base.shield > 0) {

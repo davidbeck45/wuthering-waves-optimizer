@@ -403,7 +403,7 @@ describe("matches, the wording, the order", () => {
     expect(fitText({ coverage: 1, effect: effect("DMGDeepen") }, "Xuanling")).toBe("reaches all of Xuanling's damage");
     expect(fitText({ coverage: 0.96, effect: effect("DMGDeepen:Heavy") }, "Xuanling")).toBe("reaches about 96% of Xuanling's damage (Heavy)");
     expect(fitText({ coverage: 0.004, effect: effect("DMGDeepen:Echo") }, "Xuanling")).toBe("reaches about under 1% of Xuanling's damage (Echo)");
-    expect(fitText({ coverage: null, effect: effect("DMGDeepen:Heavy") }, "Xuanling")).toContain("how much is in their brief");
+    expect(fitText({ coverage: null, effect: effect("DMGDeepen:Heavy") }, "Xuanling")).toContain("how much is in the brief");
   });
 
   it("orders what the account has first, then the bigger worth, then by name", () => {

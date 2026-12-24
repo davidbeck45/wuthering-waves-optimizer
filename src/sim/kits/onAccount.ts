@@ -177,8 +177,8 @@ export function leadLoadout(input: Pick<OnAccountInput, "file" | "kit" | "inApp"
 /** "You have Aemeath at S2 with Everbright Polestar at R1." */
 export function ownedText(a: Pick<OnAccount, "owned" | "free" | "sequence" | "refinement">, name: string, weaponName: string): string {
   if (a.owned) return `You have ${name} at S${a.sequence}${weaponName ? ` with ${weaponName} at R${a.refinement}` : ""}.`;
-  if (a.free) return `${name} is not set up in this app. Riley's table counts a 4★ or a Rover form as owned at S6, so their teams still show under "Teams I can field".`;
-  return `${name} is not on your account in this app: their weapon slot is empty.`;
+  if (a.free) return `${name} is not set up in this app. Riley's table counts a 4★ or a Rover form as owned at S6, so the teams still show under "Teams I can field".`;
+  return `${name} is not on your account in this app: the weapon slot is empty.`;
 }
 
 /** The line on the next sequence that changes how they are played. */

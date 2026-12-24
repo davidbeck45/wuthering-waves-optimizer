@@ -1,7 +1,7 @@
 <template>
   <Nav cur-page="kit" :disable-mobile-nav="true"></Nav>
   <div class="kit plus-page" data-test-kit-list>
-    <PlusPageHeader title="Resonator briefs" intro="How each resonator is played, what to build, their best teams and what each sequence is worth." />
+    <PlusPageHeader title="Resonator briefs" intro="How each resonator is played, what to build, the best teams and what each sequence is worth." />
 
     <FilterBar
       v-model:query="query"
@@ -88,7 +88,7 @@ import "./kits.css";
 
 useDocumentTitle(
   "Resonator briefs — Wuthering Waves Calculator & Optimizer",
-  "A brief per Wuthering Waves resonator from the wuwa_calc engine: how they are played, builds, the sequences that change the rotation, best teams and what each sequence and weapon is worth, read against your account.",
+  "A brief per Wuthering Waves resonator from the wuwa_calc engine: how to play, builds, the sequences that change the rotation, best teams and what each sequence and weapon is worth, read against your account.",
 );
 
 const ROLES: KitRole[] = ["main", "support", "sustain"];

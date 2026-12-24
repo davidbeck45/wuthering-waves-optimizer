@@ -104,8 +104,8 @@
 
     <Fold title="How these are worked out" class="inv__help">
       <ul>
-        <li><b>Own</b>: the resonator's damage per rotation on their best rotation, with that one thing changed.</li>
-        <li><b>Team</b>: their strongest team you can field, worked out again with that one thing changed. A teammate whose team buffs you set by hand keeps them as set: a weapon row marked "panel as set" reads more on Weapon value, which changes the panel to match. No team figure when that team uses another saved build of theirs.</li>
+        <li><b>Own</b>: the resonator's damage per rotation on the best rotation, with that one thing changed.</li>
+        <li><b>Team</b>: the strongest team you can field with the resonator, worked out again with that one thing changed. A teammate whose team buffs you set by hand keeps them as set: a weapon row marked "panel as set" reads more on Weapon value, which changes the panel to match. No team figure when that team uses another saved build of the same resonator.</li>
         <li><b>Weapons</b>: only ones somebody on your account wears, at that copy's rank.</li>
         <li><b>Echo roll</b>: one more average roll of the substat that adds most. The full table is under Substats on My roster rankings.</li>
         <li>A gain is not a price: a sequence is another copy of the resonator, a rank another copy of the weapon, a roll some Tuners.</li>

@@ -317,7 +317,7 @@ export async function rankResonatorPool(input: ResonatorPoolInput, riley: Select
       }
       const top = [...byComposition.values()].sort((a, b) => b.best!.total - a.best!.total).map(ref);
       row.newTeams = { count: byComposition.size, best: top[0] ?? null, top: top.slice(0, 3) };
-      if (!ok.length) row.note ??= "wuwa_calc finds no build for their teams at S0 on this account";
+      if (!ok.length) row.note ??= "wuwa_calc finds no build for the teams at S0 on this account";
     }
     const bestRun = [...ok].sort((a, b) => b.best!.total - a.best!.total)[0];
     const me = bestRun?.best?.members.find((m) => m.name === name);

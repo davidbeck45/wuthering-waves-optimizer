@@ -131,7 +131,7 @@ describe("The chip", () => {
     const worn = { ...rows.get("labnoslot01")!, wornBy: [{ characterId: "Zani", slot: 0, stale: false }] };
     const wornChip = chipFor({ row: worn, judged: true, rating: null, rateable: false });
     expect(wornChip.title).not.toContain("No built resonator");
-    expect(wornChip.title).toContain("It sits on Zani, but Echo Lab has no build of theirs to rate its roll on.");
+    expect(wornChip.title).toContain("It sits on Zani, but Echo Lab has no build there to rate its roll on.");
   });
 
   it("puts a roll still being rated in the chip's name, as it shows it, and not on a chip that shows no such words", () => {

@@ -17,7 +17,7 @@
     </div>
 
     <template v-if="hasRoster">
-      <Notice v-if="failed.length" tone="warn" role="alert" title="Some usual builds did not load." :summary="`For ${failed.map(characterShortName).join(', ')} the plan uses what they wear and their saved builds.`" data-test-echo-plan-load-error>
+      <Notice v-if="failed.length" tone="warn" role="alert" title="Some usual builds did not load." :summary="`For ${failed.map(characterShortName).join(', ')} the plan uses the echoes worn now and the saved builds.`" data-test-echo-plan-load-error>
         <template #actions><button type="button" class="plus-btn" @click="retrySources">{{ TRY_AGAIN }}</button></template>
       </Notice>
       <Notice v-if="!storageOk" tone="warn" role="alert" title="This browser is not saving the page." summary="Its storage is blocked or full: your ticks and codes last until you close the tab." data-test-echo-plan-storage-error />
@@ -202,7 +202,7 @@
         <li>A Sonata nobody on your roster uses gets <b>no plan</b> (the game leaves its echoes alone) unless you switch on <b>Throw unused Sonatas</b>.</li>
         <li>The game's own <b>Auto-Discard Non-5-Star Echoes</b> switch handles 2–4★ echoes; <b>Manage Owned Echoes</b> applies the plan to echoes you already own: check its discard list before you confirm.</li>
         <li>Since 3.7 un-upgraded echoes of the same type, Sonata and main stat stack: Locked + unmarked stays Locked, Discarded + unmarked stays Discarded, Locked + Discarded becomes Locked. The plan doesn't change for it.</li>
-        <li>Each resonator counts what they wear now, every saved build, the curated presets and the wuwa_calc loadouts. A split build (3pc + 2pc) is kept in both Sonatas, and a wanted 4-cost Crit Rate or Crit DMG keeps its pair unless you switch that off. Press any chip to see who wants it and to pin it yourself.</li>
+        <li>Each resonator counts the echoes worn now, every saved build, the curated presets and the wuwa_calc loadouts. A split build (3pc + 2pc) is kept in both Sonatas, and a wanted 4-cost Crit Rate or Crit DMG keeps its pair unless you switch that off. Press any chip to see who wants it and to pin it yourself.</li>
       </ul>
         <p class="mt-3 text-xs text-base-content/75">Released content only. wuwa_calc loadouts by Riley31415, curated presets by the Wuthering Tools community.</p>
       </div>
@@ -308,7 +308,7 @@ const RULES = [
   { id: "includePlanned", label: "Count planned resonators", hint: "Add the resonators you plan to pull or build (under Resonators)." },
 ] as const;
 const SOURCES = [
-  { id: "builds", label: "What they wear & saved builds", hint: "Each owned resonator's equipped echoes and every saved build" },
+  { id: "builds", label: "Worn now & saved builds", hint: "Each owned resonator's equipped echoes and every saved build" },
   { id: "presets", label: "Curated presets", hint: "The echo presets shipped with each resonator" },
   { id: "engine", label: "wuwa_calc loadouts", hint: "Riley31415's engine: the sets and main stats it runs each resonator with" },
 ] as const;

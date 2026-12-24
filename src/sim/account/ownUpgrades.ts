@@ -155,7 +155,7 @@ export function echoRows(items: readonly EchoUpgrade[]): OwnRow[] {
       own: u.gain,
       ownLabel: counted ? "own damage" : "own",
       // Build my team's figure: with this team's buffs on them, so it can differ from /my-rankings' solo number
-      ownDetail: `${compactNum(u.before)} → ${compactNum(u.after)} avg damage per rotation on ${u.objective === "Team rotation" ? "their part of the team's rotation" : alone ? "their best rotation" : "their best rotation, with this team's buffs"}`,
+      ownDetail: `${compactNum(u.before)} → ${compactNum(u.after)} avg damage per rotation on ${u.objective === "Team rotation" ? "the resonator's part of the team's rotation" : alone ? "the best rotation" : "the best rotation, with this team's buffs"}`,
       team: u.team,
       teamNote: u.teamNote,
       figure: null,
@@ -380,7 +380,7 @@ export function drawerOwnOf(
     const failed = check?.errors.find((e) => e.startsWith(prefix));
     if (state === "running") echoLine = `Checking your inventory for better echoes for ${who}…`;
     else if (!check) echoLine = `“Check my echoes” on the page re-gears ${who} from your inventory with Build my team's engine.`;
-    else if (check.best.includes(characterId)) echoLine = `${who} already wears the best echoes your inventory gives for their plan.`;
+    else if (check.best.includes(characterId)) echoLine = `${who} already wears the best echoes your inventory gives for the plan.`;
     else if (skipped) echoLine = `Build my team could not re-gear ${who}: ${skipped.reason}`;
     else if (failed) echoLine = `The engine could not check ${who}: ${failed.slice(prefix.length)}`;
     else if (check.cancelled) echoLine = `The check was stopped before it reached ${who}.`;

@@ -120,19 +120,19 @@ function characterCommands(key: string, name: string, group: Group): Built[] {
 function kitCommand(key: string, name: string, group: Group): Built | null {
   const path = kitPathOfCharacter(key, KIT_INDEX_ENTRIES, () => true);
   if (!path) return null;
-  return { key: `${group}:character:${key}:kit`, group, order: 1, title: `Kit brief: ${name}`, subtitle: "How they are played, their builds, the sequences that change the rotation, best teams, what each step is worth", keywords: ["kit", "brief", "guide", "how to play", "rotation", "loop", "sequences", "best teams", "investment", name, key], icon: ICON.kit, opens: path, run: { kind: "route", path } };
+  return { key: `${group}:character:${key}:kit`, group, order: 1, title: `Kit brief: ${name}`, subtitle: "How to play, builds, the sequences that change the rotation, best teams, what each step is worth", keywords: ["kit", "brief", "guide", "how to play", "rotation", "loop", "sequences", "best teams", "investment", name, key], icon: ICON.kit, opens: path, run: { kind: "route", path } };
 }
 
 /** Cost to max sits in the /account drawer: the link opens it on the character, at that section. */
 function costCommand(key: string, name: string): Built {
   const path = `/account?focus=${encodeURIComponent(key)}&section=cost`;
-  return { key: `command:character:${key}:cost`, group: "command", order: 1, title: `Cost to max: ${name}`, subtitle: "Every material and Shell Credit left to take them, their weapon and their skills to the top", keywords: ["cost", "materials", "shell credits", "ascension", "level up", "what it costs", name, key], icon: ICON.substats, opens: path, run: { kind: "route", path } };
+  return { key: `command:character:${key}:cost`, group: "command", order: 1, title: `Cost to max: ${name}`, subtitle: "Every material and Shell Credit left to take the resonator, the weapon and the skills to the top", keywords: ["cost", "materials", "shell credits", "ascension", "level up", "what it costs", name, key], icon: ICON.substats, opens: path, run: { kind: "route", path } };
 }
 
 /** What each level is worth sits under Cost to max in the same drawer. */
 function levelsCommand(key: string, name: string): Built {
   const path = `/account?focus=${encodeURIComponent(key)}&section=levels`;
-  return { key: `command:character:${key}:levels`, group: "command", order: 1, title: `What to level first: ${name}`, subtitle: "What each level-up left adds to damage on their build, what it costs, and the order to take them in", keywords: ["what each level is worth", "level", "level up", "levels", "skill priority", "forte", "talent", "weapon level", "ascension", "which skill", "what to level", "worth", name, key], icon: ICON.substats, opens: path, run: { kind: "route", path } };
+  return { key: `command:character:${key}:levels`, group: "command", order: 1, title: `What to level first: ${name}`, subtitle: "What each level-up left adds to damage on your build, what it costs, and the order to take them in", keywords: ["what each level is worth", "level", "level up", "levels", "skill priority", "forte", "talent", "weapon level", "ascension", "which skill", "what to level", "worth", name, key], icon: ICON.substats, opens: path, run: { kind: "route", path } };
 }
 
 function teamCommands(t: TeamTarget, displayName: NameOf, group: Group, twin: string): Built[] {
@@ -197,7 +197,7 @@ export function commandItems(s: PaletteSources, displayName: NameOf): PaletteIte
   commands.push(
     { key: "command:toa", group: "command", order: 2, title: "ToA clear check for my teams", subtitle: "This Tower of Adversity season's floors against the teams you can field: kill time and crests", keywords: ["toa", "tower of adversity", "clear check", "crests", "hazard zone", "endgame", "abyss"], icon: ICON.toa, run: { kind: "route", path: "/endgame" } },
     { key: "command:farm", group: "command", order: 2, title: "Which echo should I farm next?", subtitle: "Every slot of your builds: the set, cost and main stat to farm, what a new +25 echo adds and its odds", keywords: ["farm", "farm next", "what to farm", "grind", "tacet field", "main stat", "echo", "sonata", "upgrade"], icon: ICON.farm, run: { kind: "route", path: "/echo-lab?tab=farm" } },
-    { key: "command:set-lab", group: "command", order: 2, title: "Which set is best for this resonator?", subtitle: "Every Sonata layout on the echoes they wear, only the set changed: own and team damage, Energy Regen", keywords: ["set lab", "best set", "which set", "sonata", "5-piece", "3-piece", "2-piece", "set bonus", "echo set", "compare sets"], icon: ICON.farm, run: { kind: "route", path: "/echo-lab?tab=sets" } },
+    { key: "command:set-lab", group: "command", order: 2, title: "Which set is best for this resonator?", subtitle: "Every Sonata layout on the echoes worn now, only the set changed: own and team damage, Energy Regen", keywords: ["set lab", "best set", "which set", "sonata", "5-piece", "3-piece", "2-piece", "set bonus", "echo set", "compare sets"], icon: ICON.farm, run: { kind: "route", path: "/echo-lab?tab=sets" } },
     { key: "command:transducers", group: "command", order: 2, title: "Which echo should get my Transducer?", subtitle: "Every equipped echo ranked by what one Transducer adds: the lines to keep, the chance to improve, how to spend the ones you have", keywords: ["transducer", "transducers", "transducer ranking", "which echo to transduce", "transduce", "best use of transducer", "data modify", "substat modification", "lock substats", "reroll substats", "re-roll", "reroll ranking", "re-roll ranking"], icon: ICON.farm, run: { kind: "route", path: "/echo-lab?tab=transducers" } },
     { key: "command:selector", group: "command", order: 2, title: "Which selector pick is best for me?", subtitle: "Rank a standard 5★ or Moonlit Path selector's options on your account", keywords: ["selector", "standard", "moonlit path", "pick", "choose", "box", "resonator", "weapon"], icon: ICON.selector, run: { kind: "route", path: "/weapons?tab=selector" } },
   );

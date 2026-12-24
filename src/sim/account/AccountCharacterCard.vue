@@ -62,7 +62,7 @@
         <b :class="upgradeGain >= 0 ? 'acc-gain-up' : 'acc-gain-down'">{{ pct(upgradeGain) }}</b>
         <span class="cc__up-scope">{{ card.upgrade.team ? "team" : "own" }}</span>
       </span>
-      <span v-else-if="card.investments && card.teams.length" class="cc__up cc__up--flat" title="No one more sequence, refinement, owned weapon or substat roll lifts their strongest team: open the card for each figure">
+      <span v-else-if="card.investments && card.teams.length" class="cc__up cc__up--flat" title="No one more sequence, refinement, owned weapon or substat roll lifts the strongest team: open the card for each figure">
         No step lifts the team
       </span>
       <span v-else-if="maxed" class="cc__up cc__up--max" title="S6 with the weapon at R5">

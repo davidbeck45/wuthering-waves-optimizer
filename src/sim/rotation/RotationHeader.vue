@@ -96,5 +96,5 @@ const rangeTitle = computed(() =>
 );
 /** what the run wore for a member the account lacks (read off the run: a /rankings row keeps its own S / R) */
 const notYoursTitle = (m: RunMember): string =>
-  `Not on your account: ${props.exactRow ? "the row you opened runs" : "wuwa_calc runs"} them at S${m.sequence} with ${m.weapon} R${m.refinement}`;
+  `Not on your account: ${props.exactRow ? "the row you opened runs" : "wuwa_calc runs"} ${m.name} at S${m.sequence} with ${m.weapon} R${m.refinement}`;
 </script>

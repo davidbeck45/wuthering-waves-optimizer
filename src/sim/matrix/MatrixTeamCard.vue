@@ -16,7 +16,7 @@
         <div class="min-w-0">
           <div class="mx-member__name">{{ m.short }}</div>
           <div class="mx-member__sub plus-num" :title="m.weaponTitle">S{{ m.sequence }} R{{ m.refinement }}<span v-if="m.weaponApproximated" title="The weapon you wear is not on the list for this build: a stand-in is counted"> ≈</span>, {{ percent(m.share) }}</div>
-          <span v-if="!m.ownEchoes" class="plus-tag plus-tag--warn" title="None of their echoes are in your account, so a standard build stands in" data-test-matrix-member-unbuilt>no echoes yet</span>
+          <span v-if="!m.ownEchoes" class="plus-tag plus-tag--warn" title="No echoes for this resonator in your account, so a standard build stands in" data-test-matrix-member-unbuilt>no echoes yet</span>
         </div>
       </li>
     </ul>

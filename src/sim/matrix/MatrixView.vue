@@ -99,7 +99,7 @@
           <li class="mx-chips__what">Left out:</li>
           <li v-for="r in leftOut" :key="r.appKey">
             <button type="button" class="mx-chip" :title="`Bring ${r.name} back`" :aria-label="`${r.name}: bring back${r.cost ? `, ${r.cost < 0 ? MINUS : '+'}${fmtCompact(Math.abs(r.cost))}` : ''}`" :data-test-matrix-excluded-chip="r.appKey" @click="choose(() => toggleExclude(r.appKey), `${r.name} is back.`)">
-              {{ r.name }}<span v-if="r.cost" class="plus-num" :title="r.cost < 0 ? 'A team you pinned comes back with them and takes the place of stronger ones' : undefined"> ({{ r.cost < 0 ? MINUS : "+" }}{{ fmtCompact(Math.abs(r.cost)) }} if back)</span><span aria-hidden="true"> ×</span>
+              {{ r.name }}<span v-if="r.cost" class="plus-num" :title="r.cost < 0 ? `A team you pinned comes back with ${r.name} and takes the place of stronger ones` : undefined"> ({{ r.cost < 0 ? MINUS : "+" }}{{ fmtCompact(Math.abs(r.cost)) }} if back)</span><span aria-hidden="true"> ×</span>
             </button>
           </li>
         </ul>
@@ -186,8 +186,8 @@
         <Fold v-if="plan.teams.length" v-model:open="worthOpen" card title="What each resonator adds to this plan" data-test-matrix-worth>
           <template v-if="worthOpen">
             <p class="mx-help mb-2">
-              The damage the plan would lose without them, planned again around the gap.
-              <template v-if="worthRows.some((w) => w.pinned)"> Without someone of a pinned team that pin goes too, so a pin that costs more than they add reads below zero.</template>
+              The damage the plan would lose without the resonator, planned again around the gap.
+              <template v-if="worthRows.some((w) => w.pinned)"> Without someone of a pinned team that pin goes too, so a pin that costs more than the resonator adds reads below zero.</template>
             </p>
             <ul class="mx-rows">
               <li v-for="w in worthRows" :key="w.appKey" :data-test-matrix-worth-row="w.appKey">
@@ -467,9 +467,9 @@ const droppedPins = computed(() => (plan.value?.droppedPins ?? []).map((id) => (
 const BENCH_WHY: Record<BenchEntry["reason"], string> = {
   excluded: "left out by you",
   noTeam: "no team you can field",
-  partnerOut: "every team of theirs needs someone you left out",
+  partnerOut: "every team needs someone you left out",
   limit: "the team limit is reached",
-  spent: "no team of theirs fits the Vigor left",
+  spent: "no team fits the Vigor left",
 };
 
 // at the limit everyone not fielded is left over, whatever else is true of them

@@ -296,7 +296,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-progress]").should("not.exist");
     cy.get("[data-test-matrix-phase]").should("exist");
     cy.get("[data-test-matrix-phase-disagree-row]").then(($r) => cy.log($r.toArray().map((e) => e.textContent).join(" | ")));
-    cy.get('[data-test-matrix-phase-disagree-row="Phoebe"]').should("have.text", "The game's data gives Phoebe a Matrix Buff this phase; the planner counts none for them.");
+    cy.get('[data-test-matrix-phase-disagree-row="Phoebe"]').should("have.text", "The game's data gives Phoebe a Matrix Buff this phase; the planner does not count it.");
   });
 
   it("the list answers and the phase is a 404: the quiet line, no card, no filled-in agent", () => {

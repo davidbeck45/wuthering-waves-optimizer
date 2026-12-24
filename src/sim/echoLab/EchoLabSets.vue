@@ -56,10 +56,10 @@
         <button v-if="sortBy === 'team' && pendingAll.length" type="button" class="btn btn-sm mt-1 max-md:min-h-11" data-test-echo-lab-sets-team-rest @click="emitTeams(pendingAll.map((r) => r.key))">Work out the other {{ pendingAll.length }}</button>
         <!-- the build's own shortfall, once: a layout is marked only where it takes Energy Regen away -->
         <p v-if="mine && short(mine)" class="el-er-short mt-1 text-sm" data-test-echo-lab-sets-er-short>
-          Your build has {{ showHaveOf(mine) }}% Energy Regen, under the {{ showNeedOf() }}% their teams need, with the layout you wear.
+          Your build has {{ showHaveOf(mine) }}% Energy Regen, under the {{ showNeedOf() }}% the teams need, with the layout you wear.
         </p>
         <p v-if="floorTop && floorTop.key !== top?.key" class="mt-1 text-sm" data-test-echo-lab-sets-floor-best>
-          If no condition holds, the best for their own damage is {{ rowName(floorTop) }}, at {{ gainPct(floorOf(floorTop)) }}.
+          If no condition holds, the best for own damage is {{ rowName(floorTop) }}, at {{ gainPct(floorOf(floorTop)) }}.
         </p>
         <p class="mt-1 text-xs text-base-content/75">Scored on <b>{{ rotationTitle(result.rotationName) }}</b>: {{ compact(result.base) }} average damage per rotation today<template v-if="result.teamName">. Team: {{ teamTitle(result.teamName) }}, {{ compact(result.teamBase ?? 0) }} team damage per rotation</template>.</p>
         <p v-if="result.pinned" class="mt-1 text-xs" data-test-echo-lab-sets-pinned>You pinned this set bonus in the calculator, so it is your layout here whatever your echoes' Sonatas say.</p>
@@ -115,7 +115,7 @@
         <template v-for="(row, i) in shown" :key="row.key">
           <li v-if="sortBy === 'team' && i === firstWithoutTeam && i > 0" class="col-span-full pt-2" data-test-echo-lab-sets-divider>
             <h3 class="text-sm font-semibold">Without a team figure yet</h3>
-            <p class="text-xs text-base-content/75">Ranked by their own gain.</p>
+            <p class="text-xs text-base-content/75">Ranked by own gain.</p>
             <button v-if="pendingShown.length" type="button" class="btn btn-xs mt-1" data-test-echo-lab-sets-team-all @click="emitTeams(pendingShown.map((r) => r.key))">Work out these {{ pendingShown.length }}</button>
           </li>
           <li class="rounded-box border bg-base-100 px-4 py-3 max-sm:px-3" :class="row.current ? 'border-primary/50' : 'border-base-300'" :data-test-echo-lab-sets-row="row.key">
@@ -168,7 +168,7 @@
                 <dd>
                   <span class="font-mono font-bold tabular-nums" :class="costsEr(row) ? 'el-er-short' : ''" data-test-echo-lab-sets-er>{{ pointsText(row.erChange) }}</span>
                   <span class="block text-xs" :class="costsEr(row) ? 'el-er-short' : 'opacity-60'">
-                    <template v-if="costsEr(row)">{{ showHaveOf(row) }}%, under the {{ showNeedOf() }}% their teams need</template>
+                    <template v-if="costsEr(row)">{{ showHaveOf(row) }}%, under the {{ showNeedOf() }}% the teams need</template>
                     <template v-else-if="Math.abs(row.erChange) >= 0.05">{{ erRange(row) }}</template>
                     <template v-else-if="row.erHave !== null">stays {{ showHaveOf(row) }}%</template>
                   </span>
@@ -348,7 +348,7 @@ const mainSpecies = computed(() => result.value?.slots[0]?.species ?? null);
 /** the best layout if no condition ever holds: the other end of the answer, whichever ranking is on */
 const floorTop = computed(() => (sortBy.value === "floor" ? null : sortSetRows(filterSetRows(rows.value, shape.value, keepsMain.value).filter((r) => !r.yoursFull), "floor")[0] ?? null));
 
-const topCaption = computed(() => (sortBy.value === "team" ? `Best for the team${mineRank.value?.pending ? " so far" : ""}` : sortBy.value === "floor" ? "Best with no condition met" : "Best for their own damage"));
+const topCaption = computed(() => (sortBy.value === "team" ? `Best for the team${mineRank.value?.pending ? " so far" : ""}` : sortBy.value === "floor" ? "Best with no condition met" : "Best for own damage"));
 /** the top row's number, on the ranking chosen */
 const topFigure = computed(() => {
   const r = top.value;

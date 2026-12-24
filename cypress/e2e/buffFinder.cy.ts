@@ -169,7 +169,7 @@ describe("team buffs finder", () => {
     cy.location("search").should("eq", "?for=cartethyia");
     cy.wait("@briefs");
     cy.get("[data-test-buffs-who]").should("contain.text", "Cartethyia").and("contain.text", "Aero");
-    cy.get("[data-test-buffs-who]").invoke("text").should("match", /their own damage: [A-Za-z ]+ \d+%/);
+    cy.get("[data-test-buffs-who]").invoke("text").should("match", /· own damage: [A-Za-z ]+ \d+%/);
     cy.get("[data-test-buffs-who] a").should("have.attr", "href", "/kit/cartethyia");
     cy.get("[data-test-buffs-count]").invoke("text").should("match", /^\d+ buffs fit Cartethyia · \d+ on your account$/);
     // the element pills step aside: the resonator's element is the filter
@@ -250,7 +250,7 @@ describe("team buffs finder", () => {
     // Xuanling has no Resonance Mode and no Unison: the tiers for whoever inflicts Tune Strain, and the buffs for a
     // Unison Boon holder, are not theirs; what anybody gets from the same kits is
     cy.visit("/buffs?for=xuanling", seed());
-    cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /their own damage/);
+    cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /· own damage/);
     open();
     cy.get('[data-test-buffs-row="resonator:Denia:OutroSkillUnfinishedLiesTuneStrain"]').should("exist");
     cy.get('[data-test-buffs-row="resonator:Denia:OutroSkillUnfinishedLiesTuneStrain2"]').should("not.exist");
@@ -267,7 +267,7 @@ describe("team buffs finder", () => {
     // a Rover under the other gender's key is that Rover, and no Rover form is offered another form's buffs
     cy.visit("/buffs?for=RoverAeroMale", seed());
     cy.get("[data-test-buffs-for]").should("have.value", "aero-rover");
-    cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /their own damage/);
+    cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /· own damage/);
     open();
     cy.get('[data-test-buffs-row^="resonator:Rover"]').should("not.exist");
     cy.get('[data-test-buffs-row^="resonator:Shorekeeper:"]').should("exist");
@@ -320,14 +320,14 @@ describe("team buffs finder", () => {
     cy.get("[data-test-buffs-more]").each(($b) => cy.wrap($b).click());
     cy.get('[data-test-buffs-row="resonator:Ciaccona:SoloConcert"]').should("exist");
     cy.get('[data-test-buffs-row^="resonator:Encore:"]').should("not.exist"); // a Fusion DMG Bonus, on an Aero resonator
-    cy.get("[data-test-buffs-fit]").should("contain.text", "how much is in their brief");
+    cy.get("[data-test-buffs-fit]").should("contain.text", "how much is in the brief");
     cy.then(() => {
       fail = false;
     });
     cy.get("[data-test-buffs-mix-retry]").click();
     cy.get("[data-test-buffs-mix-failed]").should("not.exist");
-    cy.get("[data-test-buffs-who]").invoke("text").should("match", /their own damage: [A-Za-z ]+ \d+%/);
-    cy.get("[data-test-buffs-fit]").should("not.contain.text", "how much is in their brief");
+    cy.get("[data-test-buffs-who]").invoke("text").should("match", /· own damage: [A-Za-z ]+ \d+%/);
+    cy.get("[data-test-buffs-fit]").should("not.contain.text", "how much is in the brief");
   });
 
   it("fits a phone at 412 and 360 px with 130 % text: one column, nothing sideways, controls a finger wide", () => {
@@ -379,7 +379,7 @@ describe("team buffs finder", () => {
       // (Cartethyia's own went with wuwa_calc d8369cf, and this test then measured no fold at all)
       for (const who of ["cartethyia", "chisa"]) {
         cy.visit(`/buffs?for=${who}`, seed({ theme }));
-        cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /their own damage/);
+        cy.get("[data-test-buffs-who]", { timeout: 20000 }).invoke("text").should("match", /· own damage/);
         cy.get("[data-test-buffs-more]").each(($b) => cy.wrap($b).click());
         if (who === "cartethyia") for (const state of ["have", "short", "none"]) cy.get(`[data-test-buffs-row][data-owned="${state}"]`).should("exist");
         else cy.get("[data-test-buffs-faint]").should("exist");

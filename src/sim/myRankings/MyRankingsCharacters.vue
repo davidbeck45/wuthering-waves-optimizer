@@ -107,7 +107,7 @@
                 <div class="mr-panel__bar">
                   <SegControl :model-value="open[c.id]!" :label="`Details of ${c.name}`" :options="tabsOf(c)" @update:model-value="select(c, $event)" />
                   <nav class="mr-links" :aria-label="`${c.name} on other pages`">
-                    <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash([c.id]) }" class="plus-link" :data-test-my-rankings-mine-link="c.id">Their teams</RouterLink>
+                    <RouterLink :to="{ path: '/rankings', hash: rankingsMineHash([c.id]) }" class="plus-link" :data-test-my-rankings-mine-link="c.id">Teams</RouterLink>
                     <RouterLink :to="{ path: '/weapons', query: { focus: c.id } }" class="plus-link" :data-test-my-rankings-weapons-link="c.id">Weapon value</RouterLink>
                     <RouterLink v-if="kitTo(c.id)" :to="kitTo(c.id)!" class="plus-link" :data-test-my-rankings-kit-link="c.id">Kit brief</RouterLink>
                   </nav>

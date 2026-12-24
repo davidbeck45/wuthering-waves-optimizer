@@ -349,7 +349,7 @@ export function energyFloorOf(R: any, teamKey: string, members: any[], combos: a
  *  "cannot fill their Energy bar" the app's own Energy page would contradict. */
 export const warningLine = (warning: string, floor?: EnergyFloor | null): string =>
   floor
-    ? `wuwa_calc's rule: ${floor.member} should show ${floor.minEr}% Energy Regen, and this build shows less. Their Energy bar itself needs ${floor.bar}%, so every Liberation is still on time; the DPS stands.`
+    ? `wuwa_calc's rule: ${floor.member} should show ${floor.minEr}% Energy Regen, and this build shows less. The Energy bar itself needs ${floor.bar}%, so every Liberation is still on time; the DPS stands.`
     : `wuwa_calc warns: ${warning.trim().replace(/\.?$/, ".")} Its DPS assumes every Liberation is cast on time anyway.`;
 
 /** A throw of his, worded for a player: a `RunError` (reason "error") naming the team's three. A `RunError` of the

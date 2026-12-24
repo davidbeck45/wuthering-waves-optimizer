@@ -1,6 +1,6 @@
 <template>
   <div class="whatif" :data-test-my-rankings-whatif-panel="rank.id">
-    <p class="plus-section-sub whatif__hint">Their damage at another sequence, weapon or refinement, on the same rotation. Echoes, buffs and enemy stay as they are.</p>
+    <p class="plus-section-sub whatif__hint">The damage at another sequence, weapon or refinement, on the same rotation. Echoes, buffs and enemy stay as they are.</p>
     <div class="whatif__form">
       <label class="whatif__field">
         <span class="whatif__label">Sequence</span>

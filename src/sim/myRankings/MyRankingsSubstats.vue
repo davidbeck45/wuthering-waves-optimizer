@@ -1,6 +1,6 @@
 <template>
   <div class="subs" :data-test-my-rankings-substats-panel="rank.id">
-    <p class="plus-section-sub">What one more line of each substat would add to their damage. The top of the list is what to look for.</p>
+    <p class="plus-section-sub">What one more line of each substat would add to this resonator's damage. The top of the list is what to look for.</p>
     <p v-if="state.result" class="subs__look">Look for <b>{{ lookFor(state.result) }}</b></p>
     <p v-if="state.running" class="plus-section-sub subs__wait" role="status"><span class="plus-spin" aria-hidden="true"></span> Trying a roll of each substat on this build</p>
     <p v-if="state.error" class="plus-section-sub text-error" role="alert">That could not be worked out: {{ state.error }}</p>
@@ -30,7 +30,7 @@
     </p>
     <!-- the shared note says "Energy Regen reads 0 here": not where the kit turns it into damage -->
     <p v-if="erPaysByItself" class="plus-section-sub" data-test-my-rankings-er-damage>
-      Energy Regen raises their own damage here. What a team needs is not counted. <RouterLink to="/energy" class="plus-link">Energy check</RouterLink>
+      Energy Regen raises the resonator's own damage here. What a team needs is not counted. <RouterLink to="/energy" class="plus-link">Energy check</RouterLink>
     </p>
     <EnergySubstatNote v-else-if="state.result || state.er" :er="state.er" :character-id="rank.id" class="mt-1" />
     <div v-if="state.echoes?.length" class="subs__echoes" data-test-my-rankings-substats-echoes>
@@ -101,7 +101,7 @@ const useless = computed(() => (state.value.result?.weights ?? []).filter((w) =>
 const erPaysByItself = computed(() => !!state.value.er && !state.value.er.floor && useful.value.some((w) => w.key === "EnergyRegen"));
 /** a phone shows the average roll; the other sizes on request */
 const sizes = ref(false);
-const rotationTitle = computed(() => parsePresetName(props.rank.best?.name).title || "their best rotation");
+const rotationTitle = computed(() => parsePresetName(props.rank.best?.name).title || "the best rotation");
 
 /** The link's target is the calculator's Echoes screen (`/?screen=echoes`), which shows its active character: make
  *  this row's character that one on the way. */

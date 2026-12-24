@@ -555,7 +555,7 @@ export function rangeNote(buff: FinderBuff, e: FinderEffect): string | null {
 /** "reaches about 63 % of Aemeath's damage (Liberation)". */
 export function fitText(fit: Fit, name: string): string {
   const what = fit.effect.type ?? fit.effect.stat ?? (fit.effect.element ? `${fit.effect.element}` : null);
-  if (fit.coverage == null) return `reaches ${name}'s damage${what ? ` (${what})` : ""}; how much is in their brief`;
+  if (fit.coverage == null) return `reaches ${name}'s damage${what ? ` (${what})` : ""}; how much is in the brief`;
   if (fit.coverage >= 0.995) return `reaches all of ${name}'s damage`;
   const p = Math.round(fit.coverage * 100);
   return `reaches about ${p < 1 ? "under 1" : p}% of ${name}'s damage${what ? ` (${what})` : ""}`;

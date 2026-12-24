@@ -117,7 +117,7 @@ const disagree = computed(() => {
   const game = new Set(props.detail.buffs.map((b) => b.appKey));
   const out: { appKey: string; text: string }[] = [];
   for (const k of p.modelled) if (!game.has(k) && props.isKnown(k)) out.push({ appKey: k, text: `The planner counts a Matrix Buff for ${props.nameOf(k)}; the game's data for this phase does not list one.` });
-  for (const k of p.none) if (game.has(k)) out.push({ appKey: k, text: `The game's data gives ${props.nameOf(k)} a Matrix Buff this phase; the planner counts none for them.` });
+  for (const k of p.none) if (game.has(k)) out.push({ appKey: k, text: `The game's data gives ${props.nameOf(k)} a Matrix Buff this phase; the planner does not count it.` });
   return out.sort((a, b) => a.appKey.localeCompare(b.appKey));
 });
 

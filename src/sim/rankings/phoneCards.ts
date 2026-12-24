@@ -369,7 +369,7 @@ export function unreleasedStatus(member: Pick<CardMember, "name">, mine: boolean
     kind: "unreleased",
     text: "unreleased",
     own: null,
-    title: `${member.name} is not released yet: Riley's kit for them, which can change before release${mine ? ". Your account counts them as owned at S0 with their signature weapon at R1" : ""}`,
+    title: `${member.name} is not released yet: Riley's kit for ${member.name} can change before release${mine ? `. Your account counts ${member.name} as owned at S0 with the signature weapon at R1` : ""}`,
   };
 }
 
@@ -388,8 +388,8 @@ export function ownStatus(member: Pick<CardMember, "sequence" | "refinement" | "
       text: "not owned",
       own: null,
       title: mine
-        ? `${member.name} is not on your account (no weapon equipped in the calculator): this row runs them at S0R1`
-        : `${member.name} is not on your account (equip a weapon in the calculator to count them)`,
+        ? `${member.name} is not on your account (no weapon equipped in the calculator): this row runs ${member.name} at S0R1`
+        : `${member.name} is not on your account (no weapon equipped in the calculator)`,
     };
   }
   const ownToken = `S${own.sequence}R${own.refinement}`;

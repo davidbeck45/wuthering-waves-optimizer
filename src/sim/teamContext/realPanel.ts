@@ -206,7 +206,7 @@ export async function deriveRealPanel(
   for (const id of teammates) {
     if (characters[id]) continue;
     const seq = rarityOf(id) === 4 ? 6 : 0;
-    notes.push(`You have no build of ${nameOf(id)}: counted as S${seq} (${rarityOf(id) === 4 ? "a 4-star" : "a 5-star"}), with the buffs of their kit and nothing from a weapon or echoes.`);
+    notes.push(`You have no build of ${nameOf(id)}: counted as S${seq} (${rarityOf(id) === 4 ? "a 4-star" : "a 5-star"}), with the kit's own buffs and nothing from a weapon or echoes.`);
   }
   if (handoffs.length && !team?.actions?.length && !team?.handoffs) {
     notes.push(

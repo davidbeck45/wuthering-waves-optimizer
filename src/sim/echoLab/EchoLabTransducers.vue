@@ -244,13 +244,13 @@
               <dl v-if="row.plan" class="tdx__nums mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-5">
                 <div><dt>Transducers a try</dt><dd>{{ row.plan.cost }}</dd></div>
                 <div><dt>Chance to improve</dt><dd>{{ chanceText(row.plan.pImprove) }}</dd></div>
-                <div><dt>Gain of one try, of their rotation</dt><dd :class="row.pays && 'el-up'">{{ gainPct(row.plan.expectedGain) }}</dd></div>
+                <div><dt>Gain of one try, of rotation damage</dt><dd :class="row.pays && 'el-up'">{{ gainPct(row.plan.expectedGain) }}</dd></div>
                 <div><dt>Damage per Transducer</dt><dd>{{ fmtInt(row.damagePerTransducer) }} a rotation</dd></div>
                 <div class="max-sm:col-span-2"><dt>A good try (1 in 10 gains this or more)</dt><dd data-test-tdx-row-good>{{ goodTryText(goodTry(row.plan), gainPct) }}</dd></div>
               </dl>
               <p v-if="notWorthText(row)" class="mt-1 text-xs" data-test-tdx-row-why>{{ notWorthText(row) }}</p>
               <p v-if="jointEr.get(row.key)" class="el-er-short mt-1 text-xs" data-test-tdx-row-er-joint>
-                Re-rolls Energy Regen, and so do {{ (jointEr.get(row.key) ?? 1) - 1 }} more of {{ characterName(row.advice.characterId) }}'s echoes here: each alone leaves {{ characterName(row.advice.characterId) }} at their Energy Regen need, all of them together would not. "I have N Transducers" above plans them together.
+                Re-rolls Energy Regen, and so do {{ (jointEr.get(row.key) ?? 1) - 1 }} more of {{ characterName(row.advice.characterId) }}'s echoes here: each alone leaves {{ characterName(row.advice.characterId) }} at the Energy Regen need, all of them together would not. "I have N Transducers" above plans them together.
               </p>
               <p v-if="row.erUnknown" class="el-er-short mt-1 text-xs" data-test-tdx-row-er>Re-rolls Energy Regen: the app knows no Energy Regen need for {{ characterName(row.advice.characterId) }} (in no saved team and no team you play).</p>
               <p v-else-if="rerollsFreeEr(row.advice, row.plan)" class="mt-1 text-xs opacity-80" data-test-tdx-row-er-free>Re-rolls Energy Regen: the teams you save or play ask none of {{ characterName(row.advice.characterId) }}, so the line counts for its damage alone.</p>
