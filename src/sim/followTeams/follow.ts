@@ -82,10 +82,14 @@ const causeOf = (team: StampedTeam, state: TeamState, chars: Record<string, any>
 
 const existing = (): Set<string> => new Set(store().teams.map((t) => t.id));
 
+/** the last pass left a team out because it was open somewhere: it has its turn once it is closed */
+let leftOpen = false;
+
 /** One pass over these teams (default: every team that follows). Resolves to the ids it rewrote. */
 export async function followNow(options: { ids?: readonly string[]; client?: SyncClient; signal?: AbortSignal } = {}): Promise<string[]> {
   if (!isBetaOn("followTeams") || following.value || syncState.syncing.value || syncState.question.value) return [];
   following.value = true;
+  leftOpen = false;
   const stop = new AbortController();
   syncState.stopFollowing.value = () => stop.abort();
   const signal = options.signal ? AbortSignal.any([options.signal, stop.signal]) : stop.signal;
@@ -98,6 +102,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
     const asked = options.ids ? new Set(options.ids) : null;
     const list = keptTeams(store().teams as StampedTeam[], chars).teams.filter(({ team }) => !shut.has(team.id));
     const due = new Set(followable(store().teams as StampedTeam[], chars, readHistory()).map((t) => t.id));
+    leftOpen = [...due].some((id) => shut.has(id));
     const doing = list.filter(({ team, state }) => (asked ? asked.has(team.id) && state !== "edited" : due.has(team.id)));
     if (!doing.length) return [];
     const causes = new Map(doing.map(({ team, state }) => [team.id, causeOf(team, state, chars)]));
@@ -109,6 +114,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
       const openNow = await openTeamIds();
       if (signal.aborted || !isBetaOn("followTeams")) return [];
       // a team opened meanwhile is left for the next pass
+      leftOpen ||= staged.report.teams.some((r) => openNow.has(r.id));
       staged.report.teams = staged.report.teams.filter((r) => !openNow.has(r.id));
       const at = Date.now();
       const was = new Map(staged.before.map((t) => [t.id, t as any]));
@@ -184,7 +190,9 @@ export function keepFollowing(client?: SyncClient): () => void {
     if (stopped || document.visibilityState !== "visible") return; // back in view: `onVisible` asks again
     // a pass, a sync by hand or its question is at it: what became due meanwhile has its turn after that
     if (following.value || syncState.syncing.value || syncState.question.value) return soon(SETTLE_MS);
-    void followNow({ client });
+    void followNow({ client }).then(() => {
+      if (!stopped && leftOpen) soon(SETTLE_MS);
+    });
   };
   const whenIdle = (): void => {
     if (typeof requestIdleCallback === "function") idle = requestIdleCallback(run, { timeout: 4000 });

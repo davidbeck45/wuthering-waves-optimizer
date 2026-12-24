@@ -1,6 +1,6 @@
 // Saved teams that keep up by themselves (follow.ts, beta "followTeams"): what follows, what never does, the way back, and
 // that nothing at all is written with the switch off.
-import { nextTick } from "vue";
+import { effectScope, nextTick, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setBeta } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
@@ -11,6 +11,7 @@ import { syncState } from "../syncNotice/syncState";
 import { teamStateOf } from "../syncNotice/teamState";
 import { answerAsk, followable, followed, followNow, keepFollowing, movedText, SETTLE_MS, takenCareOf, toAskAbout, undoFollow } from "./follow";
 import { HISTORY_KEY, KEEP_CHANGES, readHistory } from "./history";
+import { holdOpenTeam } from "./openTeams";
 import { oneAtATime } from "./runSync";
 import { at, characterStore, fakeClient, held, openBrowser, preparedFor, savedTeam, teamStore } from "./testAccount";
 
@@ -337,6 +338,41 @@ describe("when it works", () => {
     await vi.advanceTimersByTimeAsync(2000);
     expect(client.solves).toBe(1);
     stop();
+  });
+
+  it("a team left out because it was open has its turn once it is closed", async () => {
+    vi.useFakeTimers();
+    const client = fakeClient();
+    let open = ["wt-team-open:a"];
+    vi.stubGlobal("navigator", { locks: { query: async () => ({ held: open.map((name) => ({ name })) }), request: async (_n: string, _o: unknown, run: (l: unknown) => unknown) => run({}) } });
+    const stop = keepFollowing(client);
+    move("Aemeath", 3);
+    await vi.advanceTimersByTimeAsync(SETTLE_MS * 4);
+    expect(client.solves, "open in another tab").toBe(0);
+    open = [];
+    await vi.advanceTimersByTimeAsync(SETTLE_MS * 2);
+    expect(keyOf("a")).toBe("New");
+    const solves = client.solves;
+    await vi.advanceTimersByTimeAsync(SETTLE_MS * 4);
+    expect(client.solves, "done: no more passes").toBe(solves);
+    stop();
+    vi.unstubAllGlobals();
+  });
+
+  it("an open team's lock goes with the page, also one the browser keeps for Back", () => {
+    const held = new Set<string>();
+    vi.stubGlobal("navigator", { locks: { request: (name: string, _o: unknown, run: () => Promise<void>) => (held.add(name), run().then(() => void held.delete(name))) } });
+    const scope = effectScope();
+    scope.run(() => holdOpenTeam(ref<string | null>("a")));
+    expect([...held]).toEqual(["wt-team-open:a"]);
+    window.dispatchEvent(new Event("pagehide"));
+    return nextTick().then(() => {
+      expect([...held]).toEqual([]);
+      window.dispatchEvent(new Event("pageshow"));
+      expect([...held]).toEqual(["wt-team-open:a"]);
+      scope.stop();
+      vi.unstubAllGlobals();
+    });
   });
 
   it("a change made while a sync asks or runs has its turn afterwards", async () => {
