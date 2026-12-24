@@ -284,6 +284,7 @@ async function remove(i: number): Promise<void> {
   align-items: center;
   gap: 0.6rem;
   min-height: 2.25rem;
+  padding-block: 0.2rem;
   font-size: var(--plus-fs-body, 0.9rem);
   line-height: 1.3;
 }
