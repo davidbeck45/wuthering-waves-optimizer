@@ -1,5 +1,6 @@
 // Wuthering Tools+ shell — the in-app jumps the palette and the assistant's deep links share. Plain functions over
 // the router and the stores (passed in), so both callers stay thin.
+import { nextTick } from "vue";
 import type { Router } from "vue-router";
 import { getCharactersAvailable, getCharacterRosterDisplayName } from "../../characters/characters";
 import { NOT_FOUND_ROUTE } from "./notFound";
@@ -55,4 +56,14 @@ export async function openTeam(router: Router, id: string): Promise<boolean> {
   }
   await router.push("/teams");
   return true;
+}
+
+/** `/settings?section=labs` pressed while the page is open at that address: Ryan's page changes its section without the
+ *  address, so the press was no move at all and nothing happened. The address goes and comes back, and the page hears it.
+ *  Any other address is left to the caller's own push. */
+export async function reopenSection(router: Pick<Router, "currentRoute" | "replace">, path: string): Promise<void> {
+  if (!path.startsWith("/settings?") || router.currentRoute.value.fullPath !== path) return;
+  await router.replace("/settings");
+  await nextTick();
+  await router.replace(path);
 }

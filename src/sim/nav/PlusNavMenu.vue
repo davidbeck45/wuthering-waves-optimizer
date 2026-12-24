@@ -104,7 +104,7 @@
             </li>
             <!-- not a page of Tools+: the switches of the beta features, in Ryan's Settings -->
             <li v-if="group.id === 'more' && BETA_FEATURES.length" class="plus-nav__beta">
-              <RouterLink to="/settings?section=labs" class="plus-nav__item" title="New parts of Tools+ you can switch on early" data-test-nav-plus-beta @click="close">
+              <RouterLink :to="LABS" class="plus-nav__item" title="New parts of Tools+ you can switch on early" data-test-nav-plus-beta @click="openLabs">
                 <span class="plus-nav__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path :d="BETA_ICON" /></svg>
                 </span>
@@ -128,10 +128,11 @@
 // (src/sim/shell/plusPages.ts — read-only here, the registry is shared). Nav.vue mounts it in place of
 // the old /rankings link with one line; `curPage` tells the two rankings pages apart.
 import { computed, onBeforeUnmount, onMounted, ref, useId } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { PLUS_GROUPS, PLUS_PAGES, plusPagesIn } from "../shell/plusPages";
 import { useAssistant } from "../ai/useAssistant";
 import { modKeyLabel } from "../shell/shellDom";
+import { reopenSection } from "../shell/navigation";
 import { railMenuTop } from "./railMenu";
 import PlusRailAsk from "./PlusRailAsk.vue";
 import PlusHeaderAsk from "./PlusHeaderAsk.vue";
@@ -146,7 +147,9 @@ import { WHATS_NEW_PATH, unseenText } from "../whatsNew/whatsNew";
 const props = withDefaults(defineProps<{ curPage: string; variant?: "bar" | "rail" | "bottom" | "header" }>(), { variant: "bar" });
 /** a switch: two positions, one on */
 const BETA_ICON = "M8 7h8a5 5 0 010 10H8A5 5 0 018 7zM16 14a2 2 0 100-4 2 2 0 000 4z";
+const LABS = "/settings?section=labs";
 const route = useRoute();
+const router = useRouter();
 /** the menu's sections, each with its pages (src/sim/shell/plusPages.ts) */
 const groups = PLUS_GROUPS.map((g) => ({ ...g, pages: plusPagesIn(g.id) }));
 /** ids for the section headings: two menus can be mounted while one page gives way to the next */
@@ -180,6 +183,11 @@ function openPalette(): void {
 }
 function onPointer(event: PointerEvent): void {
   if (root.value?.open && !root.value.contains(event.target as Node)) close();
+}
+/** Settings already open at Labs, and another section chosen since: the link's address is the page's own */
+function openLabs(): void {
+  close();
+  void reopenSection(router, LABS);
 }
 function onKey(event: KeyboardEvent): void {
   if (event.key === "Escape" && root.value?.open) {

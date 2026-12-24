@@ -93,7 +93,7 @@ import { useToast } from "../../composables/useToast";
 import { useAiSettings } from "../ai/aiSettings";
 import { useAssistant } from "../ai/useAssistant";
 import { characterRowsOf, GROUP_LABELS, rankPalette, type PaletteGroup, type PaletteItem } from "./paletteItems";
-import { isAppRoute, openCharacter, openTeam, TEAMS_ACTIVE_KEY } from "./navigation";
+import { isAppRoute, openCharacter, openTeam, reopenSection, TEAMS_ACTIVE_KEY } from "./navigation";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { requestShare } from "../share/shareRequest";
 import { requestAnatomy } from "../anatomy/anatomyRequest";
@@ -215,6 +215,7 @@ async function run(item: PaletteItem): Promise<void> {
   close();
   switch (r.kind) {
     case "route":
+      await reopenSection(router, r.path);
       await router.push(r.path);
       break;
     case "character":

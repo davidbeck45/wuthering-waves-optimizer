@@ -94,6 +94,20 @@ describe("the phone's bars", () => {
     cy.location("pathname").should("eq", "/settings");
     cy.location("search").should("contain", "section=labs");
   });
+
+  it("Beta features opens Labs again after another section of Settings was chosen", () => {
+    cy.viewport(412, 915);
+    cy.visit("/settings?section=labs", v3(1.3));
+    cy.get("[data-test-nav-section-title]", { timeout: 60000 }).should("contain.text", "Labs");
+    // Ryan's page changes its section and leaves the address
+    cy.get("[data-test-nav-section-switcher]:visible").focus();
+    cy.get(".nav-phone-header .dropdown-content button").contains("Backup").click();
+    cy.get("[data-test-nav-section-title]").should("contain.text", "Backup");
+    cy.get(ITEM).click();
+    cy.get("[data-test-nav-plus-beta]:visible").click();
+    cy.get("[data-test-nav-section-title]").should("contain.text", "Labs");
+    cy.location("search").should("eq", "?section=labs");
+  });
 });
 
 describe("the bottom bar on a tablet", () => {
