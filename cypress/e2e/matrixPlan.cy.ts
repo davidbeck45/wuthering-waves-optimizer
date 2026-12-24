@@ -206,10 +206,14 @@ describe("Matrix plan (/matrix)", () => {
       // rule the pinned team out instead: gone from the plan, listed as ruled out, and allowed again from its chip
       cy.get(`[data-test-matrix-team="${id}"] [data-test-matrix-ban]`).click();
       cy.get(`[data-test-matrix-team="${id}"]`).should("not.exist");
+      // the pressed button left with its card: the keyboard is on the team in its place, and the cost is said (batch 36)
+      cy.focused().should("match", "[data-test-matrix-teams] [data-test-matrix-rankings]");
+      cy.get("#wt-announce-polite").invoke("text").should("match", / is ruled out\. Your choices cost (nothing|[\d,]+ damage)/);
       cy.get(`[data-test-matrix-banned-chip="${id}"]`).should("be.visible");
       cy.window().then((win) => expect(JSON.parse(win.localStorage.getItem(PREFS)!)).to.deep.include({ pinned: [], banned: [id] }));
       cy.get(`[data-test-matrix-banned-chip="${id}"]`).click();
       cy.get("[data-test-matrix-banned]").should("not.exist");
+      cy.focused().should("have.id", "mx-teams"); // no chip left: the heading over the teams
     });
 
     // leave a fielded resonator out: in no team, on the bench as left out, with what having them back would add

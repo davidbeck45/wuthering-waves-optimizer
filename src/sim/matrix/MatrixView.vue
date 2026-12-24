@@ -89,16 +89,16 @@
         <div v-if="cost" class="mx-choices__line" data-test-matrix-cost>
           <p>
             <template v-if="cost.dpr"
-              ><b>Your choices cost {{ fmtInt(cost.dpr) }} damage ({{ cost.share < 0.001 ? "under 0.1%" : fmtPct(cost.share) }}).</b> The best plan reaches {{ fmtInt(best!.total) }}.</template
+              ><b>Your choices cost {{ fmtInt(cost.dpr) }} damage ({{ costShare(cost.share) }}).</b> The best plan reaches {{ fmtInt(best!.total) }}.</template
             >
             <template v-else><b>Your choices cost nothing:</b> this is also the best plan.</template>
           </p>
-          <button type="button" class="plus-btn" data-test-matrix-reset @click="resetChoices">Reset choices</button>
+          <button type="button" class="plus-btn" data-test-matrix-reset @click="choose(resetChoices, 'Choices reset.')">Reset choices</button>
         </div>
         <ul v-if="leftOut.length" class="mx-chips" data-test-matrix-excluded>
           <li class="mx-chips__what">Left out:</li>
           <li v-for="r in leftOut" :key="r.appKey">
-            <button type="button" class="mx-chip" :title="`Bring ${r.name} back`" :aria-label="`${r.name}: bring back${r.cost ? `, ${r.cost < 0 ? MINUS : '+'}${fmtCompact(Math.abs(r.cost))}` : ''}`" :data-test-matrix-excluded-chip="r.appKey" @click="toggleExclude(r.appKey)">
+            <button type="button" class="mx-chip" :title="`Bring ${r.name} back`" :aria-label="`${r.name}: bring back${r.cost ? `, ${r.cost < 0 ? MINUS : '+'}${fmtCompact(Math.abs(r.cost))}` : ''}`" :data-test-matrix-excluded-chip="r.appKey" @click="choose(() => toggleExclude(r.appKey), `${r.name} is back.`)">
               {{ r.name }}<span v-if="r.cost" class="plus-num" :title="r.cost < 0 ? 'A team you pinned comes back with them and takes the place of stronger ones' : undefined"> ({{ r.cost < 0 ? MINUS : "+" }}{{ fmtCompact(Math.abs(r.cost)) }} if back)</span><span aria-hidden="true"> ×</span>
             </button>
           </li>
@@ -106,14 +106,14 @@
         <ul v-if="ruledOut.length" class="mx-chips" data-test-matrix-banned>
           <li class="mx-chips__what">Ruled out:</li>
           <li v-for="t in ruledOut" :key="t.id">
-            <button type="button" class="mx-chip" :title="`Allow ${t.label} again`" :aria-label="`${t.label}: allow again`" :data-test-matrix-banned-chip="t.id" @click="toggleBan(t.id)">{{ t.label }}<span aria-hidden="true"> ×</span></button>
+            <button type="button" class="mx-chip" :title="`Allow ${t.label} again`" :aria-label="`${t.label}: allow again`" :data-test-matrix-banned-chip="t.id" @click="onBan(t.id)">{{ t.label }}<span aria-hidden="true"> ×</span></button>
           </li>
         </ul>
         <div v-if="droppedPins.length" role="status" data-test-matrix-dropped-pins>
           <p class="mx-choices__warn"><b>{{ droppedPins.length === 1 ? "A pinned team is not fielded." : `${droppedPins.length} pinned teams are not fielded.` }}</b></p>
           <ul class="mx-chips">
             <li v-for="t in droppedPins" :key="t.id">
-              <button type="button" class="mx-chip" :title="`Unpin ${t.label}`" :data-test-matrix-dropped-pin="t.id" @click="togglePin(t.id)">{{ t.label }}: {{ t.why }}<span aria-hidden="true"> ×</span></button>
+              <button type="button" class="mx-chip" :title="`Unpin ${t.label}`" :data-test-matrix-dropped-pin="t.id" @click="onPin(t.id)">{{ t.label }}: {{ t.why }}<span aria-hidden="true"> ×</span></button>
             </li>
           </ul>
         </div>
@@ -137,12 +137,12 @@
             <div>
               <label>
                 <span class="mx-label">Leave a resonator out of every team</span>
-                <select class="select select-bordered w-full" data-test-matrix-exclude @change="onExclude">
+                <select ref="excludeSelect" class="select select-bordered w-full" data-test-matrix-exclude @change="onExclude">
                   <option value="">Choose a resonator</option>
                   <option v-for="r in excludable" :key="r.appKey" :value="r.appKey">{{ nameOf(r.appKey) }}</option>
                 </select>
               </label>
-              <button v-if="unbuiltLeft.length" type="button" class="plus-btn mt-2" :title="unbuiltLeft.map(nameOf).join(', ')" data-test-matrix-exclude-unbuilt @click="excludeUnbuilt">
+              <button v-if="unbuiltLeft.length" type="button" class="plus-btn mt-2" :title="unbuiltLeft.map(nameOf).join(', ')" data-test-matrix-exclude-unbuilt @click="choose(excludeUnbuilt, 'Those with no echoes yet are left out.', excludeSelect)">
                 Leave out the {{ unbuiltLeft.length }} with no echoes yet
               </button>
             </div>
@@ -151,10 +151,10 @@
         </Fold>
 
         <ol v-if="plan.teams.length" class="mx-teams" :class="{ 'mx-old': running }" data-test-matrix-teams>
-          <MatrixTeamCard v-for="(t, i) in plan.teams" :key="t.id" :team="t" :rank="i + 1" :share="plan.total ? t.dpr / plan.total : 0" :characters="characters" @pin="togglePin" @ban="toggleBan" />
+          <MatrixTeamCard v-for="(t, i) in plan.teams" :key="t.id" :team="t" :rank="i + 1" :share="plan.total ? t.dpr / plan.total : 0" :characters="characters" @pin="onPin" @ban="onBan" />
         </ol>
         <EmptyState v-else title="Your choices leave no team to field" text="Bring a resonator back, or allow a team again." compact data-test-matrix-nothing-left>
-          <template #actions><button type="button" class="plus-btn plus-btn--primary" @click="resetChoices">Reset choices</button></template>
+          <template #actions><button type="button" class="plus-btn plus-btn--primary" @click="choose(resetChoices, 'Choices reset.')">Reset choices</button></template>
         </EmptyState>
         <p v-if="unbuiltFielded.length" class="mx-note" data-test-matrix-unbuilt-note>
           <b>No echoes yet:</b> {{ list(unbuiltFielded.map(nameOf)) }} {{ unbuiltFielded.length === 1 ? "has" : "have" }} none in your account, so a standard build stands in. "Build my team" on the card picks real ones.
@@ -220,8 +220,8 @@
                   <span class="mx-bench__why plus-num">{{ fmtInt(t.dpr) }} damage per rotation<template v-if="isBanned(t.id)">, ruled out</template></span>
                 </span>
                 <span class="flex items-center gap-1 ml-auto">
-                  <button v-if="!isBanned(t.id)" type="button" class="plus-btn" :aria-label="`Pin ${labelOf(t)}`" :data-test-matrix-other-pin="t.id" @click="togglePin(t.id)">Pin</button>
-                  <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`${isBanned(t.id) ? 'Allow' : 'Rule out'} ${labelOf(t)}`" :data-test-matrix-other-ban="t.id" @click="toggleBan(t.id)">{{ isBanned(t.id) ? "Allow" : "Rule out" }}</button>
+                  <button v-if="!isBanned(t.id)" type="button" class="plus-btn" :aria-label="`Pin ${labelOf(t)}`" :data-test-matrix-other-pin="t.id" @click="onPin(t.id)">Pin</button>
+                  <button type="button" class="plus-btn plus-btn--ghost" :aria-label="`${isBanned(t.id) ? 'Allow' : 'Rule out'} ${labelOf(t)}`" :data-test-matrix-other-ban="t.id" @click="onBan(t.id)">{{ isBanned(t.id) ? "Allow" : "Rule out" }}</button>
                 </span>
               </li>
             </ul>
@@ -302,6 +302,8 @@ import { storeToRefs } from "pinia";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
 import { useCharacterStore } from "../../stores/character";
+import { announce } from "../a11y/announcer";
+import { keepPlace } from "../a11y/keepPlace";
 import CharacterAvatar from "../display/CharacterAvatar.vue";
 import { characterMeta, characterShortName, teamLabel } from "../display/names";
 import WorkStatus from "../display/WorkStatus.vue";
@@ -421,7 +423,8 @@ const phaseOpen = typeof window !== "undefined" && typeof window.matchMedia === 
 const excludable = computed(() => roster.value.filter((r) => !prefs.exclude.includes(r.appKey)));
 function onExclude(e: Event): void {
   const select = e.target as HTMLSelectElement;
-  if (select.value) toggleExclude(select.value);
+  const key = select.value;
+  if (key) void choose(() => toggleExclude(key), `${nameOf(key)} is left out.`);
   select.value = "";
 }
 const onRoster = computed(() => new Set((check.value?.roster ?? []).map((r) => r.appKey)));
@@ -441,6 +444,17 @@ const controlsOpen = ref(false);
 const controlsNote = computed(() => (emergency.value.appKey ? `Emergency Agent: ${poolName(emergency.value.appKey)}` : ""));
 const ruledOut = computed(() => prefs.banned.filter((id) => byId.value.has(id)).map((id) => ({ id, label: labelOfId(id) })));
 const isBanned = (id: string): boolean => prefs.banned.includes(id);
+/** The player's say over the plan: the card or the chip pressed is gone after it, so the keyboard goes on from what took its
+ *  place, and a screen reader hears what was done and what the choices cost now (batch 36, reach-06). */
+const excludeSelect = ref<HTMLElement | null>(null);
+async function choose(change: () => void, done: string, spare?: HTMLElement | null): Promise<void> {
+  await keepPlace(change, () => [spare, document.getElementById("mx-teams")]);
+  const c = cost.value;
+  announce(`${done} ${!c ? "This is the best plan." : c.dpr ? `Your choices cost ${fmtInt(c.dpr)} damage, ${costShare(c.share)}.` : "Your choices cost nothing."}`);
+}
+const onBan = (id: string): Promise<void> => choose(() => toggleBan(id), `${labelOfId(id)} is ${isBanned(id) ? "allowed again" : "ruled out"}.`);
+const onPin = (id: string): Promise<void> => choose(() => togglePin(id), `${labelOfId(id)} is ${prefs.pinned.includes(id) ? "no longer pinned" : "pinned"}.`);
+const costShare = (share: number): string => (share < 0.001 ? "under 0.1%" : fmtPct(share));
 const PIN_WHY: Record<PinDrop, string> = {
   gone: "no longer a team you can field",
   banned: "you also ruled it out",
