@@ -612,10 +612,398 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   }
 }
 
-/* 25. home-10 (batch 36), the Weapon panel on a phone: about 300 px of the weapon's story stood between the weapon and what it does (its
-      passive began at 857 px of 915). The story follows it (their parent is a flex column). */
+/* 25. home-10 (batch 36), the Weapon panel: about 300 px of the weapon's story stood between the weapon and what it does (its
+      passive began at 857 px of 915 on a phone). The story follows it, at every width (their parent is a flex column). */
+.calculations__screens p:has(+ [data-test-workspace-weapon-passives]) {
+  order: 1;
+}
+
+/* 26. An echo slot that holds nothing (batch 36, calc-01): five "Empty" rows, Reset and a loud Save for an echo that is not there,
+      371 px a slot on a phone. It keeps what fills it: Browse (your echoes) and Edit (by hand). A slot with a substat but no echo
+      keeps everything. Matches on `/?screen=echoes`: one per empty slot; 0 elsewhere. */
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) :is(:has(> [data-test-echo-item-substat]), [data-test-echo-item-reset], [data-test-echo-item-save]) {
+  display: none;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body {
+  display: grid;
+  grid-template: "picture name actions grip" auto / auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > :has([data-test-echo-item-grip]) {
+  display: contents;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > * > :has(.echo__item__image--empty) {
+  grid-area: picture;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > * > [data-test-echo-item-grip],
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > * > :has(> [data-test-echo-item-grip]) {
+  grid-area: grip;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > :has([data-test-echo-item-browse]) {
+  grid-area: actions;
+  margin-top: 0;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body > * > :has(> [data-test-echo-item-browse]) {
+  flex-direction: row;
+}
+.calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) [data-test-echo-item-browse] {
+  order: -1; /* the usual way first */
+  background-color: oklch(var(--p) / 0.15);
+}
 @media (max-width: 767px) {
-  .calculations__screens p:has(+ [data-test-workspace-weapon-passives]) {
+  /* with nothing worn the score's card says only that there is no score: one line above "Set up your echoes", not a card of 135 px */
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])),
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) .card-body {
+    margin-block: 0 0.5rem;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) [data-test-echo-insights-build-score] {
+    padding: 0.375rem 0.625rem;
+  }
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) [data-test-echo-insights-build-score] > span {
+    font-size: var(--plus-fs-micro);
+    line-height: 1.25;
+    letter-spacing: normal;
+  }
+  .calculations__screens .echoes-mobile-score:not(:has([data-test-echo-insights-toggle])) [data-test-echo-insights-build-score] > span:first-child {
+    flex: none;
+  }
+  .calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body {
+    grid-template: "picture name grip" auto "picture actions actions" auto / auto minmax(0, 1fr) auto;
+  }
+}
+
+/* 27. The build card on a phone (batch 36, calc-02): the picture was the last thing on its page, at 1,230 px, under the share note,
+      its own two buttons, the layout and the colours. Picture, its buttons, the share note, then what changes it. Tab and a
+      screen reader still meet the share note first, as before; everything after it is in the order seen. Matches: 1 screen;
+      0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens > .screen--build-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .calculations__screens > .screen--build-card > [data-test-build-card] {
+    display: contents;
+  }
+  .screen--build-card .build-card__viewport {
+    order: -2;
+    flex: none;
+    margin-bottom: 0.75rem;
+  }
+  .screen--build-card .build-card__header {
+    order: -1;
+    justify-content: stretch;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    background: none;
+  }
+  .screen--build-card .build-card__header > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .screen--build-card .build-card__header > div {
+    width: 100%;
+  }
+  .screen--build-card .build-card__header .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+}
+
+/* 28. Rotations (batch 36, calc-03). With one rotation "Strongest Rotation", "Best DPS" and "Strongest Hit" named the same one three
+      times over a list of one, 550 px on a phone: the three figures stand in one row, the list says the name. Normal / Average /
+      Crit stay, they choose what the figures show. With more, each card on a phone is its label and figure in a line and the name
+      under it. Matches on `/?screen=rotations`: 1 summary; 0 elsewhere. */
+.calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :only-child) {
+  padding: 0.75rem;
+}
+.calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :only-child) h3,
+.calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :only-child) :has(> [data-test-rotations-sort-metric]) > span,
+.calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :only-child) button > .font-semibold {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :only-child) input[value="name"]:not(:checked) {
+  display: none; /* nothing to put in order */
+}
+.calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :only-child) .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 767px) {
+  .calculations__screens [data-test-rotations-summary] {
+    padding: 0.75rem;
+  }
+  .calculations__screens [data-test-rotations-summary] .join > .btn {
+    padding-inline: 0.5rem;
+  }
+  .calculations__screens [data-test-rotations-summary] .grid {
+    gap: 0.375rem;
+  }
+  .calculations__screens [data-test-rotations-summary] button {
+    justify-content: space-between;
+    padding: 0.5rem;
+  }
+  .calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :only-child) button {
+    padding-inline: 0.4rem;
+    font-size: 0.8125rem;
+  }
+  .calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :only-child) button > .text-xs {
+    font-size: var(--plus-fs-micro);
+  }
+  .calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :nth-child(2)) button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.5rem;
+  }
+  .calculations__screens [data-test-rotations-summary]:has(~ [data-test-rotations-list] > :nth-child(2)) button > .font-semibold {
+    grid-column: 1 / -1;
     order: 1;
+    font-size: 0.8125rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  /* the row's own name, "Aemeath S6R5 Everbr…", is the only place that says it whole */
+  .calculations__screens [data-test-rotations-item] .font-semibold.truncate {
+    white-space: normal;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
+
+.calculations__screens [data-test-rotations-list] > :only-child [data-test-rotations-row-rank] {
+  display: none; /* first of one */
+}
+
+/* 29. Team Buffs on a phone (batch 36, calc-04): nine screens, every buff two cut lines of its text and "Show all". A buff is one
+      row: switch, name, figure, and an arrow that opens the text (clampTexts.ts puts data-plus-clamp="fold" and the arrow there,
+      below 768 px only). Stacks and refinement stay in sight. Over the first buff: the header's second "Team Buffs" goes, its
+      buttons share a row. Matches on `/?screen=party`: one per buff; 0 elsewhere. */
+.calculations__screens [data-plus-clamp="fold"] {
+  display: none;
+}
+.calculations__screens [data-test-team-buffs-buff-row]:has(.plus-clamp__more--row) {
+  position: relative;
+  padding-right: 2.5rem;
+}
+.calculations__screens .plus-clamp__more--row {
+  position: absolute;
+  top: 0;
+  right: 0;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.calculations__screens .plus-clamp__more--row::before {
+  inset: 0;
+}
+.calculations__screens .plus-clamp__more--row::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid oklch(var(--bc) / 0.75);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-25%) rotate(45deg);
+}
+.calculations__screens .plus-clamp__more--row[aria-expanded="true"]::after {
+  transform: translateY(25%) rotate(225deg);
+}
+@media (max-width: 767px) {
+  .calculations__screens [data-test-team-buffs-buff-row] {
+    padding-block: 0.5rem;
+  }
+  /* an opened text and the stacks may run on under the figure and the arrow */
+  .calculations__screens [data-test-team-buffs-buff-row] [data-plus-clamp="open"] {
+    margin-right: -3rem;
+  }
+  .calculations__screens [data-test-team-buffs-buff-row] .leading-relaxed > :is(:has(> [data-test-team-buffs-buff-stacks]), :has(> [data-test-team-buffs-buff-refinement]), :has(> [data-test-team-buffs-buff-input-base])) {
+    gap: 0.375rem;
+    margin-right: -3.5rem;
+  }
+  .calculations__screens [data-test-team-buffs-buff-row] .btn-xs {
+    padding-inline: 0.35rem;
+  }
+  .calculations__screens [data-test-team-buffs-buff-input-base].input {
+    width: 3.25rem;
+  }
+  /* picture, name, count, Clear and the arrow in one line; a long name still pushes the last two under it */
+  .calculations__screens .team-buffs-workspace :has(> [data-test-team-buffs-slot-name]) {
+    gap: 0.25rem 0.375rem;
+    padding-inline: 0.625rem;
+  }
+  .calculations__screens .team-buffs-workspace [data-test-team-buffs-slot-name] {
+    flex-basis: auto;
+  }
+  .calculations__screens .team-buffs-workspace [data-test-team-buffs-slot-name] ~ .btn-xs:not(.btn-square) {
+    padding-inline: 0.25rem;
+  }
+  .calculations__screens .team-buffs-workspace__header {
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.625rem;
+  }
+  .calculations__screens .team-buffs-workspace__header > h3,
+  .calculations__screens .team-buffs-workspace__header > h3 + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .calculations__screens .team-buffs-workspace__header > :has(> [data-test-current-team-new]) {
+    width: 100%;
+    margin-left: 0;
+  }
+  .calculations__screens .team-buffs-workspace__header > :has(> [data-test-current-team-new]) > .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* 30. Character on a phone (batch 36, calc-05): 170 px of small rows stood before the first control. Two rows: the weapon and the
+      score, then set-up, status and the note's pencil. The note takes a row of its own once there is one
+      (buildNote.ts marks the pencil while there is none). "Updated 100d ago" had a row to itself and is for a
+      screen reader only under 480 px: Build history has the dates.
+      Matches on `/`: 1 block; 0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens .calculator-character-workspace .flex:has(> [data-test-workspace-weapon-chip]) {
+    flex-wrap: nowrap;
+  }
+  .calculations__screens :is([data-test-workspace-weapon-chip], [data-test-workspace-score-chip]) {
+    flex-wrap: nowrap;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .calculations__screens [data-test-workspace-weapon-chip] {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+  .calculations__screens [data-test-workspace-weapon-chip] > span:not([class]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .calculations__screens [data-test-workspace-score-chip] {
+    flex: 0 0 auto;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > :not(.flex, details, [data-test-workspace-build-updated]) {
+    order: 0;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col:has(> .flex [data-test-workspace-weapon-chip]) {
+    gap: 0.25rem 0;
+  }
+  .calculations__screens .calculator-character-workspace :is([data-test-workspace-progress-trigger], .app-rich-select__trigger) {
+    gap: 0.25rem;
+    padding-inline: 0.2rem;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > span.opacity-40 {
+    display: none; /* the dot between status and note */
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > :is([data-test-workspace-build-notes-toggle], [data-test-workspace-build-notes]) {
+    order: 2;
+    flex: 1 1 100%;
+    flex-wrap: nowrap; /* a long note stood under its pencil */
+    justify-content: flex-start;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > [data-test-workspace-build-notes-toggle][data-plus-no-note] {
+    order: 0;
+    flex: none;
+    justify-content: center;
+    min-width: 40px;
+    padding-inline: 0;
+  }
+  .calculations__screens [data-test-workspace-build-notes-toggle][data-plus-no-note] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .calculations__screens [data-test-workspace-build-notes-toggle][data-plus-no-note] > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+@media (max-width: 479px) {
+  .calculations__screens .calculator-character-workspace [data-test-workspace-build-updated] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* 31. The weapon's rank in its passive (batch 36, calc-06): "12%/15%/18%/21%/24%" and nothing said which of the five is yours.
+      passiveRank.ts hands the ranges to the browser's highlight registry, so no text node is touched. */
+::highlight(plus-rank) {
+  color: oklch(var(--bc));
+  background-color: oklch(var(--p) / 0.25); /* 0.35 left dark at 4.1 : 1 */
+}
+
+/* 32. The optimizer's echo sets (batch 36, calc-07): 32 icons and no name, eight rows on a phone. The chosen ones say theirs beside
+      the icon (echoSetNames.ts gives each button its name as title), and on a phone six stand in a row instead of five. */
+.calculations__screens [data-test-optimizer-workspace-echo-set].border-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.calculations__screens [data-test-optimizer-workspace-echo-set][title].border-primary::after {
+  content: attr(title);
+  padding-right: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .calculations__screens [data-test-optimizer-workspace-echo-sets] {
+    gap: 0.125rem;
+  }
+  .calculations__screens [data-test-optimizer-workspace-echo-set] {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem;
+  }
+}
+
+/* 33. An echo's five actions on a phone (batch 36): two rows on each of five cards. Without their little pictures they are one. */
+@media (max-width: 767px) {
+  .calculations__screens .echo__tile .flex-col:has(> [data-test-echo-item-browse]) {
+    gap: 0.25rem;
+  }
+  .calculations__screens .echo__tile[data-test-echo-item] :is([data-test-echo-item-edit], [data-test-echo-item-reset], [data-test-echo-item-save], [data-test-echo-item-browse], [data-test-echo-item-odds]).btn.btn-xs {
+    padding-inline: 0.3rem;
+    font-size: 0.8125rem;
+  }
+  .calculations__screens .echo__tile[data-test-echo-item] :is([data-test-echo-item-edit], [data-test-echo-item-reset], [data-test-echo-item-save], [data-test-echo-item-browse], [data-test-echo-item-odds]).btn > svg {
+    display: none;
+  }
+}
+
+/* 34. Character on a phone (batch 36): the stat bonuses stood one under the other, 45 px a chip, and "Disable All" ended past its card
+      at 360 px. Two chips in a row. */
+@media (max-width: 767px) {
+  .calculations__screens [data-test-workspace-stat-bonus].btn {
+    gap: 0.25rem;
+    padding-inline: 0.3rem;
+    font-size: var(--plus-fs-micro);
+  }
+  .calculations__screens .calculator-character-workspace .bg-base-200.rounded-xl > .flex.items-center.justify-between .btn.btn-xs,
+  .calculations__screens .calculator-character-workspace .bg-base-200.rounded-xl > .flex.items-center.justify-between .btn.btn-sm {
+    padding-inline: 0.4rem;
   }
 }

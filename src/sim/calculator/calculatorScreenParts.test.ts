@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Ask } from "./actionDeleteGuard";
 import { fitCardName } from "./buildCardName";
+import { markNoNote, NO_NOTE } from "./buildNote";
 import { CLAMP, clampTexts, measure, MORE } from "./clampTexts";
 import { holdSheet, releaseSheet } from "./damageSheet";
+import { nameEchoSets } from "./echoSetNames";
 import { equippedEcho, installEchoResetGuard } from "./echoResetGuard";
 import { missedMinimums, showVerdict, VERDICT } from "./optimizerVerdict";
 
@@ -123,6 +125,46 @@ describe("skill texts on a phone", () => {
     expect(card).not.toHaveBeenCalled();
     clamp.stop();
     expect(document.querySelector(`[${CLAMP}], .${MORE}`)).toBeNull();
+  });
+});
+
+describe("a buff's text on Team Buffs on a phone", () => {
+  it("is put away at once, and its arrow opens it without pressing the row", () => {
+    document.body.innerHTML = `<div data-test-team-buffs-buff-row="x"><div class="leading-relaxed"><span class="font-semibold">Pack Hunt</span><div class="opacity-70">short</div></div></div>`;
+    const row = vi.fn();
+    document.querySelector("[data-test-team-buffs-buff-row]")!.addEventListener("click", row);
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    const clamp = clampTexts(document);
+    clamp.scan();
+    const text = document.querySelector(".opacity-70")!;
+    const more = document.querySelectorAll<HTMLButtonElement>(`.${MORE}`);
+    expect(more).toHaveLength(1);
+    expect([text.getAttribute(CLAMP), more[0].getAttribute("aria-label"), more[0].getAttribute("aria-expanded")]).toEqual(["fold", "Show the text: Pack Hunt", "false"]);
+    more[0].click();
+    expect([text.getAttribute(CLAMP), more[0].getAttribute("aria-label"), more[0].getAttribute("aria-expanded")]).toEqual(["open", "Hide the text: Pack Hunt", "true"]);
+    more[0].click();
+    expect(text.getAttribute(CLAMP)).toBe("fold");
+    expect(row).not.toHaveBeenCalled();
+    clamp.stop();
+    expect(document.querySelector(`[${CLAMP}], .${MORE}`)).toBeNull();
+  });
+});
+
+describe("words Ryan's buttons lack", () => {
+  it("marks the note button while there is no note", () => {
+    document.body.innerHTML = `<button data-test-workspace-build-notes-toggle><span>Add a build note</span></button>`;
+    const button = document.querySelector("button")!;
+    markNoNote(document);
+    expect(button.hasAttribute(NO_NOTE)).toBe(true);
+    button.querySelector("span")!.textContent = "Needs a 4-cost";
+    markNoNote(document);
+    expect(button.hasAttribute(NO_NOTE)).toBe(false);
+  });
+  it("names the optimizer's echo sets, and leaves an unknown one", () => {
+    document.body.innerHTML = `<button data-test-optimizer-workspace-echo-set="MoltenRift"></button><button data-test-optimizer-workspace-echo-set="NoSuchSet"></button>`;
+    nameEchoSets(document);
+    expect([...document.querySelectorAll("button")].map((b) => b.title)).toEqual(["Molten Rift", ""]);
   });
 });
 
