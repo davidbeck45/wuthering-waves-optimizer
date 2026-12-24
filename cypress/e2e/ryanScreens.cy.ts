@@ -100,3 +100,31 @@ describe("Inventory", () => {
     }
   });
 });
+
+describe("Convene on a phone", () => {
+  it("keeps the answer on the screen while the form is filled, never over the field in use", () => {
+    for (const [width, height] of PHONES) {
+      cy.viewport(width, height);
+      cy.visit("/convene", seeded(1.3));
+      cy.get("[data-test-convene-astrite]").clear().type("12000");
+      const answer = () => cy.contains(".results-content > p", "Chance to reach your goal");
+      const barTop = () => Cypress.$("[data-test-nav-bottom-bar]")[0]!.getBoundingClientRect().top;
+      answer().should(($p) => {
+        const r = $p[0]!.getBoundingClientRect();
+        expect(r.bottom, `the answer ends above the bottom bar at ${width}`).to.be.at.most(barTop() + 1);
+        expect(r.height, "one line").to.be.lessThan(56);
+      });
+      for (const field of ["[data-test-convene-lunite]", "[data-test-convene-wishes]", "[data-test-convene-astrite]"]) {
+        // the way a finger or the Tab key gets there: the browser brings the field into view by itself
+        cy.get(field).then(($f) => $f[0]!.focus());
+        answer().should(($p) => {
+          const a = $p[0]!.getBoundingClientRect();
+          const f = Cypress.$(field)[0]!.getBoundingClientRect();
+          expect(f.bottom <= a.top + 1 || f.top >= a.bottom - 1, `${field} is clear of the answer at ${width}`).to.equal(true);
+        });
+      }
+      noSidewaysScroll(`convene at ${width}`);
+      cy.get(".results-content > p").eq(1).scrollIntoView().should("be.visible").and("contain.text", "Average");
+    }
+  });
+});
