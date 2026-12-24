@@ -63,7 +63,7 @@ describe("with the switch off", () => {
     stop();
     vi.useRealTimers();
     expect(await followNow({ client: fakeClient() })).toEqual([]);
-    expect(await answerAsk(["old"], true, fakeClient())).toEqual([]);
+    expect((await answerAsk(["old"], true, fakeClient())).done).toEqual([]);
     expect(JSON.stringify(teamStore().teams)).toBe(teams);
     expect(all()).toBe(before);
     expect(localStorage.getItem(HISTORY_KEY)).toBeNull();
@@ -87,7 +87,7 @@ describe("with the switch turned off in another tab", () => {
     setBeta("followTeams", true);
     const client = fakeClient();
     expect(await followNow({ client })).toEqual([]);
-    expect(await answerAsk(["a"], true, client)).toEqual([]);
+    expect((await answerAsk(["a"], true, client)).done).toEqual([]);
     expect(client.solves).toBe(0);
     setBeta("followTeams", true); // on again, in this tab
     stored(true);
@@ -106,7 +106,7 @@ describe("a team that is behind follows", () => {
     expect(rec.changes).toMatchObject([{ cause: "Aemeath is S3 now", moved: "2 actions changed, rotation 20 s to 24 s" }]);
     expect(rec.before!.actions[0]!.key).toBe("Old");
     expect(rec.after).toBe(contentHash(byId("a")));
-    expect(followed.value).toEqual({ ids: ["a"] });
+    expect(followed.value).toEqual({ ids: ["a"], causes: ["Aemeath is S3 now"], left: [] });
     // done: nothing is due any more
     expect(await followNow({ client: fakeClient() })).toEqual([]);
   });
@@ -418,11 +418,11 @@ describe("teams from before the stamps, or from a file", () => {
     expect(await followNow({ client: fakeClient() })).toEqual([]);
     expect(keyOf("s6")).toBe("Old");
     expect(toAskAbout(teamStore().teams, chars(), readHistory()).map((t) => t.id)).toEqual(["s6"]);
-    expect(await answerAsk(["s6"], true, fakeClient())).toEqual(["s6"]);
+    expect((await answerAsk(["s6"], true, fakeClient())).done).toEqual(["s6"]);
   });
 
   it("yes brings them up to date and they follow from then on", async () => {
-    expect(await answerAsk(["old"], true, fakeClient())).toEqual(["old"]);
+    expect((await answerAsk(["old"], true, fakeClient())).done).toEqual(["old"]);
     expect(teamStateOf(byId("old"), chars())).toBe("current");
     move("Aemeath", 3);
     mark = "Newer";

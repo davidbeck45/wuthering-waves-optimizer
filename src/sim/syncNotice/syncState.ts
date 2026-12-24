@@ -23,6 +23,8 @@ export interface SyncQuestionAsked {
   own: number;
   /** the substats the sync runs on, as the site names them */
   spread: string;
+  /** asked for teams that will keep up by themselves from now on (followTeams/) */
+  follow?: boolean;
   /** the ids to bring up to date; null: not now */
   answer: (ids: string[] | null) => void;
 }
@@ -47,7 +49,7 @@ const REPLACED = "actions, rotation time or enemy settings";
 
 /** What a sync would replace is said in two ways: a change the site knows of (the player ticked that team), and the teams
  *  saved before it kept track of changes. Those stand ticked, so the sentence asks to untick the changed ones. */
-export function questionText(q: Pick<SyncQuestionAsked, "teams" | "own" | "spread">, ticked: ReadonlySet<string>): string {
+export function questionText(q: Pick<SyncQuestionAsked, "teams" | "own" | "spread" | "follow">, ticked: ReadonlySet<string>): string {
   const on = q.teams.filter((t) => ticked.has(t.id));
   const n = on.length;
   if (!n) return "No team is ticked.";
@@ -56,5 +58,6 @@ export function questionText(q: Pick<SyncQuestionAsked, "teams" | "own" | "sprea
   const replaced = !edited ? "" : ` Changes you made to ${n === 1 ? "its" : edited === n ? "their" : edited === 1 ? "one team's" : `${edited} teams'`} ${REPLACED} are replaced.`;
   const untold = !older ? "" : ` ${older === n ? (n === 1 ? "It was" : "They were") : older === 1 ? "One was" : `${older} were`} saved before the site kept track of your changes: if you changed ${n === 1 ? "its" : "a team's"} ${REPLACED}, untick it.`;
   const own = q.own ? ` ${plural(q.own, "team")} you built or renamed ${q.own === 1 ? "is" : "are"} left alone.` : "";
+  if (q.follow) return `Bring ${plural(n, "team")} up to date with your account now, and by ${n === 1 ? "itself" : "themselves"} from then on?${replaced}${untold} A team without a tick stays as it is. You can undo each one on its card.`;
   return `Bring ${plural(n, "team")} up to date with your account, on ${q.spread}?${replaced}${untold}${own} You can undo it afterwards.`;
 }

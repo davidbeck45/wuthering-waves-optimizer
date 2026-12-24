@@ -65,6 +65,13 @@ export function saveHistory(next: FollowHistory, storage: Area | null = area()):
 /** What the browser holds, for the page: read again by whoever shows it, and after another tab's write. */
 export const history = shallowRef<FollowHistory>(empty());
 export const refreshHistory = (): void => void (history.value = readHistory());
+let read = false;
+/** For a page that shows the record without following (the switch is off): reads it once. */
+export function historyOnce(): typeof history {
+  if (!read) refreshHistory();
+  read = true;
+  return history;
+}
 
 /** The history with one change to it; the teams that are gone take their records with them. */
 export function changedHistory(rec: FollowHistory, existing: ReadonlySet<string>, change: (teams: Record<string, TeamHistory>) => void): FollowHistory {

@@ -71,7 +71,7 @@ describe("a saved team's state", () => {
   });
 
   it("is judged by the build it plays: the open one says nothing about a team pinned to another", () => {
-    const { builds: _b, ...open } = at(1);
+    const open = at(1);
     const two = (pinned: any): any => ({ ...account(), Aemeath: { ...open, activeBuildId: "try", builds: [{ id: "main", name: "Main", ...pinned }, { id: "try", name: "S1 try" }] } });
     const t = read({ buildIds: ["main", null, null] }, two(at(6)));
     expect(t.accountStamp).toContain("Aemeath:6:");

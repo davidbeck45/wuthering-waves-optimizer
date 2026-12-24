@@ -10,10 +10,10 @@ import { spreadLabel } from "../display/numberBasis";
 import { isBetaOn } from "../beta/useBeta";
 import { holdTeams, liftHolds } from "../followTeams/hold";
 import { commitStaged, oneAtATime, stageTeams, type SyncClient } from "../followTeams/runSync";
-import { parsePresetName } from "../presets/presetName";
 import { markHandledNow, markPutBack } from "../syncNotice/keptNotice";
 import { plural, syncState, type SyncChoice, type SyncSubs } from "../syncNotice/syncState";
 import { teamStateOf } from "../syncNotice/teamState";
+import { teamTitle } from "../syncNotice/teamTitle";
 import { planRotationDurations, readDurationUndo, revertRotationDurations, rotationsWithDurations, saveDurationUndo, type DurationFill, type DurationPlan } from "./rotationDurations";
 import { isWuwaCalcTeam, type SyncReport, type TeamLike } from "./syncTeams";
 import { applySyncUndo, fillsToUndo, readSyncUndo, saveSyncUndo, settleSyncUndo, syncWithUndo, type SyncUndoRecord } from "./syncUndo";
@@ -23,7 +23,6 @@ const S = syncState;
 const teamStore = (): { teams: TeamLike[]; $patch: (fn: (s: { teams: TeamLike[] }) => void) => void } => useTeamRotationsStore() as never;
 const characters = (): Record<string, any> => useCharacterStore().characters as Record<string, any>;
 const teamsNow = (): TeamLike[] => JSON.parse(JSON.stringify(teamStore().teams ?? []));
-const titleOf = (name: string): string => parsePresetName(name).title || name;
 const emptyReport = (at = new Date().toISOString()): SyncReport => ({ at, cost: "mine", teams: [], updated: 0, unchanged: 0, skipped: 0, failed: 0 });
 
 /** The last sync's Undo. One still pending was cut short (the tab closed part-way): settled here from what it left. */
@@ -40,7 +39,7 @@ export function readStoredUndo(): void {
 function askWhich(ours: TeamLike[], own: number, subs: SyncSubs): Promise<string[] | null> {
   const teams = ours.map((t): SyncChoice => {
     const state = teamStateOf(t, characters());
-    return { id: t.id, title: titleOf(t.name), edited: state === "edited", unknown: !t.generatedAs };
+    return { id: t.id, title: teamTitle(t), edited: state === "edited", unknown: !t.generatedAs };
   });
   S.question.value?.answer(null);
   return new Promise((resolve) => {
@@ -142,7 +141,7 @@ export async function undoLastSync(): Promise<void> {
       : `Take the ${loopTimes} the last sync added back out of your member loops? It rewrote no team, and a time you changed since stays as it is.`,
     {
       title: "Undo the last sync",
-      items: rec.before.slice(0, 8).map((t) => titleOf(t.name)).concat(n > 8 ? [`+${n - 8} more`] : []),
+      items: rec.before.slice(0, 8).map((t) => teamTitle(t)).concat(n > 8 ? [`+${n - 8} more`] : []),
       confirmLabel: !n ? "Take out" : n === 1 ? "Put it back" : `Put ${n} back`,
     },
   );
