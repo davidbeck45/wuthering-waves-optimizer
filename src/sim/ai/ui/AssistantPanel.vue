@@ -91,7 +91,7 @@
         <!-- body -->
         <div ref="scrollRef" class="ai-panel__body min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4" data-test-ai-body @scroll.passive="onScroll">
           <AssistantParkedQuestion v-if="!keyPresent" />
-          <AssistantOnboarding v-if="!keyPresent" @saved="onKeySaved" @settings="assistant.openSettings()" />
+          <AssistantOnboarding v-if="!keyPresent" :parked="Boolean(state.draft.trim() || state.draftAttachment)" @saved="onKeySaved" @settings="assistant.openSettings()" @navigate="onNavigate" />
 
           <template v-else>
             <!-- empty: what to ask on this page -->
@@ -306,8 +306,8 @@ const onPhoneChange = (): void => measure();
 const scrollRef = ref<HTMLElement | null>(null);
 const inputRef = ref<HTMLTextAreaElement | null>(null);
 const headingRef = ref<HTMLElement | null>(null);
-/** Where focus goes when the panel opens or is asked to take it (a11y audit M5): the composer on a desktop; the key
- *  field while there is no key; on a phone the sheet's heading, so a screen reader is in the sheet but no keyboard
+/** Where focus goes when the panel opens or is asked to take it (a11y audit M5): the composer on a desktop; without a key
+ *  the first of the questions a page answers, or the key field when a question waits for it; on a phone the sheet's heading, so a screen reader is in the sheet but no keyboard
  *  pops up over it (the composer only once there is a draft to finish). */
 function focusPanel(): void {
   if (!state.open || state.collapsed) return;
@@ -318,7 +318,7 @@ function focusPanel(): void {
     headingRef.value?.focus({ preventScroll: true });
     return;
   }
-  const target = inputRef.value ?? headingRef.value?.closest("[data-test-ai-panel]")?.querySelector<HTMLElement>("[data-test-ai-key-input]") ?? headingRef.value;
+  const target = inputRef.value ?? headingRef.value?.closest("[data-test-ai-panel]")?.querySelector<HTMLElement>(state.draft ? "[data-test-ai-key-input]" : "[data-test-ai-plain-question], [data-test-ai-key-input]") ?? headingRef.value;
   target?.focus({ preventScroll: true });
 }
 

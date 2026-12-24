@@ -1,6 +1,7 @@
 // Wuthering Tools+ — the command palette's items and ranking. Pure (no Vue, no stores): CommandPalette.vue
 // feeds it the roster, the saved teams and the router's known paths, and runs whatever the chosen item names.
 import { normalize } from "../../utils/actionTextMatch";
+import { answersTo } from "./plainQuestions";
 import { PLUS_PAGES } from "./plusPages";
 import type { PaletteContext } from "./paletteCommands";
 
@@ -89,6 +90,8 @@ export const SECTION_PAGES: Array<{ path: string; title: string; description: st
   { path: "/convene?tab=banners", title: "Convene banners", description: "Every released banner with countdowns and how long since each 5★ ran", keywords: ["banner", "rerun", "calendar", "schedule", "featured", "convene"], icon: ICON.convene },
   { path: "/convene?tab=advisor", title: "Pull advisor", description: "Which featured 5★ adds the most damage to your builds per 1,000 Astrite", keywords: ["who to pull", "should i pull", "worth it", "astrite", "advice", "convene", "banner"], icon: ICON.convene },
   { path: "/echo-lab?tab=sets", title: "Set lab", description: "Echo Lab: every Sonata layout on the echoes a resonator wears, own and team damage", keywords: ["best set", "which set", "sonata", "set bonus", "echo set", "compare sets", "echo lab"], icon: ICON.calculator },
+  { path: "/echo-lab?tab=benchmark", title: "Build benchmark", description: "Echo Lab: each build beside the same one without substats, with good ones and with perfect ones", keywords: ["is my build good", "good enough", "build score", "perfect build", "benchmark", "echo lab"], icon: ICON.calculator },
+  { path: "/echo-lab?tab=farm", title: "Farm next", description: "Echo Lab: which set, cost and main stat to farm first, and the odds of a better echo", keywords: ["farm next", "what to farm", "tacet field", "echo lab"], icon: ICON.calculator },
   { path: "/settings?section=backup-restore", title: "Backup & restore", description: "Save your resonators, inventory and teams to a file, or load a backup", keywords: ["import export", "export import", "backup", "export", "import", "restore", "json", "transfer", "save"], icon: ICON.settings },
   { path: "/settings?section=wavescan", title: "Import echoes from Wavescan", description: "Load your whole echo inventory from the Wavescan desktop scanner", keywords: ["wavescan", "scanner", "import echoes", "inventory", "echoes"], icon: ICON.settings },
   { path: "/build-team?mode=account", title: "Build my whole account", description: "Gear several teams at once from one echo inventory, no echo worn twice across them", keywords: ["account plan", "whole account", "all teams", "roster optimizer", "optimize account", "echoes", "build"], icon: ICON.teams },
@@ -138,7 +141,7 @@ export interface PaletteSources {
 
 /** The calculator's `/?screen=` rows: "weapon" opened its Weapon section over /weapons, "team" Team Buffs over Team
  *  rankings, "build" Build Card over Build history. The whole name still finds its section first ("optimizer", "team
- *  buffs"). Convene's tabs and the Settings sections are not behind a bare word of another page, so they keep their score. */
+ *  buffs"), and so do Echo Lab's views ("build" is not the Build benchmark). Convene's tabs and the Settings sections are not behind a bare word of another page, so they keep their score. */
 const SCREEN_HANDICAP = 0.12;
 
 export function paletteItems(s: PaletteSources): PaletteItem[] {
@@ -150,7 +153,7 @@ export function paletteItems(s: PaletteSources): PaletteItem[] {
   }
   for (const p of SECTION_PAGES) {
     if (!s.hasRoute(p.path)) continue;
-    items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: p.keywords, icon: p.icon, run: { kind: "route", path: p.path }, ...(p.path.startsWith("/?screen=") ? { handicap: SCREEN_HANDICAP } : {}), queryOnly: true });
+    items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: p.keywords, icon: p.icon, run: { kind: "route", path: p.path }, ...(/^\/(\?screen=|echo-lab\?tab=)/.test(p.path) ? { handicap: SCREEN_HANDICAP } : {}), queryOnly: true });
   }
   items.push(
     { key: "action:rank", group: "action", title: "Rank my roster", subtitle: "Score every resonator and team you can field on your real builds", keywords: ["my rankings", "dps", "best team", "invest"], icon: ICON.rank, run: { kind: "route", path: "/my-rankings" } },
@@ -243,6 +246,8 @@ export interface RankOptions {
   perGroup?: number;
   /** offer "Ask Claude: <query>" */
   ask?: boolean;
+  /** no key is stored: a page that answers a typed question goes before the Ask row, which could only ask for the key */
+  keyless?: boolean;
   /** the pages opened last, newest first (recentPages.ts), and the page shown now: they lead the empty list */
   recent?: readonly string[];
   here?: string;
@@ -301,8 +306,12 @@ export function rankPalette(query: string, items: readonly PaletteItem[], option
     // Last whenever something here answers, a question too: "who to pull" and "how to play" name pages that answer them
     // for free, and Enter must not send them to an outside service (batch 31, journeys-10). First only when nothing
     // matches well: a name with a letter left out still names its row.
-    if (strong < (looksLikeQuestion(q) ? 0.6 : TYPO_READS)) out.unshift(ask);
-    else out.push(ask);
+    if (strong < (looksLikeQuestion(q) ? 0.6 : TYPO_READS)) {
+      // a question typed in full names no row, but its words may name a page that answers it (plainQuestions.ts)
+      const answers = looksLikeQuestion(q) ? answersTo(q).flatMap((a) => items.filter((i) => i.group === "page" && i.run.kind === "route" && i.run.path === a.path)) : [];
+      return [...(options.keyless ? [...answers, ask] : [ask, ...answers]), ...out.filter((i) => !answers.includes(i))];
+    }
+    out.push(ask);
   }
   return out;
 }

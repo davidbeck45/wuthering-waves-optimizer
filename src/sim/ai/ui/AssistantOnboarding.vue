@@ -1,12 +1,27 @@
 <template>
   <div class="ai-onboarding space-y-5" data-test-ai-onboarding>
+    <!-- the questions asked most have a page here: someone without a key gets those first. Not over a question that waits
+         for a key: whoever typed one has read past them -->
+    <nav v-if="!parked" aria-labelledby="ai-plain-heading" data-test-ai-plain>
+      <h3 id="ai-plain-heading" class="text-lg font-semibold leading-tight">What do you want to know?</h3>
+      <p class="mt-1 text-sm leading-relaxed text-base-content/70">These have a page of their own, no key needed.</p>
+      <ul class="mt-3 divide-y divide-base-300 overflow-hidden rounded-xl border border-base-300">
+        <li v-for="q in LISTED_QUESTIONS" :key="q.path">
+          <RouterLink :to="q.path" class="ai-plain" :data-test-ai-plain-question="q.path" @click="emit('navigate')">
+            <span class="min-w-0 flex-1 font-medium">{{ q.ask }}</span>
+            <span class="ai-plain__page">{{ q.page }}</span>
+            <span class="text-base-content/45" aria-hidden="true">›</span>
+          </RouterLink>
+        </li>
+      </ul>
+    </nav>
     <div>
       <div class="mb-3 inline-flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7a4 4 0 11-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0115 7z" /><circle cx="16" cy="8" r="1" fill="currentColor" /></svg>
       </div>
       <h3 class="text-lg font-semibold leading-tight">Bring your own Claude key</h3>
       <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">
-        You pay Anthropic directly for what you use. There is no subscription and no Wuthering Tools+ server in between.
+        For anything else, Claude answers from your account. You pay Anthropic directly for what you use. There is no subscription and no Wuthering Tools+ server in between.
       </p>
     </div>
 
@@ -93,11 +108,14 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
+import { RouterLink } from "vue-router";
+import { LISTED_QUESTIONS } from "../../shell/plainQuestions";
 import { looksLikeApiKey, useAiSettings } from "../aiSettings";
 import { AI_MODELS, DEFAULT_AI_MODEL } from "../models";
 import { formatUsdRange, typicalQuestionCost } from "../pricing";
 
-const emit = defineEmits<{ saved: []; settings: [] }>();
+const props = defineProps<{ parked?: boolean }>();
+const emit = defineEmits<{ saved: []; settings: []; navigate: [] }>();
 
 const ai = useAiSettings();
 const models = AI_MODELS;
@@ -122,12 +140,40 @@ function save(): void {
 }
 
 onMounted(() => {
-  // a phone keyboard popping up over the onboarding text is worse than one press
-  if (window.matchMedia?.("(min-width: 768px)").matches) inputRef.value?.focus({ preventScroll: true });
+  // the key field is for whoever came to type a question; a phone keyboard popping up over the text is worse than one press
+  if (props.parked && window.matchMedia?.("(min-width: 768px)").matches) inputRef.value?.focus({ preventScroll: true });
 });
 </script>
 
 <style scoped>
+.ai-plain {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: oklch(var(--bc));
+}
+.ai-plain__page {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: oklch(var(--bc) / 0.65);
+}
+/* a phone at large text: the page's name would break every question in two */
+@media (max-width: 767px) {
+  .ai-plain__page {
+    display: none;
+  }
+}
+.ai-plain:hover {
+  background: oklch(var(--p) / 0.06);
+}
+.ai-plain:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: -2px;
+}
 .ai-step {
   display: inline-flex;
   width: 1.5rem;

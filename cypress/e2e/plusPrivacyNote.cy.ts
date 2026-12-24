@@ -101,7 +101,7 @@ describe("the privacy note says what the network shows", () => {
       cy.get("[data-test-ai-open]", { timeout: 30_000 }).should("exist");
     }
     cy.get("[data-test-ai-open]:visible").first().click();
-    cy.get("[data-test-ai-onboarding]", { timeout: 30_000 }).should("be.visible");
+    cy.get("[data-test-ai-plain]", { timeout: 30_000 }).should("be.visible");
     cy.document().its("cookie").should("eq", "");
     cy.getAllCookies().should("deep.equal", []);
     cy.then(() => expect(ownApi, "this site's own functions").to.deep.equal([]));

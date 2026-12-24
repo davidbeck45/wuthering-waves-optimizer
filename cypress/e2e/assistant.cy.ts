@@ -275,6 +275,28 @@ describe("Claude assistant", { scrollBehavior: "center" }, () => {
     cy.get("[data-test-ai-onboarding]").scrollIntoView().should("be.visible");
   });
 
+  it("without a key lists the questions a page answers: on a phone the sheet closes over the page it opens", () => {
+    cy.viewport(412, 915);
+    cy.visit("/today", seedV3({ fontScale: 1.3 }));
+    cy.get("[data-test-ai-open]").should("be.visible").click();
+    cy.get("[data-test-ai-plain-question]").should("have.length", 8);
+    cy.contains("[data-test-ai-plain-question]", "Who should I pull?").click();
+    cy.location().should((l) => expect(l.pathname + l.search).to.equal("/convene?tab=advisor"));
+    cy.get("[data-test-ai-panel]").should("not.be.visible");
+  });
+
+  it("without a key the search answers a typed question with its page, and Ask keeps the question over the key form", () => {
+    cy.visit("/today", seedV3());
+    cy.get("[data-test-ai-open]").should("be.visible");
+    cy.get("body").type("{ctrl}k");
+    cy.get("[data-test-palette-input]").should("be.focused").type("which set should aemeath wear");
+    // the page that answers comes first, and Enter opens it; asking Claude is the row under it
+    cy.get("[data-test-palette-item]").first().should("have.attr", "data-test-palette-item", "page:/echo-lab?tab=sets").and("have.attr", "aria-selected", "true");
+    cy.get("[data-test-palette-item=ask]").click();
+    cy.get("[data-test-ai-parked]").should("contain.text", "which set should aemeath wear");
+    cy.get("[data-test-ai-plain]").should("not.exist");
+  });
+
   it("closes the sheet on Back on a phone and stays on the page; the next Back leaves it", () => {
     cy.viewport(412, 915);
     cy.visit("/today", seedV3({ key: true }));
@@ -314,7 +336,7 @@ describe("Claude assistant", { scrollBehavior: "center" }, () => {
     cy.window().then((win) => win.sessionStorage.removeItem("wtplus:ai:key"));
     cy.reload();
     cy.get("[data-test-ai-open]").click();
-    cy.get("[data-test-ai-onboarding]").should("be.visible");
+    cy.get("[data-test-ai-plain]").should("be.visible");
     cy.get("[data-test-ai-body]").then(($body) => {
       expect($body[0].scrollWidth, "onboarding has no sideways scroll").to.be.at.most($body[0].clientWidth);
     });
