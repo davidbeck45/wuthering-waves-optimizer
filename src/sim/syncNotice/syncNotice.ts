@@ -100,8 +100,9 @@ export function behindTeams(teams: readonly TeamOrigin[] | null | undefined, cur
   return { teams: generated.filter((t) => isBehind(t, current)), generated: generated.length, current, updatedOn: ENGINE_UPDATES[current] ?? null };
 }
 
-/** Should the notice show: some team is behind and it was not closed (or synced) at this engine. */
-export const showSyncNotice = (behind: BehindTeams, handled: string | null): boolean => behind.teams.length > 0 && runsOf(handled) !== runsOf(behind.current);
+/** Should the notice show: some team is behind and it was not closed (or synced) at this engine. After a "|" the handled
+ *  mark says which account changes were seen (keptNotice.ts); the engine stands before it. */
+export const showSyncNotice = (behind: BehindTeams, handled: string | null): boolean => behind.teams.length > 0 && runsOf(handled?.split("|")[0]) !== runsOf(behind.current);
 
 /** "November 22" (the year only when it is not `now`'s). */
 export function updateDayText(iso: string, now = Date.now()): string {

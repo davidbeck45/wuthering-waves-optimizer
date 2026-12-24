@@ -4,19 +4,19 @@
 // the account under a team, says it again.
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { cyrb53 } from "../persist/hash";
-import { ENGINE_UPDATES, markHandled, noticeHeadline, runsOf, updateDayText } from "./syncNotice";
+import { ENGINE_UPDATES, markHandled, noticeHeadline, readHandled, runsOf, updateDayText } from "./syncNotice";
 import { accountMovesOf, accountStampOf, keptTeams, type KeptTeams, type StampedTeam } from "./teamState";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Characters = Record<string, any> | null | undefined;
 
-/** The account part of the handled mark: which teams stand behind it, at which state of their members. */
-const accountMark = (teams: readonly StampedTeam[], characters: Characters): string =>
-  teams.length ? cyrb53(teams.map((t) => `${t.id}=${accountStampOf(t.characterIds, characters)}`).sort().join(";")) : "";
+/** One team's part of the handled mark: it stands behind the account, at this state of its members. A part per team, so
+ *  a team deleted, edited or synced since does not bring the others back. */
+const accountMark = (t: StampedTeam, characters: Characters): string => cyrb53(`${t.id}=${accountStampOf(t.characterIds, characters)}`);
 
-/** What "handled" is stored as: the engine, and after a "|" the account's part when a team is still behind it. */
+/** What "handled" is stored as: the engine, and after a "|" the parts of the teams still behind the account. */
 const markOf = (kept: KeptTeams<StampedTeam>, characters: Characters, current: string): string => {
-  const account = accountMark(kept.account, characters);
+  const account = kept.account.map((t) => accountMark(t, characters)).join(",");
   return account ? `${current}|${account}` : current;
 };
 
@@ -25,6 +25,14 @@ export function markHandledNow(teams: readonly StampedTeam[], characters: Charac
   const mark = markOf(keptTeams(teams, characters, current), characters, current);
   markHandled(mark);
   return mark;
+}
+
+/** These teams are behind again by the player's own choice (an Undo): the notice does not say so. What it says of the
+ *  others, and of the engine, stays. */
+export function markPutBack(teams: readonly StampedTeam[], characters: Characters): void {
+  const [engine, account] = (readHandled() ?? "").split("|");
+  const seen = new Set([...(account ?? "").split(",").filter(Boolean), ...keptTeams(teams, characters).account.map((t) => accountMark(t, characters))]);
+  if (seen.size) markHandled(`${engine}|${[...seen].join(",")}`);
 }
 
 export interface KeptNotice {
@@ -43,7 +51,8 @@ export function keptNotice(teams: readonly StampedTeam[] | null | undefined, cha
   const kept = keptTeams(teams, characters, current);
   const [engineSeen, accountSeen] = (handled ?? "").split("|");
   const engine = runsOf(engineSeen) === runsOf(current) ? [] : kept.engine;
-  const account = accountSeen && accountSeen === accountMark(kept.account, characters) ? [] : kept.account;
+  const seen = new Set((accountSeen ?? "").split(","));
+  const account = kept.account.filter((t) => !seen.has(accountMark(t, characters)));
   if (!engine.length && !account.length) return null;
   const updatedOn = ENGINE_UPDATES[current] ?? null;
   const all = [...engine, ...account];

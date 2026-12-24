@@ -4,7 +4,7 @@ import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import type { TeamLike } from "../rankings/syncTeams";
 import { accountStoresRefused } from "../storage/persistGuard";
-import { markHandledNow } from "../syncNotice/keptNotice";
+import { markPutBack } from "../syncNotice/keptNotice";
 import { isWuwaCalcTeam } from "../syncNotice/syncNotice";
 import { contentHash } from "../syncNotice/teamOrigin";
 import type { StampedTeam } from "../syncNotice/teamState";
@@ -37,7 +37,6 @@ export async function putTeamBack(id: string): Promise<UndoAnswer> {
     await nextTick();
     return "full";
   }
-  // it is behind again, by the player's own choice: the notice does not say so
-  markHandledNow(store.teams as StampedTeam[], useCharacterStore().characters);
+  markPutBack(store.teams.filter((t) => t.id === id) as StampedTeam[], useCharacterStore().characters);
   return "undone";
 }

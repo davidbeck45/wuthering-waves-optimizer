@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { at, savedTeam } from "../followTeams/testAccount";
-import { keptNotice, markHandledNow } from "./keptNotice";
-import { readHandled } from "./syncNotice";
+import { keptNotice, markHandledNow, markPutBack } from "./keptNotice";
+import { behindTeams, readHandled, showSyncNotice } from "./syncNotice";
 import { questionText, type SyncChoice } from "./syncState";
 import { stampOrigin } from "./teamState";
 
@@ -38,6 +38,32 @@ describe("the notice's sentence", () => {
     expect(keptNotice(teams, now, readHandled())).toBeNull();
     expect(keptNotice(teams, { ...now, Chisa: at(0) }, readHandled())!.headline).toContain("Chisa is S0 now");
     expect(keptNotice([{ ...teams[0], wuwaCalcCommit: "old" }], six(), "e95d4e6"), "a newer engine").not.toBeNull();
+  });
+});
+
+describe("Hide, team by team", () => {
+  const now = (): any => ({ ...six(), Aemeath: at(5), Chisa: at(0) });
+  it("a team deleted, edited or left out since does not bring the others back", () => {
+    const [a, b] = [read("a", "t1"), read("b", "t2")];
+    markHandledNow([a, b], now());
+    expect(keptNotice([b], now(), readHandled())).toBeNull();
+    expect(keptNotice([{ ...a, duration: 1 }, b], now(), readHandled())).toBeNull();
+    expect(keptNotice([a, b], { ...now(), Aemeath: at(4) }, readHandled())!.teams.map((t) => t.id), "only the one that moved again").toEqual(["a"]);
+  });
+
+  it("an undone team is not spoken of; the others and the engine still are", () => {
+    const [a, b] = [read("a", "t1"), read("b", "t2")];
+    markHandledNow([], six(), "e95d4e6");
+    markPutBack([a], now());
+    expect(keptNotice([a, b], now(), readHandled())!.teams.map((t) => t.id)).toEqual(["b"]);
+    expect(keptNotice([{ ...b, wuwaCalcCommit: "old" }], six(), readHandled()), "the update was not seen").not.toBeNull();
+  });
+
+  it("the engine's own readers read the mark too (/rotation's tags)", () => {
+    const old = { ...read("b", "t2"), wuwaCalcCommit: "old" };
+    markHandledNow([read("a", "t1"), old], now());
+    expect(readHandled()).toContain("|");
+    expect(showSyncNotice(behindTeams([old]), readHandled())).toBe(false);
   });
 });
 
