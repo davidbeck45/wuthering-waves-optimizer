@@ -17,7 +17,7 @@ import { ENGINE_UPDATES, runsOf } from "../syncNotice/syncNotice";
 import { weaponRefOf } from "../rankings/weaponIcon";
 import { ALIAS, appKeyOf, roverTwinOf } from "../rankings/rileyNames";
 import manifest from "../presets/data/manifest.json";
-import breakpoints from "../presets/data/breakpoints.json";
+import checked from "../presets/data/checked.json";
 import kitIndex from "../kits/data/kitIndex.json";
 import runLite from "./__fixtures__/runLite.json";
 import materials from "../materials/data/materials.json";
@@ -34,7 +34,7 @@ const hash = (f: string): string => createHash("sha1").update(readFileSync(f)).d
 const unlike = (made: string, from: string, files: string[]): string[] => files.filter((f) => !existsSync(join(from, f)) || !existsSync(join(made, f)) || hash(join(made, f)) !== hash(join(from, f)));
 
 const SYNC = "run `node scripts/skittle-sync.mjs`";
-const REGEN = "regenerate with wuwa-tools rotation-port (README, \"Regenerate after\")";
+const REGEN = "run what `python3 ~/Projects/wuwa-tools/scripts/repos.py plan` prints";
 
 describe("one engine commit in every piece made from Riley's engine", () => {
   // the first 7 characters of the full id, cut here: `git rev-parse --short` answers 7 or 8 by how many objects a clone
@@ -55,10 +55,12 @@ describe("one engine commit in every piece made from Riley's engine", () => {
   });
 
   it.each([
-    ["stock presets (presets/data/manifest.json)", manifest.wuwaCalcCommit, REGEN],
-    ["sequence breakpoints (presets/data/breakpoints.json)", breakpoints.wuwaCalcCommit, REGEN],
-    ["kit briefs (kits/data/kitIndex.json)", kitIndex._meta.wuwaCalcCommit, REGEN],
-    ["kit briefs (kits/data/kits.json)", /"wuwaCalcCommit": "(\w+)"/.exec(read("src/sim/kits/data/kits.json").slice(0, 2000))?.[1], REGEN],
+    // a generated file keeps its old stamp when nothing but the stamp would move; checked.json says it was made again
+    ["stock presets, made on this engine (presets/data/checked.json)", checked.presets.engine, REGEN],
+    ["sequence breakpoints, made on this engine (presets/data/checked.json)", checked.breakpoints.engine, REGEN],
+    ["kit briefs, made on this engine (presets/data/checked.json)", checked.kits.engine, REGEN],
+    // the manifest's own stamp goes onto every team made from a stock preset: an old one would read as behind at once
+    ["the stamp a stock team is given (presets/data/manifest.json)", manifest.wuwaCalcCommit, REGEN],
     ["run fixture (engine/__fixtures__/runLite.json)", runLite.engine.commit, "run `npx tsx scripts/capture-runlite.mts --write`"],
   ])("%s", (_what, stamp, fix) => {
     // a fork commit that changes no run counts as the one it repeats (SAME_RUNS)
