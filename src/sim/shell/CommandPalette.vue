@@ -24,7 +24,7 @@
             aria-label="Search pages, resonators and teams"
             data-test-palette-input
             @keydown="onKeydown" />
-          <kbd class="hidden shrink-0 rounded border border-base-300 px-1.5 font-mono text-[11px] leading-5 text-base-content/50 sm:inline">Esc</kbd>
+          <kbd class="hidden shrink-0 rounded border border-base-300 px-1.5 font-mono text-[0.72rem] leading-5 text-base-content/50 sm:inline">Esc</kbd>
           <!-- a phone has no Esc key and the palette fills its screen (a11y audit L2) -->
           <button type="button" class="btn btn-ghost btn-sm -mr-2 h-10 min-h-10 shrink-0 font-medium normal-case sm:hidden" data-test-palette-cancel @click="close">Cancel</button>
         </div>

@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
   margin-left: 0.35rem;
   padding: 0.05rem 0.45rem;
   border-radius: 9999px;
-  font-size: 0.66rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   white-space: nowrap;
   color: oklch(var(--pc));

@@ -16,7 +16,7 @@
       <svg v-else viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true"><path :d="SPARKLE" /></svg>
     </span>
     <span>Ask</span>
-    <kbd class="wt-ask-button__kbd ml-1 hidden rounded border border-primary-content/30 px-1.5 font-mono text-[11px] font-medium leading-5 opacity-80 lg:inline">{{ modKey }} J</kbd>
+    <kbd class="wt-ask-button__kbd ml-1 hidden rounded border border-primary-content/30 px-1.5 font-mono text-[0.72rem] font-medium leading-5 opacity-80 lg:inline">{{ modKey }} J</kbd>
   </button>
 
   <!-- a page's code is loading (routeProgress.ts): a thin bar at the top, not over a dialog -->
