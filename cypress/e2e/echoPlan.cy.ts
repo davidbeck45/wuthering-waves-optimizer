@@ -144,6 +144,8 @@ describe("echo plan", () => {
     cy.get('[data-test-echo-plan-kpi="characters"]').should("have.text", "1");
     // what is set once stands after the cards, one press away
     cy.get("[data-test-echo-plan-grid]").then(($g) => cy.get("[data-test-echo-plan-settings]").then(($s) => expect($g[0].compareDocumentPosition($s[0]) & Node.DOCUMENT_POSITION_FOLLOWING, "the setup after the cards").to.be.greaterThan(0)));
+    // the button says how many rules are on, and opens them (batch 36)
+    cy.get("[data-test-echo-plan-rules-on]").invoke("text").should("match", /^\d+ on$/);
     cy.get("[data-test-echo-plan-to-setup]").click();
     cy.get("[data-test-echo-plan-settings]").should(($s) => expect($s[0].getBoundingClientRect().top, "the setup in view").to.be.within(0, Cypress.config("viewportHeight")));
   });

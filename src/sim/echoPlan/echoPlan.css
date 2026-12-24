@@ -202,3 +202,20 @@ html[data-theme-style="light"] .ep-badge--thrown {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* who the plan is for, and the way to what it is made by: one line, the button at its end on a phone */
+.ep-for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+}
+.ep-for__on {
+  font-weight: 500;
+  color: oklch(var(--bc) / 0.7);
+}
+@media (max-width: 767.98px) {
+  .ep-for {
+    justify-content: space-between;
+  }
+}

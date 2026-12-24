@@ -50,10 +50,13 @@
           </StatTile>
           <StatTile label="Main stats to lock" :sub="ready ? `${plan.summary.discard} to discard` : undefined"><span data-test-echo-plan-kpi="keep">{{ ready ? plan.summary.keep : "–" }}</span></StatTile>
         </div>
-        <p class="plus-section-sub">
-          For <span data-test-echo-plan-kpi="characters">{{ includedCount }}</span> resonator{{ includedCount === 1 ? "" : "s" }}{{ includedPlanned ? `, ${includedPlanned} of them planned` : "" }}.
-          <a href="#ep-setup" class="plus-link inline-flex min-h-6 items-center max-md:min-h-11" data-test-echo-plan-to-setup @click.prevent="toSetup">Rules, Plan Code and resonators</a>
-        </p>
+        <div class="ep-for">
+          <p class="plus-section-sub">For <span data-test-echo-plan-kpi="characters">{{ includedCount }}</span> resonator{{ includedCount === 1 ? "" : "s" }}{{ includedPlanned ? `, ${includedPlanned} of them planned` : "" }}.</p>
+          <button type="button" class="plus-btn" data-test-echo-plan-to-setup @click="toSetup">
+            <span>Rules<span class="max-md:sr-only">, Plan Code and resonators</span></span>
+            <span v-if="rulesOn" class="ep-for__on plus-num" data-test-echo-plan-rules-on>{{ rulesOn }} on</span>
+          </button>
+        </div>
       </div>
     </template>
 
@@ -144,7 +147,7 @@
     <!-- what the plan is made from: set once, so it stands after the cards that are used every time (with no roster
          yet there are no cards, and it follows the empty state) -->
     <div id="ep-setup" ref="setup" class="ep-setup scroll-mt-24" tabindex="-1">
-      <Fold v-if="hasRoster" card title="Rules and Plan Code" :note="rulesOn ? `${rulesOn} on` : undefined" data-test-echo-plan-settings>
+      <Fold v-if="hasRoster" v-model:open="rulesOpen" card title="Rules and Plan Code" :note="rulesOn ? `${rulesOn} on` : undefined" data-test-echo-plan-settings>
         <div class="grid gap-6 pt-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <section class="min-w-0" aria-label="Plan rules" data-test-echo-plan-options>
           <div class="grid gap-x-5 gap-y-2.5 md:grid-cols-2">
@@ -212,7 +215,7 @@
 <script setup lang="ts">
 // Wuthering Tools+ /echo-plan — the Echo Management Plan builder (batch 2). See useEchoPlan.ts for the state and
 // plan.ts for the rules; src/sim/README.md § "Echo plan" for the whole picture.
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -318,7 +321,10 @@ const NEXT = [
 const rulesOn = computed(() => RULES.filter((r) => state.options[r.id]).length);
 const roster = ref<InstanceType<typeof EchoPlanRoster> | null>(null);
 const setup = ref<HTMLElement | null>(null);
-function toSetup(): void {
+const rulesOpen = ref(false);
+async function toSetup(): Promise<void> {
+  rulesOpen.value = true; // the button says "Rules": they are what stands there, not one more press
+  await nextTick();
   setup.value?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   setup.value?.focus({ preventScroll: true });
 }
