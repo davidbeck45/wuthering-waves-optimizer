@@ -213,10 +213,11 @@ import { useUiText } from "../i18n/ui";
  * this panel only reads the file, asks how to apply it, and applies it.
  * See docs/wavescan-import.md and ADR 0038.
  */
-import { computed, defineAsyncComponent, ref } from "vue";
+import { computed, ref } from "vue";
 import SettingsWavescanLoadout from "./SettingsWavescanLoadout.vue";
 // Wuthering Tools+: the "add only new echoes" review (src/sim/wavescan), loaded once a file is read
-const WavescanNewEchoes = defineAsyncComponent(() => import("../sim/wavescan/WavescanNewEchoes.vue"));
+import { lazyPanel } from "../sim/perf/lazyPanel"; // Wuthering Tools+
+const WavescanNewEchoes = lazyPanel(() => import("../sim/wavescan/WavescanNewEchoes.vue")); // Wuthering Tools+
 import { useInventoryStore } from "../stores/inventory";
 import { useConfirm } from "../composables/useConfirm";
 import { useEchoInventory } from "../composables/useEchoInventory";

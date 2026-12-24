@@ -126,7 +126,7 @@
 // rotation, the headline investment, the teams each one is in), "What to invest in next" (investPlan.ts: engine
 // gains on each character's best rotation and their strongest fieldable team) and the teams the roster can field.
 // Data and runs: useAccountData.ts; the view model: accountView.ts.
-import { computed, defineAsyncComponent, nextTick, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../../composables/useDocumentTitle";
@@ -164,11 +164,12 @@ import EnergySummaryTile from "../energy/EnergySummaryTile.vue";
 import TodayCard from "../today/TodayCard.vue"; // Wuthering Tools+ /today at a glance
 import WhatsNewCard from "../whatsNew/WhatsNewCard.vue";
 import NumbersMovedCard from "../numbersLog/NumbersMovedCard.vue";
+import { lazyPanel } from "../perf/lazyPanel";
 import { useSavedNote } from "../persist/useSavedNote";
 import { onAccountAdopted } from "../storage/crossTabSync";
 
 // every equipped echo coloured by Echo Lab's roll rating, loaded after the page (src/sim/gearMap/)
-const GearMap = defineAsyncComponent(() => import("../gearMap/GearMap.vue"));
+const GearMap = lazyPanel(() => import("../gearMap/GearMap.vue"));
 
 useDocumentTitle(
   "My account — Wuthering Waves Calculator & Optimizer",

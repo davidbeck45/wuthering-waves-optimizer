@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import NearScreen from "./NearScreen.vue";
-import { PANEL_LOAD_ERROR, lazyPanel } from "./lazyPanel";
+import { PANEL_LOAD_ERROR, PANEL_OFFLINE, lazyPanel } from "./lazyPanel";
 
 type Callback = (entries: Array<{ isIntersecting: boolean }>) => void;
 const observers: Array<{ cb: Callback; options: IntersectionObserverInit; disconnected: boolean }> = [];
@@ -77,6 +77,12 @@ describe("lazyPanel", () => {
     await flushPromises();
     await flushPromises();
     expect(w.find("[data-test-panel-load-error]").text()).toBe(PANEL_LOAD_ERROR);
+    const offline = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const again = host(Panel);
+    await flushPromises();
+    await flushPromises();
+    expect(again.find("[data-test-panel-load-error]").text(), "a reload would only show the browser's offline page").toBe(PANEL_OFFLINE);
+    offline.mockRestore();
     warn.mockRestore();
     err.mockRestore();
   });

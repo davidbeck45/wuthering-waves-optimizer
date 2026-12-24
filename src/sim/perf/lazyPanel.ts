@@ -3,19 +3,22 @@
 // `vite:preloadError`, which perf/chunkReload.ts answers with one reload; this line is what stays when it does not, and
 // it waits until that is known.
 import { defineAsyncComponent, defineComponent, h, ref, type Component } from "vue";
-import { ifCalledOff, reloadUnderWay } from "./chunkReload";
+import { dressed, ifCalledOff, reloadUnderWay } from "./chunkReload";
 
 export const PANEL_LOAD_ERROR = "This panel could not load. Reload the page to try again.";
+/** a reload would only show the browser's own offline page */
+export const PANEL_OFFLINE = "This panel could not load: you are offline. Open it again once you are connected.";
 
 const LoadError = defineComponent({
   name: "WtpPanelLoadError",
   setup() {
     const said = ref(!reloadUnderWay());
     ifCalledOff(() => (said.value = true));
-    return () => (said.value ? h("p", { class: "wtp-panel-load-error", role: "status", "data-test-panel-load-error": "" }, PANEL_LOAD_ERROR) : null);
+    const words = navigator.onLine === false ? PANEL_OFFLINE : PANEL_LOAD_ERROR;
+    return () => (said.value ? h("p", { class: "wtp-panel-load-error", role: "status", "data-test-panel-load-error": "" }, words) : null);
   },
 });
 
 export function lazyPanel(loader: () => Promise<Component | { default: Component }>): Component {
-  return defineAsyncComponent({ loader, errorComponent: LoadError });
+  return defineAsyncComponent({ loader: () => dressed(loader), errorComponent: LoadError });
 }
