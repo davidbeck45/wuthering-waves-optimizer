@@ -28,7 +28,9 @@ export interface PullBudget {
   /** what is there now, what comes in by the end, and what the player added */
   astrite: number;
   pulls: number;
-  /** the pulls Astrite buys by the plan's date, or by the banner's own end when that comes first */
+  /** the Astrite there will be by the plan's date, or by the banner's own end when that comes first */
+  astriteFor: (target: Pick<AdviceTarget, "endMs">) => number; // eslint-disable-line no-unused-vars -- the parameter of a function type
+  /** the pulls it buys */
   astritePullsFor: (target: Pick<AdviceTarget, "endMs">) => number; // eslint-disable-line no-unused-vars -- the parameter of a function type
   /** all pulls for one target alone: a Radiant Tide is for resonators, a Forging Tide for weapons */
   pullsFor: (target: Pick<AdviceTarget, "endMs" | "kind">) => number; // eslint-disable-line no-unused-vars -- the parameter of a function type
@@ -54,8 +56,9 @@ export function pullBudget(q: PullBudgetQuery): PullBudget {
   const lines = linesUntil(end.endMs);
   const income = incomeTotal(lines, plan.off);
   const astrite = q.have + income + plan.extra;
-  const astritePullsFor = (target: Pick<AdviceTarget, "endMs">): number =>
-    target.endMs >= end.endMs ? pullsForAstrite(astrite) : pullsForAstrite(q.have + plan.extra + incomeTotal(linesUntil(target.endMs), plan.off));
+  const astriteFor = (target: Pick<AdviceTarget, "endMs">): number =>
+    target.endMs >= end.endMs ? astrite : q.have + plan.extra + incomeTotal(linesUntil(target.endMs), plan.off);
+  const astritePullsFor = (target: Pick<AdviceTarget, "endMs">): number => pullsForAstrite(astriteFor(target));
   return {
     ends,
     end,
@@ -63,6 +66,7 @@ export function pullBudget(q: PullBudgetQuery): PullBudget {
     income,
     astrite,
     pulls: pullsForAstrite(astrite),
+    astriteFor,
     astritePullsFor,
     pullsFor: (target) => astritePullsFor(target) + (target.kind === "weapon" ? plan.forging : plan.radiant),
   };

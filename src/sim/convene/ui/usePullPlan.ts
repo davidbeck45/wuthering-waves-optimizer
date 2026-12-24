@@ -33,6 +33,7 @@ export function usePullPlan(targets: Readonly<Ref<readonly AdviceTarget[]>>) {
     income: computed(() => budget.value.income),
     astrite: computed(() => budget.value.astrite),
     pulls: computed(() => budget.value.pulls),
+    astriteFor: (target: Pick<AdviceTarget, "endMs">): number => budget.value.astriteFor(target),
     astritePullsFor: (target: Pick<AdviceTarget, "endMs">): number => budget.value.astritePullsFor(target),
     pullsFor: (target: Pick<AdviceTarget, "endMs" | "kind">): number => budget.value.pullsFor(target),
     change,

@@ -40,20 +40,17 @@ describe("the questions players ask most", () => {
 
 describe("the search with a question typed in full", () => {
   const items = paletteWithCommands(sources);
-  const top = (q: string, keyless: boolean) => rankPalette(q, items, { keyless }).slice(0, 2).map((i) => (i.group === "ask" ? "ask" : (i.run as { path: string }).path));
+  const top = (q: string) => rankPalette(q, items).slice(0, 2).map((i) => (i.group === "ask" ? "ask" : (i.run as { path: string }).path));
 
-  it("without a key the page comes before Ask Claude, which could only ask for one", () => {
-    expect(top("which set should aemeath wear", true)).toEqual(["/echo-lab?tab=sets", "ask"]);
-    expect(top("who should i pull, mornye or anna?", true)[0]).toBe("/convene?tab=advisor");
+  it("the page that answers comes before Ask Claude, with a key or without", () => {
+    expect(top("which set should aemeath wear")).toEqual(["/echo-lab?tab=sets", "ask"]);
+    expect(top("who should i pull, mornye or anna?")[0]).toBe("/convene?tab=advisor");
+    expect(top("when does abyss end")).toEqual(["/today", "/endgame"]);
   });
 
-  it("with a key Ask Claude stays first and the page follows", () => {
-    expect(top("which set should aemeath wear", false)).toEqual(["ask", "/echo-lab?tab=sets"]);
-  });
-
-  it("a why goes to Claude either way, and no page is listed twice", () => {
-    expect(rankPalette("why is my team so low", items, { keyless: true })[0]?.group).toBe("ask");
-    const keys = rankPalette("which set should aemeath wear", items, { keyless: true }).map((i) => i.key);
+  it("a why goes to Claude, and no page is listed twice", () => {
+    expect(rankPalette("why is my team so low", items)[0]?.group).toBe("ask");
+    const keys = rankPalette("which set should aemeath wear", items).map((i) => i.key);
     expect(new Set(keys).size).toBe(keys.length);
   });
 });

@@ -15,4 +15,8 @@ export interface ConveneSimPrefill {
 export interface ConvenePrefillRequest {
   prefill: ConveneSimPrefill;
   note: string;
+  /** where the amounts come from, after the note */
+  counted?: string;
+  /** what the pull advisor counts on for it: these two alone stand in the simulator then */
+  amounts?: { astrite: number; wishes: number };
 }

@@ -274,6 +274,8 @@ describe("pull advisor", () => {
     cy.visit("/convene?tab=advisor", seed);
     cy.title().should("eq", "Pull advisor — Wuthering Waves Calculator & Optimizer");
     cy.get('[data-test-convene-advisor-row="Cartethyia"]', { timeout: 90000 }).should("have.attr", "data-status", "ok");
+    // the start and the end are said to a screen reader, not each of the counts between
+    cy.get("[data-test-convene-advisor] [data-test-work-status]").first().should("have.text", "The banners are scored");
     cy.get('[data-test-convene-advisor-row="Cartethyia"]').within(() => {
       cy.contains("Cartethyia S3");
       cy.contains("you have S2");
@@ -291,10 +293,20 @@ describe("pull advisor", () => {
     cy.get('[data-test-convene-advisor-ladder-toggle="Cartethyia"]').click();
     cy.get('[data-test-convene-advisor-ladder="Cartethyia"] tbody tr').should("have.length", 4);
     cy.get("[data-test-convene-advisor-pity-input]").first().clear().type("70").blur();
+    // the amount counts while it is typed (day-09), and goes along into the simulator (day-02)
+    cy.get("[data-test-convene-advisor-budget]").type("32000");
+    cy.get("[data-test-convene-plan-sum]").should("contain.text", "32,000 Astrite and Lunite you have");
     cy.get('[data-test-convene-advisor-simulate="Cartethyia"]').click();
-    cy.get("[data-test-convene-prefill-note]").should("contain.text", "Cartethyia S3").and("contain.text", "pity 70");
+    cy.get("[data-test-convene-prefill-note]").should("contain.text", "Cartethyia S3").and("contain.text", "pity 70").and("contain.text", "Taken over from the Advisor: 32,000 Astrite and Lunite you have").and("be.visible");
+    cy.get("[data-test-convene-astrite]").invoke("val").should((v) => expect(Number(v)).to.be.at.least(32000));
+    cy.get(".page-convene .results-content strong").first().invoke("text").should("match", /^\d/);
     cy.get(".page-convene details input[type=number]").should("have.value", "70");
     cy.get(".page-convene details").should("contain.text", "S2 (3 featured pulls so far)");
+    // Back returns to the advisor with its fields as they were (day-03)
+    cy.go("back");
+    cy.location("search").should("eq", "?tab=advisor");
+    cy.get("[data-test-convene-advisor-budget]").should("have.value", "32000");
+    cy.get("[data-test-convene-advisor-pity-input]").first().should("have.value", "70");
   });
 
   it("the pull plan: pulls by a day, wishes in order, kept over a reload, and a budget typed before is what the player has", () => {

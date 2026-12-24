@@ -146,8 +146,8 @@ describe("rankPalette", () => {
     // a bare "transducer" opens Echo Lab, the page it has always meant, with the ranking right under it
     expect(rankPalette("transducer", items).slice(0, 3).map((i) => i.key)).toContain("command:transducers");
     expect(rankPalette("which set", items).at(-1)?.group).toBe("ask");
-    // a real question still goes to Claude, whatever a keyword says
-    expect(rankPalette("which set should aemeath wear", items)[0]?.group).toBe("ask");
+    // a question no row is called: the page that answers it, then Claude
+    expect(rankPalette("which set should aemeath wear", items).slice(0, 2).map((i) => i.title)).toEqual(["Set lab", "Ask Claude: which set should aemeath wear"]);
     expect(rankPalette("why is my team so low", items)[0]?.group).toBe("ask");
   });
 
@@ -204,15 +204,37 @@ describe("rankPalette", () => {
       "what next": "/account",
       "why weaker": "/build-history",
       "best weapon": "/weapons",
+      // batch 36, day-08
+      dailies: "/today",
+      resin: "/today",
+      sync: "/rankings?sync=1#tc=mine",
+      "sync my teams": "/rankings?sync=1#tc=mine",
+      "team damage": "/rankings",
+      dupes: "/inventory",
+      duplicates: "/inventory",
+      "abyss end": "/endgame",
+      er: "/energy",
     };
+    const FIRST = ["dailies", "resin", "sync", "sync my teams", "team damage", "dupes", "duplicates", "abyss end", "er"];
     const all = paletteItems(sources({ hasRoute: () => true }));
     for (const [words, path] of Object.entries(WORDS)) {
       const ranked = rankPalette(words, all);
       const pages = ranked.filter((i) => i.group === "page").map((i) => (i.run.kind === "route" ? i.run.path : ""));
-      expect(pages.slice(0, 2), words).toContain(path);
+      expect(FIRST.includes(words) ? pages.slice(0, 1) : pages.slice(0, 2), words).toContain(path);
       expect(ranked[0]!.group, words).not.toBe("ask");
       expect(ranked.at(-1)!.group, words).toBe("ask");
     }
+  });
+
+  it("on Team rankings itself 'sync' names that page: its own button stands there", () => {
+    const here = paletteItems(sources({ hasRoute: () => true, context: { path: "/rankings", query: {}, hash: "", activeCharacter: null, openTeamId: null } }));
+    expect(rankPalette("sync", here)[0]!.run).toEqual({ kind: "route", path: "/rankings" });
+  });
+
+  it("offers Sync my teams only with a team saved: the question is not asked without one", () => {
+    const none = rankPalette("sync my teams", paletteItems(sources({ hasRoute: () => true, teams: [] })));
+    expect(none[0]!.run).toEqual({ kind: "route", path: "/rankings" });
+    expect(none.some((i) => i.title === "Sync my teams")).toBe(false);
   });
 
   it("starts the empty list with the pages opened last, each listed once, without the page shown now", () => {

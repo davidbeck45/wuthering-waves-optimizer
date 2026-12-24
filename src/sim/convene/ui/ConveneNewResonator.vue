@@ -3,12 +3,13 @@
     <p class="cnr__lead">
       wuwa_calc can run {{ name }}'s teams at your account as if you had one copy: S0, with a weapon that is not a signature. It says whether any main DPS you own gets a better team.
     </p>
+    <WorkStatus :busy="running" :busy-text="`Running ${name}'s teams`" done-text="" />
     <div class="cnr__actions">
       <button v-if="!running" type="button" class="btn btn-sm btn-outline" data-test-convene-new-resonator-run @click="run">
         {{ verdict ? `Check ${name} again` : `Check ${name} on my account` }}
       </button>
       <template v-else>
-        <span class="cnr__busy" role="status" aria-live="polite" data-test-convene-new-resonator-busy>
+        <span class="cnr__busy" data-test-convene-new-resonator-busy>
           <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
           Running wuwa_calc{{ progress.total ? `: ${progress.done} of ${progress.total} teams` : "…" }}
         </span>
@@ -33,6 +34,8 @@
 // Wuthering Tools+ — on the pull advisor, under a featured resonator the account does not own: one button that asks
 // wuwa_calc what a copy would add (newResonator.ts has the why and the wording, useNewResonatorRun.ts the run).
 import { computed, shallowRef } from "vue";
+import WorkStatus from "../../display/WorkStatus.vue";
+import { onAccountAdopted } from "../../storage/crossTabSync";
 import { newResonatorVerdict, type NewResonatorVerdict } from "../newResonator";
 import { useNewResonatorRun } from "./useNewResonatorRun";
 
@@ -46,6 +49,12 @@ async function run(): Promise<void> {
   const rows = await ask([props.characterKey]);
   if (rows) verdict.value = newResonatorVerdict(rows[0]!, props.name);
 }
+// another tab changed the account (as ConveneCompareNew.vue)
+onAccountAdopted(() => {
+  if (!verdict.value && !running.value) return;
+  cancel();
+  void run();
+});
 </script>
 
 <style scoped>
