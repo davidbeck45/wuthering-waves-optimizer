@@ -8,6 +8,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import postcss from "postcss";
+import { releasedOf, rosterOf } from "../../../scripts/skittle-released.mjs";
 import { liftedFrom, makeScope } from "../../../scripts/skittle-scope.mjs";
 import { allCharactersList } from "../../characters/characters";
 import { WUWA_CALC_COMMIT } from "./engineCommit";
@@ -77,6 +78,14 @@ describe("copies of the engine's files are the engine's", () => {
     const ours = new Set(walk(extra));
     expect(unlike(made, join(ENGINE, "images"), walk(made).filter((f) => !ours.has(f))), SYNC).toEqual([]);
     expect([...ours].filter((f) => existsSync(join(ENGINE, "images", f))), "Riley's repository has these now: delete ours from scripts/skittle-extra, then " + SYNC).toEqual([]);
+  });
+
+  it("every released resonator has their portrait, and nobody the app has no character for", () => {
+    const portraits = (dir: string): string[] => readdirSync(dir).filter((f) => f.endsWith(".webp"));
+    const released = releasedOf(rosterOf(ENGINE));
+    const extra = join(ROOT, "scripts/skittle-extra/resonators");
+    const wanted = [...portraits(join(ENGINE, "images/resonators")).filter((f) => released.allows("resonators", f)), ...(existsSync(extra) ? portraits(extra) : [])];
+    expect(portraits(join(ROOT, "public/images/resonators")).sort(), SYNC).toEqual([...new Set(wanted)].sort());
   });
 
   it("the scoped stylesheet is what today's index.css gives", () => {

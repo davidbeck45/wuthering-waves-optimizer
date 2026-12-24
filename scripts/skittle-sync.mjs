@@ -9,6 +9,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, rmSync } from "node:fs";
 import { execSync } from "node:child_process";
 import postcss from "postcss";
+import { releasedOf, rosterOf } from "./skittle-released.mjs";
 import { ROOT, liftedFrom, makeScope } from "./skittle-scope.mjs";
 
 const SUB = "vendor/wuwa_calc";
@@ -59,21 +60,19 @@ copyFileSync(GIF_PATH, "public/sim/loading.gif");
 // Rebuilt whole each time, so a picture he drops goes too.
 const ICON_KINDS = ["resonators", "weapons", "echoes", "sonatas"];
 const EXTRA = "scripts/skittle-extra";
-// Released content only: art of a resonator the game has not released stays out of public/ (by id and by the lowercase
-// name banners.ts falls back to). Drop a line here once the game releases them and the app has the character.
-const UNRELEASED = ["1513", "lucielle"];
-const released = (f) => !UNRELEASED.includes(f.replace(/\.[a-z]+$/, ""));
+// Released content only: art of a resonator the app has no character for stays out of public/ (skittle-released.mjs)
+const released = releasedOf(rosterOf(SUB));
 let icons = 0;
-function copyIcons(from, to) {
+function copyIcons(kind, from, to) {
   mkdirSync(to, { recursive: true });
   for (const e of readdirSync(from, { withFileTypes: true })) {
-    if (e.isDirectory()) copyIcons(`${from}/${e.name}`, `${to}/${e.name}`);
-    else if (e.name.endsWith(".webp") && released(e.name)) { copyFileSync(`${from}/${e.name}`, `${to}/${e.name}`); icons++; }
+    if (e.isDirectory()) copyIcons(kind, `${from}/${e.name}`, `${to}/${e.name}`);
+    else if (e.name.endsWith(".webp") && released.allows(kind, e.name)) { copyFileSync(`${from}/${e.name}`, `${to}/${e.name}`); icons++; }
   }
 }
 if (existsSync(`${SUB}/images/resonators`)) {
   rmSync("public/images", { recursive: true, force: true });
-  for (const kind of ICON_KINDS) if (existsSync(`${SUB}/images/${kind}`)) copyIcons(`${SUB}/images/${kind}`, `public/images/${kind}`);
+  for (const kind of ICON_KINDS) if (existsSync(`${SUB}/images/${kind}`)) copyIcons(kind, `${SUB}/images/${kind}`, `public/images/${kind}`);
   copyFileSync(`${SUB}/images/unknown.webp`, "public/images/unknown.webp");
   icons++;
   // Released gear Riley's repo has no picture of (4.0's weapons and Polemos: the table drew a question mark), from the art
@@ -98,3 +97,5 @@ export const WUWA_CALC_COMMIT = "${commit}";
 `,
 );
 console.log(`skittle-sync: wuwa_calc@${commit}: ${rules} CSS rules scoped -> src/sim/skittle.css, ${files} solve files -> ${SOLVES_OUT}/, loading.gif -> public/sim/, ${icons} icons -> public/images/`);
+const leftOut = released.heldBack.filter((r) => existsSync(`${SUB}/images/resonators/${r.id}.webp`)).map((r) => r.name);
+if (leftOut.length) console.log(`skittle-sync: pictures left out, the app has no such character: ${leftOut.join(", ")}`);
