@@ -614,7 +614,8 @@ html[data-theme-style="light"] .el-score-text--good {
   overflow-wrap: anywhere;
 }
 
-/* the verdict list's sort and selects, in the shared filter bar (ui/FilterBar.vue) */
+/* the verdict list's sort and selects, in the shared filter bar (ui/FilterBar.vue). From 768 px two rows (batch 36, look-12: the
+   search and the cost took a row each): the search, the cost and the sort, then the selects. On a phone the bar's own fold, the sort first. */
 .el-sort {
   display: inline-flex;
   align-items: center;
@@ -629,18 +630,65 @@ html[data-theme-style="light"] .el-score-text--good {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.el-selects > select {
-  flex: 0 1 13rem;
+.el-sorting,
+.el-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   min-width: 0;
 }
-@media (max-width: 767.98px) {
-  .el-selects > select {
-    flex: 1 1 9rem;
+.el-filters {
+  flex: 1 1 100%;
+}
+/* the sort, its order button and the (i) stay one line on a 360 px phone too */
+.el-sorting {
+  flex-wrap: nowrap;
+}
+.el-sorting .el-sort,
+.el-sorting .el-sort > select {
+  min-width: 0;
+}
+.el-filters > select {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .el-filterbar .plus-filter {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .el-filterbar .plus-filter__row {
+    flex: 1 1 12rem;
+    max-width: 26rem;
+  }
+  .el-filterbar :is(.plus-filter__groups, .el-selects) {
+    display: contents;
+  }
+  .el-filterbar .plus-filter__group {
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .el-filterbar .plus-filter__label {
+    flex: none;
+  }
+  .el-filterbar .plus-filter__chips {
+    flex-wrap: nowrap;
+  }
+  .el-sorting {
+    margin-inline-start: auto;
+  }
+  .el-filters > select {
+    flex: 1 1 8rem;
+  }
+  .el-filterbar .plus-filter__foot {
+    flex: 1 1 100%;
   }
 }
 @media (pointer: coarse) {
   .el-sort > select,
-  .el-selects > select {
+  .el-filters > select {
     min-height: var(--plus-tap);
   }
 }

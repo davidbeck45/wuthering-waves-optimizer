@@ -262,6 +262,18 @@ describe("desktop and tablet layouts", () => {
     }
   });
 
+  it("Echo Lab's search, cost, sort and selects take two rows on a desktop", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/echo-lab", seedLab);
+    cy.get("[data-test-echo-lab-row]", RUN).should("have.length.at.least", 1);
+    cy.get("[data-test-echo-lab-filters]").should(($f) => {
+      const tops = [...$f.find("input, select, button")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.top + r.height / 2);
+      const rows = tops.sort((a, b) => a - b).filter((t, i, all) => i === 0 || t - all[i - 1]! > 12);
+      expect(rows.length, "rows of controls").to.be.at.most(2);
+    });
+    expectNoSidewaysScroll("Echo Lab at 1440");
+  });
+
   it("the weapon value bars keep a readable width on a 768 px tablet", () => {
     cy.viewport(768, 1024);
     cy.visit("/weapons", seedAccount);

@@ -8,7 +8,7 @@
     </div>
 
     <!-- which echoes: the verdicts, then the search and the filters -->
-    <div class="space-y-3" data-test-echo-lab-filters>
+    <div class="el-filterbar space-y-3" data-test-echo-lab-filters>
       <FilterBar
         :query="filters.search"
         :values="{ cost: String(filters.cost) }"
@@ -25,47 +25,51 @@
         @clear="reset">
         <template #groups>
           <div class="el-selects">
-            <select :value="filters.verdict" class="select select-bordered select-sm" aria-label="Verdict" data-test-echo-lab-filter-verdict @change="set('verdict', ($event.target as HTMLSelectElement).value as VerdictShow)">
-              <option v-for="v in verdictOptions" :key="v.value" :value="v.value">{{ v.label }} ({{ v.count }})</option>
-            </select>
-            <NewSinceChip v-if="since" class="plus-btn" :since="since" :on="newOnly" @update:on="newOnly = $event" />
-            <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
-              <option value="all">Any set</option>
-              <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
-            </select>
-            <select :value="filters.main" class="select select-bordered select-sm" aria-label="Main stat" data-test-echo-lab-filter-main @change="set('main', ($event.target as HTMLSelectElement).value)">
-              <option value="all">Any main stat</option>
-              <option v-for="m in mainOptions" :key="m.value" :value="m.value">{{ m.label }} ({{ m.count }})</option>
-            </select>
-            <select :value="filters.owner" class="select select-bordered select-sm" aria-label="Best for" data-test-echo-lab-filter-owner @change="set('owner', ($event.target as HTMLSelectElement).value)">
-              <option value="all">For any resonator</option>
-              <option v-for="o in ownerOptions" :key="o.value" :value="o.value">{{ o.label }} ({{ o.count }})</option>
-            </select>
-            <select :value="filters.worn" class="select select-bordered select-sm" aria-label="Worn" data-test-echo-lab-filter-worn @change="set('worn', ($event.target as HTMLSelectElement).value as VerdictFilters['worn'])">
-              <option value="all">Worn or not</option>
-              <option value="worn">Worn or in a saved build</option>
-              <option value="free">In no build</option>
-            </select>
-            <label class="el-sort">
-              <span >Sort</span>
-              <select v-model="sortKey" class="select select-bordered select-sm" aria-label="Sort by" data-test-echo-lab-sort>
-                <option v-for="(label, key) in SORT_LABELS" :key="key" :value="key">{{ label }}</option>
+            <div class="el-sorting">
+              <label class="el-sort">
+                <span>Sort</span>
+                <select v-model="sortKey" class="select select-bordered select-sm" aria-label="Sort by" data-test-echo-lab-sort>
+                  <option v-for="(label, key) in SORT_LABELS" :key="key" :value="key">{{ label }}</option>
+                </select>
+              </label>
+              <button type="button" class="plus-btn" aria-label="Reverse the order" :aria-pressed="sortDesc" data-test-echo-lab-sort-reverse @click="sortDesc = !sortDesc">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" /></svg>
+              </button>
+              <InfoPop id="echo-lab-colours" label="What the substat colours mean" align="right">
+                <div data-test-echo-lab-line-legend>
+                  <p>A substat's colour is what the line is worth on the build of the resonator the echo suits best.</p>
+                  <p class="mt-2 flex flex-wrap gap-1.5">
+                    <span class="el-line el-line--great">great</span>
+                    <span class="el-line el-line--good">good</span>
+                    <span class="el-line el-line--weak">weak</span>
+                    <span class="el-line el-line--dead">does nothing</span>
+                  </p>
+                </div>
+              </InfoPop>
+            </div>
+            <div class="el-filters">
+              <select :value="filters.verdict" class="select select-bordered select-sm" aria-label="Verdict" data-test-echo-lab-filter-verdict @change="set('verdict', ($event.target as HTMLSelectElement).value as VerdictShow)">
+                <option v-for="v in verdictOptions" :key="v.value" :value="v.value">{{ v.label }} ({{ v.count }})</option>
               </select>
-            </label>
-            <button type="button" class="plus-btn" aria-label="Reverse the order" :aria-pressed="sortDesc" data-test-echo-lab-sort-reverse @click="sortDesc = !sortDesc">
-              <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" /></svg>
-            </button>
-            <InfoPop id="echo-lab-colours" label="What the substat colours mean" align="right">
-              <div data-test-echo-lab-line-legend>
-                <p>A substat's colour is what the line is worth on the build of the resonator the echo suits best.</p>
-                <p class="mt-2 flex flex-wrap gap-1.5">
-                  <span class="el-line el-line--great">great</span>
-                  <span class="el-line el-line--good">good</span>
-                  <span class="el-line el-line--weak">weak</span>
-                  <span class="el-line el-line--dead">does nothing</span>
-                </p>
-              </div>
-            </InfoPop>
+              <NewSinceChip v-if="since" class="plus-btn" :since="since" :on="newOnly" @update:on="newOnly = $event" />
+              <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
+                <option value="all">Any set</option>
+                <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
+              </select>
+              <select :value="filters.main" class="select select-bordered select-sm" aria-label="Main stat" data-test-echo-lab-filter-main @change="set('main', ($event.target as HTMLSelectElement).value)">
+                <option value="all">Any main stat</option>
+                <option v-for="m in mainOptions" :key="m.value" :value="m.value">{{ m.label }} ({{ m.count }})</option>
+              </select>
+              <select :value="filters.owner" class="select select-bordered select-sm" aria-label="Best for" data-test-echo-lab-filter-owner @change="set('owner', ($event.target as HTMLSelectElement).value)">
+                <option value="all">For any resonator</option>
+                <option v-for="o in ownerOptions" :key="o.value" :value="o.value">{{ o.label }} ({{ o.count }})</option>
+              </select>
+              <select :value="filters.worn" class="select select-bordered select-sm" aria-label="Worn" data-test-echo-lab-filter-worn @change="set('worn', ($event.target as HTMLSelectElement).value as VerdictFilters['worn'])">
+                <option value="all">Worn or not</option>
+                <option value="worn">Worn or in a saved build</option>
+                <option value="free">In no build</option>
+              </select>
+            </div>
           </div>
         </template>
       </FilterBar>
