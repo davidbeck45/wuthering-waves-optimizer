@@ -859,6 +859,79 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   }
 }
 
+/* 30. Character on a phone (batch 36, calc-05): 170 px of small rows stood before the first control. Two rows: the weapon and the
+      score, then set-up, status and the note's pencil. The note takes a row of its own once there is one
+      (buildNote.ts marks the pencil while there is none). "Updated 100d ago" had a row to itself and is for a
+      screen reader only under 480 px: Build history has the dates.
+      Matches on `/`: 1 block; 0 elsewhere. */
+@media (max-width: 767px) {
+  .calculations__screens .calculator-character-workspace .flex:has(> [data-test-workspace-weapon-chip]) {
+    flex-wrap: nowrap;
+  }
+  .calculations__screens :is([data-test-workspace-weapon-chip], [data-test-workspace-score-chip]) {
+    flex-wrap: nowrap;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .calculations__screens [data-test-workspace-weapon-chip] {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+  .calculations__screens [data-test-workspace-weapon-chip] > span:not([class]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .calculations__screens [data-test-workspace-score-chip] {
+    flex: 0 0 auto;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > :not(.flex, details, [data-test-workspace-build-updated]) {
+    order: 0;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col:has(> .flex [data-test-workspace-weapon-chip]) {
+    gap: 0.25rem 0;
+  }
+  .calculations__screens .calculator-character-workspace :is([data-test-workspace-progress-trigger], .app-rich-select__trigger) {
+    gap: 0.25rem;
+    padding-inline: 0.2rem;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > span.opacity-40 {
+    display: none; /* the dot between status and note */
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > :is([data-test-workspace-build-notes-toggle], [data-test-workspace-build-notes]) {
+    order: 2;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+  .calculations__screens .calculator-character-workspace > .flex-col > .flex > [data-test-workspace-build-notes-toggle][data-plus-no-note] {
+    order: 0;
+    flex: none;
+    justify-content: center;
+    min-width: 40px;
+    padding-inline: 0;
+  }
+  .calculations__screens [data-test-workspace-build-notes-toggle][data-plus-no-note] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .calculations__screens [data-test-workspace-build-notes-toggle][data-plus-no-note] > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+@media (max-width: 479px) {
+  .calculations__screens .calculator-character-workspace [data-test-workspace-build-updated] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* 33. An echo's five actions on a phone (batch 36): two rows on each of five cards. Without their little pictures they are one. */
 @media (max-width: 767px) {
   .calculations__screens .echo__tile .flex-col:has(> [data-test-echo-item-browse]) {
@@ -870,5 +943,19 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   }
   .calculations__screens .echo__tile[data-test-echo-item] :is([data-test-echo-item-edit], [data-test-echo-item-reset], [data-test-echo-item-save], [data-test-echo-item-browse], [data-test-echo-item-odds]).btn > svg {
     display: none;
+  }
+}
+
+/* 34. Character on a phone (batch 36): the stat bonuses stood one under the other, 45 px a chip, and "Disable All" ended past its card
+      at 360 px. Two chips in a row. */
+@media (max-width: 767px) {
+  .calculations__screens [data-test-workspace-stat-bonus].btn {
+    gap: 0.25rem;
+    padding-inline: 0.3rem;
+    font-size: var(--plus-fs-micro);
+  }
+  .calculations__screens .calculator-character-workspace .bg-base-200.rounded-xl > .flex.items-center.justify-between .btn.btn-xs,
+  .calculations__screens .calculator-character-workspace .bg-base-200.rounded-xl > .flex.items-center.justify-between .btn.btn-sm {
+    padding-inline: 0.4rem;
   }
 }

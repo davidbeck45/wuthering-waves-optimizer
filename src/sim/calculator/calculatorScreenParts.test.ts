@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Ask } from "./actionDeleteGuard";
 import { fitCardName } from "./buildCardName";
+import { markNoNote, NO_NOTE } from "./buildNote";
 import { CLAMP, clampTexts, measure, MORE } from "./clampTexts";
 import { holdSheet, releaseSheet } from "./damageSheet";
 import { equippedEcho, installEchoResetGuard } from "./echoResetGuard";
@@ -146,6 +147,18 @@ describe("a buff's text on Team Buffs on a phone", () => {
     expect(row).not.toHaveBeenCalled();
     clamp.stop();
     expect(document.querySelector(`[${CLAMP}], .${MORE}`)).toBeNull();
+  });
+});
+
+describe("words Ryan's buttons lack", () => {
+  it("marks the note button while there is no note", () => {
+    document.body.innerHTML = `<button data-test-workspace-build-notes-toggle><span>Add a build note</span></button>`;
+    const button = document.querySelector("button")!;
+    markNoNote(document);
+    expect(button.hasAttribute(NO_NOTE)).toBe(true);
+    button.querySelector("span")!.textContent = "Needs a 4-cost";
+    markNoNote(document);
+    expect(button.hasAttribute(NO_NOTE)).toBe(false);
   });
 });
 

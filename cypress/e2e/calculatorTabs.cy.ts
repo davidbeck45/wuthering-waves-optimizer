@@ -98,4 +98,21 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
     cy.get("[data-test-team-buffs-buff-row] .plus-clamp__more").should("not.exist");
     cy.get("[data-test-team-buffs-buff-row] .leading-relaxed > .opacity-70").first().should("be.visible");
   });
+
+  it("starts Character within two rows, and gives a note a row of its own", () => {
+    open("character");
+    const note = "[data-test-workspace-build-notes-toggle]";
+    const chip = "[data-test-workspace-weapon-chip]";
+    cy.get(note, { timeout: 30000 }).should("have.attr", "data-plus-no-note");
+    cy.get(note).should(($note) => {
+      const score = Cypress.$("[data-test-workspace-score-chip]");
+      expect(Math.abs(top(score) - top(Cypress.$(chip))), "weapon and score in one row").to.be.lessThan(3);
+      const middle = ($el: JQuery<HTMLElement>) => top($el) + $el[0]!.offsetHeight / 2;
+      expect(Math.abs(middle($note) - middle(Cypress.$("[data-test-workspace-progress-trigger]"))), "the pencil and set-up in one row").to.be.lessThan(8);
+    });
+    cy.get(note).click();
+    cy.get("textarea[data-test-workspace-build-notes]").type("Swap the four-cost{esc}").blur();
+    cy.get(note).should("not.have.attr", "data-plus-no-note");
+    cy.get(`${note} > span`).should("be.visible").and("contain.text", "Swap the four-cost");
+  });
 });

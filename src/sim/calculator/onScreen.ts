@@ -4,9 +4,13 @@
 // the calculator mounts and stops it when it goes, so nothing here runs on another page. One observer serves all the
 // parts; its callback runs before the browser paints, so what a part changes is never seen half done.
 import { fitCardName, NAME } from "./buildCardName";
+import { markNoNote, NOTE } from "./buildNote";
 import { clampTexts } from "./clampTexts";
 import { holdSheet, releaseSheet } from "./damageSheet";
 import { showVerdict, type BuildNow } from "./optimizerVerdict";
+
+/** What is looked at again when only its words changed. */
+const WORDS = [NAME, `${NOTE} > span`].join(", ");
 
 export function startCalculatorScreen(build: () => BuildNow, doc: Document = document): () => void {
   if (typeof MutationObserver === "undefined") return () => {};
@@ -14,15 +18,16 @@ export function startCalculatorScreen(build: () => BuildNow, doc: Document = doc
   const look = (): void => {
     clamp.scan();
     fitCardName(doc);
+    markNoNote(doc);
     showVerdict(doc, build);
     holdSheet(doc);
   };
   // The headline figure counts up by changing one text per frame: only a new or removed element, a result's red or
-  // green, or the card's name is a reason to look.
+  // green, or the words of a part below is a reason to look.
   const matters = (m: MutationRecord): boolean =>
     m.type === "attributes" ||
     [...m.addedNodes, ...m.removedNodes].some((n) => n instanceof Element) ||
-    (m.target instanceof Element && m.target.matches(NAME));
+    (m.target instanceof Element && m.target.matches(WORDS));
   const observer = new MutationObserver((changes) => {
     if (changes.some(matters)) look();
   });
