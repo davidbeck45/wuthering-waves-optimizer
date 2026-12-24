@@ -221,7 +221,7 @@ onBeforeUnmount(() => controller?.abort());
 
 <style scoped>
 .tdx-spare__nums dt {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   opacity: 0.7;
 }
 .tdx-spare__nums dd {

@@ -585,7 +585,7 @@ onBeforeUnmount(() => controller?.abort());
 }
 .tdx__facts dt,
 .tdx__nums dt {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   opacity: 0.7;
 }
 .tdx__facts dd,

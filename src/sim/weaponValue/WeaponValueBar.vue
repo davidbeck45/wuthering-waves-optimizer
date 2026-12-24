@@ -230,7 +230,7 @@ const rowTitle = computed(() => {
   flex-shrink: 0;
   padding: 0 0.35rem;
   border-radius: 0.3rem;
-  font-size: 0.66rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   background: oklch(var(--bc) / 0.08);
   color: oklch(var(--bc) / 0.75);
@@ -255,7 +255,7 @@ const rowTitle = computed(() => {
   white-space: nowrap;
 }
 .wv-target__sub {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.55);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -376,7 +376,7 @@ const rowTitle = computed(() => {
   letter-spacing: -0.01em;
 }
 .wv-value__sub {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.55);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -494,7 +494,7 @@ const rowTitle = computed(() => {
   .wv-chip {
     padding: 0.1rem 0.45rem;
     border-radius: 9999px;
-    font-size: 0.7rem;
+    font-size: var(--plus-fs-micro, 0.72rem);
     color: oklch(var(--bc) / 0.65);
     background: oklch(var(--bc) / 0.06);
     font-variant-numeric: tabular-nums;

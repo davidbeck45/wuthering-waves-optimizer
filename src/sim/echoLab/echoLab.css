@@ -523,7 +523,7 @@ html[data-theme-style="light"] .el-score-text--good {
   .el-spread td:not(:first-child) {
     padding-top: 0;
     white-space: nowrap;
-    font-size: 0.7rem;
+    font-size: var(--plus-fs-micro, 0.72rem);
   }
   .el-spread th,
   .el-spread td:not(:first-child) {

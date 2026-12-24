@@ -7,7 +7,7 @@
       <img v-if="image" :src="image" :alt="name" class="size-full object-cover" loading="lazy" />
       <span
         v-if="cost"
-        class="echo-lab-echo__cost el-echo-cost absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-base-content text-[0.6rem] font-bold leading-none text-base-100"
+        class="echo-lab-echo__cost el-echo-cost absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-base-content text-[0.72rem] font-bold leading-none text-base-100"
         :title="`Cost ${cost}`">{{ cost }}</span>
     </div>
     <div class="min-w-0">
@@ -26,7 +26,7 @@
           :key="n"
           class="h-1 w-3 rounded-full"
           :class="n <= lines ? 'bg-primary' : 'bg-base-300'"></span>
-        <span class="ml-1 text-[0.65rem] text-base-content/75">{{ lines }}/5</span>
+        <span class="ml-1 text-[0.72rem] text-base-content/75">{{ lines }}/5</span>
       </div>
     </div>
   </div>

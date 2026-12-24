@@ -87,7 +87,7 @@
   border-radius: 999px;
   border: 1px solid transparent;
   padding: 0 0.5rem;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   line-height: 1.25rem;
   letter-spacing: 0.02em;

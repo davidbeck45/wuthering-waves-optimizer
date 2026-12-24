@@ -161,7 +161,7 @@ function panelsText(o: ValueOption): string {
 }
 .wvd__table thead th {
   padding: 0 0.5rem 0.4rem;
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   color: oklch(var(--bc) / 0.5);
   text-align: left;
@@ -217,11 +217,11 @@ function panelsText(o: ValueOption): string {
   font-weight: 600;
 }
 .wvd__opt-sub {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.5);
 }
 .wvd__floor {
-  font-size: 0.66rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.5);
 }
 .wvd__as-set {
@@ -265,7 +265,7 @@ function panelsText(o: ValueOption): string {
   min-width: 0;
 }
 .wvd__ctx-label {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   color: oklch(var(--bc) / 0.5);
 }
@@ -331,7 +331,7 @@ function panelsText(o: ValueOption): string {
   }
   .wvd__table tbody td::before {
     content: attr(data-label) " ";
-    font-size: 0.64rem;
+    font-size: var(--plus-fs-micro, 0.72rem);
     font-weight: 600;
     color: oklch(var(--bc) / 0.5);
   }

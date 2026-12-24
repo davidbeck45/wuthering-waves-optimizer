@@ -309,7 +309,7 @@ function altSet(row: FarmRow, a: FarmAlternative): string | null {
   gap: 0.6rem 0.75rem;
 }
 .farm-stats dt {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
   line-height: 1.2;
   opacity: 0.6;

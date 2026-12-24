@@ -518,7 +518,7 @@ function rankingsHashFor(r: ResonatorPickRow): string {
   margin-top: 0.2rem;
 }
 .sc-pool__more {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.55);
   margin-left: 0.15rem;
 }
@@ -527,7 +527,7 @@ function rankingsHashFor(r: ResonatorPickRow): string {
   align-items: center;
   padding: 0 0.4rem;
   border-radius: 9999px;
-  font-size: 0.64rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   line-height: 1.3rem;
   white-space: nowrap;
@@ -617,7 +617,7 @@ function rankingsHashFor(r: ResonatorPickRow): string {
 }
 .sc-item__x {
   margin-left: 0.15rem;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.55);
 }
 .sc-add {
@@ -747,7 +747,7 @@ function rankingsHashFor(r: ResonatorPickRow): string {
   color: oklch(var(--bc) / 0.35);
 }
 .sc-metric__label {
-  font-size: 0.62rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   color: oklch(var(--bc) / 0.5);
 }
@@ -757,7 +757,7 @@ function rankingsHashFor(r: ResonatorPickRow): string {
   font-variant-numeric: tabular-nums;
 }
 .sc-metric__sub {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.55);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -804,7 +804,7 @@ function rankingsHashFor(r: ResonatorPickRow): string {
   gap: 0.35rem;
 }
 .sc-detail__label {
-  font-size: 0.64rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 700;
   color: oklch(var(--bc) / 0.5);
 }

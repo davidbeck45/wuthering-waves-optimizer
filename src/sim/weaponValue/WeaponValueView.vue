@@ -544,7 +544,7 @@ onMounted(() => {
 }
 /* the count in the chip's own colour: an extra 0.7 opacity read under AA on all nine themes (batch 21 audit, gear-more-08) */
 .wv-chipbtn__n {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-variant-numeric: tabular-nums;
 }
 .wv-select,
@@ -563,7 +563,7 @@ onMounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   color: oklch(var(--bc) / 0.55);
 }
 .wv-legend > span {
@@ -646,7 +646,7 @@ onMounted(() => {
   position: absolute;
   bottom: 0;
   transform: translateX(-50%);
-  font-size: 0.62rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;

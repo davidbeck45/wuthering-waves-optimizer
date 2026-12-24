@@ -188,7 +188,7 @@
             </div>
             <div class="el-cell-verdict flex flex-col gap-0.5" role="cell">
               <span class="el-chip" :class="`el-chip--${row.verdict}`" :data-test-echo-lab-verdict="row.verdict">{{ verdictWord(row) }}</span>
-              <span class="el-reason text-[0.7rem] leading-tight opacity-60">{{ reasonText(row) }}</span>
+              <span class="el-reason text-[0.72rem] leading-tight opacity-60">{{ reasonText(row) }}</span>
             </div>
             <!-- a saved build holds it (an "Account plan" or "Built for …" build, any build that is not worn now): which
             build and whose, in words, on the row itself, so nobody feeds it from the list -->

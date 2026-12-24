@@ -286,7 +286,7 @@ function shortText(step: PlanStep): string {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .plan-stats dt {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
   line-height: 1.2;
   opacity: 0.6;

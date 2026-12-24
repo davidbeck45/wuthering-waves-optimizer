@@ -477,7 +477,7 @@ async function toOptimizer(row: SetLabRow): Promise<void> {
   gap: 0.6rem 0.75rem;
 }
 .setlab-stats dt {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro, 0.72rem);
   font-weight: 600;
   line-height: 1.2;
   opacity: 0.6;

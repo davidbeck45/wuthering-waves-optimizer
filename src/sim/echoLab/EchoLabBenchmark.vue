@@ -65,8 +65,8 @@
           <div class="font-mono text-2xl font-extrabold tabular-nums leading-none" :class="`el-score-text--${scoreBand(r.score)}`" data-test-echo-lab-benchmark-score>
             {{ r.score === null ? "—" : pct(r.score, 0) }}
           </div>
-          <div class="mt-1 text-[0.7rem] tabular-nums text-base-content/75 max-md:hidden">{{ compact(r.D) }}, reference {{ compact(r.R) }}</div>
-          <div v-if="erShort(r)" class="text-[0.7rem] leading-tight text-base-content/75 max-md:hidden" data-test-echo-lab-benchmark-er-adjusted>ER-adjusted</div>
+          <div class="mt-1 text-[0.72rem] tabular-nums text-base-content/75 max-md:hidden">{{ compact(r.D) }}, reference {{ compact(r.R) }}</div>
+          <div v-if="erShort(r)" class="text-[0.72rem] leading-tight text-base-content/75 max-md:hidden" data-test-echo-lab-benchmark-er-adjusted>ER-adjusted</div>
         </div>
         <!-- the row opens on a click anywhere; this is the same press for a keyboard and a screen reader (its click rises) -->
         <button

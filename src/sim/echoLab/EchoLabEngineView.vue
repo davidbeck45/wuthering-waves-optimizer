@@ -47,16 +47,16 @@
             <div class="el-score-fill" :class="`el-score-fill--${scoreBand(score)}`" :style="{ width: `${(score / 2) * 100}%` }"></div>
             <div class="el-score-mark" style="left: 50%"></div>
           </div>
-          <p class="mt-1 text-[0.7rem] leading-snug text-base-content/75">{{ score !== null ? "100% = a realistic spread, 200% = perfect rolls" : view.benchmarkNote }}</p>
-          <p v-if="erLine" class="mt-1 text-[0.7rem] leading-snug" :class="erLine.short ? 'el-er-short' : 'opacity-70'" data-test-echo-lab-engine-er>{{ erLine.text }}</p>
-          <p v-if="score !== null" class="mt-1 text-[0.7rem] leading-snug text-base-content/75" data-test-echo-lab-engine-vs-build-score>Not the Build Score above: that rates substats against a weight table, this runs the calculator on your best rotation.</p>
+          <p class="mt-1 text-[0.72rem] leading-snug text-base-content/75">{{ score !== null ? "100% = a realistic spread, 200% = perfect rolls" : view.benchmarkNote }}</p>
+          <p v-if="erLine" class="mt-1 text-[0.72rem] leading-snug" :class="erLine.short ? 'el-er-short' : 'opacity-70'" data-test-echo-lab-engine-er>{{ erLine.text }}</p>
+          <p v-if="score !== null" class="mt-1 text-[0.72rem] leading-snug text-base-content/75" data-test-echo-lab-engine-vs-build-score>Not the Build Score above: that rates substats against a weight table, this runs the calculator on your best rotation.</p>
         </div>
 
         <!-- re-roll first: the same pick as the Echo Lab's re-roll tab -->
         <div class="rounded-lg bg-base-100 px-3 py-2" data-test-echo-lab-engine-reroll>
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold text-base-content/80">Re-roll first</span>
-            <span v-if="reroll.running" class="flex items-center gap-1.5 text-[0.7rem] tabular-nums text-base-content/75" data-test-echo-lab-engine-reroll-loading>
+            <span v-if="reroll.running" class="flex items-center gap-1.5 text-[0.72rem] tabular-nums text-base-content/75" data-test-echo-lab-engine-reroll-loading>
               <span class="loading loading-spinner loading-xs"></span>Simulating echo {{ Math.min(reroll.done + 1, reroll.total) }} of {{ reroll.total }}
             </span>
           </div>

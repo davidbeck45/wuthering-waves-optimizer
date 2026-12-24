@@ -57,7 +57,7 @@
             <div class="el-range__median" :style="{ left: `calc(${at(row.p.p50)} - 1.5px)` }"></div>
             <div class="el-range__now" :style="{ left: at(row.p.current) }"></div>
           </div>
-          <div class="mt-0.5 flex justify-between font-mono text-[0.65rem] tabular-nums text-base-content/75">
+          <div class="mt-0.5 flex justify-between font-mono text-[0.72rem] tabular-nums text-base-content/75">
             <span>{{ signedPct(row.p.p10) }}</span>
             <span>{{ signedPct(row.p.p90) }}</span>
           </div>
@@ -65,7 +65,7 @@
         <div class="tune-row__verdict flex flex-col items-end text-right">
           <span class="el-chip" :class="`el-chip--${row.p.verdict}`" :data-test-echo-lab-tune-verdict="row.p.verdict">{{ VERDICT_TEXT[row.p.verdict] }}</span>
         </div>
-        <div class="tune-row__cost text-[0.7rem] leading-tight text-base-content/75" :title="row.p.cost.note">
+        <div class="tune-row__cost text-[0.72rem] leading-tight text-base-content/75" :title="row.p.cost.note">
           To +25: ≈ {{ row.p.cost.tuners }} tuners · {{ compact(row.p.cost.exp) }} EXP <span class="opacity-80">(approx.)</span>
         </div>
       </li>

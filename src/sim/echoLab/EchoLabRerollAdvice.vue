@@ -35,10 +35,10 @@
               <svg viewBox="0 0 24 24" class="size-3 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg><span class="max-sm:hidden">Re-roll</span><span>#{{ line.order }}</span>
             </span>
             <span v-else-if="line.chip === 'lock'" class="el-chip el-chip--lock max-sm:px-1.5" :aria-label="line.erFloor ? erChipLabel('Lock', line.erUnknown) : 'Lock'" :title="line.erFloor ? erChipTitle('Lock', line.erUnknown) : 'Lock this line when you re-roll'">
-              <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span class="max-sm:hidden">Lock</span><span v-if="line.erFloor" class="text-[0.65rem]">ER</span>
+              <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span class="max-sm:hidden">Lock</span><span v-if="line.erFloor" class="text-[0.72rem]">ER</span>
             </span>
             <span v-else-if="line.chip === 'keep'" class="el-chip el-chip--lock max-sm:px-1.5" :aria-label="line.erFloor ? erChipLabel('Keep', line.erUnknown) : 'Keep: no re-roll pays on this echo'" :title="line.erFloor ? erChipTitle('Keep', line.erUnknown) : 'Keep: no re-roll pays on this echo'">
-              <svg viewBox="0 0 24 24" class="size-3 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg><span class="max-sm:hidden">Keep</span><span v-if="line.erFloor" class="text-[0.65rem]">ER</span>
+              <svg viewBox="0 0 24 24" class="size-3 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg><span class="max-sm:hidden">Keep</span><span v-if="line.erFloor" class="text-[0.72rem]">ER</span>
             </span>
             <span v-else class="loading loading-dots loading-xs opacity-50"></span>
           </td>
