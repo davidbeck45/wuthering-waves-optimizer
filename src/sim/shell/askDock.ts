@@ -31,7 +31,9 @@ export function dockAskInRail(): () => void {
  *  what a 1024 px window with the side rail gets, which every page is laid out for. At 1280 the page dropped to 800 px
  *  while the pages' window-width rules still picked their desktop layouts (/account's hero number was cut, the
  *  /my-rankings rotation column was 40 px). The two tables that lay out by width (Echo Lab, /my-rankings) use container
- *  queries, so they follow the docked page. */
+ *  queries, so they follow the docked page. Looked at again on all 30 pages on 2026-12-24 (batch 36): at 1280 the
+ *  Tower's plan writes a team's name one letter a line, Convene's form is 135 px wide, Weapon value's scale runs into
+ *  itself, and Team rankings, the calculator's buffs and Today are cramped. So 1440 stays. */
 export const DOCK_MIN_WIDTH = 1440;
 /** the class on <html> while docked (phone.css § 34 narrows the page by the panel's width) */
 export const DOCKED_CLASS = "wt-ai-docked";
