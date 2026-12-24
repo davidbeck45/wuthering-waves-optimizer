@@ -580,6 +580,7 @@ import LiveLinkHook from "../sim/liveLink/LiveLinkHook.vue"; // Wuthering Tools+
 import { reloadOnce, workerWouldNotLoad } from "../sim/perf/chunkReload"; // Wuthering Tools+: a tab older than the site reloads, as for a lost chunk
 import { getWeaponByName } from "../weapons/weapons";
 import { ownRotations } from "../sim/calculator/ownRotations"; // Wuthering Tools+: a quick switch keeps the headline
+import { pickedKit } from "../sim/calculator/pickedKit"; // Wuthering Tools+: a pick whose file does not come is taken back
 import { useCalculatorScreenLink } from "../sim/shell/calculatorScreen"; // Wuthering Tools+: /?screen=optimizer
 import { getSetsFromEchoes, getSetBonusEffects } from "../echoes/sets";
 import { allEchoBuffs } from "../buffs";
@@ -940,6 +941,7 @@ export default defineComponent({
       }
     });
 
+    const kit = pickedKit(character, (key) => characterStore.setActiveCharacter(key)); // Wuthering Tools+
     watch(character, async (charName) => {
       isLoading.value = true;
       stopOptimizerRun(); // Wuthering Tools+: the old character's run must not land on this one
@@ -957,8 +959,10 @@ export default defineComponent({
       liveResultBarDamageType.value = savedPreference?.damageType ?? "Average";
       await nextTick();
       isRestoringLiveResultBarPreference = false;
-      const chosen = await getCharByName(charName);
+      const chosen = await getCharByName(charName).catch(() => null); // Wuthering Tools+: the file may not come
       if (charName !== character.value) return; // Wuthering Tools+: picked past while loading; the later load ends isLoading
+      if (!chosen) return kit.missing(charName); // Wuthering Tools+: it said the old name over the new one's numbers and saved to the new one (src/sim/calculator/pickedKit.ts)
+      kit.came(charName); // Wuthering Tools+
       chosenChar.value = chosen;
       // set the character in the store
       characterStore.setActiveCharacter(charName);
