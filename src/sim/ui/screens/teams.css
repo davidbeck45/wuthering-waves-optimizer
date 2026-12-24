@@ -179,3 +179,17 @@
     margin-top: 0.5rem;
   }
 }
+
+/* home-01 (batch 36), the list view on a phone: a row's "Total DMG: Normal: … / Average: … / Crit: …" is one run of text that may
+   not shrink (`shrink-0`), so at 412 px the page was 682 px wide, and the bottom bar, Tools+ and Ask stood off the screen. The view
+   is remembered, so it stayed that way on every later visit. The name and the damage each take a line of their own. */
+@media (max-width: 767px) {
+  .page-team-rotations li[data-test-team-rotations-item] > .flex-row > .flex-1 {
+    flex: 1 1 100%;
+  }
+  .page-team-rotations li[data-test-team-rotations-item] > .flex-row [data-test-team-rotations-total-dmg] {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 1;
+  }
+}
