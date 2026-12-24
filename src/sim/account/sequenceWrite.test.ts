@@ -143,7 +143,7 @@ describe("a resonator put at another sequence", () => {
       const others = ["Verina", "Encore", "Sanhua"].filter((id) => id !== kit.id).slice(0, 2);
       const given = async (record: Build): Promise<Set<string>> => {
         const characters = { [kit.id]: { ...record, weapon: "x" }, [others[0]]: { weapon: "x" }, [others[1]]: { weapon: "x" } };
-        const resolved = await resolveTeamCharacters({ name: "t", characterIds: [kit.id, ...others], actions: [], duration: null }, characters, [], { auto: true });
+        const resolved = await resolveTeamCharacters({ characterIds: [kit.id, ...others], actions: [] }, characters, [], { auto: true });
         return new Set(others.flatMap((id) => Object.keys(resolved.characters[id]?.teamBuffs?.buffs ?? {})));
       };
       const most = await given((await withSequence(kit.id, emptyBuild(kit), 6)) as Build);
