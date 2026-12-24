@@ -17,7 +17,7 @@
     <div v-if="chars" class="team-bar__go">
       <nav class="plus-seg team-bar__places" aria-label="Tools for this team" data-test-team-tools>
         <template v-for="p in places" :key="p.id">
-          <span v-if="p.off" class="plus-seg__item" aria-disabled="true" :data-test-team-place="p.place">{{ p.label }}</span>
+          <span v-if="p.off" class="plus-seg__item" aria-disabled="true" :aria-current="here === p.place ? 'page' : undefined" :data-test-team-place="p.place">{{ p.label }}</span>
           <RouterLink
             v-else
             :to="p.to"
@@ -63,7 +63,7 @@
 //   <TeamBar :character-ids="keys" :team-id="savedId" here="play" :back="{ to: '/rotation?pick=1', label: 'All teams' }" />
 //
 // `hold`: the page is working the team out itself; the bar waits, so the same solve is not started twice.
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { characterShortName } from "../display/names";
 import { teamTitle } from "../display/teamName";
@@ -182,6 +182,7 @@ watch(
     timer = setTimeout(measure, 400);
   },
 );
+onBeforeUnmount(() => timer && clearTimeout(timer));
 // the team last looked at: any page with this bar open counts (a team without a rotation too)
 watch(key, () => chars.value && rememberTeam(chars.value, props.teamId), { immediate: true });
 </script>

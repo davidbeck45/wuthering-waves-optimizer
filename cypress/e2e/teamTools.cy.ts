@@ -72,6 +72,24 @@ describe("team tools strip", () => {
     cy.get("[data-test-build-team-last]").should("have.length", 1);
   });
 
+  it("a tool opened without a team does not start on one it can do nothing for: the list of teams answers", () => {
+    cy.viewport(1440, 900);
+    // three wuwa_calc has no rotation for: Build my team takes them, a bare /rotation was a page that said no
+    cy.visit("/build-team?members=Aalto,Danjin,Yuanwu", seed());
+    cy.get('[data-test-team-place="play"]', ENGINE).should("have.attr", "aria-disabled", "true");
+    cy.visit("/rotation");
+    cy.get("[data-test-rotation-picker-team]", ENGINE).should("be.visible");
+    cy.get("[data-test-rotation-problem]").should("not.exist");
+    // asked for by name, the page says why there is none, and marks where you are
+    cy.visit("/rotation#chars=Aalto,Danjin,Yuanwu");
+    cy.get("[data-test-rotation-problem]", ENGINE).should("be.visible");
+    cy.get('[data-test-team-place="play"]').should("have.attr", "aria-current", "page");
+    // nobody of the three is set up: nothing to build
+    cy.visit("/build-team");
+    cy.get("[data-test-build-team-picker]", ENGINE).should("be.visible");
+    cy.location("search").should("eq", "");
+  });
+
   it("opens the Buff finder on the team's main DPS, not on the member wuwa_calc lists first (check-teamtools)", () => {
     // Riley's run lists Mornye first in Aemeath · Mornye + Lynae; the buffs a support receives are not the question
     cy.viewport(412, 915);

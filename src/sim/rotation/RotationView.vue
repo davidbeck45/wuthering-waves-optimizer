@@ -116,7 +116,7 @@ import SkelRows from "../ui/SkelRows.vue";
 import { TRY_AGAIN } from "../display/terms";
 import SegControl from "../ui/SegControl.vue";
 import TeamBar from "../teamLinks/TeamBar.vue";
-import { lastTeam, startOnLastTeam } from "../teamLinks/currentTeam";
+import { lastTeam, startedOnLast, startOnLastTeam } from "../teamLinks/currentTeam";
 import { savedRotationOf } from "../teamLinks/teamLinks";
 import { savedTeamFor } from "../teamLinks/teamRef";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
@@ -278,6 +278,12 @@ watch(
   },
   { immediate: true },
 );
+
+// the team last looked at can be one wuwa_calc does not play (Build my team and Teams take any three): the player asked
+// for a rotation, not for that team, so the list answers, not a page that says no
+watch(problem, (p) => {
+  if (p && p.kind !== "error" && startedOnLast()) void router.replace(BACK.to);
+});
 
 /* the picker: wuwa_calc's team list */
 const teamList = shallowRef<RileyTeamInfo[]>([]);

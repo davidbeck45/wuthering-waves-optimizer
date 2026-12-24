@@ -356,7 +356,10 @@ async function loadFromRoute(): Promise<void> {
   const members = typeof q.members === "string" ? q.members.split(",").map((s) => s.trim()).filter(Boolean) : [];
   const key = typeof q.key === "string" ? q.key : null;
   // opened without a team: the one last looked at (teamLinks/currentTeam.ts)
-  if (!teamId && !members.length && startOnLastTeam(route, router, lastTeam(teamStore.teams), (t) => buildTeamLinkOf(t.chars, { savedTeamId: t.saved }))) return;
+  // not where nothing could be built for it: the first steps and the list of teams answer there
+  const last = noEchoes.value ? null : lastTeam(teamStore.teams);
+  const buildable = last?.chars.some((id) => characterStore.characters?.[id]?.weapon) ? last : null;
+  if (!teamId && !members.length && startOnLastTeam(route, router, buildable, (t) => buildTeamLinkOf(t.chars, { savedTeamId: t.saved }))) return;
   // /account's "Check my echoes" row: re-gear that member alone, teammates keeping their echoes
   const onlyId = typeof q.only === "string" ? q.only : null;
   const rankedTeam = typeof q.rankedTeam === "string" ? q.rankedTeam : null;
