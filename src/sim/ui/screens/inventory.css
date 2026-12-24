@@ -270,3 +270,24 @@
   font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
+
+/* home-11 (batch 36): twenty filled "Edit" buttons and twenty red frames on a page of twenty echoes, beside the page's own "Add echo". In
+   the list both are words with an icon; Delete keeps its red and its frame appears under the pointer. */
+.inventory__content .echo__item-wrap [data-test-echo-action-edit].btn:not(:hover) {
+  border-color: transparent;
+  background-color: transparent;
+  color: oklch(var(--bc));
+}
+.inventory__content :is(.echo__item-wrap, .echo__tile, .echoPreset) .btn-error.btn-outline:not(:hover) {
+  border-color: transparent;
+}
+.inventory__content .presets__list__items .btn.btn-sm:is(.btn-primary, .btn-error):not(:hover) {
+  border-color: transparent;
+  background-color: transparent;
+}
+.inventory__content .presets__list__items .btn.btn-primary:not(:hover) {
+  color: oklch(var(--bc));
+}
+.inventory__content .presets__list__items .btn.btn-error:not(:hover) {
+  color: var(--wt-text-er);
+}
