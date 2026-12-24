@@ -11,7 +11,7 @@
 //   - Text is built from the tables by the templates below. Nothing is copied from a guide.
 import { RILEY_TIERS } from "../rankings/filterChips";
 import { appKeyOf, rileyNameOf } from "../rankings/rileyNames";
-import { castsText, openerText } from "./loopSteps";
+import { castLabel, castsText, openerText } from "./loopSteps";
 
 // ---------------------------------------------------------------------------------------------- the tables
 
@@ -177,7 +177,7 @@ export function differsText(kit: Pick<Kit, "differs">, name: string): null | { h
     head: d.source
       ? `Riley's engine still has ${name}'s kit from the ${d.source}, not the released game's.`
       : `Riley's engine holds other numbers for ${name} than the released game.`,
-    rows: d.rows.map((r) => `${r.cast}: hits for ${pct(r.calc)} in wuwa_calc, ${pct(r.app)} in the released game`),
+    rows: d.rows.map((r) => `${castLabel(r.cast)}: hits for ${pct(r.calc)} in wuwa_calc, ${pct(r.app)} in the released game`),
     tail:
       `Every team DPS, ranking and investment step on this page comes from wuwa_calc, so it uses ${d.source ? `the ${d.source}` : "its own"} numbers for these hits. ` +
       `This app's own figures (the calculator, My account, the stock loops) use the released game's. ` +
@@ -193,7 +193,7 @@ export function unmetText(kit: Pick<Kit, "unmet">, name: string): null | { head:
   if (!u.length) return null;
   return {
     head: `Riley's engine lets ${name} press some attacks without the gauge they need, and counts their damage.`,
-    rows: u.map((x) => `${x.cast}: needs ${x.need} ${GAUGE_WORDS[x.gauge] ?? x.gauge}, pressed short of it in ${x.teams} ${x.teams === 1 ? "team" : "teams"} run for this page`),
+    rows: u.map((x) => `${castLabel(x.cast)}: needs ${x.need} ${GAUGE_WORDS[x.gauge] ?? x.gauge}, pressed short of it in ${x.teams} ${x.teams === 1 ? "team" : "teams"} run for this page`),
     tail: `In the game those presses would have to wait, so team figures with ${name} can be higher than the game allows. This note goes away by itself once wuwa_calc fills the gauge.`,
   };
 }

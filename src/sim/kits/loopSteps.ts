@@ -32,6 +32,7 @@ const PRESS: Record<string, string> = {
   Skill: "Resonance Skill",
   Liberation: "Resonance Liberation",
   Intro: "Intro Skill",
+  Outro: "Outro Skill",
 };
 /** The presses Riley's table names without their button: what each resolves to in Riley's kits. */
 const NAMED: Record<string, [button: string, move: string]> = {
@@ -129,6 +130,12 @@ export const castsText = (casts: readonly string[]): string =>
   loopSteps(casts)
     .steps.map((s) => (movesText(s) ? `${s.press} (${movesText(s)})` : s.press))
     .join(", ");
+
+/** One cast as a player would name it: "Resonance Skill (Additive Color)", an echo by its name. */
+export function castLabel(name: string): string {
+  const cast = castOf(name);
+  return cast?.kind === "echo" ? cast.echo.replace(/ \([^)]*\)$/, "") : castsText([name]) || name;
+}
 
 /** The table's note on the opener ("opener: adds Basic - A 1 ×1, drops Jump Marker ×1; first visit: …") in the same words. */
 export function openerText(note: string): string {

@@ -68,6 +68,9 @@ export interface OnAccount {
    *  6 since Riley's 87afee7 (a kit's `rotation: { 6: … }`) */
   firstLoop: number;
   links: KitLink[];
+  /** the account can field them: set up, or a 4★ or Rover form Riley counts as everyone's */
+  // eslint-disable-next-line no-unused-vars -- the parameter of a function type
+  has: (m: Pick<KitMember, "name">) => boolean;
 }
 
 export interface OnAccountInput {
@@ -97,8 +100,8 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
 
   // a teammate the account can field: set up, or one Riley's `mine` tier counts as owned (4★ and Rover forms)
   const tierOf = new Map(index.map((k) => [k.name, k.tier]));
-  const accountKey = (m: KitMember): string => accountKeyOf(appKeyOf(m.name), characters);
-  const has = (m: KitMember): boolean => Boolean(side(accountKey(m))?.owned) || tierOf.get(m.name) === "Free";
+  const accountKey = (m: Pick<KitMember, "name">): string => accountKeyOf(appKeyOf(m.name), characters);
+  const has = (m: Pick<KitMember, "name">): boolean => Boolean(side(accountKey(m))?.owned) || tierOf.get(m.name) === "Free";
   // Riley's Team Cost nearest to the account's own sequence first, then Riley's default view, then the rest of Riley's menu
   const near = owned ? nearestCost(kit, sequence, mine!.refinement) : COST_ORDER_FIRST;
   const costs = [...new Set([near, COST_ORDER_FIRST, ...file._meta.costs.map((c) => c.key)])].filter((c) => kit.best[c]);
@@ -149,7 +152,7 @@ export function onAccountOf(input: OnAccountInput): OnAccount {
   // theirs, scoring again would change nothing, so the link is not offered as the way to get a figure
   if (rankedTeams === null) links.push({ id: "rank", label: "Rank my teams", why: "Scores every team you can field on your own builds", to: "/my-rankings" });
 
-  return { key, owned, free, sequence, weapon: owned ? mine!.weapon : null, refinement: owned ? mine!.refinement : 1, nearest: near, team, wanted, ifPulled, ranked, hasRanking: rankedTeams !== null, play, next, passed, firstLoop: kit.loadouts.length ? Math.min(...kit.loadouts.map((l) => l.minSequence)) : 0, links };
+  return { key, owned, free, sequence, weapon: owned ? mine!.weapon : null, refinement: owned ? mine!.refinement : 1, nearest: near, team, wanted, ifPulled, ranked, hasRanking: rankedTeams !== null, play, next, passed, firstLoop: kit.loadouts.length ? Math.min(...kit.loadouts.map((l) => l.minSequence)) : 0, links, has };
 }
 
 /** The build the team on top of the block fields them in, or null when no team is shown. The ranking's team carries no

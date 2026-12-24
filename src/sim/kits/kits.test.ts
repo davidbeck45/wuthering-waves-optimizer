@@ -353,9 +353,9 @@ describe("the model's readings", () => {
     for (const kit of kits) expect(kit.unmet, kit.name).toBeUndefined();
     const t = unmetText({ unmet: [{ cast: "Outro - Blooming Fragrance", gauge: "concerto", need: 100, teams: 1 }] }, "Lily")!;
     expect(t.head).toBe("Riley's engine lets Lily press some attacks without the gauge they need, and counts their damage.");
-    expect(t.rows[0]).toMatch(/^Outro - Blooming Fragrance: needs 100 Concerto Energy, pressed short of it in \d+ teams? run for this page$/);
+    expect(t.rows[0]).toMatch(/^Outro Skill \(Blooming Fragrance\): needs 100 Concerto Energy, pressed short of it in \d+ teams? run for this page$/);
     expect(unmetText({ unmet: [{ cast: "Forte Heavy - Woven Fairytale", gauge: "forte1", need: 300, teams: 17 }] }, "Lily")!.rows).toEqual([
-      "Forte Heavy - Woven Fairytale: needs 300 Forte gauge, pressed short of it in 17 teams run for this page",
+      "Heavy Attack (Woven Fairytale): needs 300 Forte gauge, pressed short of it in 17 teams run for this page",
     ]);
     expect(t.tail).toContain("can be higher than the game allows");
     // none since c37c7f4 (Lily's Outro was the last, on 211d7d0); a warning Riley's engine prints again shows up here
@@ -370,7 +370,7 @@ describe("the model's readings", () => {
     expect(differsText(file.kits.Lily!, "Lily")).toBeNull();
     const t = differsText(beta, "Lily")!;
     expect(t.head).toBe("Riley's engine still has Lily's kit from the 3.8 beta, not the released game's.");
-    expect(t.rows[0]).toBe("Basic - Mend and Cleanse 1: hits for 74.28% in wuwa_calc, 63.62% in the released game");
+    expect(t.rows[0]).toBe("Basic Attack (Mend and Cleanse 1): hits for 74.28% in wuwa_calc, 63.62% in the released game");
     expect(t.tail).toContain("uses the 3.8 beta numbers");
     expect(differsText({ differs: { why: "other data", rows: [{ cast: "A", calc: 10, row: "R", app: 12 }] } }, "X")!.head).toBe("Riley's engine holds other numbers for X than the released game.");
   });

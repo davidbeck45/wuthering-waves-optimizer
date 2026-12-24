@@ -59,7 +59,7 @@
   box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.45);
 }
 /* the engine's kit is not the released game's: a border only, the text keeps the card's AA colours */
-.kit-card--warn {
+.kit-warn {
   box-shadow: inset 0 0 0 2px oklch(var(--wa) / 0.8);
 }
 /* a link's colour is set here, not inherited: the build turns this exact declaration into each theme's AA-safe
@@ -193,9 +193,32 @@
   min-width: 0;
 }
 .kit-head__body {
+  flex: 1 1 0;
   min-width: 0;
 }
+.kit-head__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.6rem;
+}
+@media (max-width: 639px) {
+  .kit[data-test-kit-brief] {
+    gap: 0.7rem;
+  }
+  .kit-head--hero {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .kit-head__banner {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    margin-block: 0 -0.5rem;
+  }
+}
 .kit-back {
+  justify-self: start;
+  margin-block: -0.4rem;
   font-size: 0.8rem;
 }
 .kit-toc {
@@ -729,4 +752,70 @@
 .kit-step__moves {
   color: oklch(var(--bc) / 0.75);
   overflow-wrap: anywhere;
+}
+
+/* ---- the build at a glance (KitGlance): a name, what the build has, what the account wears */
+.kit-glance__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  margin-bottom: 0.35rem;
+}
+.kit-glance__head > .kit-h2 {
+  margin-bottom: 0;
+}
+.kit-glance__age {
+  font-size: var(--plus-fs-small);
+  color: oklch(var(--bc) / 0.66);
+}
+.kit-glance__switch {
+  width: 100%;
+  max-width: 24rem;
+  margin-bottom: 0.4rem;
+}
+.kit-glance__rows {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+}
+.kit-glance__rows > * {
+  padding-block: 0.2rem;
+  border-top: 1px solid oklch(var(--bc) / 0.08);
+}
+.kit-glance__rows > :nth-child(-n + 2) {
+  border-top: 0;
+}
+.kit-glance__rows > dt {
+  padding-right: 0.6rem;
+  font-size: var(--plus-fs-small);
+  line-height: 1.225rem;
+  color: oklch(var(--bc) / 0.66);
+}
+.kit-glance__rows > dd {
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.kit-glance__value {
+  font-weight: 650;
+}
+.kit-glance__last {
+  white-space: nowrap;
+}
+.kit-glance__ok > svg {
+  display: inline;
+  vertical-align: -0.12em;
+}
+.kit-glance__ok {
+  color: var(--wt-text-su, oklch(var(--su)));
+}
+.kit-glance__yours {
+  display: block;
+  font-size: 0.78rem;
+  color: oklch(var(--bc) / 0.75);
+}
+.kit-glance__yours--short {
+  color: var(--wt-text-wa, oklch(var(--wa)));
 }
