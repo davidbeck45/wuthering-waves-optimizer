@@ -1,5 +1,5 @@
 <template>
-  <!-- Wuthering Tools+: Ask Claude in Ryan's v3 phone header, beside Tools+ (askDock.ts). The floating button it replaces
+  <!-- Wuthering Tools+: Ask Claude in Ryan's v3 phone header (askDock.ts). The floating button it replaces
        sat over the right-hand figures of every list on a phone (the Tier list's team damage, Roster value's gains) -->
   <button
     type="button"

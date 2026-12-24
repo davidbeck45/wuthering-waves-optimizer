@@ -174,9 +174,10 @@ html[data-theme="pastel"] :is(.nav-rail .nav-rail__item--active .nav-rail__pill,
   }
 }
 
-/* The section's name in the phone header (batch 31, ryan-15): beside ☰, the logo, Tools+ (in the bottom bar since batch 36) and Ask, "Character" had 90 of its
-   106 px at 360 px and 130 % text, and "CV & Echo Rating" 142 of 179 at 412 px. The logo keeps its place (the way home)
-   and gives up its side padding, the name follows the screen's width and takes a second line when it needs one. */
+/* The section's name in the phone header (batch 31, ryan-15): beside ☰, the logo, Tools+ (in the bottom bar since batch
+   36) and Ask, "Character" had 90 of its 106 px at 360 px and 130 % text, and "CV & Echo Rating" 142 of 179 at 412 px.
+   The logo keeps its place (the way home) and gives up its side padding, the name follows the screen's width and takes a
+   second line when it needs one. */
 @media (max-width: 479px) {
   .nav-phone-header [data-test-nav-logo] {
     padding-inline: 0;
