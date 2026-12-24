@@ -6,7 +6,8 @@
 // entry chunk (PlusShell reads its page titles), and these strings and the /rotation hash code would add ~9 kB there.
 import { parseRotationHash, rotationPath } from "../rotation/hash";
 import { paletteItems, type PaletteItem, type PaletteSources } from "./paletteItems";
-import { isGeneratedName, teamTierLine, teamTitle } from "../display/teamName";
+import { isGeneratedName, teamTitle } from "../display/teamName";
+import { twinNote } from "../teamLinks/teamRef";
 import { kitPathOfCharacter } from "../kits/kits";
 import { KIT_INDEX_ENTRIES } from "../kits/load";
 
@@ -134,17 +135,17 @@ function levelsCommand(key: string, name: string): Built {
   return { key: `command:character:${key}:levels`, group: "command", order: 1, title: `What to level first: ${name}`, subtitle: "What each level-up left adds to damage on their build, what it costs, and the order to take them in", keywords: ["what each level is worth", "level", "level up", "levels", "skill priority", "forte", "talent", "weapon level", "ascension", "which skill", "what to level", "worth", name, key], icon: ICON.substats, opens: path, run: { kind: "route", path } };
 }
 
-function teamCommands(t: TeamTarget, displayName: NameOf, group: Group): Built[] {
+function teamCommands(t: TeamTarget, displayName: NameOf, group: Group, twin: string): Built[] {
   if (t.members.length !== 3) return [];
   // a wuwa_calc name reads as the team's one name ("Aemeath · Mornye + Lynae", teamTitle); else the members
   const generated = isGeneratedName(t.name);
   const label = generated ? teamTitle(t.name) : t.members.map(displayName).join(" + ");
   // on the team's own page: "… for this team", the members first in the line below (a phone cuts the end off);
-  // in the full list: the members in the title, then below it a name the player typed or a wuwa_calc name's tier before
-  // what it does (two tiers of the same three read the same title, and that same phone cut the tier off a long line)
+  // in the full list: the members in the title, then below it a name the player typed, or what tells two saved copies of
+  // the same three apart (`twinNote`), before what it does (that same phone cut it off a long line)
   const here = group === "context";
   const title = (verb: string): string => (here ? `${verb} for this team` : `${verb}: ${label}`);
-  const tail = generated ? teamTierLine(t.name) : t.name;
+  const tail = generated ? twin : t.name;
   const sub = (what: string): string => (here ? `${label} · ${what}` : tail ? `${tail} · ${what}` : what);
   const k = `${group}:team:${t.id ?? t.members.join("+")}`;
   const words = [t.name, label, ...t.members, ...t.members.map(displayName)].filter(Boolean);
@@ -170,13 +171,14 @@ export function commandItems(s: PaletteSources, displayName: NameOf): PaletteIte
   const target = contextTargetOf(s.context, s);
   const here = s.context?.path ?? "";
   const notHere = (b: Built): boolean => !b.opens || b.opens.split(/[?#]/)[0] !== here;
+  const twinOf = (t: Pick<TeamTarget, "name" | "members">): string => twinNoteOf(t, s);
   const context: Built[] = [];
   if (target.character) {
     const c = s.characters.find((x) => x.key === target.character)!;
     context.push(...characterCommands(c.key, c.name, "context").filter(notHere));
     context.push({ key: `context:character:${c.key}:ask`, group: "context", order: 0, title: `Ask Claude how to raise ${c.name}'s damage`, subtitle: "Answered from your account with this app's calculator", keywords: ["claude", "ai", "ask", "improve", "help"], icon: ICON.sparkle, run: { kind: "ask", question: `How can I raise ${c.name}'s damage on my account? What should I change first?` } });
   }
-  if (target.team) context.push(...teamCommands(target.team, displayName, "context").filter(notHere));
+  if (target.team) context.push(...teamCommands(target.team, displayName, "context", twinOf(target.team)).filter(notHere));
 
   const seen = new Set(context.map((c) => JSON.stringify(c.run)));
   const fresh = (b: Built): boolean => !seen.has(JSON.stringify(b.run));
@@ -187,7 +189,11 @@ export function commandItems(s: PaletteSources, displayName: NameOf): PaletteIte
     const kit = kitCommand(c.key, c.name, "command");
     if (kit && fresh(kit)) commands.push(kit);
   }
-  for (const t of s.teams) if (t.memberKeys?.length === 3) commands.push(...teamCommands({ id: t.id, name: t.name, members: t.memberKeys }, displayName, "command").filter(fresh));
+  for (const t of s.teams) {
+    if (t.memberKeys?.length !== 3) continue;
+    const team = { id: t.id, name: t.name, members: t.memberKeys };
+    commands.push(...teamCommands(team, displayName, "command", twinOf(team)).filter(fresh));
+  }
   commands.push(
     { key: "command:toa", group: "command", order: 2, title: "ToA clear check for my teams", subtitle: "This Tower of Adversity season's floors against the teams you can field: kill time and crests", keywords: ["toa", "tower of adversity", "clear check", "crests", "hazard zone", "endgame", "abyss"], icon: ICON.toa, run: { kind: "route", path: "/endgame" } },
     { key: "command:farm", group: "command", order: 2, title: "Which echo should I farm next?", subtitle: "Every slot of your builds: the set, cost and main stat to farm, what a new +25 echo adds and its odds", keywords: ["farm", "farm next", "what to farm", "grind", "tacet field", "main stat", "echo", "sonata", "upgrade"], icon: ICON.farm, run: { kind: "route", path: "/echo-lab?tab=farm" } },
@@ -248,14 +254,19 @@ export function paletteWithCommands(s: PaletteSources): PaletteItem[] {
   return [...paletteItems(s).map((item) => savedTeamRow(item, s)), ...commandItems(s, displayName), ...themeItems(s)];
 }
 
-/** A Saved teams row titled with the team's one name (`teamTitle`: "Aemeath · Mornye + Lynae") and, for a wuwa_calc
- *  name, its investment tier below; a typed name stays over its members. Here, not in paletteItems.ts: that module is
+/** What tells two saved copies of the same three apart, "" for a team saved once (teamRef.ts), as every other page. */
+const twinNoteOf = (t: Pick<TeamTarget, "name" | "members">, s: PaletteSources): string =>
+  twinNote({ name: t.name, characterIds: t.members }, s.teams.map((x) => ({ characterIds: x.memberKeys ?? [] })));
+
+/** A Saved teams row titled with the team's one name (`teamTitle`: "Aemeath · Mornye + Lynae"), with the
+ *  tier it was saved with below where the same three are saved twice; a typed name stays over its members. Here, not in paletteItems.ts: that module is
  *  in the entry chunk, and the name parser would add ~20 kB to first paint. */
 function savedTeamRow(item: PaletteItem, s: PaletteSources): PaletteItem {
   if (item.group !== "team" || item.run?.kind !== "team") return item;
   const id = item.run.id;
   const t = s.teams.find((x) => x.id === id);
   if (!t) return item;
-  const tier = teamTierLine(t.name, true);
-  return { ...item, title: teamTitle(t.name) || item.title, subtitle: tier ?? item.subtitle };
+  if (!isGeneratedName(t.name)) return { ...item, title: teamTitle(t.name) || item.title };
+  // the title already names all three
+  return { ...item, title: teamTitle(t.name) || item.title, subtitle: twinNoteOf({ name: t.name, members: t.memberKeys ?? [] }, s) || "Open in Teams" };
 }

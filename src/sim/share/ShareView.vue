@@ -237,12 +237,13 @@ import { readCardFile, type CardRead } from "./readCard";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
 import Fold from "../ui/Fold.vue";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
-import { teamTierLine, teamTitle } from "../display/teamName";
+import { teamTitle } from "../display/teamName";
+import { twinNote } from "../teamLinks/teamRef";
 
-/** The team's one name, a wuwa_calc name's tier beside it so two tiers of the same three stay apart in the list. */
+/** The team's one name; two saved copies of the same three are told apart by the tier they were saved with. */
 function teamOptionLabel(t: { name: string; characterIds: Array<string | null> }): string {
-  const tier = teamTierLine(t.name);
-  return `${teamTitle(t.name, t.characterIds)}${tier ? ` · ${tier}` : ""}`;
+  const twin = twinNote(t, account.value.teams);
+  return `${teamTitle(t.name, t.characterIds)}${twin ? ` · ${twin}` : ""}`;
 }
 
 useDocumentTitle(
