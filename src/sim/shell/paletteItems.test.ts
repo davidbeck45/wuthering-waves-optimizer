@@ -231,6 +231,12 @@ describe("rankPalette", () => {
     expect(rankPalette("sync", here)[0]!.run).toEqual({ kind: "route", path: "/rankings" });
   });
 
+  it("offers Sync my teams only with a team saved: the question is not asked without one", () => {
+    const none = rankPalette("sync my teams", paletteItems(sources({ hasRoute: () => true, teams: [] })));
+    expect(none[0]!.run).toEqual({ kind: "route", path: "/rankings" });
+    expect(none.some((i) => i.title === "Sync my teams")).toBe(false);
+  });
+
   it("starts the empty list with the pages opened last, each listed once, without the page shown now", () => {
     const ranked = rankPalette("", items, { recent: ["/today", "/energy", "/gone", "/backups"], here: "/today" });
     expect(ranked.filter((i) => i.group === "recent").map((i) => i.title)).toEqual(["Energy check", "Backups"]);

@@ -155,8 +155,9 @@ export function paletteItems(s: PaletteSources): PaletteItem[] {
     items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: [...p.keywords, ...("short" in p && typeof p.short === "string" ? [p.short] : []), p.path], icon: p.icon, run: { kind: "route", path: p.path } });
   }
   for (const p of SECTION_PAGES) {
-    // Team rankings asks its Sync question on arrival: with the page open already its own button does it
-    if (!s.hasRoute(p.path) || (p.path.startsWith("/rankings?sync") && s.context?.path === "/rankings")) continue;
+    // Team rankings asks its Sync question on arrival: with the page open already its own button does it, and with no team
+    // saved it asks nothing
+    if (!s.hasRoute(p.path) || (p.path.startsWith("/rankings?sync") && (s.context?.path === "/rankings" || !s.teams.length))) continue;
     items.push({ key: `page:${p.path}`, group: "page", title: p.title, subtitle: p.description, keywords: p.keywords, icon: p.icon, run: { kind: "route", path: p.path }, ...(/^\/(\?screen=|echo-lab\?tab=)/.test(p.path) ? { handicap: SCREEN_HANDICAP } : {}), queryOnly: true });
   }
   items.push(
