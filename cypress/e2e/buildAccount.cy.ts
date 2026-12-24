@@ -224,7 +224,8 @@ describe("build my whole account", () => {
     cy.get("[data-test-build-account-run]").click();
     cy.get('[data-test-build-account][data-phase="result"]', RUN).should("exist");
 
-    cy.get("[data-test-build-account-summary]").should("contain.text", "heuristic").and("contain.text", "Weighted team damage");
+    cy.get("[data-test-build-account-summary]").should("contain.text", "Weighted team damage");
+    cy.get("[data-test-build-account-how]").should("contain.text", "best effort");
     cy.get("[data-test-build-account-search]").should("not.be.empty");
     cy.get("[data-test-build-account-result-team]").should("have.length", 2);
     // Cartethyia is built once, in the first team, and worn in the second

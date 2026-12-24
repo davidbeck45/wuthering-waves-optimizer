@@ -106,48 +106,6 @@
   line-height: 1.35;
   background: oklch(var(--in) / 0.1);
 }
-.ba-more > summary,
-.ba-echoes > summary {
-  list-style: none;
-}
-.ba-more > summary::-webkit-details-marker,
-.ba-echoes > summary::-webkit-details-marker {
-  display: none;
-}
-.ba-more > summary::before,
-.ba-echoes > summary::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.45rem;
-  height: 0.45rem;
-  margin: 0 0.35rem 0 0.1rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform 0.15s;
-}
-.ba-more[open] > summary::before,
-.ba-echoes[open] > summary::before {
-  transform: rotate(45deg);
-}
-.ba-more > summary {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.5rem;
-  font-size: 0.9rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-.ba-more > summary:focus-visible,
-.ba-echoes > summary:focus-visible {
-  outline: 2px solid oklch(var(--p));
-  outline-offset: 2px;
-  border-radius: 0.4rem;
-}
-.ba-more[open] > .ba-list {
-  margin-top: 0.4rem;
-}
 .ba-stage {
   font-size: 0.85rem;
   font-weight: 600;
@@ -257,17 +215,8 @@ html[data-theme-style="light"] .ba-member__note--fail {
 html[data-theme-style="light"] .ba-member[data-kept="yes"] .ba-member__note--fail {
   color: oklch(var(--bc) / 0.85);
 }
-.ba-echoes > summary {
-  min-height: 2rem;
-  display: flex;
-  align-items: center;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  color: oklch(var(--bc) / 0.8);
-}
-.ba-echoes[open] > .bt-tiles {
-  margin-top: 0.4rem;
+.ba-echoes > .plus-fold__sum {
+  font-size: var(--plus-fs-small);
 }
 .ba-moves ul {
   display: grid;
