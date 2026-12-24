@@ -313,6 +313,11 @@ describe("Matrix plan (/matrix)", () => {
     cy.get("[data-test-matrix-progress]").should("not.exist");
     cy.get("[data-test-matrix-summary]").should("not.exist");
     cy.get("[data-test-matrix-rules]").should("be.visible");
+    // what 4.0 changed is for everyone: folded, with Kuro's own notice behind it
+    cy.get("[data-test-matrix-new-rules]").should("not.have.attr", "open");
+    cy.get("[data-test-matrix-new-rules] > summary").click();
+    cy.get("[data-test-matrix-new-rules]").should("contain.text", "count the enemy waves you defeat").and("contain.text", "56,000 points");
+    cy.get("[data-test-matrix-new-rules] a").should("be.visible").and("have.attr", "href", "https://wutheringwaves.kurogames.com/en/main/news/detail/5956");
   });
 
   it("is in the Tools+ menu and on the What's new page", () => {

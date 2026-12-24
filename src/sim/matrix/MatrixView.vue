@@ -257,6 +257,15 @@
     </p>
     <p v-else-if="gamePhase.error.value" class="mx-note" data-test-matrix-phase-error>This phase's bosses and buffs: {{ gamePhase.error.value }}</p>
 
+    <Fold card title="New in 4.0" note="stage rewards, 56,000 points, Computational Support" data-test-matrix-new-rules>
+      <ul class="mx-help list-disc pl-5">
+        <li>Stage rewards count the enemy waves you defeat in total. Up to 3.8 they counted points.</li>
+        <li>Reach 56,000 points in Singularity Expansion during Nightmare's End, and you can skip Stability Accords in the next phase of this cycle: its rewards unlock at once.</li>
+        <li>Computational Support, in Singularity Expansion, twice per phase: choose three 5★ resonators you own with full Vigor. It uses up all their Vigor, and enemies take 45% more damage. The ones under "Vigor left" with full Vigor can do this. This plan does not count it.</li>
+      </ul>
+      <p class="mx-help">From <a :href="KURO_NOTICE_URL(MATRIX_4_0_ARTICLE)" target="_blank" rel="noopener noreferrer" class="plus-link">Kuro's notice on Endstate Matrix in version 4.0</a>, read on Dec 24, 2026.</p>
+    </Fold>
+
     <NextLinks v-if="hasAccount" :links="NEXT" />
 
     <!-- the rules and the credits -->
@@ -322,6 +331,10 @@ import { allCharactersList } from "../../characters/characters";
 import { useMatrixPhase } from "./useMatrixPhase";
 import { fmtWhen } from "../today/format";
 import { emergencyNoteOf } from "./matrixPhase";
+import { KURO_NOTICE_URL } from "../today/rules";
+
+/** Kuro's 4.0 notice: its rules stand in pictures, copied by hand into "New in 4.0" */
+const MATRIX_4_0_ARTICLE = 5956;
 
 useDocumentTitle(
   "Matrix plan — Wuthering Waves Calculator & Optimizer",

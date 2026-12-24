@@ -57,6 +57,7 @@
                 <span class="opacity-70">{{ r.letter ? `Rank ${r.letter}` : `Rank ${r.rank}` }}</span> <b class="tabular-nums">{{ whole(r.score) }}</b>
               </li>
             </ul>
+            <p class="text-xs opacity-70 mt-1">From version 4.0 on, stage rewards count the enemy waves you defeat, not this score.</p>
           </section>
           <section v-if="m.waves.length">
             <h4 class="mxp__h">Bosses by round</h4>
