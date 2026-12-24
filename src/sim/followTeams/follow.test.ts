@@ -282,6 +282,22 @@ describe("the way back", () => {
     expect([keyOf("a"), byId("a").name]).toEqual(["Old", "My favourite"]);
   });
 
+  it("after a slot move: the members stay where they stand, each with their own pin and their own actions", async () => {
+    move("Aemeath", 3);
+    await followNow({ client: fakeClient() });
+    const s = teamStore() as any;
+    ["pin A", "pin L", "pin M"].forEach((pin, slot) => s.setTeamCharacterBuild("a", slot, pin));
+    s.$patch(() => {
+      const t = byId("a");
+      [t.characterIds, t.buildIds] = [["Lynae", "Aemeath", "Mornye"], ["pin L", "pin A", "pin M"]];
+      t.actions = t.actions.map((x: any) => ({ ...x, slot: [1, 0, 2][x.slot] }));
+    });
+    expect(await undoFollow("a")).toBe("undone");
+    expect([byId("a").characterIds, byId("a").buildIds]).toEqual([["Lynae", "Aemeath", "Mornye"], ["pin L", "pin A", "pin M"]]);
+    expect(byId("a").actions).toMatchObject([{ key: "Old", slot: 1 }]); // the carry's, who stands second now
+    expect(teamStateOf(byId("a"), chars()), "as it was read, not an edit").toBe("behind-account");
+  });
+
   it("a name the player typed is theirs, also one that still ends like a written one: no pass and no undo replaces it", async () => {
     const typed = "Boss team, fast start (wuwa_calc)";
     byId("a").name = typed;
