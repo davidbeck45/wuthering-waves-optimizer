@@ -4,7 +4,7 @@
 import { getCharByName } from "../../characters/characters";
 import { warningLine, wornBestOf, type MineSolve, type RileyPick, type RunLite } from "../engine/rileyRun";
 import { sameKit } from "../rankings/rileyNames";
-import { emptyPlan, planFromCurrent, planFromPreset, planFromRiley, type MemberPlan, type PresetEcho } from "./rileyPlan";
+import { emptyPlan, erNeedOf, planFromCurrent, planFromPreset, planFromRiley, type MemberPlan, type PresetEcho } from "./rileyPlan";
 
 /** The Riley run seam as this feature uses it (rileyClient in the browser, rileyHeadless on Node). */
 export interface RileySource {
@@ -45,6 +45,14 @@ export async function presetPlanFor(characterId: string, mainDps: boolean): Prom
   }
 }
 
+/** One Energy Regen need for one team: wuwa_calc's run on the gear the plan picks and its run on the gear worn read a
+ *  few points apart (Chisa 115.0 % here, 120.0 % on Energy check), so the plan asks for the higher of the two and a
+ *  build made here is never short on Energy check of the gear it was read from (batch 36). */
+export function withWornNeed(plan: MemberPlan, worn: Parameters<typeof erNeedOf>[0]): MemberPlan {
+  const er = worn ? erNeedOf(worn) : null;
+  return er?.need != null && er.need > (plan.erNeed ?? 0) ? { ...plan, erNeed: er.need, erSetBy: er.setBy } : plan;
+}
+
 /** Plans for a team, slot order. `pinnedKey`: a team key the player came from (a /rankings detail) — used when it is
  *  one of the composition's keys, else the best of them. */
 export async function plansForTeam(
@@ -60,6 +68,8 @@ export async function plansForTeam(
   const ids = characterIds.filter((id): id is string => !!id);
   let best: MineSolve | null = null;
   let run: RunLite | null = null;
+  /** the run on the gear the team wears, the one Energy check reads the needs from */
+  let wornRun: RunLite | null = null;
   let rileyNote: string | null = null;
   let teamKeys: string[] = [];
   let dpsHigh: number | null = null;
@@ -83,6 +93,13 @@ export async function plansForTeam(
           // today's figure is another question than the plan (what to put on, the solver's own pick): the team on the
           // gear worn, as Energy check, Rotation and Teams show it. Every variant, the pinned one or not
           today = wornBestOf(await riley.wornOf(keys === teamKeys ? solves : await riley.solveMine(teamKeys, "mine")));
+          if (today) {
+            try {
+              wornRun = await riley.tracedRun(today.teamKey, today.worn.picks);
+            } catch {
+              wornRun = null; // a press the engine refuses on that gear: the plan's own needs stand
+            }
+          }
           if (options.high !== false) {
             try {
               const [high] = await riley.solveMine([best.teamKey], "high");
@@ -108,7 +125,7 @@ export async function plansForTeam(
     // his run names a Rover by the female key; a male Rover's team holds him under his own (one kit, `sameKit`), and
     // the plan is for the member this team has
     const member = best?.best?.members.find((m) => sameKit(m.appKey, id)) ?? null;
-    if (member) plans[slot] = { ...planFromRiley(member, run?.needs?.[member.name] ?? null), characterId: id };
+    if (member) plans[slot] = withWornNeed({ ...planFromRiley(member, run?.needs?.[member.name] ?? null), characterId: id }, wornRun?.needs?.[member.name] ?? null);
     else {
       const preset = await presetPlanFor(id, slot === 0);
       plans[slot] = preset.source !== "none" ? preset : options.currentEchoes ? planFromCurrent(id, options.currentEchoes(id), slot === 0) : preset;
