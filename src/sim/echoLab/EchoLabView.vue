@@ -56,7 +56,7 @@
         <StatTile v-for="k in kpis" :key="k.id" :label="k.label" :value="k.value" :sub="k.sub" :to="k.to" :data-test-echo-lab-kpi="k.id" :data-on="k.on || undefined" @click="k.show && showList(k.show)" />
       </div>
 
-      <div v-if="pass" class="plus-stack plus-stack--item">
+      <div v-if="judged" class="plus-stack plus-stack--item">
         <!-- one row of eight, each group under the question it answers; a phone scrolls it sideways -->
         <nav
           ref="tabStrip"
@@ -81,8 +81,8 @@
 
         <Notice v-if="floorsMissing" tone="warn" role="status" title="These scores can read high." :summary="`The Energy check did not finish, so the Energy Regen some builds need is left out. Press ${RUN_AGAIN}.`" data-test-echo-lab-floors-missing />
         <Notice v-if="askedNote" role="status" :summary="askedNote" data-test-echo-lab-left-out />
-        <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="pass.bestOwner" />
-        <EchoLabTune v-else-if="tab === 'tune'" :result="pass.bestOwner" />
+        <EchoLabVerdicts v-if="tab === 'verdicts'" v-model:filters="filters" :result="judged" />
+        <EchoLabTune v-else-if="tab === 'tune'" :result="judged" />
         <EchoLabPlan v-else-if="tab === 'plan'" :result="tunerPlan" :status="tunerStatus" @run="(force) => lab.runTunerPlan({ force })" @farm="tab = 'farm'" />
         <EchoLabFarm
           v-else-if="tab === 'farm'"
@@ -92,13 +92,16 @@
           @run="(force) => lab.runFarm({ force })"
           :focus="farmFocus"
           @team="(characterId, slot) => lab.runFarmTeam(characterId, slot)" />
-        <EchoLabSets v-else-if="tab === 'sets'" v-model:character="rerollCharacter" :characters="pass.bestOwner.characters" :preferred="activeCharacter" @farm="showFarm" />
-        <EchoLabReroll v-else-if="tab === 'reroll'" v-model:character="rerollCharacter" :result="pass.bestOwner" :benchmarks="benchmarks" :preferred="activeCharacter" @transducers="tab = 'transducers'" />
-        <EchoLabTransducers v-else-if="tab === 'transducers'" v-model:view="transducerView" :result="pass.bestOwner" @reroll="showReroll" @tune="tab = 'tune'" />
+        <EchoLabSets v-else-if="tab === 'sets'" v-model:character="rerollCharacter" :characters="judged.characters" :preferred="activeCharacter" @farm="showFarm" />
+        <EchoLabReroll v-else-if="tab === 'reroll'" v-model:character="rerollCharacter" :result="judged" :benchmarks="benchmarks" :preferred="activeCharacter" @transducers="tab = 'transducers'" />
+        <EchoLabTransducers v-else-if="tab === 'transducers'" v-model:view="transducerView" :result="judged" @reroll="showReroll" @tune="tab = 'tune'" />
         <EchoLabBenchmark v-else-if="tab === 'benchmark'" :result="benchmarks" :status="benchStatus" @run="(force) => lab.runBenchmarks({ force })" />
 
-        <p v-if="pass.bestOwner.skipped.length" class="plus-section-sub" data-test-echo-lab-skipped>
-          Not compared: <span v-for="(s, i) in pass.bestOwner.skipped" :key="s.id">{{ characterName(s.id) }} ({{ s.reason }}){{ i < pass.bestOwner.skipped.length - 1 ? ", " : "" }}</span>
+        <p v-if="judged.skipped.length" class="plus-section-sub" data-test-echo-lab-skipped>
+          Not compared: <span v-for="(s, i) in judged.skipped" :key="s.id">{{ characterName(s.id) }} ({{ s.reason }}){{ i < judged.skipped.length - 1 ? ", " : "" }}</span>
+        </p>
+        <p v-if="blanks" class="plus-section-sub" data-test-echo-lab-blanks>
+          Not counted: {{ blanks }} empty entr{{ blanks === 1 ? "y" : "ies" }} in <RouterLink to="/inventory" class="plus-link">your inventory</RouterLink>.
         </p>
       </div>
 
@@ -108,7 +111,7 @@
           <p>Every echo is tried in every slot it can take on every resonator you have built: same cost, and each echo once per build. A main-echo slot only takes another copy of the echo that is there. The gain is the damage of the resonator's best rotation against a level 100 enemy with 20% resistance, set bonuses and main-echo buff included.</p>
           <p>A swap keeps every set bonus the build has and any Healing Bonus, and loses at most one Energy Regen roll (12.4%), because damage alone counts none of them.</p>
           <p><b>Keep:</b> a build gains from it, someone wears it, a saved build holds it, or it is worth levelling. <b>Spare:</b> nobody needs it now, but it is close to what a build wears, a gamble to level, or has good substats. <b>Feed:</b> no build you have gains from it.</p>
-          <p v-if="pass">{{ echoCountText(pass.bestOwner.echoes.length) }} on {{ pass.bestOwner.characters.length }} built resonator{{ pass.bestOwner.characters.length === 1 ? "" : "s" }}, {{ fmtInt(pass.bestOwner.scorings) }} swaps scored.</p>
+          <p v-if="judged">{{ echoCountText(judged.echoes.length) }} on {{ judged.characters.length }} built resonator{{ judged.characters.length === 1 ? "" : "s" }}, {{ fmtInt(judged.scorings) }} swaps scored.</p>
         </div>
       </Fold>
     </template>
@@ -144,7 +147,7 @@ import EchoLabSets from "./EchoLabSets.vue";
 import EchoLabTransducers from "./EchoLabTransducers.vue";
 import EchoLabTune from "./EchoLabTune.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
-import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, leftOutNote, phaseLabel, showsVerdict, type VerdictFilters, type VerdictShow } from "./echoLabView";
+import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, leftOutNote, phaseLabel, showsVerdict, withoutBlanks, type VerdictFilters, type VerdictShow } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -183,6 +186,9 @@ const savedNote = useSavedNote(() => passSavedAt.value, RUN_AGAIN);
 const activeCharacter = computed(() => (useCharacterStore() as unknown as { activeCharacter: string | null }).activeCharacter ?? null);
 
 const canRun = computed(() => lab.echoCount.value > 0 && lab.builtCount.value > 0);
+/** the pass as the page shows and counts it: an empty inventory entry is no echo (it read "partly tuned" and "Feed") */
+const judged = computed(() => (pass.value ? withoutBlanks(pass.value.bestOwner) : null));
+const blanks = computed(() => (pass.value ? pass.value.bestOwner.echoes.length - judged.value!.echoes.length : 0));
 /** this tab's figures were worked out without every ER need (useEchoLab `lookupErNeeds`) */
 const floorsMissing = computed(() => (tab.value === "benchmark" ? lab.benchmarksShort.value && !!benchmarks.value && !benchStatus.running : (tab.value === "sets" || tab.value === "reroll" || tab.value === "transducers") && lab.needsShort.value));
 /** the pass found no character with a weapon and five echoes: no verdict means anything (every echo would read Feed) */
@@ -332,7 +338,7 @@ async function showList(show: VerdictShow): Promise<void> {
 }
 
 const kpis = computed(() => {
-  const r = pass.value!.bestOwner;
+  const r = judged.value!;
   const tile = (show: VerdictShow, id: string, label: string, sub: string) => ({
     id,
     label,
@@ -353,7 +359,7 @@ const kpis = computed(() => {
 });
 
 const tabs = computed(() => {
-  const r = pass.value?.bestOwner;
+  const r = judged.value;
   return [
     { id: "verdicts" as const, label: "Inventory verdicts", count: r ? r.echoes.length : null },
     { id: "tune" as const, label: "Tune or Feed", count: r ? r.echoes.filter((e) => e.lines < 5).length : null },
@@ -373,7 +379,7 @@ watch(pass, (now, was) => {
 });
 const judgedAt = computed(() => passSavedAt.value ?? landedAt.value);
 const runState = computed(() => (passStatus.running ? "working" : passStatus.error ? "failed" : pass.value ? "fresh" : "idle"));
-const doneText = computed(() => (passStatus.error || !pass.value || passStatus.cancelled ? "" : `${echoCountText(pass.value.bestOwner.echoes.length)} judged`));
+const doneText = computed(() => (passStatus.error || !pass.value || passStatus.cancelled ? "" : `${echoCountText(judged.value!.echoes.length)} judged`));
 
 function bringUpToDate(): void {
   void lab.refresh().then(() => {

@@ -32,6 +32,7 @@ import {
   characterNames,
   progressName,
   verdictWord,
+  withoutBlanks,
   worthwhilePlan,
 } from "./echoLabView";
 
@@ -73,6 +74,15 @@ describe("a resonator's name", () => {
     expect(progressName("RoverAeroFemale")).toBe("Aero Rover");
     expect(progressName("NightmareTambourinist")).toBe(echoName("NightmareTambourinist"));
     expect(echoName("NightmareTambourinist")).not.toBe("NightmareTambourinist");
+  });
+});
+
+describe("withoutBlanks", () => {
+  const result = (echoes: Array<string | null>): BestOwnerResult => ({ echoes: echoes.map((echo, i) => ({ echoId: `e${i}`, echo })) }) as unknown as BestOwnerResult;
+  it("leaves the inventory's empty entries out, and hands an inventory without any back as it is", () => {
+    expect(withoutBlanks(result(["Cruisewing", null, "Heron"])).echoes.map((e) => e.echoId)).toEqual(["e0", "e2"]);
+    const whole = result(["Cruisewing"]);
+    expect(withoutBlanks(whole)).toBe(whole);
   });
 });
 

@@ -9,7 +9,7 @@ import { getEchoSetIconByType, getEchoSetLabelByType, getSubStatIconByType, rank
 import { SUBSTAT_ABBR, SUBSTAT_KEYS, expectedRoll, isFlatSubstat, type SubstatKey } from "../substats/substatWeights";
 import { IN_GAME_SET_NAME } from "../echoPlan/catalog";
 import { checkOf, showHave, showNeed } from "../energy/energyNeed";
-import type { EchoVerdict, EchoVerdictKind, LabCharacterSummary, VerdictReason } from "./bestOwner";
+import type { BestOwnerResult, EchoVerdict, EchoVerdictKind, LabCharacterSummary, VerdictReason } from "./bestOwner";
 import { NEEDS_FIVE_ECHOES, wearsNow } from "./core";
 import type { LockPlan } from "./rerollAdvice";
 import { MIN_PLAN_GAIN, rerolledLines } from "./rerollPick";
@@ -174,6 +174,12 @@ export function lineTier(perPoint: Partial<Record<string, number>> | null | unde
   const share = top > 0 ? worth / top : 0;
   const tier: LineTier = share >= 0.6 ? "great" : share >= 0.25 ? "good" : share > 0.03 ? "weak" : "dead";
   return { tier, worth, share };
+}
+
+/** The pass without the inventory's empty entries (a record with no echo in it): nothing in the game answers to them. */
+export function withoutBlanks(result: BestOwnerResult): BestOwnerResult {
+  const echoes = result.echoes.filter((e) => e.echo);
+  return echoes.length === result.echoes.length ? result : { ...result, echoes };
 }
 
 // ── filters and sort ──
