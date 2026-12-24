@@ -149,3 +149,22 @@
     line-height: 1.45;
   }
 }
+
+/* newcomer-09 (batch 36), a phone in German or French: a divider's words never wrap ("Wöchentliches und monatliches Astrite"), so
+   the page was 16 px wider than a 412 px phone and 67 than a 360 px one, and the header and the bottom bar with it. The words
+   wrap; the lines beside them take what is left, so a title that fits looks as before. */
+@media (max-width: 639px) {
+  .page-convene .divider {
+    height: auto;
+    min-height: 1rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .page-convene .divider::before,
+  .page-convene .divider::after {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0.75rem;
+  }
+}
