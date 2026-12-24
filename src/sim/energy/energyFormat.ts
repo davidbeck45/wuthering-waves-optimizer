@@ -31,7 +31,7 @@ export function statusDetail(c: { status: EnergyStatus; short: number; rolls: nu
 }
 
 /** A team's Energy Regen in one tag on its line (batch 36; a sentence over the card since batch 31): who is short and by
- *  how much, the worst first, else who is close, else who has no build to play with. */
+ *  how much, the worst first, else who has no build to play with, else who has under 5% to spare, and how much. */
 export function verdictOf(checks: ReadonlyArray<{ characterId: string; status: EnergyStatus; short: number; margin?: number | null }>): { text: string; tone: string } {
   const more = (n: number): string => (n > 1 ? `, ${n - 1} more` : "");
   const short = checks.filter((c) => c.status === "short").sort((a, z) => z.short - a.short);
@@ -39,8 +39,8 @@ export function verdictOf(checks: ReadonlyArray<{ characterId: string; status: E
   const unset = checks.filter((c) => c.status === "unknown");
   if (unset.length) return { text: `${nameOf(unset[0]!.characterId)} has no build yet${more(unset.length)}`, tone: "" };
   const close = checks.filter((c) => c.status === "tight").sort((a, z) => (a.margin ?? 0) - (z.margin ?? 0));
-  if (close.length) return { text: `${nameOf(close[0]!.characterId)} is close${more(close.length)}`, tone: "plus-tag--warn" };
-  return { text: "all paid", tone: "plus-tag--ok" };
+  if (close.length) return { text: `${nameOf(close[0]!.characterId)} ${(close[0]!.margin ?? 0).toFixed(1)}% to spare${more(close.length)}`, tone: "plus-tag--warn" };
+  return { text: "all OK", tone: "plus-tag--ok" };
 }
 
 /** Why a team shows no numbers, for a chip's tooltip and the card's empty state. */
