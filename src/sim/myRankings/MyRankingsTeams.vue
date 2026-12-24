@@ -2,6 +2,7 @@
   <section aria-labelledby="mr-teams">
     <SectionHead id="mr-teams" title="Teams" :count="counts[filter] || null" :sub="teams.length ? 'Team damage per rotation. The bar shows who deals it.' : undefined">
       <template #actions>
+        <RouterLink v-if="teams.length" :to="{ path: '/rankings', hash: rankingsMineHash() }" class="plus-btn plus-btn--ghost mr-open-mine" data-test-my-rankings-teams-open>Open Team rankings</RouterLink>
         <MyRankingsSwitch v-model="autoTeamBuffs" label="Team buffs from members" :running="running" data-test-auto-team-buffs />
         <SegControl v-if="teams.length" v-model="filter" label="Which teams" :options="filterOptions" />
       </template>
@@ -197,6 +198,12 @@ function sharesOf(t: TeamRow): MemberShare[] {
 </script>
 
 <style scoped>
+/* on a wide screen the "Saved teams ready" tile opens Team rankings */
+@media (min-width: 768px) {
+  .mr-open-mine {
+    display: none;
+  }
+}
 .mr-teams {
   table-layout: fixed;
 }

@@ -203,10 +203,7 @@ describe("account and rankings pages on a phone (v3, 130 % text)", () => {
     cy.get('[data-test-my-rankings-expand="Cartethyia"]').click();
     cy.get('[data-test-my-rankings-details="Cartethyia"]').should("contain.text", "Defier's Thorn, R1");
     expectNoHorizontalScroll("/my-rankings at 360 px");
-    // a tile's figure stays on one line ("116 /" over "258" on David's account at 412 px)
-    cy.get("[data-test-my-rankings-account] .plus-stat__value").should("have.length", 4).each(($v) => {
-      const lh = parseFloat(getComputedStyle($v[0]!).lineHeight);
-      expect($v[0]!.getBoundingClientRect().height, `"${$v.text().trim()}" on one line`).to.be.lessThan(lh * 1.5);
-    });
+    // the ranking stands on the first screen: no tiles over it
+    cy.get("[data-test-my-rankings-account]").should("not.be.visible");
   });
 });
