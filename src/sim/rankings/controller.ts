@@ -1067,6 +1067,12 @@ function donutPass(): void {
   const shares = [...donut.querySelectorAll("text.pc")].map((t) => t.textContent?.trim()).filter(Boolean);
   const want = `Share of the team's damage by slice: ${shares.join(", ")}. Each member's share is named under their portrait at the top of the page.`;
   if (donut.getAttribute("aria-label") !== want) donut.setAttribute("aria-label", want);
+  // two small slices beside each other print one figure over the other ("1%" and "1%" read "11%"): a slice under 4 %
+  // keeps its colour and its place in the name above, not its figure
+  for (const t of donut.querySelectorAll<SVGTextElement>("text.pc")) {
+    const display = parseInt(t.textContent ?? "") >= 4 ? "" : "none";
+    if (t.style.display !== display) t.style.display = display;
+  }
 }
 /** Where a key press on one of his controls left the keyboard. His click re-draws the table (a pin, a slot heading, the
  *  ranking heading) and his render then puts his caret in the search box, so the keyboard lost its place: the next Tab
