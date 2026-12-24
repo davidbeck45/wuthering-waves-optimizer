@@ -107,8 +107,8 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     box("Havoc Rover").should("be.checked");
     box("Verina").should("not.be.checked");
     box("Encore").should("not.be.checked");
-    cy.get("[data-test-riley-owned-line]").invoke("text").should("match", /^Ticked from your account: \d+ resonators\. Tick another to try a pull\.$/);
-    cy.get("[data-test-riley-owned-use-account]").should("not.exist");
+    cy.get("[data-test-riley-owned-line]").invoke("text").should("match", /^Your account's \d+ resonators\. Tick another to try a pull\.$/);
+    cy.get("[data-test-riley-owned-clear]").should("not.exist");
     // the top row of the unowned side is the pull that adds most: ticking it moves the account's score
     cy.get(".wt-riley-value .trow:not(.thead) > .sec:nth-child(1) input[data-name]").first().invoke("attr", "data-name").then((name) => {
       const top = String(name);
@@ -117,15 +117,19 @@ describe("Riley's Tier List and Value pages inside the app", () => {
         scoreLine().invoke("text").should("not.eq", before);
       });
       box(top).should("be.checked");
-      cy.get("[data-test-riley-owned-line]").should("contain.text", "Your own ticks").and("contain.text", `Ticked but not yours: ${top}.`);
-      // a reload keeps the hand ticks (his key) and says so
+      cy.get("[data-test-riley-owned-line]").should("contain.text", `, and 1 you are trying: ${top}.`);
+      // someone owned, unticked: a what-if of this visit
+      box("Cartethyia").uncheck({ force: true });
+      cy.get("[data-test-riley-owned-line]").should("contain.text", "Left out for this visit: Cartethyia.");
+      // a reload keeps the pull tried and ticks whoever the account has
       cy.reload();
       loaded();
       box(top).should("be.checked");
-      cy.get("[data-test-riley-owned-line]").should("contain.text", "Your own ticks");
-      cy.get("[data-test-riley-owned-use-account]").click();
+      box("Cartethyia").should("be.checked");
+      cy.get("[data-test-riley-owned-line]").should("contain.text", `, and 1 you are trying: ${top}.`).and("not.contain.text", "Left out");
+      cy.get("[data-test-riley-owned-clear]").click();
       box(top).should("not.be.checked");
-      cy.get("[data-test-riley-owned-line]").should("contain.text", "Ticked from your account");
+      cy.get("[data-test-riley-owned-line]").should("contain.text", "Tick another to try a pull");
     });
     // his Reset Account still does what he wrote: his free resonators and Verina
     cy.get(".wt-riley-value .resetlink").click();
@@ -136,7 +140,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.reload();
     loaded();
     box("Verina").should("not.be.checked");
-    cy.get("[data-test-riley-owned-line]").should("contain.text", "Ticked from your account");
+    cy.get("[data-test-riley-owned-line]").should("contain.text", "Tick another to try a pull");
   });
 
   it("/rankings first, then Roster value, then Back: each page keeps its own loading box and rows", () => {
@@ -228,11 +232,12 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.location("pathname", PAGE).should("eq", "/buffs");
   });
 
-  it("follows the account: a character set up since the last visit is ticked, and the line says so", () => {
+  it("follows the account: a character set up since the last visit is ticked, and is no pull to try any more", () => {
     cy.viewport(1280, 900);
     cy.visit("/roster-value", seed());
     loaded();
-    box("Phrolova").should("not.be.checked");
+    box("Phrolova").check({ force: true });
+    cy.get("[data-test-riley-owned-line]").should("contain.text", "1 you are trying: Phrolova.");
     cy.window().then((win) => {
       const store = JSON.parse(win.localStorage.getItem("character") ?? "{}") as { characters: Record<string, unknown> };
       store.characters.Phrolova = JSON.parse(JSON.stringify(store.characters.Cartethyia));
@@ -241,7 +246,36 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.reload();
     loaded();
     box("Phrolova").should("be.checked");
-    cy.get("[data-test-riley-owned-line]").should("contain.text", "your account changed: added Phrolova");
+    cy.get("[data-test-riley-owned-line]").should("contain.text", "Tick another to try a pull").and("not.contain.text", "Phrolova");
+  });
+
+  // a backup holds the ticks (`wuwa.owned.v1`) and, before 2026-12-24, no record that Tools+ had written them: every one
+  // read as the player's own, and the page told them to pull whoever the account had gained since
+  it("ticks restored from an older backup follow the account, and the pull tried beside them is kept", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/roster-value", seed({ extra: (win) => win.localStorage.setItem("wuwa.owned.v1", JSON.stringify(["Phoebe", "Sanhua"])) }));
+    loaded();
+    box("Cartethyia").should("be.checked");
+    box("Phoebe").should("be.checked");
+    cy.get("[data-test-riley-owned-line]").should("contain.text", "1 you are trying: Phoebe.");
+  });
+
+  it("a pull tried in another tab is ticked here too, and one tried here does not take it away", () => {
+    cy.viewport(1280, 900);
+    cy.visit("/roster-value", seed());
+    loaded();
+    box("Phoebe").should("not.be.checked");
+    // the browser sends `storage` to every other tab when one writes
+    cy.window().then((win) => {
+      const key = "wtplus:rosterValue.tries";
+      const was = win.localStorage.getItem(key);
+      const now = JSON.stringify(["Phoebe"]);
+      win.localStorage.setItem(key, now);
+      win.dispatchEvent(new win.StorageEvent("storage", { key, oldValue: was, newValue: now }));
+    });
+    box("Phoebe").should("be.checked");
+    box("Phrolova").check({ force: true });
+    cy.get("[data-test-riley-owned-line]").should("contain.text", "2 you are trying: Phoebe and Phrolova.");
   });
 
   // the page's first screen: three names a side, the figures the table's own, each with its team and its kit brief

@@ -26,7 +26,8 @@ import { shallowRef } from "vue";
 import * as pool from "../rankings/rileyPool";
 import { importForPage, takeOffPage } from "../rankings/pageImports";
 import { joined, noBackdropArt, patchFetch, updateAccountState, type AccountRegistration } from "../rankings/controller";
-import { accountOwnedSet, decideOwned, ownedLine, rosterOf, type OwnedSource } from "./ownedSet";
+import { followStorage } from "../storage/followStorage";
+import { accountOwnedSet, ownedLine, readTicks, rosterOf, ticksFor, triesOnOpen, type OwnedSource } from "./ownedSet";
 import { rankingsTargetOf } from "./links";
 import { ERROR_CARD, offerClose } from "../rankings/errorCard";
 import { RARITY, appKeyOf } from "../rankings/rileyNames";
@@ -75,8 +76,10 @@ function publishRun(): void {
   }
 }
 
-/** His `wuwa.owned.v1` (value.ts OWNED_KEY) and what plus last wrote there (ownedSet.ts rule 3). */
+/** His `wuwa.owned.v1` (value.ts OWNED_KEY), and the pulls the player is trying (ownedSet.ts rules 3 and 4). */
 export const OWNED_KEY = "wuwa.owned.v1";
+export const TRIES_KEY = "wtplus:rosterValue.tries";
+/** What plus last wrote into his key, its record until 2026-12-24: read once, with the ticks it goes with. */
 export const APPLIED_KEY = "wtplus:rosterValue.applied";
 
 const OVERLAY = `
@@ -290,13 +293,15 @@ const writeList = (key: string, list: string[] | null): void => {
 /* ---------------------------------------------------------------- Roster value: the owned set */
 /** A tick list as his page reads it: names his roster no longer has are dropped (value.ts `prepare()` does the same),
  *  so a stale name from his own site or an old backup is never counted or named in the line. */
-const readTicks = (key: string): string[] | null => {
+const readNames = (key: string): string[] | null => {
   const list = readList(key);
   if (!list || !shared) return list;
   const known = new Set(rosterOf(shared.model.TEAMS).map((m) => m.name));
   return list.filter((n) => known.has(n));
 };
-export interface OwnedState { source: OwnedSource; count: number; line: string; account: string[] | null }
+export interface OwnedState { source: OwnedSource; line: string; /** something is tried, or left out: "Clear what I am trying" */ trying: boolean }
+/** Owned, and unticked in this visit. */
+let leftOut: string[] = [];
 let lastAccount: AccountRegistration | null = null;
 let ownedListener: ((s: OwnedState) => void) | null = null;
 /** The Vue page's line over his table. */
@@ -308,40 +313,55 @@ function accountSet(): string[] | null {
   return accountOwnedSet(rosterOf(shared.model.TEAMS), lastAccount.entries);
 }
 function publishOwned(source: OwnedSource): void {
-  const count = readTicks(OWNED_KEY)?.length ?? 0;
-  ownedListener?.({ source, count, line: ownedLine(source, count), account: accountSet() });
+  ownedListener?.({ source, line: ownedLine(source), trying: source.kind === "reset" || (source.kind === "account" && source.tries.length + source.out.length > 0) });
 }
 /** Apply the rule before his `prepare()` reads `wuwa.owned.v1`. */
 function applyOwned(): void {
   const account = accountSet();
-  const { source, write } = decideOwned(account, readTicks(OWNED_KEY), readTicks(APPLIED_KEY));
-  if (write) {
-    writeList(OWNED_KEY, write);
-    writeList(APPLIED_KEY, write);
-  }
-  publishOwned(source);
+  if (!account) { publishOwned({ kind: "none" }); return; }
+  const tries = triesOnOpen(account, readNames(TRIES_KEY), readNames(OWNED_KEY), readNames(APPLIED_KEY));
+  const ticks = ticksFor(account, tries, leftOut);
+  writeList(TRIES_KEY, tries);
+  writeList(OWNED_KEY, ticks);
+  writeList(APPLIED_KEY, null);
+  publishOwned(readTicks(account, ticks));
 }
-/** "Use my account's set": the account's set back in his ticks, the page re-packed. */
-export function useAccountSet(): void {
-  const account = accountSet();
-  if (!account) return;
-  writeList(OWNED_KEY, account);
-  writeList(APPLIED_KEY, account);
-  publishOwned({ kind: "account", owned: account, added: [], removed: [] });
+/** "Clear what I am trying": the account's set back in his ticks, the page re-packed. */
+export function clearTries(): void {
+  leftOut = [];
+  writeList(TRIES_KEY, []);
+  applyOwned();
   rerun("value");
 }
-/** After a tick or his Reset Account: what the line says now (his handler has already saved or removed the key). */
-function afterTicks(): void {
+/** Another tab tried a pull or cleared them: this one's ticks follow. */
+let stopFollowing: (() => void) | null = null;
+function followTries(): void {
+  stopFollowing?.();
+  stopFollowing = followStorage(TRIES_KEY, () => {
+    if (current !== "value" || !pages.get("value")?.booted || !accountSet()) return;
+    applyOwned();
+    rerun("value");
+  });
+}
+/** After a tick (his handler has saved every tick already): the one name pressed goes in or out of the tries, so a pull
+ *  tried in another tab since stays. */
+function afterTick(name: string, on: boolean): void {
   const account = accountSet();
   if (!account) { publishOwned({ kind: "none" }); return; }
-  const saved = readTicks(OWNED_KEY);
-  if (saved === null) {
-    // his Reset Account: his default is on screen until the next open, which brings the account's set back
-    ownedListener?.({ source: { kind: "none" }, count: 0, line: "Riley's default roster is ticked (Reset Account).", account });
-    return;
+  if (!account.includes(name)) {
+    const others = (readNames(TRIES_KEY) ?? []).filter((n) => n !== name);
+    writeList(TRIES_KEY, on ? [...others, name].sort() : others);
   }
-  const { source } = decideOwned(account, saved, readTicks(APPLIED_KEY));
+  const source = readTicks(account, readNames(OWNED_KEY) ?? account);
+  leftOut = source.kind === "account" ? source.out : [];
   publishOwned(source);
+}
+/** After his Reset Account (his key is gone, his default on screen). */
+function afterReset(): void {
+  if (!accountSet()) { publishOwned({ kind: "none" }); return; }
+  leftOut = [];
+  writeList(TRIES_KEY, []);
+  publishOwned({ kind: "reset" });
 }
 
 /* ------------------------------------------------------------------------------ the pages */
@@ -443,11 +463,12 @@ export function chooseMine(on = true): void {
 
 function onValueChange(e: Event): void {
   if (current !== "value") return;
-  if ((e.target as Element).closest?.("input[data-name]")) afterTicks();
+  const box = (e.target as Element).closest?.<HTMLInputElement>("input[data-name]");
+  if (box) afterTick(box.dataset.name!, box.checked);
 }
 function onValueClick(e: Event): void {
   if (current !== "value") return;
-  if ((e.target as Element).closest?.(".resetlink")) afterTicks();
+  if ((e.target as Element).closest?.(".resetlink")) afterReset();
 }
 
 /** Counts the starts of both pages (the catch below). */
@@ -491,7 +512,11 @@ async function showPage(kind: RileyPageKind, host: HTMLElement, r: Router, acct:
   }
   if (kind === "tierlist") watchBoardRoot();
   registerAccount(lastAccount);
-  if (kind === "value") applyOwned();
+  if (kind === "value") {
+    leftOut = [];
+    applyOwned();
+    followTries();
+  }
   // the other page's solve, left mid-way, finishes first: a new pass drops every team still in his pool's line
   // (pool.ts cancelQueued), and the page that queued them, not knowing, went on with half its teams solved
   if ([...pages].some(([k, p]) => k !== kind && p.booted)) {
@@ -576,6 +601,7 @@ export function unmountRileyPage(kind: RileyPageKind): void {
   document.body.querySelectorAll(":scope > .pop.tteam").forEach((el) => el.remove());
   if (page) takeOffPage(page.root);
   if (current === kind) current = null;
+  if (kind === "value") stopFollowing?.();
 }
 
 /* ------------------------------------------------ the Tier list's Board view (TierBoard.vue, tierBoard.ts) */
