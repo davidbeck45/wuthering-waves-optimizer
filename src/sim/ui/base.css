@@ -258,6 +258,11 @@ select.select,
 input:placeholder-shown {
   text-overflow: ellipsis;
 }
+/* Safari counts the hidden end of a long option as width of the page: Share was 139 px wider than an iPhone's screen
+   (WebKit 2.54, 2026-12-24). Chromium cuts it off by itself */
+select.select {
+  overflow: hidden;
+}
 :where(.plus-page, .plus-surface) :is(.input, .select, .file-input) {
   height: 2.25rem;
   min-height: 2.25rem;
