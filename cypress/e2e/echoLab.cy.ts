@@ -114,6 +114,10 @@ describe("Echo Lab", () => {
       cy.location("pathname").should("eq", "/");
       cy.window().should((win) => expect(JSON.parse(win.localStorage.getItem("character")!).activeCharacter).to.eq(id));
     });
+    // Back finds the card open that was left (batch 36)
+    cy.go("back");
+    cy.location("pathname").should("eq", "/echo-lab");
+    cy.get("[data-test-echo-lab-detail]", RUN).should("be.visible").and("contain.text", "Scored on");
   });
 
   it("renders Tune or Feed, the re-roll advisor and the build benchmark", () => {

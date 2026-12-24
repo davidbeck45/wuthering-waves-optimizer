@@ -311,7 +311,10 @@ const filters = defineModel<VerdictFilters>("filters", { required: true });
 
 const PAGE = firstRows(60, 24);
 const limit = ref(PAGE);
-const open = ref<string | null>(null);
+/** the opened card, kept with this entry of the browser's history: Back from the calculator finds it open again */
+const OPEN_KEY = "echoLabOpen";
+const open = ref<string | null>(typeof history !== "undefined" && typeof history.state?.[OPEN_KEY] === "string" ? history.state[OPEN_KEY] : null);
+watch(open, (id) => history.replaceState({ ...history.state, [OPEN_KEY]: id }, ""));
 const sortKey = ref<VerdictSortKey>("gain");
 const sortDesc = ref(false);
 const moreOpen = ref(false);
@@ -371,7 +374,12 @@ async function openEcho(id: string): Promise<void> {
   window.scrollTo({ top: Math.max(0, window.scrollY + top.getBoundingClientRect().top - navH - 12), behavior: "auto" });
 }
 watch(() => filters.value.echo, (id) => void openEcho(id));
-onMounted(() => void openEcho(filters.value.echo));
+onMounted(() => {
+  // opened before the calculator: a row under "Show more" is on the page again too
+  const at = open.value ? filtered.value.findIndex((r) => r.echoId === open.value) : -1;
+  if (at >= limit.value) limit.value = at + 1;
+  void openEcho(filters.value.echo);
+});
 
 function set<K extends keyof VerdictFilters>(key: K, value: VerdictFilters[K]): void {
   filters.value = { ...filters.value, [key]: value };
