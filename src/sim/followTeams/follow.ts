@@ -17,7 +17,7 @@ import { accountMoveText } from "../syncNotice/keptNotice";
 import { ENGINE_UPDATES, updateDayText } from "../syncNotice/syncNotice";
 import { contentHash } from "../syncNotice/teamOrigin";
 import { syncState } from "../syncNotice/syncState";
-import { accountStampOf, keptTeams, type StampedTeam, type TeamState } from "../syncNotice/teamState";
+import { accountMoved, accountStampOf, keptTeams, type StampedTeam, type TeamState } from "../syncNotice/teamState";
 import { changedHistory, history, readHistory, refreshHistory, saveHistory, withChange, HISTORY_KEY, type FollowHistory } from "./history";
 import { openTeamIds } from "./openTeams";
 import type { SyncClient } from "./runSync";
@@ -30,24 +30,26 @@ const store = (): { teams: TeamLike[] } => useTeamRotationsStore() as never;
 const characters = (): Record<string, any> => useCharacterStore().characters as Record<string, any>;
 
 /** The state a team is tried at; the same again is not worth a second try. */
-export const triedAt = (team: StampedTeam, chars: Record<string, any>): string => `${WUWA_CALC_COMMIT}|${accountStampOf(team.characterIds, chars)}`;
+export const triedAt = (team: StampedTeam, chars: Record<string, any>): string => `${WUWA_CALC_COMMIT}|${accountStampOf(team, chars)}`;
 
-/** Not the player's account so far, or not known to be: from before the stamps, from a file, or read at another tier (a
- *  stock team, a row of the S6 table) and now behind the engine: following would turn it into the account's own. */
-const needsAWord = (t: StampedTeam, state: TeamState): boolean => state !== "edited" && (!t.generatedAs || Boolean(t.fromFile) || (!t.accountStamp && state === "behind-engine"));
+/** Not the player's account so far, or not known to be: from before the stamps, with a stamp that can't be compared, from a
+ *  file, or read at another tier (a stock team, a row of the S6 table) and now behind the engine: following would turn it
+ *  into the account's own. */
+const needsAWord = (t: StampedTeam, state: TeamState, chars: Record<string, any>): boolean =>
+  state !== "edited" && (!t.generatedAs || Boolean(t.fromFile) || (!t.accountStamp && state === "behind-engine") || accountMoved(t, chars) === "unsure");
 
 /** The teams to bring up to date now, by themselves. */
 export function followable(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
   const kept = keptTeams(teams, chars);
   return kept.teams
-    .filter(({ team, state }) => (state === "behind-engine" || state === "behind-account") && !needsAWord(team, state) && !rec.teams[team.id]?.held && rec.teams[team.id]?.tried !== triedAt(team, chars))
+    .filter(({ team, state }) => (state === "behind-engine" || state === "behind-account") && !needsAWord(team, state, chars) && !rec.teams[team.id]?.held && rec.teams[team.id]?.tried !== triedAt(team, chars))
     .map(({ team }) => team);
 }
 
 /** The teams to ask about, once: saved before the stamps, from a file, or another tier's. */
 export function toAskAbout(teams: readonly StampedTeam[], chars: Record<string, any>, rec: FollowHistory): StampedTeam[] {
   const asked = new Set(rec.asked);
-  return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state) && !asked.has(team.id)).map(({ team }) => team);
+  return keptTeams(teams, chars).teams.filter(({ team, state }) => needsAWord(team, state, chars) && !asked.has(team.id)).map(({ team }) => team);
 }
 
 /** Teams this visit could not bring up to date, as "id@state": no room in the browser, or no engine. The next page that

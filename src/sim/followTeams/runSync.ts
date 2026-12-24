@@ -12,15 +12,16 @@ import { nextTick } from "vue";
 import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
-import { rileyAccountOf } from "../engine/rileyAccount";
+import { rileyAccountForTeam, rileyAccountOf } from "../engine/rileyAccount";
 import { rileyClient, type RileyClient } from "../engine/rileyClient";
-import type { RileyPick, SubsMode } from "../engine/rileyRun";
+import type { RileyAccount, RileyPick, SubsMode } from "../engine/rileyRun";
 import { prepareTracedTeam } from "../rankings/importFromRankings";
 import { runSync, type SolvedBest, type SyncReport, type SyncTeamReport, type TeamLike } from "../rankings/syncTeams";
 import { SyncRefused, teamFingerprint } from "../rankings/syncUndo";
 import { writePreparedTeam } from "../rankings/writePrepared";
 import { accountStoresRefused } from "../storage/persistGuard";
 import { accountStampOf } from "../syncNotice/teamState";
+import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type SyncClient = Pick<RileyClient, "teams" | "solveMine" | "importRun">;
@@ -53,39 +54,63 @@ export async function stageTeams(options: StageOptions): Promise<Staged> {
   const characters = clone(useCharacterStore().characters) as Record<string, any>;
   const inventory = useInventoryStore() as unknown as { echoes: unknown[]; equipped: Record<string, unknown> };
   const teams = clone(useTeamRotationsStore().teams) as unknown as TeamLike[];
-  const account = rileyAccountOf(characters, { echoes: clone(inventory.echoes ?? []), equipped: clone(inventory.equipped ?? {}) }, teams as any[]);
-  const run = { account, subs, signal: options.signal };
+  const worn = { echoes: clone(inventory.echoes ?? []), equipped: clone(inventory.equipped ?? {}) };
+  const base = rileyAccountOf(characters, worn, teams as any[]);
 
   const rileyTeams: Record<string, Array<{ name: string }>> = Object.fromEntries((await client.teams(options.signal)).map((t: any) => [t.key, t.members]));
   const chosen = teams.filter((t) => wanted.has(t.id));
   const after = clone(chosen);
   let done = 0;
-  const report = await runSync({
-    teams: chosen,
-    rileyTeams,
-    solveBest: async (keys) => {
-      const solved = await client.solveMine(keys, run);
-      // a composition the engine stopped: that saved team fails with its words, unless another variant of the three runs
-      return new Map(
-        solved.map((s): [string, SolvedBest | null] => [
-          s.teamKey,
-          s.best ? { total: s.best.total, dpr: s.best.dpr ?? null, ref: { teamKey: s.teamKey, picks: s.best.picks } } : s.reason === "error" && s.message ? { total: 0, ref: new Error(s.message) } : null,
-        ]),
-      );
-    },
-    importInto: async (team, best) => {
-      options.signal?.throwIfAborted();
-      options.onProgress?.(done, chosen.length);
-      if (best.ref instanceof Error) throw best.ref;
-      const { teamKey, picks } = best.ref as { teamKey: string; picks: RileyPick[] };
-      const prepared = await prepareTracedTeam(await client.importRun(teamKey, picks, run), subs);
-      done += 1;
-      return writePreparedTeam(after, characters, team.id, prepared);
-    },
-  });
+  // each team at the builds it plays (`rileyAccountForTeam`), as its figures on every page: the open ones for most, and
+  // those teams are solved together
+  const groups = new Map<string, { account: RileyAccount; teams: TeamLike[] }>();
+  for (const team of chosen) {
+    const account = rileyAccountForTeam(team, characters, worn, teams as any[], { auto: autoTeamBuffs.value, base });
+    const key = `${account.key}|${account.buildsKey}|${account.gearKey}`;
+    const group = groups.get(key) ?? { account, teams: [] };
+    group.teams.push(team);
+    groups.set(key, group);
+  }
+  const syncAt = (account: RileyAccount, list: TeamLike[]): Promise<SyncReport> => {
+    const run = { account, subs, signal: options.signal };
+    return runSync({
+      teams: list,
+      rileyTeams,
+      solveBest: async (keys) => {
+        const solved = await client.solveMine(keys, run);
+        // a composition the engine stopped: that saved team fails with its words, unless another variant of the three runs
+        return new Map(
+          solved.map((s): [string, SolvedBest | null] => [
+            s.teamKey,
+            s.best ? { total: s.best.total, dpr: s.best.dpr ?? null, ref: { teamKey: s.teamKey, picks: s.best.picks } } : s.reason === "error" && s.message ? { total: 0, ref: new Error(s.message) } : null,
+          ]),
+        );
+      },
+      importInto: async (team, best) => {
+        options.signal?.throwIfAborted();
+        options.onProgress?.(done, chosen.length);
+        if (best.ref instanceof Error) throw best.ref;
+        const { teamKey, picks } = best.ref as { teamKey: string; picks: RileyPick[] };
+        const prepared = await prepareTracedTeam(await client.importRun(teamKey, picks, run), subs);
+        done += 1;
+        return writePreparedTeam(after, characters, team.id, prepared);
+      },
+    });
+  };
+  const reports: SyncReport[] = [];
+  for (const g of groups.size ? groups.values() : [{ account: base, teams: [] }]) reports.push(await syncAt(g.account, g.teams));
   options.signal?.throwIfAborted();
+  const report = inOrder(reports, chosen);
   report.subs = subs;
-  return { report, before: chosen, after, stamps: Object.fromEntries(chosen.map((t) => [t.id, accountStampOf(t.characterIds, characters)])) };
+  return { report, before: chosen, after, stamps: Object.fromEntries(chosen.map((t) => [t.id, accountStampOf(t, characters)])) };
+}
+
+/** One report of the groups' reports, its rows as the teams stand in the list. */
+function inOrder(reports: readonly SyncReport[], teams: readonly TeamLike[]): SyncReport {
+  const place = new Map(teams.map((t, i) => [t.id, i]));
+  const rows = reports.flatMap((r) => r.teams).sort((a, b) => (place.get(a.id) ?? 0) - (place.get(b.id) ?? 0));
+  const sum = (key: "updated" | "unchanged" | "skipped" | "failed"): number => reports.reduce((n, r) => n + r[key], 0);
+  return { ...reports[0]!, teams: rows, updated: sum("updated"), unchanged: sum("unchanged"), skipped: sum("skipped"), failed: sum("failed") };
 }
 
 /** What a sync writes of a team; its pins, its status and its place in the list stay the player's. */
@@ -115,7 +140,7 @@ export function whyLeft(staged: Staged, id: string, now: { teams: readonly TeamL
   if (!team || (now.stored && !now.stored.has(id))) return "deleted while it was brought up to date";
   const same = (t: TeamLike): boolean => teamFingerprint(clone(t)) === teamFingerprint(before);
   if (!same(team) || (now.stored && !same(now.stored.get(id)!))) return "changed while it was brought up to date, so it stays as you left it";
-  if (accountStampOf(team.characterIds, now.characters) !== staged.stamps[id]) return "its resonators changed in your account meanwhile: sync once more";
+  if (accountStampOf(team, now.characters) !== staged.stamps[id]) return "its resonators changed in your account meanwhile: sync once more";
   return null;
 }
 

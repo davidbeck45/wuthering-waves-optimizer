@@ -12,7 +12,7 @@ type Characters = Record<string, any> | null | undefined;
 
 /** One team's part of the handled mark: it stands behind the account, at this state of its members. A part per team, so
  *  a team deleted, edited or synced since does not bring the others back. */
-const accountMark = (t: StampedTeam, characters: Characters): string => cyrb53(`${t.id}=${accountStampOf(t.characterIds, characters)}`);
+const accountMark = (t: StampedTeam, characters: Characters): string => cyrb53(`${t.id}=${accountStampOf(t, characters)}`);
 
 /** What "handled" is stored as: the engine, and after a "|" the parts of the teams still behind the account. */
 const markOf = (kept: KeptTeams<StampedTeam>, characters: Characters, current: string): string => {

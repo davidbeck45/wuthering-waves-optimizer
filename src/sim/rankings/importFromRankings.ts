@@ -18,7 +18,8 @@ import { wuwaCalcTeamName } from "../presets/presetName";
 import { spreadLabel } from "../display/numberBasis";
 import { accountKeyOf, sameKit } from "./rileyNames";
 import { refinementOf, sequenceOf } from "../myRankings/rankRoster";
-import { stampOrigin } from "../syncNotice/teamState";
+import type { TeamOriginFields } from "../syncNotice/teamOrigin";
+import { openStampOf, stampOrigin } from "../syncNotice/teamState";
 import { runTeamOrRefuse } from "../engine/rileyRun";
 import {
   OVERRIDES,
@@ -554,7 +555,10 @@ export async function importTeamFromRankings(mods: RankingsMods, key: string, op
       const c = chars[accountKeyOf(m.key, chars)];
       return c?.weapon ? sequenceOf(c) === m.sequence && refinementOf(c) === m.refinement : true;
     };
-    stampOrigin(team, chars, mods.model.filters?.cost === "mine" && prepared.members.every(own));
+    const atAccount = mods.model.filters?.cost === "mine" && prepared.members.every(own);
+    stampOrigin(team, chars, atAccount);
+    // the page's run is on the open builds; a team that plays another one (named after both teammates) is behind at once
+    if (atAccount) (team as TeamOriginFields).accountStamp = openStampOf(prepared.keys, chars);
   }
 
   const saved: string[] = [];

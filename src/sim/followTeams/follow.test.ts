@@ -98,6 +98,22 @@ describe("a team that is behind follows", () => {
     expect(readHistory().teams.b!.changes[0]!.cause).toMatch(/^Team rankings' update/);
   });
 
+  it("a team pinned to a build follows that build: another one opened in the calculator is none of its business", async () => {
+    const pin = (sequence: number): void => characterStore().$patch((s: any) => void (s.characters.Aemeath = { ...at(1), activeBuildId: "try", builds: [{ id: "main", name: "Main", ...at(sequence) }, { id: "try", name: "S1 try" }] }));
+    byId("a").buildIds = ["main", null, null];
+    pin(6);
+    const client = fakeClient();
+    expect(await followNow({ client })).toEqual([]);
+    expect(keyOf("a")).toBe("Old");
+    // the build it plays moved, and so did a resonator of the other team: each is asked at its own builds
+    pin(5);
+    move("Chisa", 2);
+    expect(await followNow({ client })).toEqual(["a", "b"]);
+    expect(readHistory().teams.a!.changes[0]!.cause).toBe("Aemeath is S5 now");
+    expect(client.runs.map((r) => [r.keys, r.account.entries.Aemeath.sequence])).toEqual([[["t1"], 5], [["t2"], 1]]);
+    expect(teamStateOf(byId("a"), chars())).toBe("current");
+  });
+
   it("a team whose rotation stays the same is stamped and not spoken of", async () => {
     mark = "Old";
     openBrowser([savedTeam("a", "t1", { ...writtenAs("t1", "Old") })]);
@@ -304,6 +320,14 @@ describe("teams from before the stamps, or from a file", () => {
     expect(toAskAbout(teamStore().teams, chars(), readHistory())).toEqual([]);
     expect(await followNow({ client: fakeClient() })).toEqual([]);
     expect(takenCareOf(teamStore().teams, chars(), readHistory()).has("old"), "the notice speaks of it again").toBe(false);
+  });
+
+  it("a team with a stamp from the first day that fits no build of today is asked about, never rewritten unasked", async () => {
+    openBrowser();
+    setBeta("followTeams", true);
+    byId("a").accountStamp = byId("a").accountStamp.replace(/^2\|/, "").replace("Aemeath:6", "Aemeath:4");
+    expect(await followNow({ client: fakeClient() })).toEqual([]);
+    expect(toAskAbout(teamStore().teams, chars(), readHistory()).map((t) => t.id)).toEqual(["a"]);
   });
 
   it("a stock team or a row of another tier is asked about after an update: it is not the player's account", async () => {

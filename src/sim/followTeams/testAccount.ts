@@ -32,12 +32,15 @@ export const preparedFor = (key: string, mark: string): PreparedTeam => ({
 } as unknown as PreparedTeam);
 
 /** A solver for the two compositions; `hook` runs while a team is worked out. */
-export function fakeClient(hook: (key: string) => void | Promise<void> = () => {}): SyncClient & { solves: number } {
+export function fakeClient(hook: (key: string) => void | Promise<void> = () => {}): SyncClient & { solves: number; runs: any[] } {
   return {
     solves: 0,
+    /** what it was asked at: the compositions and the account */
+    runs: [],
     teams: async () => Object.entries(TEAMS).map(([key, m]) => ({ key, members: m.map((name) => ({ name, appKey: name, mainDps: false })) })) as any,
-    async solveMine(keys: string[]) {
+    async solveMine(keys: string[], run: any) {
       this.solves += 1;
+      this.runs.push({ keys, account: run.account });
       return keys.map((teamKey) => ({ teamKey, best: { total: 1000, dpr: 900, picks: [] } })) as any;
     },
     async importRun(key: string) {
