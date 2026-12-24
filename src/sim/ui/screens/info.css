@@ -28,3 +28,35 @@
     padding: 1rem;
   }
 }
+
+/* home-15 (batch 36), Scanners: a spaced capital line, a headline of 36 px and five lines of text pushed the four choices to
+   549 px of 915 on a phone at 130 % text, 272 of 900 on a desktop. The title at the size of every page, its text smaller, the
+   choices under it. */
+.page-scanners.page-scanners.page-scanners {
+  gap: 2rem;
+  max-width: none;
+  padding: 1.25rem 1.5rem 2.5rem;
+}
+.page-scanners > section:first-child {
+  gap: 0.25rem;
+  max-width: 60rem;
+}
+.page-scanners > section:first-child > p:first-child {
+  display: none;
+}
+.page-scanners > section:first-child > h1 {
+  font-size: var(--plus-fs-title);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.page-scanners > section:first-child > p {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+@media (max-width: 767px) {
+  .page-scanners.page-scanners.page-scanners {
+    gap: 1.25rem;
+    padding: 1rem 1rem 2rem;
+  }
+}
