@@ -57,6 +57,7 @@ import { installToastAnnouncer } from "./toastAnnouncer";
 import { installRouteFocus } from "./routeFocus";
 import { installHashLanding } from "./hashLanding";
 import { installDropdownEscape } from "./dropdownEscape";
+import { installArriving } from "./arriving";
 import { installRouteProgress } from "./routeProgress";
 import { closeChromeDropdown, closePlusMenus, openChromeDropdown, openPlusMenu } from "./overlayBack";
 import { installConfirmRouteGuard } from "./confirmRouteGuard";
@@ -145,6 +146,8 @@ const routeBusy = ref(false);
     if (assistant.state.paletteOpen) assistant.setPaletteOpen(false);
     closePlusMenus(document);
   });
+  // the bottom bar does not slide in over the page that arrives (arriving.ts)
+  if (typeof document !== "undefined") installArriving(router, document.documentElement);
   // the pages opened last lead the empty search list (recentPages.ts): the ones it can name, by their route
   router.afterEach((to) => {
     const path = to.matched[0]?.path;

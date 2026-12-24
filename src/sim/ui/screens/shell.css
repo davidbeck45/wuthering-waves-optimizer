@@ -26,6 +26,17 @@
   height: 2rem;
 }
 
+/* Each page draws the frame anew, and the frame moved every time (batch 36, shell 2): DaisyUI's button-pop ran on its
+   buttons, and after a scroll the bar slid up from under the screen's edge over the page that had just come. The frame
+   stands still from its first drawing; shell/arriving.ts sets the mark for that moment, so the bar still slides when a
+   scroll tucks it away. */
+#navbar-container {
+  --animation-btn: 0;
+}
+html[data-wt-arriving] .nav-bottom-bar[data-test-nav-bottom-bar] {
+  transition: none;
+}
+
 /* Toasts on a phone (shell-05): three toasts stood from 94 to 458 px of a 360 × 780 screen, over the header's Tools+
    and Ask and the top of the page. Below 768 px the newest two show (an older one comes back as these leave; the
    screen reader already heard it, shell/toastAnnouncer.ts), a size smaller, and the stack sits above the bottom bar,
