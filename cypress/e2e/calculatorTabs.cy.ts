@@ -134,4 +134,14 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
       });
     });
   });
+
+  it("names the optimizer's chosen sets", () => {
+    open("optimizer");
+    cy.get("[data-test-optimizer-workspace-echo-set]", { timeout: 60000 }).should(($sets) => {
+      for (const set of $sets.toArray()) expect(set.title, set.getAttribute("data-test-optimizer-workspace-echo-set")!).to.match(/ /);
+    });
+    const set = '[data-test-optimizer-workspace-echo-set="MoltenRift"]';
+    cy.get(set).should("have.attr", "aria-label", "Molten Rift").click();
+    cy.get(set).should(($set) => expect(getComputedStyle($set[0]!, "::after").content).to.equal('"Molten Rift"'));
+  });
 });

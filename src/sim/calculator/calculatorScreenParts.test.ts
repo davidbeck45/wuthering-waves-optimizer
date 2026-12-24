@@ -4,6 +4,7 @@ import { fitCardName } from "./buildCardName";
 import { markNoNote, NO_NOTE } from "./buildNote";
 import { CLAMP, clampTexts, measure, MORE } from "./clampTexts";
 import { holdSheet, releaseSheet } from "./damageSheet";
+import { nameEchoSets } from "./echoSetNames";
 import { equippedEcho, installEchoResetGuard } from "./echoResetGuard";
 import { missedMinimums, showVerdict, VERDICT } from "./optimizerVerdict";
 
@@ -159,6 +160,11 @@ describe("words Ryan's buttons lack", () => {
     button.querySelector("span")!.textContent = "Needs a 4-cost";
     markNoNote(document);
     expect(button.hasAttribute(NO_NOTE)).toBe(false);
+  });
+  it("names the optimizer's echo sets, and leaves an unknown one", () => {
+    document.body.innerHTML = `<button data-test-optimizer-workspace-echo-set="MoltenRift"></button><button data-test-optimizer-workspace-echo-set="NoSuchSet"></button>`;
+    nameEchoSets(document);
+    expect([...document.querySelectorAll("button")].map((b) => b.title)).toEqual(["Molten Rift", ""]);
   });
 });
 

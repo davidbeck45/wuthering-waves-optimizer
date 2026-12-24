@@ -937,6 +937,30 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   background-color: oklch(var(--p) / 0.35);
 }
 
+/* 32. The optimizer's echo sets (batch 36, calc-07): 32 icons and no name, eight rows on a phone. The chosen ones say theirs beside
+      the icon (echoSetNames.ts gives each button its name as title), and on a phone six stand in a row instead of five. */
+.calculations__screens [data-test-optimizer-workspace-echo-set].border-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.calculations__screens [data-test-optimizer-workspace-echo-set][title].border-primary::after {
+  content: attr(title);
+  padding-right: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .calculations__screens [data-test-optimizer-workspace-echo-sets] {
+    gap: 0.125rem;
+  }
+  .calculations__screens [data-test-optimizer-workspace-echo-set] {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem;
+  }
+}
+
 /* 33. An echo's five actions on a phone (batch 36): two rows on each of five cards. Without their little pictures they are one. */
 @media (max-width: 767px) {
   .calculations__screens .echo__tile .flex-col:has(> [data-test-echo-item-browse]) {

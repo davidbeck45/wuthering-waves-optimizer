@@ -7,6 +7,7 @@ import { fitCardName, NAME } from "./buildCardName";
 import { markNoNote, NOTE } from "./buildNote";
 import { clampTexts } from "./clampTexts";
 import { holdSheet, releaseSheet } from "./damageSheet";
+import { nameEchoSets } from "./echoSetNames";
 import { markRank, PASSIVE, RANK } from "./passiveRank";
 import { showVerdict, type BuildNow } from "./optimizerVerdict";
 
@@ -21,6 +22,7 @@ export function startCalculatorScreen(build: () => BuildNow, doc: Document = doc
     fitCardName(doc);
     markNoNote(doc);
     markRank(doc);
+    nameEchoSets(doc);
     showVerdict(doc, build);
     holdSheet(doc);
   };
