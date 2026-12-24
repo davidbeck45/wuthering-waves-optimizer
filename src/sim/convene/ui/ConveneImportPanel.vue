@@ -275,7 +275,7 @@ async function paste(): Promise<void> {
   try {
     text = await navigator.clipboard.readText();
   } catch {
-    message.value = { kind: "info", text: "The browser did not let this page read what you copied. Hold a finger on the field and choose Paste." };
+    message.value = { kind: "info", text: "The browser did not let this page read what you copied. Paste it into the field yourself." };
     return;
   }
   // only a link gets into the field: whatever else was copied is not this page's business

@@ -68,6 +68,6 @@ describe("the import panel on a phone", () => {
     const w = open();
     await w.get("[data-test-convene-paste]").trigger("click");
     await flushPromises();
-    expect(w.get("[data-test-convene-import-message]").text()).toContain("Hold a finger on the field and choose Paste.");
+    expect(w.get("[data-test-convene-import-message]").text()).toContain("Paste it into the field yourself.");
   });
 });
