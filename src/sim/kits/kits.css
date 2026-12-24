@@ -691,3 +691,42 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* ---- the loop as numbered steps (KitLoop) */
+.kit-steps {
+  display: grid;
+  margin-top: 0.3rem;
+  counter-reset: kit-step;
+}
+.kit-step {
+  position: relative;
+  padding: 0.35rem 0 0.35rem 1.9rem;
+  border-top: 1px solid oklch(var(--bc) / 0.08);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  counter-increment: kit-step;
+}
+.kit-step:first-child {
+  border-top: 0;
+}
+.kit-step::before {
+  content: counter(kit-step);
+  position: absolute;
+  left: 0;
+  width: 1.3rem;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: oklch(var(--bc) / 0.66);
+}
+.kit-step__press {
+  margin-right: 0.45rem;
+  font-weight: 650;
+}
+.kit-step__forte {
+  font-weight: 500;
+}
+.kit-step__moves {
+  color: oklch(var(--bc) / 0.75);
+  overflow-wrap: anywhere;
+}

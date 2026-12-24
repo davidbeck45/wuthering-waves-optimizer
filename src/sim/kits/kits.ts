@@ -11,6 +11,7 @@
 //   - Text is built from the tables by the templates below. Nothing is copied from a guide.
 import { RILEY_TIERS } from "../rankings/filterChips";
 import { appKeyOf, rileyNameOf } from "../rankings/rileyNames";
+import { castsText, openerText } from "./loopSteps";
 
 // ---------------------------------------------------------------------------------------------- the tables
 
@@ -548,27 +549,6 @@ export function loopAt(loadout: Pick<KitLoadout, "loops" | "minSequence">, seque
   return { level: at, casts: loadout.loops[String(at)] ?? [] };
 }
 
-/** "Basic - Aemeath 3 ×2, then Liberation - Overdrive, …": the loop as one sentence (a cast pressed once loses its ×1). */
-export const loopSentence = (casts: readonly string[], mainEchoes: readonly string[] = []): string => {
-  // Riley's loop lists the Echo Skill of every main echo the build may carry, each behind its own condition; a build
-  // carries one, so those casts read as one step, at the place of the first
-  const options = new Set(mainEchoes);
-  const isOption = (c: string): boolean => {
-    const m = /^Echo - (.+?) ×\d+$/.exec(c);
-    return Boolean(m && options.has(m[1]!));
-  };
-  const alternatives = casts.filter(isOption).map((c) => /^Echo - (.+?) ×\d+$/.exec(c)![1]!);
-  const steps: string[] = [];
-  for (const c of casts) {
-    if (alternatives.length > 1 && isOption(c)) {
-      if (c === casts.find(isOption)) steps.push(`the Echo Skill of the main echo you carry (${alternatives.slice(0, -1).join(", ")} or ${alternatives.at(-1)})`);
-      continue;
-    }
-    steps.push(c.replace(/ ×1$/, ""));
-  }
-  return steps.join(", then ");
-};
-
 export const CHANGE_WORDS: Record<LoopChangeKind, { short: string; long: string }> = {
   loop: { short: "new loop", long: "switches the loop: other buttons from here on" },
   order: { short: "new order", long: "reorders the loop: the same casts in another order" },
@@ -634,7 +614,9 @@ export function loopChanges(kit: Pick<Kit, "loadouts">): LoopChange[] {
   const out: LoopChange[] = [];
   kit.loadouts.forEach((l, n) => {
     for (const c of l.changes) {
-      const detail = [c.added.length ? `adds ${c.added.join(", ")}` : "", c.removed.length ? `drops ${c.removed.join(", ")}` : "", c.note ?? ""].filter(Boolean).join("; ");
+      const added = castsText(c.added);
+      const removed = castsText(c.removed);
+      const detail = [added && `adds ${added}`, removed && `drops ${removed}`, openerText(c.note ?? "")].filter(Boolean).join("; ");
       let entry = out.find((o) => o.level === c.level && o.kind === c.kind);
       if (!entry) out.push((entry = { level: c.level, kind: c.kind, text: `S${c.level} ${CHANGE_WORDS[c.kind].long}`, details: [] }));
       const same = entry.details.find((d) => d.detail === detail);
