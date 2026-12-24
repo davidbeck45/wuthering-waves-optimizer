@@ -655,6 +655,21 @@ html[data-theme-style="light"] .el-score-text--good {
 .el-sorting .el-sort > select {
   min-width: 0;
 }
+/* a narrow phone: the sort's own words get the room ("Best gain" at 360 px and 130 % text) */
+@media (max-width: 767.98px) {
+  .el-sorting,
+  .el-sorting .el-sort {
+    gap: 0.25rem;
+  }
+  .el-sorting > .plus-btn {
+    flex: none;
+    padding-inline: 0;
+    width: var(--plus-tap, 44px);
+  }
+  .el-sorting .el-sort > select {
+    padding-inline: 0.75rem 2rem;
+  }
+}
 .el-filters > select {
   flex: 1 1 9rem;
   min-width: 0;
