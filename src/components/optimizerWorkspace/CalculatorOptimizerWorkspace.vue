@@ -49,6 +49,7 @@
         data-test-optimizer-workspace-empty-reason>
         {{ emptyReasonMessage }}
       </p>
+      <EmptyRepair v-if="optimizerEmptyReason === 'filtered'" :character="character" :took-ms="optimizerElapsedMs" @run="(...args) => emit('optimizer:optimize', ...args)" /><!-- Wuthering Tools+ -->
       <OptimizerWorkspaceSetup
         :character="character"
         @optimizer:optimize="
@@ -59,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import EmptyRepair from "../../sim/optimizer/EmptyRepair.vue"; // Wuthering Tools+: names the minimum that is out of reach
 import { plusEmptyReason } from "../../sim/optimizer/plusEmptyReason"; // Wuthering Tools+
 import { useUiText } from "../../i18n/ui";
 import type { CurrentStatParts } from "../../utils/statDeltas";
