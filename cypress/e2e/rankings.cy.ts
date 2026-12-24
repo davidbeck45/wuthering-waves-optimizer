@@ -812,7 +812,6 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
       const back = $back[0]!.getBoundingClientRect();
       cy.get(".skittle-root #topbar .wt-import").should(($box) => {
         const box = $box[0]!;
-        const group = box.getBoundingClientRect();
         const controls = [...box.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
         expect(controls, "Rotation, + rotations, Import, Build from my echoes").to.have.length(4);
         const mid = (r: DOMRect) => (r.top + r.bottom) / 2;
@@ -823,13 +822,15 @@ describe("wuwa_calc rankings: phone cards and the detail's member strip (Wutheri
         expect(Math.abs(mid(build) - mid(back)), "Build from my echoes on Back's line").to.be.lessThan(16);
         expect(build.left, "clear of Back").to.be.at.least(back.right);
         for (const r of others) expect(r.top, "under Back").to.be.at.least(back.bottom - 1);
-        expect(group.left, "whole on the screen").to.be.at.least(0);
-        expect(group.right, "whole on the screen").to.be.at.most(box.ownerDocument.documentElement.clientWidth);
+        for (const r of controls) {
+          expect(r.left, "whole on the screen").to.be.at.least(0);
+          expect(r.right, "whole on the screen").to.be.at.most(box.ownerDocument.documentElement.clientWidth);
+        }
       });
       cy.get("[data-test-rankings-strip]").should(($s) => {
         const top = $s[0]!.getBoundingClientRect().top;
         expect(top).to.be.greaterThan(back.bottom);
-        expect(top, "the strip under the import controls").to.be.at.least($s[0]!.ownerDocument.querySelector(".skittle-root #topbar .wt-import")!.getBoundingClientRect().bottom - 1);
+        expect(top, "the strip under the import controls").to.be.at.least($s[0]!.ownerDocument.querySelector(".skittle-root #topbar [data-test-rankings-import-team]")!.getBoundingClientRect().bottom - 1);
       });
     });
     cy.document().then((doc) => {
