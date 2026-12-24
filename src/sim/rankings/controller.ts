@@ -1072,6 +1072,17 @@ function soFarPass(): void {
   head.toggleAttribute("data-test-rankings-sofar", want);
 }
 
+/** His page's two lines in this app's words: what a press on a name does, for a finger too, and the way into a team. */
+const TABLE_HINT = "Press a name for its filters and comparisons";
+function wordsPass(): void {
+  const hint = app.querySelector<HTMLElement>("#teamCount > .hint");
+  if (hint && hint.textContent !== TABLE_HINT) hint.textContent = TABLE_HINT;
+  for (const link of app.querySelectorAll(".tgrid .trow > .gotodetail")) {
+    const text = link.firstChild;
+    if (text instanceof Text && text.data !== "Rotation") text.data = "Rotation";
+  }
+}
+
 /** Riley's table answers clicks only: his slot headings, the ranking heading, each row's "view rotation", its share and
  *  its pin are plain divs, so a keyboard never reached them and a screen reader heard no names (rankings-01). Each is
  *  made a focusable button or link with a name; `onTableKey` turns Enter and Space into his own click. Rows drawn as
@@ -1251,6 +1262,7 @@ function runPasses(): void {
   passObserver?.disconnect();
   try {
     comparePass();
+    wordsPass();
     weaponPass();
     stickyLogPass();
     cardsPass();

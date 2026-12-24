@@ -314,8 +314,8 @@ html[data-theme-style="light"] .skittle-root .tgrid.hued .trow .c.baseline:not(.
 }
 /* the figures a row is read by: the team's DPR a touch heavier than the cells around it */
 .skittle-root .trow:not(.thead):not(.tghost) .c.teamdpr { font-weight: 600; }
-/* the "view rotation ›" link reads as a link, not as another column of text */
-.skittle-root .trow:not(.thead) .c.gotodetail { color: var(--dim); }
+/* the "Rotation ›" link reads as a link, not as another column of text */
+.skittle-root .trow:not(.thead) .c.gotodetail { color: var(--dim); text-transform: none; }
 .skittle-root .trow:not(.thead):hover .c.gotodetail { color: var(--accent); }
 
 /* The rotation log's sticky Member / Action columns are a stylesheet controller.ts `stickyLogPass` writes
