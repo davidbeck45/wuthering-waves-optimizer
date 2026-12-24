@@ -74,6 +74,7 @@ describe("live team damage in the calculator", () => {
 
       cy.get("[data-test-live-team-undo]").click();
       cy.get(LINE).should("not.exist");
+      cy.focused().should("have.attr", "data-test-workspace-rc-node", "1"); // back on what made the edit, not on nothing
       cy.get('[data-test-workspace-rc-node="6"]').should("have.class", "workspace-rc-node--on");
       cy.get(".command-bar__hero-value").should("have.text", hero);
     });

@@ -28,7 +28,7 @@
           </p>
         </div>
       </template>
-      <button v-if="line.kind === 'team' && canUndo" type="button" class="plus-btn live-team__button" data-test-live-team-undo @click="undo">Undo</button>
+      <button v-if="line.kind === 'team' && canUndo" type="button" class="plus-btn live-team__button" data-test-live-team-undo @click="keepPlace(undo, places)">Undo</button>
       <button ref="menuButton" type="button" class="plus-btn plus-btn--ghost plus-btn--icon live-team__more" :aria-label="`More for ${name}`" :aria-expanded="menuOpen" data-test-live-team-more @click="menuOpen = !menuOpen">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
       </button>
@@ -50,10 +50,12 @@ import { useCharacterStore } from "../../stores/character";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { characterLinks } from "../account/characterLinks";
 import BetaTag from "../beta/BetaTag.vue";
+import { keepPlace } from "../a11y/keepPlace";
 import { fmtInt, fmtSignedPct } from "../display/format";
 import { characterShortName } from "../display/names";
 import { rotationPath } from "../rotation/hash";
 import { usePlusBar } from "../shell/plusBar";
+import { pageHeading } from "../shell/routeFocus";
 import { savedRotationOf, teamCharsOf } from "../teamLinks/teamLinks";
 import TeamFaces from "../ui/TeamFaces.vue";
 import { useLiveLink } from "./useLiveLink";
@@ -120,9 +122,18 @@ function closeMenu(back = false): void {
   if (back) void nextTick(() => menuButton.value?.focus());
 }
 function hide(): void {
-  closeMenu();
-  hideLine();
+  void keepPlace(() => {
+    closeMenu();
+    hideLine();
+  }, places);
 }
+/** where the player was in the calculator when the line last moved: Undo and Hide take the line away, and the keyboard goes back there */
+let edited: HTMLElement | null = null;
+watch(line, () => {
+  const at = document.activeElement as HTMLElement | null;
+  if (at && at !== document.body && !bar.value?.contains(at)) edited = at;
+});
+const places = (): Array<HTMLElement | null> => [edited, pageHeading(document)];
 const onOutside = (e: Event): void => {
   if (!bar.value?.contains(e.target as Node)) closeMenu();
 };
