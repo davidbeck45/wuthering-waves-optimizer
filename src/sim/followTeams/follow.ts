@@ -102,8 +102,10 @@ const causeOf = (team: StampedTeam, state: TeamState, chars: Record<string, any>
 
 const OPEN = "open in another tab of this browser";
 
-/** why the last pass wrote nothing at all: no room for the way back, or wuwa_calc did not start */
-export const stuck = ref<"full" | "engine" | null>(null);
+/** Why a pass wrote nothing at all: no room for the way back, wuwa_calc did not start, or another sync was at it, in another
+ *  tab or by hand. */
+type Stuck = "full" | "engine" | "busy";
+export const stuck = ref<Stuck | null>(null);
 
 const existing = (): Set<string> => new Set(store().teams.map((t) => t.id));
 
@@ -112,7 +114,11 @@ let leftOpen = false;
 
 /** One pass over these teams (default: every team that follows). Resolves to the ids it rewrote. */
 export async function followNow(options: { ids?: readonly string[]; client?: SyncClient; signal?: AbortSignal } = {}): Promise<string[]> {
-  if (!isBetaStillOn("followTeams") || following.value || syncState.syncing.value || syncState.question.value) return [];
+  if (!isBetaStillOn("followTeams")) return [];
+  if (following.value || syncState.syncing.value || syncState.question.value) {
+    stuck.value = "busy";
+    return [];
+  }
   following.value = true;
   leftOpen = false;
   const stop = new AbortController();
@@ -120,7 +126,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
   const signal = options.signal ? AbortSignal.any([options.signal, stop.signal]) : stop.signal;
   let trying: string[] = [];
   left = [];
-  const gaveUp = (why: "full" | "engine"): void => {
+  const gaveUp = (why: Stuck): void => {
     stuck.value = why;
     couldNot.value = new Set([...couldNot.value, ...trying]);
   };
@@ -142,6 +148,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
     return await oneAtATime(async () => {
       const staged = await stageTeams({ ids: [...causes.keys()], subs: "mine", signal, client: options.client });
       const openNow = await openTeamIds();
+      if (signal.aborted) stuck.value = "busy";
       if (signal.aborted || !isBetaStillOn("followTeams")) return [];
       // a team opened meanwhile is left for the next pass
       leftOpen ||= staged.report.teams.some((r) => openNow.has(r.id));
@@ -185,7 +192,8 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
     });
   } catch (err) {
     // no engine, another tab at it, or a sync by hand: the teams stay as they were
-    if (!signal.aborted && (err as Error)?.name !== "SyncBusy") gaveUp("engine");
+    if (signal.aborted || (err as Error)?.name === "SyncBusy") stuck.value = "busy";
+    else gaveUp("engine");
     return [];
   } finally {
     following.value = false;
@@ -194,7 +202,7 @@ export async function followNow(options: { ids?: readonly string[]; client?: Syn
 }
 
 /** What became of an answer. "full": the browser would not keep it. */
-export type AskAnswer = { done: string[]; left: LeftOut[]; stuck: "full" | "engine" | null };
+export type AskAnswer = { done: string[]; left: LeftOut[]; stuck: Stuck | null };
 
 /** The player's answer about teams from before the stamps or from a file. */
 export async function answerAsk(ids: readonly string[], yes: boolean, client?: SyncClient): Promise<AskAnswer> {

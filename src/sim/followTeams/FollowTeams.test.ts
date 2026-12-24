@@ -11,6 +11,7 @@ import { syncState } from "../syncNotice/syncState";
 import TeamKeptMark from "../teamsScreen/TeamKeptMark.vue";
 import { followed, followNow, keepFollowing } from "./follow";
 import { HISTORY_KEY, refreshHistory } from "./history";
+import { oneAtATime } from "./runSync";
 import { at, characterStore, fakeClient, openBrowser, preparedFor, savedTeam, teamStore } from "./testAccount";
 
 let client = fakeClient();
@@ -121,6 +122,25 @@ describe("while it works, and after", () => {
     await followNow({ client });
     await open();
     expect(text()).toContain("Aemeath · Lynae + Mornye brought up to date: Aemeath is S3 now.");
+  });
+});
+
+describe("another sync at work", () => {
+  it("says that nothing was changed, not that the teams were read again; the next page asks again", async () => {
+    let release = (): void => {};
+    const other = oneAtATime(() => new Promise<void>((resolve) => (release = resolve))); // in another tab
+    await open();
+    await press("Let them follow");
+    await press("Let 2 teams follow");
+    await vi.waitFor(() => expect(document.querySelector("[data-test-follow-line=said]")).not.toBeNull());
+    expect(text()).toContain("Nothing was changed: another sync of your teams was at work");
+    expect([byId("old").actions[0].key, byId("mine").actions[0].key]).toEqual(["Old", "Old"]);
+    release();
+    await other;
+    await press("Close");
+    page!.unmount();
+    await open();
+    expect(text()).toContain("let them follow your account?");
   });
 });
 

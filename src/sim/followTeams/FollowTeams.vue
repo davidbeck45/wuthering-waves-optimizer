@@ -124,6 +124,7 @@ async function answer(yes: boolean): Promise<void> {
   try {
     const out = await answerAsk(chosen, true);
     if (out.stuck === "full") full(`Nothing was changed: the site keeps a copy of each team first, and ${FULL}, then open this page again.`);
+    else if (out.stuck === "busy") said.value = "Nothing was changed: another sync of your teams was at work, here or in another tab. Open this page again to let them follow.";
     else if (out.stuck) said.value = "They could not be worked out just now, and nothing was changed. Open this page again to try once more.";
     else if (!out.done.length) said.value = leftText(out.left) || "Read again: nothing moved in your teams.";
   } finally {
