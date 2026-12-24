@@ -653,14 +653,9 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   order: -1; /* the usual way first */
   background-color: oklch(var(--p) / 0.15);
 }
-/* two columns on a tablet, and beside the docked Ask panel: "Select e…" beside its two buttons. They go under the words, as on a phone. */
+/* two columns on a tablet: "Select e…" beside its two buttons. They go under the words, as on a phone. */
 @media (min-width: 768px) and (max-width: 939.98px) {
   .calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body {
-    grid-template: "picture name grip" auto "picture actions actions" auto / auto minmax(0, 1fr) auto;
-  }
-}
-@media (max-width: 1379.98px) {
-  html.wt-ai-docked .calculations__screens .echo__tile:has(.echo__item__image--empty):not(:has(.echo-tile__substat-icon)) .card-body {
     grid-template: "picture name grip" auto "picture actions actions" auto / auto minmax(0, 1fr) auto;
   }
 }

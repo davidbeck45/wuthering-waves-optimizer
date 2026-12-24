@@ -53,7 +53,7 @@
     <EmptyState
       v-if="status.entry && !hasAccount"
       account
-      title="Import your account to time your own teams"
+      title="Set up your resonators to time your own teams"
       text="Every floor is timed against the teams you can make: resonators with a weapon equipped count as owned, their echoes as their build."
       class="toa-new"
       data-test-toa-empty

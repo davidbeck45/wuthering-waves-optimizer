@@ -20,7 +20,7 @@
     <EmptyState
       v-if="!hasAccount"
       account
-      title="Import your account to plan your teams"
+      title="Set up your resonators to plan your teams"
       text="The plan fields the teams you can make: resonators with a weapon equipped count as owned, their echoes as their build."
       data-test-matrix-empty
     />

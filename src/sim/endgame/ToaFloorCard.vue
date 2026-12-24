@@ -105,7 +105,7 @@
       <!-- teams -->
       <div class="border-t border-base-300 pt-2">
         <div v-if="!floor.hp" class="text-sm opacity-70 py-2" data-test-toa-teams-pending>Your teams are timed here once the floor's HP is published.</div>
-        <div v-else-if="!hasAccount" class="text-sm opacity-70 py-2">Import your account to see which of your teams clear it.</div>
+        <div v-else-if="!hasAccount" class="text-sm opacity-70 py-2">Set up your resonators to see which of your teams clear it.</div>
         <div v-else-if="running && !rows.length" class="flex flex-col gap-2 py-1" aria-busy="true">
           <div v-for="n in 3" :key="n" class="flex items-center gap-2">
             <div class="skeleton size-8 rounded-full shrink-0"></div>

@@ -8346,7 +8346,9 @@ needs a `short`.
   that box: the unscoped rule at the end of `PlusNavMenu.vue` takes transform and transition away while the sheet is open.
 - `shell/arriving.ts` marks `<html data-wt-arriving>` for 400 ms after a move between pages, so the bar does not slide in on each of them.
 - `accountWays({ echoes, setUp })` gives the first steps for the device in the hand that this account still needs; `ACCOUNT_WAYS` is the list for a
-  mouse.
+  mouse. With somebody set up the build step reads "Set up another resonator"; with echoes in the inventory as well it is "Put echoes on your
+  resonator" and opens the echo slots (`/?section=echoes`). An empty state's title therefore says "Set up your resonators …", never "Import your
+  account …": echoes alone are an account too. My account's own next step says "Add more echoes" while fewer than five are here and all are worn.
 - **Someone new** (`journeyNewPlayer.cy.ts`): `shell/resonatorPicker.ts` presses Ryan's own portrait and waits for the picker's search
   (`[data-test-workspace-avatar]`, `[data-test-character-browser-search]`); the spec says after a sync whether both still stand. While nobody is set
   up, `rankings/RankingsNewcomer.vue` puts the first steps over the free teams (in two places: a phone's cards, a desktop's page) and nobody is
