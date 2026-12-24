@@ -420,6 +420,9 @@
   border-color: transparent;
   color: var(--wt-text-er); /* the theme's own red read 1.7 to 4.4 : 1 in light, pastel, nord and gruvbox */
 }
+html[data-theme-style="light"] .page-team-rotations .rotation__action .rotation__action__end > [data-test-rotation-action-remove].btn:not(:hover) {
+  color: color-mix(in oklab, var(--wt-text-er) 50%, oklch(var(--bc)));
+}
 .page-team-rotations [data-test-team-rotation-summary] [data-test-team-rotation-summary-view-summary].btn:not(:hover) {
   border-color: oklch(var(--bc) / var(--wt-edge));
   background-color: transparent;
