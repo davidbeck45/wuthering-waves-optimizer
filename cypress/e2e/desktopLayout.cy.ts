@@ -249,6 +249,19 @@ describe("desktop and tablet layouts", () => {
     });
   });
 
+  it("Teams, Echoes and Updates name themselves once on a tablet, in the header", () => {
+    cy.viewport(768, 1024);
+    for (const [path, header, title] of [
+      ["/teams", "Teams", ".page-team-rotations > header > h1"],
+      ["/inventory", "Echoes", ".echoes__header > h3"],
+      ["/updates", "Updates", ".page-updates--v3 h1"],
+    ] as const) {
+      cy.visit(path, seedAccount);
+      cy.get(".nav-phone-header [data-test-nav-section-title]", RUN).should("contain.text", header);
+      cy.get(title, RUN).should(($h) => expect($h[0]!.getBoundingClientRect().width, `${path}: its own title is for screen readers only`).to.be.at.most(1));
+    }
+  });
+
   it("the weapon value bars keep a readable width on a 768 px tablet", () => {
     cy.viewport(768, 1024);
     cy.visit("/weapons", seedAccount);

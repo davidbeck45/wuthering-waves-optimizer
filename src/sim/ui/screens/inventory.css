@@ -320,3 +320,16 @@
     white-space: normal;
   }
 }
+
+/* look-10 (batch 36), 768 to 1023 px: the header above says "Echoes" (or "Presets"), the page said "Inventory" under it. The title stays
+   for a screen reader, as on a phone; the buttons start the page. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  html[data-ui="v3"] .inventory__content :is(.echoes__header, .presets__header) > h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
