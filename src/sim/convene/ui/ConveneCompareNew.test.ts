@@ -34,7 +34,7 @@ describe("Someone new", () => {
   it("asks nothing until pressed, then once for all of them: a sentence and a card each, with the price", async () => {
     answer = async () => [row("Lucy", 220000), row("Anna", 180000)];
     const w = open();
-    expect(w.text()).toContain("Anna and Lucy are not on your account.");
+    expect(w.text()).toContain("Anna and Lucy are not set up on your account.");
     expect(asked).toEqual([]);
     await w.get("[data-test-convene-compare-run]").trigger("click");
     await vi.waitFor(() => expect(w.find("[data-test-convene-compare-answer]").exists()).toBe(true));

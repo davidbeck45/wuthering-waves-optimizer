@@ -226,10 +226,10 @@
             <template v-else-if="r.status === 'not-in-app'">The calculator doesn't have this item yet.</template>
             <template v-else>Couldn't score this one{{ r.note ? `: ${r.note}` : "" }}.</template>
           </p>
-          <!-- a featured resonator the account lacks: wuwa_calc can say what one copy would add (newResonator.ts) -->
+          <!-- a featured resonator the account lacks, or has only opened: wuwa_calc can say what one copy would add (newResonator.ts) -->
           <ConveneNewResonator
-            v-if="r.status === 'not-owned' && r.target.kind === 'resonator' && r.characterKey"
-            :character-key="r.characterKey"
+            v-if="isNewResonator(r)"
+            :character-key="r.characterKey!"
             :name="r.characterName ?? r.target.item.name" />
         </li>
       </ol>
@@ -270,6 +270,7 @@ import { adviceKey, adviceLines, poolPityNow, readSavedAdvice, writeSavedAdvice 
 import { refinementOf, sequenceOf } from "../../myRankings/rankRoster";
 import { scoreAdvisorTargets } from "../advisorEngine";
 import { adviceSummary, advisorTargets, chanceWithin, damageText, featuredCost, gainDamageText, priceAdvice, shortRotation, stepTitle, supportNote, type AdviceDamage, type AdviceRow, type AdviceStep, type AdviceTarget, type PoolPityInput } from "../advisor";
+import { isNewResonator } from "../newResonator";
 import { poolOf } from "../pools";
 import type { ConveneTab, ManualPity } from "../prefs";
 import ConveneItemIcon from "./ConveneItemIcon.vue";
@@ -432,7 +433,7 @@ const summary = computed(() => adviceSummary(rows.value));
 
 // ── the featured resonators the account lacks, side by side (beta) ──
 const compareOn = useBeta("compareNew");
-const newRows = computed(() => rows.value.filter((r) => r.status === "not-owned" && r.target.kind === "resonator" && r.characterKey));
+const newRows = computed(() => rows.value.filter(isNewResonator));
 const newKeys = computed(() => [...new Set(newRows.value.map((r) => r.characterKey!))].sort());
 function costOf(key: string): string | null {
   const target = newRows.value.find((r) => r.characterKey === key)?.target;

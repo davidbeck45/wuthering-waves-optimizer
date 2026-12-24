@@ -11,7 +11,13 @@
 // DPS is damage per second in wuwa_calc. It is never mixed with the calculator's damage, and the sentences say so by
 // naming the unit on every figure.
 import { characterShortName, teamLabel } from "../display/names";
+import type { AdviceRow } from "./advisor";
 import type { ResonatorPickRow, TeamRef } from "../weaponValue/selector";
+
+/** A featured resonator who can be asked about as one new copy: not on the account, or only opened in the calculator (no
+ *  weapon yet), whom wuwa_calc, Roster value and Tier list count as not owned too. */
+export const isNewResonator = (r: Pick<AdviceRow, "status" | "characterKey"> & { target: Pick<AdviceRow["target"], "kind"> }): boolean =>
+  (r.status === "not-owned" || r.status === "not-set-up") && r.target.kind === "resonator" && !!r.characterKey;
 
 export interface NewResonatorVerdict {
   /** `gain`: a main DPS's best team rises; `none`: none does; `unknown`: nothing was measured */

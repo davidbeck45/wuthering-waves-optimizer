@@ -4,7 +4,7 @@
       <h2 id="convene-compare" class="plus-section-title">Someone new</h2>
       <BetaTag feature="compareNew" />
     </div>
-    <p v-if="!rows && !running" class="plus-section-sub">{{ list }} are not on your account. See side by side what one copy of each would add to it.</p>
+    <p v-if="!rows && !running" class="plus-section-sub">{{ list }} are not set up on your account. See side by side what one copy of each would add to it.</p>
     <p v-if="rows" class="cmp__answer" role="status" data-test-convene-compare-answer>{{ compareSentence(rows, characterShortName) }}</p>
 
     <ProgressCard v-if="running" title="Working out their teams on your account" :done="progress.done" :total="progress.total" stop="Stop" :stop-attrs="{ 'data-test-convene-compare-stop': '' }" @stop="cancel" />
