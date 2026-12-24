@@ -198,7 +198,7 @@ const teamsTitle = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.6);
   white-space: nowrap;
   overflow: hidden;
@@ -225,7 +225,7 @@ const teamsTitle = computed(() => {
 .cc-pill {
   padding: 0 0.32rem;
   border-radius: 0.3rem;
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 750;
   line-height: 1.35rem;
   color: oklch(var(--bc));
@@ -240,7 +240,7 @@ const teamsTitle = computed(() => {
 }
 .cc__weapon-name {
   min-width: 0;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.6);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -261,7 +261,7 @@ const teamsTitle = computed(() => {
   background: oklch(var(--bc) / 0.1);
 }
 .cc__grade-pct {
-  font-size: 0.6rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 650;
 }
 .cc__grade--green {
@@ -301,12 +301,12 @@ const teamsTitle = computed(() => {
   line-height: 1.1;
 }
 .cc__dmg-unit {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.55);
 }
 .cc__rank {
   margin-left: auto;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   color: oklch(var(--bc) / 0.55);
 }
@@ -373,7 +373,7 @@ const teamsTitle = computed(() => {
 }
 .cc__status-hint {
   display: block;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.6);
 }
 .cc__foot {
@@ -404,11 +404,11 @@ const teamsTitle = computed(() => {
   font-weight: 700;
 }
 .cc__up-scope {
-  font-size: 0.62rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.5);
 }
 .cc__up--flat {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.5);
 }
 .cc__up--max {
@@ -420,7 +420,7 @@ const teamsTitle = computed(() => {
   align-items: center;
   gap: 0.3rem;
   flex-shrink: 0;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.6);
 }
 .cc__mates {
@@ -449,7 +449,7 @@ const teamsTitle = computed(() => {
     font-size: 0.82rem;
   }
   .cc__meta {
-    font-size: 0.62rem;
+    font-size: var(--plus-fs-micro);
   }
   .cc__weapon-name,
   .cc__meta-type,
@@ -462,10 +462,10 @@ const teamsTitle = computed(() => {
   .cc__grade {
     min-width: 0;
     padding: 0.15rem 0.3rem;
-    font-size: 0.7rem;
+    font-size: var(--plus-fs-micro);
   }
   .cc-pill {
-    font-size: 0.58rem;
+    font-size: var(--plus-fs-micro);
     line-height: 1.15rem;
   }
   .cc__mid {
@@ -482,15 +482,15 @@ const teamsTitle = computed(() => {
   .cc__up {
     flex-wrap: wrap; /* two cards a row at 130 % text: the gain and its word drop a line rather than cut the label to "Crit Rat…" */
     row-gap: 0;
-    font-size: 0.65rem;
+    font-size: var(--plus-fs-micro);
     max-width: 100%;
   }
   .cc__teams {
-    font-size: 0.62rem;
+    font-size: var(--plus-fs-micro);
   }
   .cc__status {
     padding: 0.35rem 0.4rem;
-    font-size: 0.68rem;
+    font-size: var(--plus-fs-micro);
   }
   .cc__status-icon {
     display: none;

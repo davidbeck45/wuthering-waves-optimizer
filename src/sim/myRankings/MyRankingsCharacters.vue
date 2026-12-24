@@ -665,7 +665,7 @@ function onRowClick(event: MouseEvent, c: CharacterRank): void {
   }
   .mr-who__tags > .mr-pill--warn {
     padding-inline: 0.2rem;
-    font-size: 0.66rem;
+    font-size: var(--plus-fs-micro);
   }
   .mr-who__tags :deep(.en-chip--mini) {
     padding-inline: 0.15rem 0.25rem;

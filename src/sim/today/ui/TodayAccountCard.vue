@@ -174,7 +174,7 @@ onBeforeUnmount(() => clearInterval(tick));
 }
 .td-acc__gain small {
   display: block;
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 600;
   color: oklch(var(--bc) / 0.6);
 }

@@ -410,7 +410,7 @@ onAccountAdopted(() => void refresh());
 .acc .acc-count {
   padding: 0.05rem 0.45rem;
   border-radius: 9999px;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   color: oklch(var(--bc) / 0.6);
   background: oklch(var(--bc) / 0.08);
@@ -447,7 +447,7 @@ onAccountAdopted(() => void refresh());
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
 }
 .acc .acc-seg__n {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro);
   opacity: 0.85; /* the segment's text is muted already: 0.6 on top of it read at 2.1 : 1 (a11y audit M2) */
 }
 .acc .acc-panel {

@@ -142,7 +142,7 @@ const quiet = computed(() => (t.hasNews.value ? "nothing in 3 days" : t.newsLoad
   font-weight: 650;
 }
 .td-strip__more {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.68);
 }
 .td-strip__x2 {

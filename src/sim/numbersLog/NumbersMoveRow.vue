@@ -95,7 +95,7 @@ const rankingsLink = computed(() => (props.move.kind === "character" ? { path: "
   overflow-wrap: anywhere;
 }
 .nm-row__kind {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.6);
 }
 .nm-row__figs {

@@ -238,7 +238,7 @@ function rowTitle(item: InvestItem): string {
   gap: 0.3rem;
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 600;
   color: oklch(var(--bc) / 0.65);
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.12);
@@ -253,7 +253,7 @@ function rowTitle(item: InvestItem): string {
 }
 /* no opacity: the chip's text is muted already, and a second dim read at 2.85 : 1 (the small size says it is secondary) */
 .inv-chip__n {
-  font-size: 0.62rem;
+  font-size: var(--plus-fs-micro);
 }
 .inv__progress {
   display: flex;
@@ -275,7 +275,7 @@ function rowTitle(item: InvestItem): string {
   transition: width 0.2s ease;
 }
 .inv__progress-text {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.55);
 }
 .inv__list {
@@ -287,7 +287,7 @@ function rowTitle(item: InvestItem): string {
   margin: 0.5rem 0.4rem 0.2rem;
   padding-top: 0.5rem;
   border-top: 1px dashed oklch(var(--bc) / 0.15);
-  font-size: 0.62rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -310,7 +310,7 @@ function rowTitle(item: InvestItem): string {
   background: oklch(var(--bc) / 0.06);
 }
 .inv-row__n {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   text-align: right;
   color: oklch(var(--bc) / 0.4);
@@ -339,7 +339,7 @@ function rowTitle(item: InvestItem): string {
   min-width: 0;
   padding: 0 0.4rem;
   border-radius: 0.35rem;
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 650;
   line-height: 1.25rem;
   white-space: nowrap;
@@ -365,7 +365,7 @@ function rowTitle(item: InvestItem): string {
   background: oklch(var(--in) / 0.14);
 }
 .inv-row__sub {
-  font-size: 0.68rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.55);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -389,7 +389,7 @@ function rowTitle(item: InvestItem): string {
   white-space: nowrap;
 }
 .inv-row__scope {
-  font-size: 0.6rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.45);
 }
 .inv-row__bar {

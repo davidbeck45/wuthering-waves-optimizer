@@ -143,7 +143,7 @@ const slug = (key: string): string => key.replace(/[^A-Za-z0-9_-]/g, "_");
 .ntr__count {
   padding: 0.05rem 0.45rem;
   border-radius: 9999px;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   color: oklch(var(--bc) / 0.65);
   background: oklch(var(--bc) / 0.08);

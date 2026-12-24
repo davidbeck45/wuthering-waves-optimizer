@@ -367,7 +367,7 @@ function onBackdrop(event: MouseEvent): void {
 .dr-pill {
   padding: 0 0.35rem;
   border-radius: 0.3rem;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 750;
   line-height: 1.4rem;
   background: oklch(var(--bc) / 0.08);
@@ -410,7 +410,7 @@ function onBackdrop(event: MouseEvent): void {
   box-shadow: inset 0 0 0 1px oklch(var(--bc) / 0.07);
 }
 .dr-stat__label {
-  font-size: 0.58rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   color: oklch(var(--bc) / 0.55);
 }
@@ -421,12 +421,12 @@ function onBackdrop(event: MouseEvent): void {
   white-space: nowrap;
 }
 .dr-stat__value small {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 600;
   color: oklch(var(--bc) / 0.6);
 }
 .dr-stat__sub {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.5);
 }
 /* the brief link, on its own line under the meta line (beside it, a phone wrapped it and left the separator behind):
@@ -455,7 +455,7 @@ function onBackdrop(event: MouseEvent): void {
 .dr__count {
   padding: 0 0.4rem;
   border-radius: 9999px;
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro);
   background: oklch(var(--bc) / 0.08);
 }
 .dr__rotation {
@@ -499,7 +499,7 @@ function onBackdrop(event: MouseEvent): void {
   font-size: 0.78rem;
 }
 .dr-inv__what b {
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   color: oklch(var(--bc) / 0.55);
 }
@@ -514,13 +514,13 @@ function onBackdrop(event: MouseEvent): void {
 }
 .dr-inv__scope {
   margin-right: 0.3rem;
-  font-size: 0.6rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 600;
   color: oklch(var(--bc) / 0.45);
 }
 .dr-inv__note {
   grid-column: 1 / -1;
-  font-size: 0.65rem;
+  font-size: var(--plus-fs-micro);
   color: oklch(var(--bc) / 0.5);
 }
 /* "With what you own" rows: the to-do under the headline, the way on at the row's end */
@@ -534,7 +534,7 @@ html[data-theme-style="light"] .dr-own__figure {
   color: color-mix(in oklch, oklch(var(--wa)) 55%, black);
 }
 .dr-own__todo {
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   line-height: 1.35;
   color: oklch(var(--bc) / 0.85);
 }
@@ -553,7 +553,7 @@ html[data-theme-style="light"] .dr-own__figure {
 }
 .dr-team__enemy {
   flex-basis: 100%;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   line-height: 1.4;
   color: oklch(var(--bc) / 0.7);
 }

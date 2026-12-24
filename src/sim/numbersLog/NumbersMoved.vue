@@ -249,7 +249,7 @@ const listedName = (x: Listed): string => (x.kind === "team" ? x.members.map((id
   max-width: 22rem;
 }
 .nm-pick__label {
-  font-size: 0.62rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -275,7 +275,7 @@ const listedName = (x: Listed): string => (x.kind === "team" ? x.members.map((id
 .nm-count {
   padding: 0.05rem 0.45rem;
   border-radius: 9999px;
-  font-size: 0.7rem;
+  font-size: var(--plus-fs-micro);
   font-weight: 700;
   color: oklch(var(--bc) / 0.65);
   background: oklch(var(--bc) / 0.08);
