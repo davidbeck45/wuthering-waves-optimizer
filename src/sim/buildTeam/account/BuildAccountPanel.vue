@@ -321,7 +321,7 @@ const SOURCE_WORD: Record<string, string> = { yours: "Your saved team", curated:
 const sourceWord = (s: string): string => SOURCE_WORD[s] ?? s;
 const ownedKeys = computed(() => Object.keys(characterStore.characters ?? {}));
 /** a row's title and its buttons' name; of two copies of one trio, each with what tells it from the other */
-const nameOf = (c: { name: string; characterIds: ReadonlyArray<string | null> }): string => [teamTitle(c.name, c.characterIds, null, { owned: ownedKeys.value }), twinNote(c, choices.value)].filter(Boolean).join(", ");
+const nameOf = (c: { name: string; characterIds: ReadonlyArray<string | null> }): string => [teamTitle(c.name, c.characterIds, null, { owned: ownedKeys.value }), twinNote(c, choices.value.filter((x) => x.source === "yours"))].filter(Boolean).join(", ");
 const weightChoices = (current: number | undefined) => (current == null || WEIGHT_CHOICES.some((w) => w.value === current) ? WEIGHT_CHOICES : [...WEIGHT_CHOICES, { value: current, label: `Your own (×${current})` }]);
 const memberOf = (s: { member: number }) => result.value!.members[s.member]!;
 const movedIn = (characterId: string): number => result.value?.moves.filter((m) => m.to === characterId).length ?? 0;
