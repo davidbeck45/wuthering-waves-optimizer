@@ -122,7 +122,7 @@
         </p>
         <p>"Next resonator only" is a buff an Outro hands to whoever comes on field next.</p>
         <p v-if="who && mixText">
-          The shares are {{ who.label }}'s own hits in their best wuwa_calc team at S6 with R5 weapons ({{ basis }}); at another sequence they can shift. A buff is listed when it
+          The shares are {{ who.label }}'s own hits in the best wuwa_calc team at S6 with R5 weapons ({{ basis }}); at another sequence they can shift. A buff is listed when it
           reaches at least {{ Math.round(MIN_FIT * 100) }}% of that damage. The buffs of {{ who.label }}'s own kit are left out: this is what a teammate adds.
         </p>
         <p>

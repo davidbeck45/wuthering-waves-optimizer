@@ -162,7 +162,7 @@ describe("Which team do you play them in?", () => {
     expect(view.find("[data-test-tdx-needs-nogate]").exists()).toBe(false);
     await view.find("[data-test-tdx-needs-play]").trigger("click");
     expect(view.find("[data-test-tdx-needs-need]").text()).toContain("asks no Energy Regen of Galbrena");
-    expect(view.find("[data-test-tdx-needs-nogate]").text()).toContain("their Energy Regen lines now count for their damage alone");
+    expect(view.find("[data-test-tdx-needs-nogate]").text()).toContain("those Energy Regen lines now count for damage alone");
   });
 
   it("shows the first three resonators until asked for all", async () => {

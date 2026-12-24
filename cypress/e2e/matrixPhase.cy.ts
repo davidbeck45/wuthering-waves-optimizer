@@ -158,7 +158,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
     cy.get("[data-test-matrix-phase-error]", { timeout: 30000 }).should("have.text", "This phase's bosses and buffs: Couldn't reach the game data feed.");
     cy.get("[data-test-matrix-phase]").should("not.exist");
-    cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.");
+    cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The Matrix screen in the game says which.");
   });
 
   /** Kuro's news hosts: /matrix must never call them (it reads only what the browser already holds) */
@@ -251,7 +251,7 @@ describe("Matrix plan: the running phase from the game's data", () => {
     cy.get("[data-test-matrix-summary]", SOLVE).should("be.visible");
     cy.get("[data-test-matrix-phase]").should("not.exist");
     cy.get("[data-test-matrix-emergency]").should("have.value", "");
-    cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.");
+    cy.get("[data-test-matrix-emergency-note]").should("have.text", "One resonator a phase gets +1 Vigor. The Matrix screen in the game says which.");
   });
 
   it("an account that fields Lucilla: filled in, another pick and None each survive a reload", () => {

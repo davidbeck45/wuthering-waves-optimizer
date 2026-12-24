@@ -95,7 +95,7 @@ export function buffsOf(exp: ExportFile, options: BuffsOptions = {}): BuffsResul
     who = {
       label,
       profile: profileOf(entry.appKey, entry.element, mix, traitsOf(entry.appKey)),
-      out: { name: label, element: entry.element, mix: mix?.types ?? [], basis: `their own hits in their best wuwa_calc team at S6 with R5 weapons, wuwa_calc ${file._meta.wuwaCalcCommit}` },
+      out: { name: label, element: entry.element, mix: mix?.types ?? [], basis: `own hits in the best wuwa_calc team at S6 with R5 weapons, wuwa_calc ${file._meta.wuwaCalcCommit}` },
     };
   }
 
@@ -143,8 +143,8 @@ const clip = (s: string, n: number): string => (s.length > n ? `${s.slice(0, n -
 export function printBuffs(result: BuffsResult, table: (rows: string[][]) => string): void {
   if (result.for) {
     const mix = result.for.mix.map(([t, p]) => `${t} ${p}%`).join(", ");
-    console.log(`Team buffs that fit ${result.for.name} (${result.for.element}${mix ? `; their own damage: ${mix}` : ""})`);
-    console.log(`  ${result.for.basis}. Their own kit's buffs are left out.`);
+    console.log(`Team buffs that fit ${result.for.name} (${result.for.element}${mix ? `; own damage: ${mix}` : ""})`);
+    console.log(`  ${result.for.basis}. The kit's own buffs are left out.`);
   } else console.log(`Team buffs: ${result.rows.length} of ${result.total}`);
   if (!result.rows.length) console.log("  none matches");
   for (const g of EFFECT_GROUPS) {

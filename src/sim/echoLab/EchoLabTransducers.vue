@@ -78,7 +78,7 @@
           A spare echo does better{{ spareBeats.complete ? "" : " so far" }}: {{ echoName(spareBeats.echo) }} for {{ characterName(spareBeats.characterId) }} adds {{ fmtInt(spareBeats.damagePerTransducer) }} damage a rotation per Transducer once it is equipped, against {{ fmtInt(best.damagePerTransducer) }} here.
           <a href="#tdx-spare" class="link link-primary" @click.prevent="toSpare">See the spare echoes</a>.
         </p>
-        <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (they are in no saved team and no team you play). Lock it if their rotation needs it.</p>
+        <p v-if="best.erUnknown" class="el-er-short mt-2 text-xs" data-test-tdx-er-caution>Caution: this re-rolls Energy Regen, and the app knows no Energy Regen need for {{ characterName(best.advice.characterId) }} (in no saved team and no team you play). Lock it if the rotation needs it.</p>
         <p v-else-if="rerollsFreeEr(best.advice, best.plan)" class="mt-2 text-xs opacity-80" data-test-tdx-er-free>This re-rolls Energy Regen: the teams you save or play ask none of {{ characterName(best.advice.characterId) }}, so the line counts for its damage alone.</p>
         <p v-else-if="keptErText(best.advice)" class="mt-2 text-xs text-base-content/75" data-test-tdx-er-kept>{{ keptErText(best.advice) }}</p>
         <p v-else-if="neededErText(best.advice)" class="mt-2 text-xs text-base-content/75" data-test-tdx-er-needed>{{ neededErText(best.advice) }}</p>

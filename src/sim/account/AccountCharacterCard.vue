@@ -105,7 +105,7 @@ const maxed = computed(() => props.card.owned && props.card.sequence >= 6 && pro
 const statusHint = computed(() => {
   switch (props.card.status) {
     case "no-weapon":
-      return "equip one in the calculator to score them";
+      return "equip one in the calculator for a score";
     case "no-echoes":
       return "equip echoes for a real number";
     case "partial":

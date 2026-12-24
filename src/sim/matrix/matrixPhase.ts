@@ -398,5 +398,5 @@ export function emergencyNoteOf(o: {
   if (o.source === "game" && d) return `From the game's data for ${d.name}. Pick another, or None, to change it.`;
   if (d && o.chosenFor === d.id) return d.emergency ? `Your choice for ${d.name}; the game's data names ${o.agentName}.` : `Your choice for ${d.name}.`;
   if (d?.emergency && !o.agent) return o.accountKnown ? `The game's data names ${o.agentName} for ${d.name}, who is not on your account.` : `The game's data names ${o.agentName} for ${d.name}.`;
-  return "One resonator a phase gets +1 Vigor. The game names them on the Matrix screen.";
+  return "One resonator a phase gets +1 Vigor. The Matrix screen in the game says which.";
 }

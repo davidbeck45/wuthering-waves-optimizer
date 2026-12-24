@@ -127,7 +127,7 @@ export function printMatrix(r: MatrixCliResult): void {
   const back = Object.entries(plan.excludedCost);
   if (back.length) console.log(`Left out, and what the plan changes by with them back: ${back.map(([k, v]) => `${nameOf(k)} ${v < 0 ? "−" : "+"}${n(Math.abs(v))}`).join(", ")}${back.some(([, v]) => v < 0) ? " (below zero: a pinned team of theirs returns and takes the place of stronger ones)" : ""}`);
   if (plan.bench.length) {
-    const why: Record<string, string> = { excluded: "left out", noTeam: "no team you can field", partnerOut: "every team of theirs needs someone left out", limit: "team limit reached", spent: "no team of theirs fits the Vigor left" };
+    const why: Record<string, string> = { excluded: "left out", noTeam: "no team you can field", partnerOut: "every team needs someone left out", limit: "team limit reached", spent: "no team fits the Vigor left" };
     console.log("");
     console.log("Vigor left:");
     console.log(table(plan.bench.map((b) => [`  ${b.name}`, `${b.vigor - b.used} of ${b.vigor} left`, why[b.reason] ?? b.reason])));

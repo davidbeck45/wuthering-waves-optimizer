@@ -8,8 +8,8 @@
       <span class="block text-xs font-normal opacity-80" data-test-tdx-needs-count>{{ rows.length }} {{ rows.length === 1 ? "resonator" : "resonators" }} with no Energy Regen need known · mark teams</span>
     </template>
     <p class="mt-1 text-xs opacity-80" data-test-tdx-needs-lead>
-      The app knows no Energy Regen need for {{ rows.length === 1 ? "this resonator" : `these ${rows.length} resonators` }}, so their Energy Regen lines are locked. Mark the team you play
-      them in: the app reads their Energy Regen need from it, and this list reads again by itself. A mark here is about that resonator: the other members'
+      The app knows no Energy Regen need for {{ rows.length === 1 ? "this resonator" : `these ${rows.length} resonators` }}, so those Energy Regen lines are locked. Mark the team you play
+      with each: the app reads the Energy Regen need from it, and this list reads again by itself. A mark here is about that resonator: the other members'
       needs do not change. To say you play a whole team, mark it on the Energy check.
     </p>
 
@@ -42,11 +42,11 @@
                 <span class="tabular-nums">{{ intText(r.pick.energy?.total) }}</span> damage per second in wuwa_calc at your account.
               </p>
               <p class="text-xs" data-test-tdx-needs-need>
-                <template v-if="needOf(r.pick, r.id) == null">That team's loop asks no Energy Regen of {{ characterName(r.id) }}: mark it and their Energy Regen lines count for their damage alone, free to re-roll.</template>
+                <template v-if="needOf(r.pick, r.id) == null">That team's loop asks no Energy Regen of {{ characterName(r.id) }}: mark it and those Energy Regen lines count for damage alone, free to re-roll.</template>
                 <template v-else>There {{ characterName(r.id) }} needs <b class="tabular-nums">{{ needText(needOf(r.pick, r.id)) }}</b> Energy Regen; the build has <b class="tabular-nums">{{ haveText(haveOf(r.pick, r.id)) }}</b>.</template>
               </p>
               <p v-if="isPlayed(r.pick.characterIds, r.id) && needOf(r.pick, r.id) == null" class="mt-1 text-xs" data-test-tdx-needs-nogate>
-                Marked as played. Its loop asks no Energy Regen of {{ characterName(r.id) }}, so their Energy Regen lines now count for their damage alone: the ranking is reading their echoes again, and they leave this list when it has.
+                Marked as played. Its loop asks no Energy Regen of {{ characterName(r.id) }}, so those Energy Regen lines now count for damage alone: the ranking is reading the echoes again, and {{ characterName(r.id) }} leaves this list when it has.
               </p>
               <div class="mt-2 flex flex-wrap items-center gap-2">
                 <button
