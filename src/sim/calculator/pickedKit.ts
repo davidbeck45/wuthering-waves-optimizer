@@ -41,6 +41,8 @@ export function kitMissingText(key: string, online = isOnline(), times = 1): str
 export interface ActiveStore {
   activeCharacter: string;
   setActiveCharacter: (key: string) => void; // eslint-disable-line no-unused-vars -- the parameter of a function type
+  /** pinia: every call of the store, for as long as the calculator is there */
+  $onAction?: (seen: (call: { name: string; args: unknown[] }) => void) => unknown; // eslint-disable-line no-unused-vars -- the same
   /** pinia-plugin-persistedstate: writes the store now */
   $persist?: () => void;
 }
@@ -65,9 +67,20 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     waiting = on;
     waitsForFile(on);
   };
-  const stay = (): void => {
-    if (onPage && store.activeCharacter !== onPage) store.setActiveCharacter(onPage);
+  /** a call of the store that is no pick */
+  let mine = false;
+  const name = (key: string): void => {
+    mine = true;
+    store.setActiveCharacter(key);
+    mine = false;
   };
+  const stay = (): void => {
+    if (onPage && store.activeCharacter !== onPage) name(onPage);
+  };
+  // the search pressed on the one that is shown takes the pick back; the store names that one already, so nobody else hears of it
+  store.$onAction?.((call) => {
+    if (call.name === "setActiveCharacter" && !mine && waiting && call.args[0] === onPage && store.activeCharacter === onPage) pick(onPage);
+  });
   /** Nothing is missing on the page (any more). */
   const nothingMissing = (): void => {
     failed = { key: "", times: 0 };
@@ -84,7 +97,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     if (left || onPage || wanted !== key) return;
     if (!came) return missing(key);
     nothingMissing();
-    store.setActiveCharacter(key);
+    name(key);
     calculatorRun.value++;
   }
 
@@ -131,7 +144,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     const opensOnIt = (): void => {
       if (left || wanted !== key) return;
       going = true;
-      store.setActiveCharacter(key);
+      name(key);
       store.$persist?.(); // now: the store's own write comes after the page has gone in some browsers
     };
     addEventListener("pagehide", opensOnIt, { once: true });

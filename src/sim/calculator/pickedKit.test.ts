@@ -1,7 +1,7 @@
-import { mount, type VueWrapper } from "@vue/test-utils";
-import { flushPromises } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
+import { createPinia, defineStore } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, reactive, ref, watch, type Ref } from "vue";
+import { defineComponent, ref, watch, type Ref } from "vue";
 import { useToast } from "../../composables/useToast";
 import { failedPage } from "../perf/pageLoad";
 import { fileBusy } from "../shell/routeProgress";
@@ -14,11 +14,22 @@ vi.mock("../perf/chunkReload", () => ({ reloadUnderWay: () => reload.coming, ifC
 const said = (): string[] => useToast().toasts.value.map((t) => t.message);
 let page: VueWrapper | null = null;
 
+/** a store of the kind the app has, as far as a pick goes */
+const theStore = defineStore("character", {
+  state: () => ({ activeCharacter: "" }),
+  actions: {
+    setActiveCharacter(key: string) {
+      this.activeCharacter = key;
+    },
+  },
+});
+
 /** The calculator as far as a pick goes: Ryan's watcher follows the store, and `shown` loads what it names. */
 function calculator(first = "Anna") {
   const files = new Map<string, { come: () => Promise<unknown>; fail: () => Promise<unknown> }>();
   const stored: string[] = [];
-  const store = reactive({ activeCharacter: first, setActiveCharacter: (key: string) => void (store.activeCharacter = key), $persist: () => void stored.push(store.activeCharacter) });
+  const store = Object.assign(theStore(createPinia()), { $persist: () => void stored.push(store.activeCharacter) });
+  store.activeCharacter = first;
   const load = vi.fn((key: string) => {
     const file = new Promise<unknown>((resolve, reject) => files.set(key, { come: () => (resolve({ kit: key }), flushPromises()), fail: () => (reject(new TypeError("Failed to fetch")), flushPromises()) }));
     return file;
@@ -123,6 +134,19 @@ describe("a resonator picked in the calculator", () => {
     kit.pick("Zani");
     await files.get("Brant")!.fail();
     expect([at()[0], said()]).toEqual(["Zani", []]);
+  });
+
+  it("the one on the page, pressed in the search during a wait, takes the pick back: the store names it already", async () => {
+    const { store, files, at } = anna();
+    store.setActiveCharacter("Changli");
+    await flushPromises();
+    vi.advanceTimersByTime(150);
+    expect([at(), fileBusy.value]).toEqual([["Anna", "Anna"], true]);
+    store.setActiveCharacter("Anna");
+    await flushPromises();
+    expect(fileBusy.value, "nothing is on its way any more").toBe(false);
+    await files.get("Changli")!.come();
+    expect([at(), said()]).toEqual([["Anna", "Anna"], []]);
   });
 
   const goes = (): boolean => window.dispatchEvent(new Event("pagehide"));
