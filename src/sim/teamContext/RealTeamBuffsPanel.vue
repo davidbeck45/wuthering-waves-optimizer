@@ -112,6 +112,7 @@ import { resolveCharacterEchoes } from "../../calculator/buildCharacterContext";
 import { deriveRealPanel, panelDifferences, realPanelWrite, type RealPanel } from "./realPanel";
 import { markTypicalPanel, typicalPanelSource } from "./typicalPanel";
 import { snapshotCharacters } from "../buildHistory/history";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
 import { savedTeamFor } from "../teamLinks/teamRef";
 import { otherSavedPairs, savedPairsLine, savedTeamPairs, type SavedPair } from "./savedTeamPairs";
 
@@ -120,6 +121,7 @@ const props = defineProps<{ character: string }>();
 const characterStore = useCharacterStore();
 const inventoryStore = useInventoryStore();
 const teamStore = useTeamRotationsStore();
+const teams = computed(() => teamsForAccount(teamStore.teams as any[], characterStore.characters as Record<string, any>));
 
 const nameOf = (id: string): string => getCharacterRosterDisplayName(id) || id;
 const record = computed<Record<string, any>>(() => (characterStore.characters as Record<string, any>)[props.character] ?? {});
@@ -156,7 +158,7 @@ const inputs = computed(() => {
 
 let run = 0;
 /** The saved team of these three: its rotation and pins are how the Teams page reads them. */
-const savedTeamOf = (characterId: string, mates: readonly [string, string]): any | null => savedTeamFor((teamStore.teams ?? []) as any[], [characterId, ...mates]);
+const savedTeamOf = (characterId: string, mates: readonly [string, string]): any | null => savedTeamFor(teams.value, [characterId, ...mates]);
 async function derive(mates: [string, string], characterId = props.character): Promise<RealPanel> {
   return deriveRealPanel(characterId, mates, characterStore.characters as Record<string, any>, inventoryStore.echoes as any[], undefined, savedTeamOf(characterId, mates));
 }
@@ -242,8 +244,8 @@ async function useReal() {
 
 // --- the player's saved teams with this character: the choices when no teammates are picked, and the line under the
 // first one when the picked pair is none of them (savedTeamPairs.ts) ---
-const savedTeams = computed<SavedPair[]>(() => savedTeamPairs(teamStore.teams as any[], props.character));
-const otherSaved = computed<SavedPair[]>(() => (pair.value ? otherSavedPairs(teamStore.teams as any[], props.character, pair.value) : []));
+const savedTeams = computed<SavedPair[]>(() => savedTeamPairs(teams.value, props.character));
+const otherSaved = computed<SavedPair[]>(() => (pair.value ? otherSavedPairs(teams.value, props.character, pair.value) : []));
 const otherSavedLine = computed(() => savedPairsLine(otherSaved.value, nameOf(props.character), nameOf));
 const showAll = ref(false);
 const shownTeams = computed(() => (showAll.value ? savedTeams.value : savedTeams.value.slice(0, 3)));

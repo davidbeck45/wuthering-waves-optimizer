@@ -21,6 +21,7 @@ import {
   type EchoSubstatWorth,
   type SubstatWeight,
 } from "../substats/substatWeights";
+import { teamForAccount } from "../buildTeam/teamForAccount";
 import { resolveTeamBuilds, resolveTeamCharacters, type SlotResolution } from "../teamContext/resolveTeam";
 import type { ExportFile } from "./exportShape";
 import { conflictsOfCharacter } from "../buffConflicts/buffConflicts";
@@ -272,7 +273,8 @@ export function findTeam(input: string, teams: any[]): any {
   throw new Error(`No team "${input}" in this export (${teams.length} teams; \`ww team\` lists them)`);
 }
 
-export async function calcTeam(team: any, exp: ExportFile, options: { autoBuffs?: boolean } = {}): Promise<TeamCalc> {
+export async function calcTeam(saved: any, exp: ExportFile, options: { autoBuffs?: boolean } = {}): Promise<TeamCalc> {
+  const team = teamForAccount(saved, exp.characters);
   const enemy = resolveTeamEnemyConfig(team.enemyConfig ?? {});
   const resolution = await resolveTeamCharacters(
     { characterIds: team.characterIds ?? [], buildIds: team.buildIds, enemyConfig: team.enemyConfig, actions: team.actions ?? [], handoffs: team.handoffs ?? null },
@@ -380,7 +382,7 @@ export async function calcSubstatWeights(id: string, exp: ExportFile, options: W
   let target: WeightsCalc["target"];
   let enemy: TeamEnemyConfig;
   if (options.team) {
-    const team = findTeam(options.team, exp.teams);
+    const team = teamForAccount(findTeam(options.team, exp.teams), exp.characters);
     if (!(team.characterIds ?? []).includes(id)) throw new Error(`${id} is not in team "${team.name}" (${(team.characterIds ?? []).filter(Boolean).join(" + ")})`);
     enemy = resolveTeamEnemyConfig(team.enemyConfig ?? {});
     const autoBuffs = options.autoBuffs ?? true;

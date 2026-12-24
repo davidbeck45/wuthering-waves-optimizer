@@ -4,6 +4,7 @@
 import { applyBuildFields, omitBuildMetadata } from "../../characters/buildFields";
 import { calcTeamRotationDamage } from "../../calculator/teamRotation";
 import { RANKING_ENEMY, rotationCandidates, scoreRotation } from "../myRankings/rankRoster";
+import { teamForAccount } from "../buildTeam/teamForAccount";
 import { resolveTeamCharacters } from "../teamContext/resolveTeam";
 import { DMG_ROT, DPS } from "../display/terms";
 import { parsePresetName } from "../presets/presetName";
@@ -64,7 +65,8 @@ export async function buildHeadline(charId: string, characters: Record<string, a
 }
 
 /** A saved team's own rotation, with its pinned builds and (by default) team buffs from its real members. */
-export async function teamHeadline(team: Record<string, any>, characters: Record<string, any>, inventoryEchoes: any[], options: { autoTeamBuffs?: boolean } = {}): Promise<ShareHeadline | null> {
+export async function teamHeadline(saved: Record<string, any>, characters: Record<string, any>, inventoryEchoes: any[], options: { autoTeamBuffs?: boolean } = {}): Promise<ShareHeadline | null> {
+  const team = teamForAccount(saved, characters);
   const ids: Array<string | null> = [0, 1, 2].map((i) => team?.characterIds?.[i] ?? null);
   if (!Array.isArray(team?.actions) || !team.actions.length || ids.some((id) => !id || !characters?.[id])) return null;
   const input = { name: team.name, characterIds: ids, buildIds: team.buildIds ?? [null, null, null], actions: team.actions, duration: team.duration ?? null, handoffs: team.handoffs ?? null };

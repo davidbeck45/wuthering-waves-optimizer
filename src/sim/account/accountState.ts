@@ -10,6 +10,7 @@
 //   owned      = the character has a weapon equipped (the bar my-rankings and Riley's loadouts set);
 //                a character opened in the calculator but never armed is "not set up", not owned
 import { rileyNameOf } from "../rankings/rileyNames";
+import { teamForAccount } from "../buildTeam/teamForAccount";
 import { refinementOf } from "../myRankings/rankRoster";
 import { nodeOf, sequenceOf } from "./sequence";
 
@@ -117,7 +118,8 @@ export function accountStateOf(
 ): AccountState {
   const out: Record<string, AccountCharacter> = {};
   for (const [key, data] of Object.entries(characters ?? {})) out[key] = accountCharacterOf(key, data);
-  const accountTeams: AccountTeam[] = (teams ?? []).map((t) => {
+  const accountTeams: AccountTeam[] = (teams ?? []).map((saved) => {
+    const t = teamForAccount(saved, characters);
     const ids = ((t.characterIds ?? []) as Array<string | null>).slice(0, 3);
     while (ids.length < 3) ids.push(null);
     return {

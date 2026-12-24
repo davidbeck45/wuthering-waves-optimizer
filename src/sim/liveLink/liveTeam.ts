@@ -5,6 +5,7 @@ import { rileyAccountForTeam } from "../engine/rileyAccount";
 import { wornBestOf, type MineSolve, type RileyAccount, type WornRow } from "../engine/rileyRun";
 import type { WornOff } from "../engine/wornPicks";
 import { characterShortName } from "../display/names";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
 import { resolveTeamBuilds } from "../teamContext/resolveTeam";
 import { rileyNameOf } from "../rankings/rileyNames";
 import { teamCharsOf } from "../teamLinks/teamLinks";
@@ -29,7 +30,7 @@ export interface LiveAccount {
 
 /** The saved teams of three with `character` in them, and whether each runs the build the calculator has open. */
 export function teamsOf(character: string, teams: readonly SavedTeam[], account: LiveAccount): Array<{ team: SavedTeam; onOpenBuild: boolean }> {
-  return teams
+  return teamsForAccount(teams, account.characters)
     .filter((t) => teamCharsOf(t.characterIds ?? []) && t.characterIds.includes(character))
     .map((team) => {
       const slot = resolveTeamBuilds(team, account.characters, { auto: account.auto }).slots.find((s) => s.characterId === character);

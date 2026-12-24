@@ -29,10 +29,14 @@ export interface TeamOriginFields {
 const says = (v: unknown): boolean => !(v === null || v === undefined || v === false || v === 0 || v === "" || (Array.isArray(v) && !v.length));
 const said = (o: Record<string, any> | null | undefined): Record<string, any> => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => says(v)));
 
+/** A Rover's key without the form ("RoverAero" for both): Teams reads a saved team under the form the account plays. */
+const kitOf = (id: string | null): string | null => (id && /^Rover/.test(id) ? id.replace(/(?:fe)?male$/i, "") : id);
+
 /** A team's content, what a sync writes and a player edits: who is in it, what they press in which order, how long it
- *  takes and against which enemy. Not in it: the name, the pinned builds, the slot a member stands in, fresh ids. */
+ *  takes and against which enemy. Not in it: the name, the pinned builds, the slot a member stands in, a Rover's form,
+ *  fresh ids. */
 export function contentHash(team: Record<string, any> | null | undefined): string {
-  const ids: Array<string | null> = team?.characterIds ?? [];
+  const ids: Array<string | null> = (team?.characterIds ?? []).map(kitOf);
   const actions = ((team?.actions ?? []) as Array<Record<string, any>>).map(({ id: _id, order: _order, slot, ...a }) => ({ ...said(a), by: ids[slot] ?? null }));
   return cyrb53(stableStringify({ who: ids.filter(Boolean).slice().sort(), actions, enemy: said(team?.enemyConfig), seconds: Number(team?.duration) || 0 }));
 }

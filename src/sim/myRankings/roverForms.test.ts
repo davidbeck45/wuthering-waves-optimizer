@@ -5,8 +5,17 @@
 // both forms.
 import { describe, expect, it } from "vitest";
 import { teamRotationPresets } from "../../teamRotations/presets";
+import { accountStateOf } from "../account/accountState";
+import { teamsForAccount } from "../buildTeam/teamForAccount";
+import { calcTeam } from "../cli/engine";
+import type { ExportFile } from "../cli/exportShape";
+import { teamsOf } from "../liveLink/liveTeam";
 import { hasWuwaCalcRotationPresets, loadWuwaCalcRotationPresets, loadWuwaCalcTeamPresets, teamPresetForAccount } from "../presets";
 import { accountKeyOf, roverGenderOf, roverTwinOf } from "../rankings/rileyNames";
+import { teamPayload } from "../share/buildCodec";
+import { teamHeadline } from "../share/headline";
+import { contentHash } from "../syncNotice/teamOrigin";
+import { resolveTeamBuilds } from "../teamContext/resolveTeam";
 import { rankRoster, rotationCandidates, teamCandidatesOf } from "./rankRoster";
 
 /** element, the key the generated presets carry, the male key, wuwa_calc loops and stock teams at the time of writing */
@@ -145,6 +154,46 @@ describe.each(FORMS)("$element Rover", (f) => {
     },
     T,
   );
+
+  it("is found by every other reader of such a team: the counts, the build a slot is pinned to, the live line, a shared picture", () => {
+    const plan = { id: "plan", name: "Plan", weapon: SWORD };
+    const characters = { [f.male]: { ...built, activeBuildId: "open", builds: [{ id: "open", name: "Open", weapon: SWORD }, plan] }, Mornye: built, Lynae: built };
+    const saved = { id: "mine", name: "Mine", characterIds: [f.female, "Mornye", "Lynae"], buildIds: ["plan", null, null], actions: [{ slot: 0, key: "x" }] };
+    const own = [f.male, "Mornye", "Lynae"];
+    expect(accountStateOf(characters, {}, [saved])).toMatchObject({ teams: [{ characterIds: own, fieldable: true }], summary: { teams: 1, teamsFieldable: 1 } });
+    expect(resolveTeamBuilds(saved, characters).slots.map((s) => [s.characterId, s.buildId])).toEqual([[f.male, "plan"], ["Mornye", null], ["Lynae", null]]);
+    expect(teamsOf(f.male, [saved], { characters, echoes: [], auto: true })).toMatchObject([{ team: { id: "mine", characterIds: own }, onOpenBuild: false }]);
+    const card = teamPayload(saved, characters, []);
+    expect(card.team!.characterIds).toEqual(own);
+    expect(card.members.map((m) => m.charId)).toEqual(own);
+    // read under the other form, the team is not one the player edited
+    expect(contentHash({ ...saved, characterIds: own })).toBe(contentHash(saved));
+    expect(contentHash({ ...saved, characterIds: ["Aemeath", "Mornye", "Lynae"] })).not.toBe(contentHash(saved));
+  });
+});
+
+it("a saved team with the other form of a Rover scores as the same team with the account's own (Teams, a shared picture, the command line)", { timeout: T }, async () => {
+  const { data } = (await loadWuwaCalcTeamPresets()).find((p) => p.data.characterIds.includes("Roverelectrofemale"))!;
+  const own = teamPresetForAccount({ name: "", data } as never, { Roverelectromale: built }).data;
+  const characters = Object.fromEntries(own.characterIds.map((id) => [id, built])) as Record<string, any>;
+  const exp = { characters, inventory: { echoes: [], equipped: {} }, teams: [] } as unknown as ExportFile;
+  const [saved, same] = [await calcTeam(data, exp), await calcTeam(own, exp)];
+  expect(saved.characterIds).toEqual(own.characterIds);
+  expect(saved.perCharacter.Roverelectromale!.avg).toBeGreaterThan(0);
+  expect(saved.avg).toBeCloseTo(same.avg, 6);
+  const card = await teamHeadline(data, characters, []);
+  expect(card!.avgDamage).toBeGreaterThan(0);
+  expect(card!.avgDamage).toBeCloseTo((await teamHeadline(own, characters, []))!.avgDamage, 6);
+});
+
+it("a list of saved teams comes back as it is where the account plays every form in it", () => {
+  const teams = [{ characterIds: ["RoverAeroFemale", "Mornye", null] }, { characterIds: ["Aemeath"] }];
+  expect(teamsForAccount(teams, { RoverAeroFemale: built })).toBe(teams);
+  expect(teamsForAccount(teams, {})).toBe(teams);
+  const his = teamsForAccount(teams, { RoverAeroMale: built });
+  expect(his.map((t) => t.characterIds)).toEqual([["RoverAeroMale", "Mornye", null], ["Aemeath"]]);
+  expect(his[1]).toBe(teams[1]);
+  expect(teamsForAccount(null, {})).toEqual([]);
 });
 
 describe("a stock team for the account", () => {
