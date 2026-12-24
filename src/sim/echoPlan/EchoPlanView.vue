@@ -120,7 +120,7 @@
           <h2 class="mt-6 mb-2 flex items-baseline gap-2 text-sm font-semibold">
             <span class="shrink-0 whitespace-nowrap">Set in game</span> <span class="font-normal text-base-content/75">· {{ shownDone.length }} ticked, and a card comes back up here if its plan changes</span>
           </h2>
-          <section class="grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-test-echo-plan-done-list>
+          <section class="ep-small" data-test-echo-plan-done-list>
             <SonataCard v-for="c in shownDone" :key="c.set" :card="c" :progress="progress.cards[c.set]!" @chip="openChip" @toggle-done="toggleDone" />
           </section>
         </template>
@@ -129,7 +129,7 @@
           <h2 class="mt-6 mb-2 flex items-baseline gap-2 text-sm font-semibold">
             <span class="shrink-0 whitespace-nowrap">No plan</span> <span class="font-normal text-base-content/75">· nobody on your roster uses these, so leave them off in game</span>
           </h2>
-          <section class="grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-test-echo-plan-off>
+          <section class="ep-small" data-test-echo-plan-off>
             <SonataCard v-for="c in shownOff" :key="c.set" :card="c" :progress="progress.cards[c.set]!" @chip="openChip" @toggle-done="toggleDone" />
           </section>
         </template>

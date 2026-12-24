@@ -2,7 +2,7 @@
   <!-- a Sonata with no plan, or one already set in game: a compact tile, its grid on demand -->
   <article
     v-if="compact"
-    class="flex min-w-0 items-center gap-2.5 rounded-box border bg-base-100 px-3 py-2.5"
+    class="flex min-w-0 items-center gap-2 rounded-box border bg-base-100 px-3 py-2.5"
     :class="progress.status === 'done' ? 'ep-card--done' : progress.status === 'changed' ? 'ep-card--changed' : 'border-dashed border-base-300'"
     :data-test-echo-plan-card="card.set"
     :data-test-echo-plan-state="card.state"
@@ -18,10 +18,10 @@
       decoding="async" />
     <div class="min-w-0 flex-1">
       <div class="flex min-w-0 items-center gap-1.5">
-        <h3 class="truncate text-sm font-semibold" :title="card.name">{{ card.name }}</h3>
+        <h3 class="min-w-0 text-sm font-semibold leading-tight">{{ card.name }}</h3>
         <span v-if="progress.isNew" class="ep-badge ep-badge--new">New</span>
       </div>
-      <p class="truncate text-xs text-base-content/75">{{ compactLine }}</p>
+      <p class="text-xs text-base-content/75">{{ compactLine }}</p>
     </div>
     <label
       v-if="progress.status !== 'idle'"

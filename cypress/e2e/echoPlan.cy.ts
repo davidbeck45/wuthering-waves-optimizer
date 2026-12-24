@@ -150,6 +150,29 @@ describe("echo plan", () => {
     cy.get("[data-test-echo-plan-settings]").should(($s) => expect($s[0].getBoundingClientRect().top, "the setup in view").to.be.within(0, Cypress.config("viewportHeight")));
   });
 
+  it("writes the set's whole name on the small cards, at every width (batch 36)", () => {
+    cy.visit("/echo-plan", seed(true));
+    cy.get("[data-test-echo-plan-off] [data-test-echo-plan-card]", { timeout: 60000 }).should("have.length.at.least", 10);
+    for (const [width, height] of [
+      [1920, 1000],
+      [1440, 900],
+      [1280, 800],
+      [1024, 768],
+      [768, 1024],
+      [360, 780],
+    ]) {
+      cy.viewport(width, height);
+      cy.get("[data-test-echo-plan-off] [data-test-echo-plan-card]").should(($cards) => {
+        for (const card of $cards) {
+          const name = card.querySelector("h3")!;
+          expect(name.scrollWidth, `"${name.textContent}" at ${width} px`).to.be.at.most(name.clientWidth);
+          expect(name.getBoundingClientRect().bottom, `"${name.textContent}" inside its card`).to.be.at.most(card.getBoundingClientRect().bottom);
+        }
+      });
+      cy.document().should((doc) => expect(doc.documentElement.scrollWidth, `page width at ${width}`).to.be.at.most(doc.documentElement.clientWidth));
+    }
+  });
+
   it("renders in the classic UI too", () => {
     cy.visit("/echo-plan", seed(true, true));
     cy.get("[data-test-echo-plan-grid]", { timeout: 60000 }).should("be.visible");
