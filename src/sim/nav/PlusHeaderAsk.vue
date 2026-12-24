@@ -35,7 +35,8 @@ onBeforeUnmount(() => undock?.());
 </script>
 
 <style scoped>
-/* a 44 px tap target; the pill is the floating button's colour, so it reads as the same Ask */
+/* a 44 px tap target. The pill is tinted like the desktop rail's Ask: filled, it was brighter than the page's own primary
+   button on every phone page (batch 36, shell 11). Filled while the panel is open */
 .plus-header-ask {
   display: inline-flex;
   flex-shrink: 0;
@@ -56,12 +57,12 @@ onBeforeUnmount(() => undock?.());
   width: 36px;
   height: 36px;
   border-radius: 9999px;
-  color: oklch(var(--pc));
-  background: oklch(var(--p));
-  box-shadow: 0 4px 12px -4px oklch(var(--p) / 0.6);
+  color: oklch(var(--p));
+  background: oklch(var(--p) / 0.14);
 }
 .plus-header-ask--on .plus-header-ask__pill {
-  box-shadow: 0 0 0 2px oklch(var(--b3)), 0 0 0 4px oklch(var(--p));
+  color: oklch(var(--pc));
+  background: oklch(var(--p));
 }
 </style>
 <style scoped>
