@@ -7,7 +7,7 @@
       <div class="tune-now__pick">
         <label class="tune-now__who">
           <span class="tune-now__label">For</span>
-          <select :value="characterId" class="select select-sm" data-test-tune-now-character @change="pick(($event.target as HTMLSelectElement).value, slot)">
+          <select :value="characterId" class="select select-bordered select-sm" data-test-tune-now-character @change="pick(($event.target as HTMLSelectElement).value, slot)">
             <option v-for="c in sorted" :key="c.id" :value="c.id">{{ characterName(c.id) }}</option>
           </select>
         </label>
@@ -279,6 +279,10 @@ const valueText = (key: SubstatKey, value: number): string => (isFlatSubstat(key
 .tune-now__level {
   color: oklch(var(--bc) / 0.75);
   font-weight: 400;
+}
+/* the darker tile of an open line takes the muted text under AA on dark and nord */
+.is-open .tune-now__level {
+  color: inherit;
 }
 .tune-now__pad {
   display: grid;
