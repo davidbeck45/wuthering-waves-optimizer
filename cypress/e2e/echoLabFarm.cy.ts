@@ -126,6 +126,20 @@ describe("Echo Lab: Farm next", () => {
     cy.get("[data-test-echo-lab-farm-row]").should("have.length", 5).each(($r) => expect($r.attr("data-test-echo-lab-farm-row")).to.match(/^Zani\|/));
     cy.get("[data-test-echo-lab-farm-character]").select("all");
 
+    // the builds with little left: counted on the closed line, a name picks that build, and the sentence stands over its rows
+    cy.get("[data-test-echo-lab-farm-little] summary").invoke("text").should("match", /Little left to gain\s*\d of 3 builds/);
+    cy.get("[data-test-echo-lab-farm-little] summary").click();
+    cy.get("[data-test-echo-lab-farm-little]").should("contain.text", "less than 0.5% a try");
+    cy.get("[data-test-echo-lab-farm-little-pick]").first().then(($name) => {
+      const id = $name.attr("data-test-echo-lab-farm-little-pick")!;
+      cy.wrap($name).click();
+      cy.get("[data-test-echo-lab-farm-character]").should("have.value", id).and("have.focus");
+      cy.get("[data-test-echo-lab-farm-little-one]").should("contain.text", "Little left to gain").and("contain.text", "a try").find("a").should("have.attr", "href").and("contain", `tab=sets&character=${id}`);
+      cy.get("[data-test-echo-lab-farm-little]").should("not.exist");
+    });
+    cy.get("[data-test-echo-lab-farm-character]").select("all");
+    cy.get("[data-test-echo-lab-farm-little-one]").should("not.exist");
+
     // by own gain: best first, team figures or not
     cy.get('[data-test-echo-lab-farm-sort="own"]').click().should("have.attr", "aria-pressed", "true");
     cy.get("[data-test-echo-lab-farm-divider]").should("not.exist");

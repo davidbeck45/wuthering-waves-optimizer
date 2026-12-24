@@ -1,6 +1,8 @@
 // Wuthering Tools+ Echo Lab — the "Farm next" tab's view model: the ranking order, the character filter, and the words
 // for a farm target (Sonata, cost, main stat) and a blocked alternative. Pure, and no engine imports (the numbers all
 // come from the worker's farmNext.ts), so the page can sort and filter without loading the engine.
+import { ECHO_LEVEL_EXP, ECHO_MAX_LEVEL, FEED_EXP_REFUND, FEED_TUNER_REFUND, LEVELS_PER_TUNE, TUNERS_PER_TUNE } from "../../echoes/levelingCost";
+import { YIELDS } from "../materials/farmTime";
 import type { FarmAlternative, FarmRow, FarmTarget } from "./farmNext";
 import { mainLabel, setLabel } from "./echoLabView";
 import { LINE_MODEL_NOTE } from "./lineModelNote";
@@ -33,6 +35,49 @@ export function sortFarmRows<T extends Pick<FarmRow, "key" | "expectedGain" | "t
     return b.expectedGain - a.expectedGain || a.key.localeCompare(b.key);
   });
 }
+
+/** Under this a try adds little: the page's own line, so the page prints it. */
+export const LITTLE_LEFT = 0.005;
+
+type GainRow = Pick<FarmRow, "characterId" | "expectedGain" | "team">;
+
+/** Each resonator's best row by `gainOf`, best resonator first. */
+export function bestRows<T extends GainRow>(rows: readonly T[], by: FarmSort = "team"): T[] {
+  const best = new Map<string, T>();
+  for (const row of rows) {
+    const had = best.get(row.characterId);
+    if (!had || gainOf(row, by) > gainOf(had, by)) best.set(row.characterId, row);
+  }
+  return [...best.values()].sort((a, b) => gainOf(b, by) - gainOf(a, by) || a.characterId.localeCompare(b.characterId));
+}
+
+/** The best rows of the builds where no slot adds `line` or more a try, the most left first. */
+export const littleLeft = <T extends GainRow>(rows: readonly T[], by: FarmSort = "team", line = LITTLE_LEFT): T[] => bestRows(rows, by).filter((r) => gainOf(r, by) < line);
+
+/** Waveplates to level tries until one wins, at Tacet Field yields: the Tuners and the EXP, whichever takes more claims,
+ *  every failed try fed back at the game's rates. Finding the echoes to try comes on top. */
+export function levellingWaveplates(tries: number): number {
+  const failed = Math.max(0, tries - 1);
+  const exp = ECHO_LEVEL_EXP[ECHO_MAX_LEVEL] * (1 + failed * (1 - FEED_EXP_REFUND));
+  const tuners = (ECHO_MAX_LEVEL / LEVELS_PER_TUNE) * TUNERS_PER_TUNE * (1 + failed * (1 - FEED_TUNER_REFUND));
+  return Math.max(exp / YIELDS.tacet.echoExp, tuners / YIELDS.tacet.tuners) * YIELDS.tacet.waveplates;
+}
+
+/** What is left on one build with little left, in one sentence: "Galbrena: the best new echo adds 0.08% a try and beats
+ *  the one worn about 1 time in 17. Levelling alone takes about 1,770 Waveplates until one does." */
+export function littleLeftText(row: Pick<FarmRow, "expectedGain" | "pBeat" | "team">, name: string, by: FarmSort = "team"): string {
+  const team = by === "team" ? row.team : null;
+  const chance = team ? team.pGain : row.pBeat;
+  if (!(gainOf(row, by) > 0) || !(chance > 0)) return `${name}: no new echo we tried adds anything.`;
+  const adds = `the best new echo adds ${addsText(gainOf(row, by))} a try${team ? " to the team" : ""}`;
+  const tries = 1 / chance;
+  if (tries < 1.5) return `${name}: ${adds}, and most tries do.`;
+  const does = team ? "lifts it" : "beats the one worn";
+  return `${name}: ${adds} and ${does} about 1 time in ${Math.round(tries)}. Levelling alone takes about ${roundTo(levellingWaveplates(tries), 10).toLocaleString("en-US")} Waveplates until one does.`;
+}
+
+const addsText = (gain: number): string => (gain < 0.0001 ? "under 0.01%" : `${(gain * 100).toFixed(2)}%`);
+const roundTo = (n: number, step: number): number => Math.round(n / step) * step;
 
 /** A row with the team figure a later request worked out (the first pass leaves most slots pending). */
 export function withTeamResult(row: FarmRow, extra: { team: FarmRow["team"]; teamNote: string | null } | null | undefined): FarmRow {

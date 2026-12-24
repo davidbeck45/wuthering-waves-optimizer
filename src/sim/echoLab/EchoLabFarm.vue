@@ -37,7 +37,7 @@
       <div class="flex flex-wrap items-end gap-x-4 gap-y-2" data-test-echo-lab-farm-controls>
         <label class="form-control min-w-0 max-sm:w-full sm:w-60">
           <span class="label-text pb-1 text-xs font-semibold">Resonator</span>
-          <select v-model="characterFilter" class="select select-sm select-bordered w-full min-w-0" data-test-echo-lab-farm-character>
+          <select ref="characterSelect" v-model="characterFilter" class="select select-sm select-bordered w-full min-w-0" data-test-echo-lab-farm-character>
             <option value="all">Every resonator ({{ result.rows.length }} slots)</option>
             <option v-for="c in characters" :key="c.id" :value="c.id">{{ c.name }}</option>
           </select>
@@ -59,7 +59,22 @@
           </div>
         </div>
       </div>
-      <EchoLabFarmPlaces v-if="places.length" :places="places" :by="sortBy" />
+      <div v-if="places.length || little.length" class="farm-folds">
+        <EchoLabFarmPlaces v-if="places.length" :places="places" :by="sortBy" />
+        <!-- the builds to leave alone -->
+        <Fold v-if="characterFilter === 'all' && little.length" title="Little left to gain" :note="`${little.length} of ${characters.length} builds`" data-test-echo-lab-farm-little>
+          <p>
+            A new echo would add less than {{ pct(LITTLE_LEFT) }} a try to {{ little.length === 1 ? "this build" : "each of these" }}{{ sortBy === "team" ? ", counted by team gain where it is worked out and by own gain elsewhere" : ", counted by own gain" }}. Another set could still be better: the Set lab tries them.
+          </p>
+          <div class="flex flex-wrap gap-1.5">
+            <button v-for="r in little" :key="r.characterId" type="button" class="plus-chip" :data-test-echo-lab-farm-little-pick="r.characterId" @click="pick(r.characterId)">{{ characterName(r.characterId) }}</button>
+          </div>
+        </Fold>
+      </div>
+      <p v-if="pickedLittle" class="plus-prose text-xs" data-test-echo-lab-farm-little-one>
+        <b>Little left to gain.</b> {{ littleLeftText(pickedLittle, characterName(pickedLittle.characterId), sortBy) }}
+        <RouterLink :to="{ path: '/echo-lab', query: { tab: 'sets', character: pickedLittle.characterId } }" class="plus-link">See if another set is better</RouterLink>
+      </p>
       <p class="text-xs text-base-content/75" data-test-echo-lab-farm-try>
         One try is a new 5★ echo levelled to +25: <b>{{ tryCost.tuners }} Tuners</b>, {{ compact(tryCost.exp) }} Echo EXP and {{ compact(tryCost.shellCredits) }} Shell Credits.
       </p>
@@ -199,7 +214,7 @@
         <button type="button" class="btn btn-sm" data-test-echo-lab-farm-more @click="limit += PAGE">Show {{ Math.min(PAGE, sorted.length - shown.length) }} more of {{ sorted.length - shown.length }}</button>
       </div>
       <p class="text-xs text-base-content/75" data-test-echo-lab-farm-source>
-        Places: <a :href="PLACES_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ PLACES_SOURCE.name }}</a>, read {{ fmtDate(PLACES_SOURCE.date) }}. Main stats: {{ fmtInt(MAIN_STATS_SOURCE.logged) }} echoes players logged in 2025 (<a :href="MAIN_STATS_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ MAIN_STATS_SOURCE.name }}</a>).
+        Places: <a :href="PLACES_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ PLACES_SOURCE.name }}</a>, read {{ fmtDate(PLACES_SOURCE.date) }}. Main stats and what a claim gives: {{ fmtInt(MAIN_STATS_SOURCE.logged) }} echoes and {{ fmtInt(YIELDS.tacet.claims) }} claims players logged in 2025 (<a :href="MAIN_STATS_SOURCE.url" target="_blank" rel="noopener noreferrer" class="plus-link">{{ MAIN_STATS_SOURCE.name }}</a>).
       </p>
       <p v-if="result.skipped.length" class="text-xs text-base-content/75" data-test-echo-lab-farm-skipped>
         Left out: <span v-for="(s, i) in result.skipped" :key="`${s.characterId}|${s.slot}`">{{ characterName(s.characterId) }} {{ slotLabel(s.slot).toLowerCase() }} ({{ s.reason }}){{ i < result.skipped.length - 1 ? ", " : "" }}</span>
@@ -212,7 +227,7 @@
 // Wuthering Tools+ Echo Lab — the "Farm next" tab: one ranked list across the account of the echo to farm for every
 // slot of every five-echo build (farmNext.ts in the worker), by expected team gain where it is exact and own gain after,
 // with a character filter; a pending team figure is worked out on request. The page only sorts and words the numbers.
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { TRY_AGAIN } from "../display/terms";
 import type { JobStatus } from "./useEchoLab";
 import { rotationTitle } from "../anatomy/anatomyView";
@@ -222,10 +237,12 @@ import EchoLabFarmPlaces from "./EchoLabFarmPlaces.vue";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import { MAIN_STATS_SOURCE, PLACES_SOURCE, mainShareText, whereText } from "./echoSources";
 import { placesFor } from "./farmFields";
+import { YIELDS } from "../materials/farmTime";
+import Fold from "../ui/Fold.vue";
 import WorkFailed from "../ui/WorkFailed.vue";
 import { characterName, compact, echoName, fmtInt, mainLabel, pct, phaseLabel, portrait, progressName, setIcon, setLabel, signedPct, slotLabel } from "./echoLabView";
 import type { FarmAlternative, FarmNextResult, FarmRow, FarmTeamResult } from "./farmNext";
-import { FARM_ASSUMPTIONS, blockedText, farmCharacters, filterFarmRows, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult, type FarmSort } from "./farmView";
+import { FARM_ASSUMPTIONS, LITTLE_LEFT, blockedText, farmCharacters, filterFarmRows, littleLeft, littleLeftText, sortFarmRows, speciesText, targetMainText, targetSetText, triesText, withTeamResult, type FarmSort } from "./farmView";
 
 const props = defineProps<{
   result: FarmNextResult | null;
@@ -267,6 +284,14 @@ const sorted = computed(() => sortFarmRows(filterFarmRows(rows.value, characterF
 const shown = computed(() => sorted.value.slice(0, limit.value));
 const PLACES = 5;
 const places = computed(() => placesFor(sorted.value, sortBy.value).slice(0, PLACES));
+const little = computed(() => littleLeft(rows.value, sortBy.value));
+const pickedLittle = computed(() => little.value.find((r) => r.characterId === characterFilter.value) ?? null);
+const characterSelect = ref<HTMLSelectElement | null>(null);
+/** a name in the fold: the list shows that build, and the keyboard goes to the select that leads back to all */
+function pick(characterId: string): void {
+  characterFilter.value = characterId;
+  void nextTick(() => characterSelect.value?.focus());
+}
 const firstWithoutTeam = computed(() => shown.value.findIndex((r) => !r.team));
 
 function teamState(row: FarmRow): "running" | null {
@@ -312,6 +337,15 @@ function altSet(row: FarmRow, a: FarmAlternative): string | null {
 </script>
 
 <style scoped>
+/* two closed lines side by side, an open one over the whole width */
+.farm-folds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+.farm-folds > :deep(.plus-fold[open]) {
+  flex-basis: 100%;
+}
 .farm-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
