@@ -122,6 +122,25 @@ describe("worn gear the engine has no entry for", () => {
   });
 });
 
+describe("echoes without substats", () => {
+  // a fresh echo, or an import without its lines: the engine then runs its standard substats, and the page says so
+  // (batch 36's check: the figure read "on your echoes" and nothing named the substats nobody has)
+  const echo = (type: number, stat: string, i: number, over: Record<string, unknown> = {}) => ({ type, stat, echo: "ImpermanenceHeron", echoSet: "MoonlitClouds", ...(i ? over : {}) });
+  const stats: Array<[number, string]> = [[4, "CritDMG"], [3, "ATK"], [3, "ATK"], [1, "ATK"], [1, "ATK"]];
+  const wear = (over: Record<string, unknown>) => ({ Mortefi: { echoes: stats.map(([t, s], i) => echo(t, s, i, over)) } });
+  const lists: GearLists = { echoes: [{ at: 0, sets: ["Moonlit Clouds 5pc"], mainEcho: "Impermanence Heron" }], mainStats: ["43311 CD ATK ATK atk atk"] };
+  it("are named, beside gear that is not listed or alone; one with a line of their own is not", () => {
+    const bare = wornGearOf(wear({}), []).Mortefi!;
+    const { off } = wornPick(lists, bare, pick());
+    expect(off).toEqual([{ what: "substats", worn: "no substats", counted: "standard substats" }]);
+    expect(wornOffText("Mortefi", off)).toBe("No substats on the echoes Mortefi wears: counted with standard substats.");
+    expect(wornOffText("Mortefi", wornPick(lists, { ...bare, main: null }, pick()).off)).toBe(
+      "Counted with Impermanence Heron as main echo: wuwa_calc has no Mortefi build with an empty main slot. No substats on the echoes Mortefi wears: counted with standard substats.",
+    );
+    expect(wornPick(lists, wornGearOf(wear({ echoSubStatsType1: "CritRate", echoSubStatsValue1: 8.1 }), []).Mortefi!, pick()).off).toEqual([]);
+  });
+});
+
 describe("the stores' data as worn gear", () => {
   const key = (label: string): string => Object.entries(echoSetLabelMap).find(([, l]) => l === label)![0];
   const echo = (type: number, stat: string, set: string, name = "ImpermanenceHeron"): Record<string, any> => ({ type, stat, echo: name, echoSet: key(set) });

@@ -19,7 +19,7 @@ export function rileyAccountOf(
   const builds = buildRollsOf(characters ?? {}, (inventory.echoes ?? []) as Array<Record<string, unknown>>).map((b) => ({ name: b.name, key: b.key, rolls: b.rolls }));
   // one fingerprint over every roll of every build, each kind tagged with its resonator
   const buildsKey = rollsKey(builds.flatMap((b) => b.rolls.map((r) => ({ kind: `${b.name}/${r.kind}`, value: r.value }))));
-  const gear = wornGearOf(characters ?? {}, inventory.echoes ?? []);
+  const gear = wornGearOf(characters ?? {}, inventory.echoes ?? [], builds);
   return { key: accountKeyOf(entries), entries, builds, buildsKey, gear, gearKey: textKey(JSON.stringify(gear)) };
 }
 

@@ -20,6 +20,7 @@ describe("the words", () => {
   it("name the set as the game does, a line per member, a note for a list's row", () => {
     expect(wornOffLines([{ appKey: "Mornye", off: none }, { appKey: "Lynae", off: [] }, { appKey: "Iuno" }])).toEqual([{ appKey: "Mornye", text: "Mornye wears no echoes: counted with Sun-sinking Eclipse and standard substats." }]);
     expect(wornOffNote([{ appKey: "Mornye", off: none }, { appKey: "Lynae", off: main }])).toBe(" (nearest gear on wuwa_calc's lists for Lynae; Mornye wears none)");
+    expect(wornOffNote([{ appKey: "Mornye", off: [{ what: "substats", worn: "no substats", counted: "standard substats" }] }])).toBe(" (standard substats for Mornye)");
     expect(wornOffNote([{ appKey: "Mornye", off: [] }])).toBe("");
     expect(wornOffNote(undefined)).toBe("");
   });

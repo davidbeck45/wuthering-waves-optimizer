@@ -18,7 +18,12 @@ export function wornOffNote(members: readonly WornMember[] | undefined): string 
   const and = (list: string[]): string => (list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : (list[0] ?? ""));
   const off = (members ?? []).filter((m) => m.off?.length);
   const none = off.filter((m) => m.off!.some((o) => o.what === "echoes")).map((m) => characterShortName(m.appKey));
-  const near = off.filter((m) => !m.off!.some((o) => o.what === "echoes")).map((m) => characterShortName(m.appKey));
-  const parts = [near.length ? `nearest gear on wuwa_calc's lists for ${and(near)}` : "", none.length ? `${and(none)} ${none.length > 1 ? "wear" : "wears"} none` : ""].filter(Boolean);
+  const near = off.filter((m) => m.off!.some((o) => o.what !== "echoes" && o.what !== "substats")).map((m) => characterShortName(m.appKey));
+  const bare = off.filter((m) => m.off!.some((o) => o.what === "substats")).map((m) => characterShortName(m.appKey));
+  const parts = [
+    near.length ? `nearest gear on wuwa_calc's lists for ${and(near)}` : "",
+    bare.length ? `standard substats for ${and(bare)}` : "",
+    none.length ? `${and(none)} ${none.length > 1 ? "wear" : "wears"} none` : "",
+  ].filter(Boolean);
   return parts.length ? ` (${parts.join("; ")})` : "";
 }

@@ -23,6 +23,9 @@ export interface WornGear {
   main: { id: string; label: string } | null;
   /** each echo's cost and main stat (`statsTable` keys), highest cost first */
   stats: Array<[cost: number, stat: string]>;
+  /** none of the echoes carries a substat the engine reads (a fresh one, or an import without them): the run wears its
+   *  standard substats instead */
+  noSubstats?: true;
 }
 
 /** What the engine lets one member of one team wear, by its own names. `at`: the place on the loadout's list. */
@@ -33,7 +36,7 @@ export interface GearLists {
 
 /** One worn thing the engine has no entry for, and what the run counted in its place. */
 export interface WornOff {
-  what: "echoes" | "set" | "mainEcho" | "mainStats";
+  what: "echoes" | "set" | "mainEcho" | "mainStats" | "substats";
   worn: string;
   counted: string;
 }
@@ -102,6 +105,7 @@ export function wornPick(lists: GearLists, gear: WornGear | null, base: RileyPic
     if (counted.length || missing.length)
       off.push({ what: "mainStats", worn: missing.length ? statText(missing) : `${gear.echoes} of 5 echoes`, counted: counted.length ? statText(counted) : "5 echoes" });
   }
+  if (gear.noSubstats) off.push({ what: "substats", worn: "no substats", counted: "standard substats" });
   return { pick: { ...base, echo: echo?.at ?? base.echo, mainstat: build?.at ?? base.mainstat }, off };
 }
 
@@ -119,5 +123,11 @@ export function wornOffText(name: string, off: readonly WornOff[] | undefined): 
   if (!off?.length) return "";
   const none = off.find((o) => o.what === "echoes");
   if (none) return `${name} wears no echoes: counted with ${none.counted} and standard substats.`;
-  return `Counted with ${and(off.map((o) => o.counted))}: wuwa_calc has no ${name} build with ${and(off.map((o) => o.worn))}.`;
+  const lists = off.filter((o) => o.what !== "substats");
+  return [
+    lists.length ? `Counted with ${and(lists.map((o) => o.counted))}: wuwa_calc has no ${name} build with ${and(lists.map((o) => o.worn))}.` : "",
+    lists.length < off.length ? `No substats on the echoes ${name} wears: counted with standard substats.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

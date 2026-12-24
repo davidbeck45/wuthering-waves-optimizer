@@ -3,6 +3,7 @@
 import { resolveCharacterEchoes } from "../../calculator/buildCharacterContext";
 import { mainEchoesData } from "../../echoes/index";
 import { echoSetLabelMap } from "../../echoes/stats";
+import { buildRollsOf } from "../rankings/myBuilds";
 import { rileyNameOf } from "../rankings/rileyNames";
 import { echoIdOf, setIdOf } from "./gearNames";
 import type { WornGear } from "./wornPicks";
@@ -49,12 +50,19 @@ function gearOf(data: Record<string, any>, inventoryEchoes: any[]): WornGear | n
   };
 }
 
-/** Each character's worn echoes by wuwa_calc's resonator name; one with none is left out. */
-export function wornGearOf(characters: Record<string, Record<string, any>>, inventoryEchoes: readonly unknown[]): Record<string, WornGear> {
+/** Each character's worn echoes by wuwa_calc's resonator name; one with none is left out. `builds`: whose substats the
+ *  engine gets, the "My build" spreads (`buildRollsOf`), where the caller has them already. */
+export function wornGearOf(
+  characters: Record<string, Record<string, any>>,
+  inventoryEchoes: readonly unknown[],
+  builds: ReadonlyArray<{ name: string }> = buildRollsOf(characters ?? {}, inventoryEchoes as any[]),
+): Record<string, WornGear> {
   const out: Record<string, WornGear> = {};
+  const rolled = new Set(builds.map((b) => b.name));
   for (const [key, data] of Object.entries(characters ?? {})) {
     const gear = gearOf(data, inventoryEchoes as any[]);
-    if (gear) out[rileyNameOf(key)] = gear;
+    const name = rileyNameOf(key);
+    if (gear) out[name] = rolled.has(name) ? gear : { ...gear, noSubstats: true };
   }
   return out;
 }
