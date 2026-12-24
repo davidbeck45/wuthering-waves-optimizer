@@ -192,7 +192,8 @@ describe("resonator briefs", () => {
     // ten Team Costs: Riley's nine and the fork's own S6R5 DPS · S2R1 team (in the briefs since the 87afee7 regeneration)
     // the one that fits the account and the first of the others stand out, eight are one fold
     cy.get("[data-test-kit-cost]").should("have.length", 10);
-    cy.get("[data-test-kit-other-costs]").should("not.have.attr", "open").find("> summary").should("contain.text", "At the other 8 Team Costs");
+    cy.get("[data-test-kit-other-costs]").should("not.have.attr", "open");
+    cy.get("[data-test-kit-other-costs] > summary").should("contain.text", "At the other 8 Team Costs");
     cy.get("[data-test-kit-other-costs] [data-test-kit-cost]").should("have.length", 8);
     cy.get('[data-test-kit-other-costs] [data-test-kit-cost="s2r1mdps"]').should("not.exist");
     // the card that stands open is the Team Cost the account's team is read at. With no top team it can field (Riley's

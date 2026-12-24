@@ -193,7 +193,7 @@ a.bf-provider:focus-visible {
   .bf-more .plus-fold__sum {
     position: absolute;
     top: 0.4rem;
-    right: -0.5rem;
+    right: 0;
     display: grid;
     place-items: center;
     width: var(--plus-tap, 44px);
