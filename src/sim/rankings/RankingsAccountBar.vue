@@ -20,9 +20,9 @@
       <!-- one team, one number: on My account, say what the rows are run on (why /account reads differently is in How to read). A phone
            keeps the bar to two rows (its card list heads itself with the spread): the line sits in ⋯ by the Substats pick -->
       <template v-if="!team" #default><template v-if="isMine"
-        ><span data-test-rankings-basis>{{ mineIntro(subsMode, ownedOnly) }}</span>
-        <span v-if="subsMode === 'm'" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span>
-        {{ " " }}<button v-if="subsMode !== 'm'" type="button" class="plus-link" data-test-rankings-own-echoes @click="setSubs('m')">Use my substats</button></template
+        ><span data-test-rankings-basis>{{ account.summary.owned ? mineIntro(subsMode, ownedOnly, builtCount) : "Your own teams, once your resonators are set up." }}</span>
+        <span v-if="subsMode === 'm' && builtCount" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span>
+        {{ " " }}<button v-if="subsMode !== 'm' && builtCount && account.summary.owned" type="button" class="plus-link" data-test-rankings-own-echoes @click="setSubs('m')">Use my substats</button></template
       >
       <template v-else>Every team on Riley31415's wuwa_calc, strongest first, everyone at the same investment.<span v-if="subsMode === 'm'" data-test-rankings-subs-hint>{{ " " }}{{ wearersText }}</span></template></template>
     </PlusPageHeader>
@@ -163,7 +163,7 @@
               <span class="wt-dot" :style="{ background: o.color }"></span>
               <span class="min-w-0 flex-1 truncate">{{ o.name }}</span>
               <span v-if="o.owned" class="badge badge-sm whitespace-nowrap tabular-nums" :class="o.section === 0 ? 'badge-primary badge-outline' : 'badge-ghost'" :title="o.assumed ? '4★ / Rover form you have not set up: everyone owns it, so it counts at S6' : `your ${o.name}: S${o.sequence}`" :data-test-rankings-chip-free="o.assumed ? '' : undefined">{{ o.assumed ? "free · S6" : `S${o.sequence}` }}</span>
-              <span v-else class="text-[11px] opacity-50">{{ unreleasedNames.includes(o.name) ? "unreleased" : "not owned" }}</span>
+              <span v-else class="text-[11px] opacity-50">{{ unreleasedNames.includes(o.name) ? "unreleased" : account.summary.owned ? "not owned" : "" }}</span>
               <svg v-if="inGroup(pickGroup, o.name)" viewBox="0 0 24 24" class="size-4 shrink-0 text-primary" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
           </template>

@@ -218,6 +218,10 @@ const cards = computed(() =>
 );
 const kpis = computed(() => accountKpis(account.value, cards.value, shownRanking.value));
 const teamRows = computed(() => fieldableTeams(shownRanking.value));
+const strongestFirst = computed(() => {
+  const order = new Map((shownRanking.value?.characters ?? []).map((c, i) => [c.id, i]));
+  return [...ownedKeys.value].sort((a, b) => (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity) || 0);
+});
 const nextStep = computed(() =>
   nextStepOf({
     rows: own.rows.value,
@@ -229,6 +233,8 @@ const nextStep = computed(() =>
     energyBusy: own.energyBusy.value || (own.reading.value && rankingStatus.value.restored),
     failed: rankingStatus.value.state === "error" || planStatus.value.state === "error",
     investBy: prefs.investBy,
+    echoes: { total: account.value.echoes.total, equipped: cards.value.reduce((n, c) => n + c.echoes, 0) },
+    setUp: strongestFirst.value,
   }),
 );
 const invest = ref<{ $el: HTMLElement } | null>(null);

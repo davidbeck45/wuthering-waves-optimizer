@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { planEmptyText } from "./planEmpty";
 
-const base = { season: 42, ended: false, next: null, pending: 0, running: false, hasAccount: true };
+const base = { season: 42, ended: false, next: null, pending: 0, running: false };
 
 describe("what the Plan tab says while there is no plan", () => {
   it("a running season without floor HP waits for the HP", () => {
@@ -23,9 +23,8 @@ describe("what the Plan tab says while there is no plan", () => {
     expect(planEmptyText({ ...base, ended: true })).toContain("Season 43's floors");
   });
 
-  it("a running season with HP: fighting, then the check, then the account", () => {
+  it("a running season with HP: fighting, then the check", () => {
     expect(planEmptyText({ ...base, running: true })).toBe("The plan appears once every team has fought the floors.");
     expect(planEmptyText(base)).toBe("Check your teams first.");
-    expect(planEmptyText({ ...base, hasAccount: false })).toBe("Import your account to plan the zone.");
   });
 });

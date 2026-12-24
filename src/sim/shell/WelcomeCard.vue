@@ -9,6 +9,7 @@
         <li v-for="(way, i) in WAYS" :key="way.id">
           <RouterLink
             :to="way.to"
+            :replace="way.to === CHOOSE_RESONATOR_TO"
             class="wt-welcome__way"
             :class="{ 'wt-welcome__way--first': i === 0 }"
             :data-test-welcome-way="way.id"
@@ -35,6 +36,7 @@
 import { ref } from "vue";
 import { accountWays } from "../ui/EmptyState.vue";
 import { usePlusBar } from "./plusBar";
+import { CHOOSE_RESONATOR_TO } from "./resonatorPicker"; // the page the card stands on: Back has no second copy of it to go through
 
 const WAYS = accountWays();
 

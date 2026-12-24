@@ -115,6 +115,8 @@ describe("ToA clear check (/endgame)", () => {
     cy.get("[data-test-toa-empty] [data-test-empty-way]").should("have.length", 3);
     cy.get('[data-test-toa-floor="hazard-4"]').should("be.visible").and("contain.text", "Crownless");
     cy.get("[data-test-toa-progress]").should("not.exist");
+    // Plan and Calibrate have nothing to say without an account
+    cy.get("[data-test-toa-tab]").should("not.exist");
   });
 
   it("times the teams of free 4★s and Rovers for an account with one 5★ and no team of its own", () => {

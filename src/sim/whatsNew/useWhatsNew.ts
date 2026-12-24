@@ -45,11 +45,24 @@ export interface WhatsNewState {
   markSeen: () => void;
 }
 
+function store(next: string): void {
+  raw.value = next; // this page load keeps it even when the browser refuses the write (private mode, full)
+  try {
+    storage()?.setItem(WHATS_NEW_SEEN_KEY, next);
+  } catch {
+    /* the dot comes back on the next load: nothing else depends on it */
+  }
+}
+
 export function useWhatsNew(): WhatsNewState {
   listen();
   const characterStore = useCharacterStore();
   const inventoryStore = useInventoryStore();
   const hasAccount = computed(() => !isNewVisitor(characterStore.characters as Record<string, { weapon?: unknown }>, inventoryStore.echoes as unknown[]));
+  // a first visit: everything here is new to someone new, so none of it is news. The marker is set at once, and from then
+  // on only what is added later counts (it said "30 new things in the latest update" the moment a first resonator was
+  // set up, batch 36)
+  if (raw.value === null && !hasAccount.value) store(seenMarker(WHATS_NEW));
   const seen = computed(() => readSeen(raw.value));
   const unseen = computed(() => unseenIds(WHATS_NEW, seen.value, hasAccount.value));
   return {
@@ -57,13 +70,7 @@ export function useWhatsNew(): WhatsNewState {
     count: computed(() => unseen.value.length),
     hasMarker: computed(() => seen.value !== null),
     markSeen(): void {
-      const next = seenMarker(WHATS_NEW);
-      raw.value = next; // this page load keeps it even when the browser refuses the write (private mode, full)
-      try {
-        storage()?.setItem(WHATS_NEW_SEEN_KEY, next);
-      } catch {
-        /* the dot comes back on the next load: nothing else depends on it */
-      }
+      store(seenMarker(WHATS_NEW));
     },
   };
 }

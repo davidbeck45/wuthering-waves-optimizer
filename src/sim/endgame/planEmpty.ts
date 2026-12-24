@@ -16,12 +16,11 @@ export interface PlanEmptyState {
   pending: number;
   /** a check is fighting the floors now */
   running: boolean;
-  hasAccount: boolean;
 }
 
 export function planEmptyText(s: PlanEmptyState): string {
   if (s.ended) return `Season ${s.season} has ended. The plan comes with Season ${s.next ?? s.season + 1}'s floors, once they are in this page's data.`;
   if (s.pending) return `The plan comes once Season ${s.season}'s floor HP is published: until then no team can be timed on ${s.pending === 1 ? "a floor" : "the floors"} still waiting for it.`;
   if (s.running) return "The plan appears once every team has fought the floors.";
-  return s.hasAccount ? "Check your teams first." : "Import your account to plan the zone.";
+  return "Check your teams first."; // no account, no Plan tab (ToaView.vue)
 }

@@ -4,7 +4,8 @@
     <PlusPageHeader :title="title" class="wt-riley-head">
       <span data-test-riley-lead><slot name="lead" /></span>
       <template #actions>
-        <RunStatus :state="run.state" busy-verb="Working out teams" :done="run.done" :total="run.total" :text="run.state === 'fresh' ? 'Up to date' : null" />
+        <!-- without an account there is nothing of the reader's to be up to date with -->
+        <RunStatus v-if="hasAccount || run.state !== 'fresh'" :state="run.state" busy-verb="Working out teams" :done="run.done" :total="run.total" :text="run.state === 'fresh' ? 'Up to date' : null" />
       </template>
     </PlusPageHeader>
     <WorkStatus :busy="run.state === 'working'" busy-text="Working out the teams" :done-text="run.state === 'failed' ? '' : `${title} is ready`" />

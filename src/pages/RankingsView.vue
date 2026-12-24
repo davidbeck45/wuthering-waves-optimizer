@@ -2,10 +2,11 @@
   <Nav cur-page="rankings" :disable-mobile-nav="true"></Nav>
   <div class="rankings-page" :class="{ 'rankings-page--team': rankingsTeamOpen }">
     <RankingsAccountBar :account="account" :built-count="myBuilds.length" />
+    <div v-if="newcomer" class="rankings-newcomer plus-surface"><RankingsNewcomer /></div>
     <div ref="host" class="skittle-host"></div>
     <!-- Wuthering Tools+: all three teleport into Riley's page (a phone's card list, the detail's member strip, and a
          phone's list of a team's rotation) -->
-    <RankingsCards :account="account" />
+    <RankingsCards :account="account" :built-count="myBuilds.length" />
     <RankingsMemberStrip :account="account" />
     <RankingsRotationList />
     <!-- on a phone the credit and the My roster link live in the bar's ⋯ menu and "How to read" (they took 88 px under the list) -->
@@ -25,6 +26,7 @@ import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../components/navigation/Nav.vue";
 import { useDocumentTitle } from "../composables/useDocumentTitle";
+import { useMediaQuery } from "../composables/useMediaQuery";
 import { useCharacterStore } from "../stores/character";
 import { useInventoryStore } from "../stores/inventory";
 import { useTeamRotationsStore } from "../stores/teamRotations";
@@ -34,6 +36,7 @@ import { accountKeyOf, accountStateOf, rileyAccountEntries } from "../sim/accoun
 import { initialTierHash } from "../sim/rankings/tierMemory";
 import RankingsAccountBar from "../sim/rankings/RankingsAccountBar.vue";
 import RankingsCards from "../sim/rankings/RankingsCards.vue";
+import RankingsNewcomer from "../sim/rankings/RankingsNewcomer.vue";
 import RankingsMemberStrip from "../sim/rankings/RankingsMemberStrip.vue";
 import RankingsRotationList from "../sim/rankings/RankingsRotationList.vue";
 import { usePlusBar } from "../sim/shell/plusBar";
@@ -62,6 +65,9 @@ const { teams } = storeToRefs(teamStore) as unknown as { teams: { value: Array<R
 const account = computed(() =>
   accountStateOf(characters.value ?? {}, { echoes: inventoryStore.echoes ?? [], equipped: inventoryStore.equipped ?? {} }, teams.value ?? []),
 );
+// nobody set up at My account: the ways in, over Riley's table (a phone has them at the top of its cards, RankingsCards.vue)
+const phone = useMediaQuery("(max-width: 767px)");
+const newcomer = computed(() => !phone.value && !rankingsTeamOpen.value && !account.value.summary.owned && /(^#|&)tc=mine(&|$)/.test(route.hash));
 const rileyEntries = computed(() => rileyAccountEntries(account.value));
 const registration = computed(() => ({ entries: rileyEntries.value, key: accountKeyOf(rileyEntries.value) }));
 
@@ -100,6 +106,9 @@ watch(() => route.fullPath, (_now, was) => {
   flex-direction: column;
   min-height: 0;
   background: oklch(var(--b1));
+}
+.rankings-newcomer {
+  padding: 0.75rem 1.5rem 0;
 }
 .rankings-credit {
   display: flex;

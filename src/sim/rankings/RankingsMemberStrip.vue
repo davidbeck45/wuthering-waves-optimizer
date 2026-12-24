@@ -153,7 +153,7 @@ function dmgTitle(m: CardMember): string {
   return `${m.label}'s own damage: ${count(d.dpr)} a rotation (Riley's Personal DPR), ${memberShareText(d.dprShare)} of the team's${dps}`;
 }
 function ownText(s: OwnStatus): string {
-  if (s.kind === "missing") return "not owned";
+  if (s.kind === "missing") return props.account.summary.owned ? "not owned" : ""; // without an account it is true of everyone
   if (s.kind === "unreleased") return "unreleased";
   if (s.kind === "assumed") return "4★ · S6";
   return `Own ${s.own}${s.weaponGap === "other" ? " · no sig" : ""}`;

@@ -55,6 +55,7 @@
       account
       title="Import your account to time your own teams"
       text="Every floor is timed against the teams you can make: resonators with a weapon equipped count as owned, their echoes as their build."
+      class="toa-new"
       data-test-toa-empty
     />
     <Notice
@@ -87,8 +88,8 @@
     </Notice>
 
     <template v-if="season">
-      <!-- which part of the page -->
-      <div class="toa-bar">
+      <!-- which part of the page; without an account only the floors have anything to show (newcomer-13) -->
+      <div v-if="hasAccount" class="toa-bar">
         <SegControl v-model="shownTab" :options="tabs" label="Show" class="toa-bar__tabs" data-test-toa-tabs />
         <p v-if="check && (!running || check.partial)" class="toa-bar__note" data-test-toa-summary>{{ summary }}</p>
       </div>
@@ -155,7 +156,7 @@
           :vigor="VIGOR_PER_RESONATOR"
         />
         <template v-else>
-          <p class="toa-empty" data-test-toa-plan-empty>{{ planEmptyText({ season: season.season, ended: !status.current, next: status.next, pending: pending.length, running, hasAccount }) }}</p>
+          <p class="toa-empty" data-test-toa-plan-empty>{{ planEmptyText({ season: season.season, ended: !status.current, next: status.next, pending: pending.length, running }) }}</p>
           <SkelRows v-if="running" :rows="8" avatar height="3.1rem" />
         </template>
       </div>
@@ -286,7 +287,7 @@ const {
   forgetClear,
 } = useToa();
 const shownTab = computed<Tab>({
-  get: () => picked.value ?? (hasAccount.value && status.value.current && canTime.value ? "plan" : "floors"),
+  get: () => (!hasAccount.value ? "floors" : (picked.value ?? (status.value.current && canTime.value ? "plan" : "floors"))),
   set: (t) => (picked.value = t),
 });
 const tabs = computed(() => [
@@ -347,6 +348,9 @@ const featured = computed(() => new Set([...ranked.value.values()].flatMap((rows
 .toa-lowfloor__sub {
   font-size: var(--plus-fs-small, 0.8rem);
   color: oklch(var(--bc) / 0.7);
+}
+.toa-new {
+  margin-bottom: var(--plus-gap-section);
 }
 .toa-empty {
   margin-bottom: 0.75rem;

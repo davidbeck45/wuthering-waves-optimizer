@@ -6,10 +6,11 @@ import type { RouteLocationRaw } from "vue-router";
 import { characterShortName, weaponDisplayName } from "../display/names";
 import { fmtSignedPct } from "../display/format";
 import { investChange, sortInvestItems, type InvestItem } from "./investPlan";
-import { sortOwnRows, teamTitle, type OwnRow } from "./ownUpgrades";
+import { buildTeamRoute, sortOwnRows, teamTitle, type OwnRow } from "./ownUpgrades";
+import { accountWays } from "../ui/EmptyState.vue";
 
 export interface NextStep {
-  kind: "echoes" | "energy" | "check" | "checking" | "invest" | "wait" | "failed" | "done";
+  kind: "add" | "gear" | "echoes" | "energy" | "check" | "checking" | "invest" | "wait" | "failed" | "done";
   /** whose face stands beside it */
   characterId: string | null;
   title: string;
@@ -36,6 +37,10 @@ export interface NextStepInput {
   /** the scoring or the list of what to invest in ended in an error: nothing is on its way */
   failed?: boolean;
   investBy: "own" | "team";
+  /** echoes in the inventory, and how many of them someone wears */
+  echoes: { total: number; equipped: number };
+  /** who is set up, strongest first */
+  setUp: readonly string[];
 }
 
 const none = { characterId: null, gain: null, to: null, button: null };
@@ -48,13 +53,32 @@ const investTitle = (i: InvestItem): string => {
   return `${who}: one more ${i.label.replace(/ [+].*$/, "")} roll`;
 };
 
-export function nextStepOf({ rows, check, items, rankingReady, planRunning, energyBusy, failed, investBy }: NextStepInput): NextStep {
+export function nextStepOf({ rows, check, items, rankingReady, planRunning, energyBusy, failed, investBy, echoes, setUp }: NextStepInput): NextStep {
   if (check.state === "running") {
     return {
       ...none,
       kind: "checking",
       title: "Checking your echoes",
       text: check.label ? `${check.label}, ${check.done} of ${check.total || "…"} resonators done` : "Getting your teams ready",
+    };
+  }
+  // someone new (batch 36, newcomer-03): "find better echoes you already own" was the first step of an account that owns
+  // none, and the echo check answered that nobody could wear better ones
+  // The same with fewer than five, all of them worn: not one full build, and nothing left to find
+  if (echoes.total < 5 && echoes.equipped < 5 && echoes.total <= echoes.equipped) {
+    const [way] = accountWays();
+    return { ...none, kind: "add", title: echoes.equipped ? "Add more echoes" : way!.title, text: way!.text!, to: way!.to, button: way!.action };
+  }
+  if (!echoes.equipped && setUp[0]) {
+    const who = characterShortName(setUp[0]);
+    return {
+      ...none,
+      kind: "gear",
+      characterId: setUp[0],
+      title: `${who} wears no echoes yet`,
+      text: `Picked from the ${echoes.total === 1 ? "echo" : `${echoes.total} echoes`} in your inventory`,
+      to: buildTeamRoute({ members: [setUp[0]] }, setUp[0]),
+      button: `Gear ${who}`,
     };
   }
   const regear = sortOwnRows(rows, investBy).find((v) => v.row.kind === "echoes" && v.scope === investBy && v.value != null && v.value > 0) ?? sortOwnRows(rows, investBy).find((v) => v.row.kind === "echoes" && (v.value ?? 0) > 0);

@@ -1,8 +1,9 @@
 // Wuthering Tools+ — "What's new on Tools+": the list's shape and the unseen marker. Pure: the page, the plus pages
 // menu's dot and /account's card render what this returns (useWhatsNew.ts holds the one reactive copy).
 //
-// The marker is the ids this browser has seen, written when the page is opened. What counts as new:
-//   no account in this browser      nothing: a first-time visitor has no "since your last visit"
+// The marker is the ids this browser has seen, written when the page is opened or on a first visit. What counts as new:
+//   no account in this browser      nothing: a first-time visitor has no "since your last visit". That visit writes the
+//                                   marker (useWhatsNew.ts), so their first resonator does not make a whole day "new"
 //   an account and no marker yet    the newest release day only (he has been using the rest for weeks)
 //   an account and a marker         every entry whose id is not in it
 // Ids, not a date: an entry added later under a day already seen still counts as new.
