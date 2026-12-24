@@ -23,6 +23,6 @@ describe("Tools+ shards", () => {
 
   it("a test that names a dev server's file sits in a plus-dev shard, and every spec there names one", () => {
     const dev = shardNames().flatMap((n) => shardSpecs(n).filter((f) => devLines(f).length));
-    expect(dev.sort()).toEqual(shardNames().filter((n) => n.startsWith("plus-dev")).flatMap((n) => shardSpecs(n)).sort());
+    expect(dev.sort(), "a spec that names /src/… needs the dev server: its name goes into DEV in scripts/e2ePlusShards.ts, and out again when it stops").toEqual(shardNames().filter((n) => n.startsWith("plus-dev")).flatMap((n) => shardSpecs(n)).sort());
   });
 });

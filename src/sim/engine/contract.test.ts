@@ -90,6 +90,13 @@ describe("copies of the engine's files are the engine's", () => {
     expect(portraits(join(ROOT, "public/images/resonators")).sort(), SYNC).toEqual([...new Set(wanted)].sort());
   });
 
+  it("every other picture of Riley's is there", () => {
+    const released = releasedOf(rosterOf(ENGINE));
+    const missing = ["weapons", "echoes", "sonatas"].flatMap((kind) => walk(join(ENGINE, "images", kind))
+      .filter((f) => f.endsWith(".webp") && released.allows(kind, f.split("/").at(-1)!) && !existsSync(join(ROOT, "public/images", kind, f))).map((f) => `${kind}/${f}`));
+    expect(missing, SYNC).toEqual([]);
+  });
+
   it("the scoped stylesheet is what today's index.css gives", () => {
     const css = postcss.parse(readFileSync(join(ENGINE, "index.css"), "utf8"));
     const scope = makeScope(liftedFrom(readFileSync(join(ENGINE, "src/page/layer.ts"), "utf8")));
