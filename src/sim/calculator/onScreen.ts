@@ -7,10 +7,11 @@ import { fitCardName, NAME } from "./buildCardName";
 import { markNoNote, NOTE } from "./buildNote";
 import { clampTexts } from "./clampTexts";
 import { holdSheet, releaseSheet } from "./damageSheet";
+import { markRank, PASSIVE, RANK } from "./passiveRank";
 import { showVerdict, type BuildNow } from "./optimizerVerdict";
 
 /** What is looked at again when only its words changed. */
-const WORDS = [NAME, `${NOTE} > span`].join(", ");
+const WORDS = [NAME, `${NOTE} > span`, RANK, `${PASSIVE} *`].join(", ");
 
 export function startCalculatorScreen(build: () => BuildNow, doc: Document = document): () => void {
   if (typeof MutationObserver === "undefined") return () => {};
@@ -19,6 +20,7 @@ export function startCalculatorScreen(build: () => BuildNow, doc: Document = doc
     clamp.scan();
     fitCardName(doc);
     markNoNote(doc);
+    markRank(doc);
     showVerdict(doc, build);
     holdSheet(doc);
   };

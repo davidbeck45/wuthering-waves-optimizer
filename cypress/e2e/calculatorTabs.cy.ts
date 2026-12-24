@@ -115,4 +115,23 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
     cy.get(note).should("not.have.attr", "data-plus-no-note");
     cy.get(`${note} > span`).should("be.visible").and("contain.text", "Swap the four-cost");
   });
+
+  it("marks the figure of the weapon's rank in its passive, and follows it", () => {
+    open("weapon", { width: 1440 });
+    const marked = () =>
+      cy.window().then((win) => [...((win as unknown as { CSS: { highlights: Map<string, Set<Range>> } }).CSS.highlights.get("plus-rank") ?? [])].map(String));
+    const value = "[data-test-workspace-weapon-refinement-value]";
+    let before: string[] = [];
+    cy.get("[data-test-weapon-passive]", { timeout: 30000 }).should("be.visible");
+    marked().should("have.length.greaterThan", 0).then((figures) => void (before = figures));
+    cy.get(value).invoke("text").then((text) => {
+      const up = text.trim() !== "R5";
+      cy.get(`[data-test-workspace-weapon-refinement-${up ? "inc" : "dec"}]`).click();
+      cy.get(value).should("not.have.text", text);
+      marked().should((figures) => {
+        expect(figures).to.have.length(before.length);
+        expect(figures[0]).not.to.equal(before[0]);
+      });
+    });
+  });
 });

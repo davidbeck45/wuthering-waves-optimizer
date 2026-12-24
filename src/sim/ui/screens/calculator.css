@@ -612,12 +612,10 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   }
 }
 
-/* 25. home-10 (batch 36), the Weapon panel on a phone: about 300 px of the weapon's story stood between the weapon and what it does (its
-      passive began at 857 px of 915). The story follows it (their parent is a flex column). */
-@media (max-width: 767px) {
-  .calculations__screens p:has(+ [data-test-workspace-weapon-passives]) {
-    order: 1;
-  }
+/* 25. home-10 (batch 36), the Weapon panel: about 300 px of the weapon's story stood between the weapon and what it does (its
+      passive began at 857 px of 915 on a phone). The story follows it, at every width (their parent is a flex column). */
+.calculations__screens p:has(+ [data-test-workspace-weapon-passives]) {
+  order: 1;
 }
 
 /* 26. An echo slot that holds nothing (batch 36, calc-01): five "Empty" rows, Reset and a loud Save for an echo that is not there,
@@ -930,6 +928,13 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+
+/* 31. The weapon's rank in its passive (batch 36, calc-06): "12%/15%/18%/21%/24%" and nothing said which of the five is yours.
+      passiveRank.ts hands the ranges to the browser's highlight registry, so no text node is touched. */
+::highlight(plus-rank) {
+  color: oklch(var(--bc));
+  background-color: oklch(var(--p) / 0.35);
 }
 
 /* 33. An echo's five actions on a phone (batch 36): two rows on each of five cards. Without their little pictures they are one. */
