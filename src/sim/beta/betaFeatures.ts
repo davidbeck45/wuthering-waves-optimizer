@@ -43,6 +43,16 @@ export const BETA_FEATURES = [
     since: "2026-12-24",
     until: "2027-02-02",
   },
+  {
+    id: "newEchoes",
+    title: "New since the last import",
+    details: "After you import an account, the inventory and Echo Lab get a New filter: the echoes that were not there before the import, each with its verdict. It reads the backup made before the import and writes nothing.",
+    gaps: "Only an import that replaces the account counts, not echoes added from screenshots or a WaveScan file. When most of the inventory is new, there is no filter.",
+    to: "/inventory",
+    toLabel: "Open the inventory",
+    since: "2026-12-24",
+    until: "2027-02-02",
+  },
 ] as const satisfies readonly BetaFeature[];
 
 export type BetaId = (typeof BETA_FEATURES)[number]["id"];

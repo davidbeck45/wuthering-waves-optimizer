@@ -17,7 +17,7 @@
         placeholder="Echo, set, stat or resonator"
         :groups="costGroups"
         :extra-on="selectsOn"
-        :summary="filters.verdict !== 'all' || activeBesidesVerdict ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}${SHOWN_WORDS[filters.verdict]}` : undefined"
+        :summary="filters.verdict !== 'all' || activeBesidesVerdict || freshIds ? `${filtered.length} echo${filtered.length === 1 ? '' : 'es'}${SHOWN_WORDS[filters.verdict]}` : undefined"
         :summary-attrs="{ 'data-test-echo-lab-found': '' }"
         :search-attrs="{ 'data-test-echo-lab-search': '' }"
         @update:query="set('search', $event)"
@@ -28,6 +28,7 @@
             <select :value="filters.verdict" class="select select-bordered select-sm" aria-label="Verdict" data-test-echo-lab-filter-verdict @change="set('verdict', ($event.target as HTMLSelectElement).value as VerdictShow)">
               <option v-for="v in verdictOptions" :key="v.value" :value="v.value">{{ v.label }} ({{ v.count }})</option>
             </select>
+            <NewSinceChip v-if="since" class="plus-btn" :since="since" :on="newOnly" @update:on="newOnly = $event" />
             <select :value="filters.set" class="select select-bordered select-sm" aria-label="Set" data-test-echo-lab-filter-set @change="set('set', ($event.target as HTMLSelectElement).value)">
               <option value="all">Any set</option>
               <option v-for="s in setOptions" :key="s.value" :value="s.value">{{ s.label }} ({{ s.count }})</option>
@@ -68,6 +69,7 @@
           </div>
         </template>
       </FilterBar>
+      <NewSinceLine v-if="since && newOnly" :since="since" />
     </div>
 
     <!-- feed list: the bulk cleanup, grouped the way the game's echo filter works -->
@@ -256,6 +258,9 @@ import { useCharacterStore } from "../../stores/character";
 import type { BestOwnerResult, EchoVerdict, LabCharacterSummary } from "./bestOwner";
 import EchoLabEcho from "./EchoLabEcho.vue";
 import { inventoryBackLink, previousPath } from "./lastImport";
+import NewSinceChip from "../inventoryQuality/NewSinceChip.vue";
+import NewSinceLine from "../inventoryQuality/NewSinceLine.vue";
+import { useNewSince } from "../inventoryQuality/useNewSince";
 import EchoLabPopover from "./EchoLabPopover.vue";
 import EchoLabRollQuality from "./EchoLabRollQuality.vue";
 import { firstRows } from "../display/pageSize";
@@ -311,13 +316,21 @@ const { showToast } = useToast();
 
 const byId = computed(() => new Map<string, LabCharacterSummary>(props.result.characters.map((c) => [c.id, c])));
 const rows = computed(() => props.result.echoes);
-const filtered = computed(() => sortRows(applyFilters(rows.value, filters.value), sortKey.value, sortDesc.value));
+/** "New since the last import" (beta): stands aside for one echo opened from the inventory */
+const since = useNewSince();
+const newOnly = ref(false);
+const freshIds = computed(() => (newOnly.value && !filters.value.echo ? since.value?.ids : undefined));
+const filtered = computed(() => {
+  const list = applyFilters(rows.value, filters.value);
+  const ids = freshIds.value;
+  return sortRows(ids ? list.filter((r) => ids.has(r.echoId)) : list, sortKey.value, sortDesc.value);
+});
 const visible = computed(() => filtered.value.slice(0, limit.value));
 const groups = computed(() => feedGroups(rows.value));
 const caution = computed(() => feedCaution(props.result.skipped));
 const feedCount = computed(() => groups.value.reduce((n, g) => n + g.count, 0));
 /** the selects that filter, for the count on a phone's Filters button (the cost is the bar's own) */
-const selectsOn = computed(() => activeFilterCount({ ...filters.value, search: "", echo: "", cost: "all" }));
+const selectsOn = computed(() => activeFilterCount({ ...filters.value, search: "", echo: "", cost: "all" }) + (freshIds.value ? 1 : 0));
 const activeBesidesVerdict = computed(() => activeFilterCount({ ...filters.value, verdict: "all" }));
 const VERDICT_OPTIONS: ReadonlyArray<{ value: VerdictShow; label: string }> = [
   { value: "all", label: "Any verdict" },
@@ -329,7 +342,7 @@ const VERDICT_OPTIONS: ReadonlyArray<{ value: VerdictShow; label: string }> = [
 /** the list a tile opened, after its count: on a phone the tile is above the screen by then */
 const SHOWN_WORDS: Record<VerdictShow, string> = { all: "", upgrade: " worth equipping", keep: " to keep", spare: " spare", feed: " to feed" };
 
-watch(filters, () => (limit.value = PAGE), { deep: true });
+watch([filters, newOnly], () => (limit.value = PAGE), { deep: true });
 
 // `?echo=<id>` (the inventory's chip): open that echo's row, its detail ends with "How good is this roll", and bring
 // the notice and the row up under the nav bar
@@ -360,6 +373,7 @@ function set<K extends keyof VerdictFilters>(key: K, value: VerdictFilters[K]): 
   filters.value = { ...filters.value, [key]: value };
 }
 function reset(): void {
+  newOnly.value = false;
   filters.value = { ...DEFAULT_FILTERS };
 }
 function toggle(id: string): void {

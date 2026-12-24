@@ -22,6 +22,7 @@ const plain = (): InventoryQueryValues => ({
   rvMin: 0,
   rvMax: 300,
   page: 1,
+  fresh: false,
 });
 
 describe("inventory query state", () => {
@@ -42,10 +43,11 @@ describe("inventory query state", () => {
     v.cvMin = 20;
     v.rvMax = 200;
     v.page = 3;
+    v.fresh = true;
     const query = inventoryQueryFor(v, LIMITS);
-    expect(query).toEqual({ q: "drake", set: "MoltenRift", cost: "4", main: "CritRate", sub: "CritRate,CritDMG", only: "locked,unfinished", cv: "20-50", rv: "0-200", page: "3" });
+    expect(query).toEqual({ q: "drake", set: "MoltenRift", cost: "4", main: "CritRate", sub: "CritRate,CritDMG", only: "locked,unfinished", cv: "20-50", rv: "0-200", page: "3", new: "1" });
     const back = parseInventoryQuery(query, LIMITS);
-    expect(back).toEqual({ q: "drake", set: "MoltenRift", cost: 4, main: "CritRate", sub: ["CritRate", "CritDMG"], flags: v.flags, cvMin: 20, cvMax: 50, rvMin: 0, rvMax: 200, page: 3 });
+    expect(back).toEqual({ q: "drake", set: "MoltenRift", cost: 4, main: "CritRate", sub: ["CritRate", "CritDMG"], flags: v.flags, cvMin: 20, cvMax: 50, rvMin: 0, rvMax: 200, page: 3, fresh: true });
   });
 
   it("drops what the inventory does not have, so a shared link opens the plain inventory", () => {
