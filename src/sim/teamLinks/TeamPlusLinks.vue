@@ -60,6 +60,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { intText } from "../energy/energyFormat";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
+import { wornAccountKey } from "../engine/rileyRun";
 import type { RotationTarget } from "../rotation/hash";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { notSetUpText, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
@@ -134,7 +135,7 @@ onMounted(() => {
   if (energy && chars.value) void energy.measure(chars.value);
 });
 watch(() => chars.value?.join("+") ?? "", readOpenTeam);
-if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${energy.account.value.key}|${energy.account.value.buildsKey}`, measureSoon);
+if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${wornAccountKey(energy.account.value)}`, measureSoon);
 </script>
 
 <style scoped>

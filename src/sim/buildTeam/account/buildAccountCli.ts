@@ -79,6 +79,7 @@ export async function runBuildAccount(exp: ExportFile, opts: BuildAccountCliOpti
   const source: RileySource = {
     teamKeysFor: async (ids) => riley.teamKeysFor(ids),
     solveMine: async (keys, subs) => riley.solveMine(keys, { subs: subs ?? "mine" }),
+    wornOf: async (solves) => riley.wornOf(solves),
     tracedRun: async (key, picks) => riley.tracedRun(key, picks),
   };
   const t0 = Date.now();

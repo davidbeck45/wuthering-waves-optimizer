@@ -2,7 +2,7 @@
 // compositions, else from Ryan's curated echo presets. Shared by the page (rileyClient, the solver worker) and the
 // CLI (rileyHeadless): the seam is passed in as `RileySource`, so this module never loads his engine itself.
 import { getCharByName } from "../../characters/characters";
-import { warningLine, type MineSolve, type RileyPick, type RunLite } from "../engine/rileyRun";
+import { warningLine, wornBestOf, type MineSolve, type RileyPick, type RunLite } from "../engine/rileyRun";
 import { sameKit } from "../rankings/rileyNames";
 import { emptyPlan, planFromCurrent, planFromPreset, planFromRiley, type MemberPlan, type PresetEcho } from "./rileyPlan";
 
@@ -10,8 +10,10 @@ import { emptyPlan, planFromCurrent, planFromPreset, planFromRiley, type MemberP
 export interface RileySource {
   /** his keys for a composition (any order); [] when he has none */
   teamKeysFor(characterIds: Array<string | null>): Promise<string[]>;
-  /** the best `mine` row per key ("mine" = the account's own echoes, "high" = his High Invest spread) */
+  /** the best `mine` row per key ("mine" = the account's substats on the engine's own sets, "high" = his High Invest spread) */
   solveMine(teamKeys: string[], subs?: "mine" | "high" | "standard"): Promise<MineSolve[]>;
+  /** the solves with their `worn` rows: the team on the gear it wears today */
+  wornOf(solves: MineSolve[]): Promise<MineSolve[]>;
   /** the traced run on these picks (its `needs` are the ER floors) */
   tracedRun(teamKey: string, picks: RileyPick[] | null): Promise<RunLite>;
 }
@@ -61,6 +63,7 @@ export async function plansForTeam(
   let rileyNote: string | null = null;
   let teamKeys: string[] = [];
   let dpsHigh: number | null = null;
+  let today: ReturnType<typeof wornBestOf> = null;
   if (riley && ids.length === 3) {
     try {
       teamKeys = await riley.teamKeysFor(characterIds);
@@ -77,6 +80,9 @@ export async function plansForTeam(
               : `wuwa_calc could not solve this team at your account (${skipped?.message ?? skipped?.reason ?? "no build"}): using Ryan's echo presets.`;
         } else {
           run = await riley.tracedRun(best.teamKey, best.best!.picks);
+          // today's figure is another question than the plan (what to put on, the solver's own pick): the team on the
+          // gear worn, as Energy check, Rotation and Teams show it. Every variant, the pinned one or not
+          today = wornBestOf(await riley.wornOf(keys === teamKeys ? solves : await riley.solveMine(teamKeys, "mine")));
           if (options.high !== false) {
             try {
               const [high] = await riley.solveMine([best.teamKey], "high");
@@ -108,7 +114,6 @@ export async function plansForTeam(
       plans[slot] = preset.source !== "none" ? preset : options.currentEchoes ? planFromCurrent(id, options.currentEchoes(id), slot === 0) : preset;
     }
   }
-  const warned = best?.best?.warning ?? run?.warning ?? null;
-  const floor = best?.best?.warning ? best.best.warningFloor : run?.warningFloor;
-  return { plans, riley: best, rileyNote, rileyWarning: warned ? warningLine(warned, floor) : null, teamKeys, dpsMine: best?.best?.total ?? null, dpsHigh };
+  const warned = today?.worn.warning ?? null;
+  return { plans, riley: best, rileyNote, rileyWarning: warned ? warningLine(warned, today?.worn.warningFloor) : null, teamKeys, dpsMine: today?.worn.total ?? null, dpsHigh };
 }

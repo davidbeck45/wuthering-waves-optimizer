@@ -12,6 +12,7 @@
 //   factor = 1 − deficit/100: the deficit-aware score multiplier (wuwa.build's "damage − ER deficit %", made
 //            multiplicative) — what erAwareScorer.ts applies to a build's damage.
 import type { EnergyNeedLite, RunLite, RunMember, SubsMode } from "../engine/rileyRun";
+import type { WornOff } from "../engine/wornPicks";
 import { medianRoll } from "../substats/substatWeights";
 
 /** ER above the need that still reads "tight" (percentage points): one bad loop and the Liberation is late. */
@@ -227,18 +228,21 @@ export interface MemberEnergy {
   bar: number | null;
   minEr: number;
   setBy: NeedOf["setBy"];
-  /** the constant ER his run's gear wore (%) — his main stats and sets, your substats */
+  /** the constant ER the gear run wore (%) */
   worn: number;
+  /** what they wear that wuwa_calc has no build for, and what the run counted instead (engine/wornPicks.ts) */
+  off: WornOff[];
   /** his energy breakdown of the spend that asked most (his units ×100), verbatim */
   gen: EnergyNeedLite["gen"];
   overcap: CritOvercap | null;
 }
 
-export const TEAM_ENERGY_VERSION = 1;
+/** 2 (batch 36): measured on the sets, main echoes and main stats worn, with each member's `off` */
+export const TEAM_ENERGY_VERSION = 2;
 
 export interface TeamEnergy {
   v: typeof TEAM_ENERGY_VERSION;
-  /** the variant that scored best at the account, his row key */
+  /** the variant the player's gear plays (`wornBestOf`), his row key */
   teamKey: string;
   rowKey: string;
   /** how many of his loadout variants of this composition were solved */
@@ -252,7 +256,7 @@ export interface TeamEnergy {
 
 const r4 = (x: number | null): number | null => (x == null ? null : Math.round(x * 1e4) / 1e4);
 
-function memberEnergy(run: RunLite, m: RunMember, i: number): MemberEnergy {
+function memberEnergy(run: RunLite, m: RunMember, i: number, off: WornOff[]): MemberEnergy {
   const n = run.needs[m.name];
   const read = needOf(n ? { bar: m.maxEnergy ? n.bar : null, minEr: n.minEr } : { bar: null, minEr: m.minEr });
   const { minEr, setBy } = read;
@@ -277,13 +281,15 @@ function memberEnergy(run: RunLite, m: RunMember, i: number): MemberEnergy {
     minEr,
     setBy,
     worn: Math.round(Number(n?.constant ?? 0) * 100) / 100,
+    off,
     gen: n?.gen ?? null,
     overcap: overcapOf(run, i),
   };
 }
 
-/** A traced run (the best `mine` row of a composition) reduced to what the energy check shows and caches. */
-export function teamEnergyOf(run: RunLite, variants = 1): TeamEnergy {
+/** A traced run (a composition on the gear worn) reduced to what the energy check shows and caches. `off`: the worn
+ *  run's, per member. */
+export function teamEnergyOf(run: RunLite, variants = 1, off: ReadonlyArray<WornOff[]> = []): TeamEnergy {
   return {
     v: TEAM_ENERGY_VERSION,
     teamKey: run.teamKey,
@@ -292,7 +298,7 @@ export function teamEnergyOf(run: RunLite, variants = 1): TeamEnergy {
     total: run.total,
     seconds: run.seconds,
     engine: run.engine,
-    members: run.members.map((m, i) => memberEnergy(run, m, i)),
+    members: run.members.map((m, i) => memberEnergy(run, m, i, off[i] ?? [])),
   };
 }
 

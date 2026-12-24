@@ -21,7 +21,7 @@ vi.mock("./buildTeam", async (original) => ({ ...(await original<typeof import("
 vi.mock("./plans", () => ({ plansForTeam: vi.fn() }));
 vi.mock("./workerBackend", () => ({ workerBackend: () => ({ dispose() {} }) }));
 const solveMine = vi.hoisted(() => vi.fn());
-vi.mock("../engine/rileyClient", () => ({ rileyClient: () => ({ solveMine, tracedRun: vi.fn(), teamKeysFor: vi.fn() }) }));
+vi.mock("../engine/rileyClient", () => ({ rileyClient: () => ({ wornOf: (solves: any[]) => Promise.resolve(solves.map((s) => ({ ...s, worn: { ...s.best, off: [] } }))), solveMine, tracedRun: vi.fn(), teamKeysFor: vi.fn() }) }));
 vi.mock("../account/investPlan", () => ({ rankedTeamImpact: vi.fn() }));
 
 const exp = parseExport(fixture, "aiAccount.json");

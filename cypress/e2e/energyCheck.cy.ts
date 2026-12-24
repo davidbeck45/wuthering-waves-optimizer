@@ -88,8 +88,8 @@ describe("energy check", () => {
       .invoke("text")
       .should("match", /has \d+\.\d%\s*needs \d+\.\d%/);
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member="Chisa"] [data-test-energy-status="unknown"]`).should("exist");
-    // only Cartethyia has echoes here: the line that says "on your echoes" names who ran ChemX32 instead
-    cy.get(`[data-test-energy-team="${MEASURED}"]`).should("contain.text", "DPS in wuwa_calc on your echoes (").and("contain.text", "have none: ChemX32 stands in)").and("not.contain.text", "· team t");
+    // only Cartethyia has echoes here: a line under "on your echoes" says so for each of the others
+    cy.get(`[data-test-energy-team="${MEASURED}"]`).should("contain.text", "DPS in wuwa_calc on your echoes").and("contain.text", "Chisa wears no echoes: counted with").and("not.contain.text", "· team t");
 
     // a member short or tight on ER gets the way to fix it: Build my team on this saved team, that member alone (ideas-02)
     cy.get(`[data-test-energy-team="${MEASURED}"] [data-test-energy-member]`).each(($row) => {

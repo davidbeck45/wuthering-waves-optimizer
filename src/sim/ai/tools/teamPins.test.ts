@@ -60,15 +60,14 @@ describe("team_rotation on a team that pins a build", () => {
     for (const arg of [ids.join(", "), r.wuwaCalcTeam]) expect((await call("team_rotation", { team: arg }, ctxOf(pinned))).path).toBe(r.path);
   }, 180_000);
 
-  it("keeps the row link for a team on the active builds: the row and the page are one account's", async () => {
+  it("links a team on the active builds by its members too: the page then runs the gear worn, as the card", async () => {
     const off = await call("team_rotation", { team: "1" }, ctxOf(unpinned));
     expect(off.members.find((m: any) => m.character === dps).gear).toContain(` R${liveRank} `);
-    expect(off.path).toMatch(/^\/rotation#team=t\d+-/);
-    expect(parseRotationHash(off.path.slice(off.path.indexOf("#"))).target).toMatchObject({ kind: "team", rowKey: expect.any(String) });
+    expect(off.path).toBe(`/rotation#chars=${ids.join(",")}`);
     expect(off).not.toHaveProperty("builds");
-    // three nobody saved keep it too
+    // and three nobody saved
     const loose = await call("team_rotation", { team: ids.join(", ") }, ctxOf({ ...unpinned, teams: [] }));
-    expect(loose.path).toMatch(/^\/rotation#team=t\d+-/);
+    expect(loose.path).toBe(off.path);
     expect(loose).not.toHaveProperty("builds");
   }, 180_000);
 });

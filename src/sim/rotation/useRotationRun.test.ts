@@ -1,6 +1,7 @@
 // Wuthering Tools+: /rotation runs a team the player saved at the builds it pins — the figure Teams and /energy show
 // for it — and every other team at the active builds (2026-11-09 hunt 2, item 2: "Your teams" read 367,567 for a team
 // whose pins run 362,854). The loader over a fake client; no engine.
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { mount } from "@vue/test-utils";
@@ -23,6 +24,7 @@ function fakeClient() {
     teams: async () => [{ key: "t269", members: members.map((n) => ({ name: n, appKey: n, mainDps: n === "Aemeath" })) }],
     blocked: async () => [],
     teamKeysFor: async (ids: Array<string | null>) => (ids.filter(Boolean).slice().sort().join() === members.slice().sort().join() ? ["t269"] : []),
+    wornOf: wornAsSolved,
     solveMine: async (keys: string[], o: { account?: RileyAccount | null } = {}) => {
       asked.push(["solve", o.account?.buildsKey ?? "-"]);
       return keys.map((teamKey) => ({ teamKey, names: members, appKeys: members, status: "ok", fieldable: true, best: { rowKey: `${teamKey}-x`, picks: [pick, pick, pick], total: total(o.account), bySlot: {}, seconds: 25, members: [] } }) as unknown as MineSolve);

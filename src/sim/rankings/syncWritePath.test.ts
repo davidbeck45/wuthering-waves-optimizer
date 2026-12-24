@@ -288,7 +288,7 @@ describe("prepareTeamImport on a traced run", () => {
     expect(prepared.total).toBe(1_234_567);
     // Riley's team total is DPS since his 7bcbb24 (it was "adjusted DPR", DPS × 26)
     expect(prepared.description).toContain("1,234,567 team DPS on ChemX32 substats"); // the spread, named (no subs: his default)
-    expect((await prepareTeamImport({ ...mods, subs: "mine" }, traced(final))).description).toContain("team DPS on your echoes");
+    expect((await prepareTeamImport({ ...mods, subs: "mine" }, traced(final))).description).toContain("team DPS on your substats, best set");
     const chisa = prepared.members.find((m) => m.key === "Chisa")!;
     expect(chisa).toMatchObject({ slot: 1, sequence: 0, refinement: 1, weapon: "Kumokiri", loopChangesAt: [2], nextLoopChange: 2 });
     expect(prepared.members.find((m) => m.key === "Cartethyia")).toMatchObject({ slot: 0, sequence: 6, loopChangesAt: [], nextLoopChange: null });

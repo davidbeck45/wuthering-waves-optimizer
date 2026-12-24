@@ -1,7 +1,7 @@
 // Wuthering Tools+ AI tools — a team as Riley31415's wuwa_calc engine plays it at the player's account (the Riley run
 // seam, Wave 0): the /rotation page's cue card as text (what to press, swap by swap), and the /build-team page's plan
 // (which sets, main echo and main stats each member should wear) as a dry run that never writes a build.
-import { bestOf, warningLine, type MineSolve } from "../../engine/rileyRun";
+import { warningLine, wornBestOf } from "../../engine/rileyRun";
 import { cuePlan } from "../../rotation/cueModel";
 import { chipText } from "../../rotation/exportText";
 import { extractRotation, type Visit } from "../../rotation/extract";
@@ -14,14 +14,14 @@ import { shareRest } from "../../rotation/shares";
 import { characterName, compactJson, defineTool, echoName, int, round, setName, statLabel, type ToolContext } from "./shared";
 import { memberKeysOf, pinnedBuildsOf, rileyForTeam, rileyOf, rileyTeamTarget, type RileyToolEngine, type TeamTarget } from "./riley";
 
-/** The composition's best `mine` row, or a sentence saying why there is none. */
-async function bestRow(riley: RileyToolEngine, target: TeamTarget): Promise<{ solve: MineSolve | null; why: string | null }> {
+/** The composition on the gear worn, the row /rotation and /energy show, or a sentence saying why there is none. */
+async function bestRow(riley: RileyToolEngine, target: TeamTarget): Promise<{ solve: ReturnType<typeof wornBestOf>; why: string | null }> {
   if (target.characterIds.length !== 3) return { solve: null, why: "a team needs three members" };
   const keys = await riley.teamKeysFor(target.characterIds);
   if (!keys.length) return { solve: null, why: "not one of wuwa_calc's current compositions, so it has no wuwa_calc rotation" };
-  const solves = await riley.solveMine(keys);
-  const best = bestOf(solves);
-  if (best?.best) return { solve: best, why: null };
+  const solves = await riley.wornOf(await riley.solveMine(keys));
+  const best = wornBestOf(solves);
+  if (best) return { solve: best, why: null };
   const hidden = solves.find((s) => s.reason === "notInApp");
   if (hidden) return { solve: null, why: "has a resonator the game has not released yet" };
   if (solves.length && solves.every((s) => s.reason === "noBuild")) return { solve: null, why: "wuwa_calc's loop for it needs a higher sequence than your account has" };
@@ -54,8 +54,8 @@ export const teamRotationTool = defineTool<{ team: string }>({
     const target = await rileyTeamTarget(input.team, ctx.exp, base);
     const riley = await rileyForTeam(ctx, target, base); // a saved team at the builds it runs, as /rotation shows it
     const { solve, why } = await bestRow(riley, target);
-    if (!solve?.best) return compactJson({ team: target.name, members: target.characterIds.map(characterName), rotation: null, why, path: "/rotation", label: "Rotations" });
-    const run = await riley.tracedRun(solve.teamKey, solve.best.picks);
+    if (!solve) return compactJson({ team: target.name, members: target.characterIds.map(characterName), rotation: null, why, path: "/rotation", label: "Rotations" });
+    const run = await riley.tracedRun(solve.teamKey, solve.worn.picks);
     const model = extractRotation(run);
     const plan = cuePlan(model);
     const names = run.members.map((m) => characterName(m.appKey));
@@ -89,11 +89,9 @@ export const teamRotationTool = defineTool<{ team: string }>({
       })),
       ...((plan.wrap?.member ?? plan.startsOver) != null ? { then: `${names[(plan.wrap?.member ?? plan.startsOver)!]} again: the loop starts over` } : {}),
       notes: ["Seconds are frame-tight (every cancel on its earliest frame). teamDps is wuwa_calc's DPS: compare only with another DPS."],
-      // A row's link carries its own picks, and /rotation runs such a row at the active builds (a Team rankings row as
-      // /rankings showed it). A team asked at its own account is linked by its three members instead, which the page
-      // reads at the saved team's account (useRotationRun `ofComposition`), so the link opens on the figure given here:
-      // the row link opened a pinned team on the active builds' DPS, or on "this row no longer fits"
-      path: riley === base ? rotationPath({ kind: "team", teamKey: solve.teamKey, rowKey: solve.best.rowKey, picks: solve.best.picks, ...(memberKeysOf(target).length === 3 ? { members: memberKeysOf(target) } : {}) }) : rotationPath({ kind: "chars", chars: memberKeysOf(target) }),
+      // The link names the three members: the page then runs the team on the gear worn, at the builds a saved team pins
+      // (useRotationRun), so it opens on the figure given here. A row's link carries picks of its own.
+      path: rotationPath(memberKeysOf(target).length === 3 ? { kind: "chars", chars: memberKeysOf(target) } : { kind: "team", teamKey: solve.teamKey, rowKey: null, picks: null }),
       label: "Rotation cue card",
     });
   },
@@ -157,6 +155,7 @@ export const buildTeamPlanTool = defineTool<{ team: string }>({
     const source: RileySource = {
       teamKeysFor: (ids) => riley.teamKeysFor(ids),
       solveMine: (keys, subs) => riley.solveMine(keys, { subs: subs ?? "mine" }),
+      wornOf: (solves) => riley.wornOf(solves),
       tracedRun: (key, picks) => riley.tracedRun(key, picks),
     };
     const plans = await plansForTeam(target.characterIds, source);

@@ -2,6 +2,7 @@
 // Wuthering Tools+ AI: the tools on Riley31415's engine (energy_check, team_rotation, build_team_plan, toa_check) on the
 // fixture account (Aemeath / Mornye / Lynae, src/sim/ai/__fixtures__/aiAccount.json) through the headless seam the CLI
 // uses (src/sim/cli/aiRiley.ts — the browser hands in rileyClient() instead), plus fakes for the refusals.
+import { wornAsSolved } from "../../engine/__fixtures__/wornAsSolved";
 import { warningLine } from "../../engine/rileyRun";
 import { describe, expect, it, vi } from "vitest";
 import fixture from "../__fixtures__/aiAccount.json";
@@ -129,11 +130,11 @@ describe("tools on Riley's engine", () => {
     // the members' shares and the Tune Break slot's add up to the team's DPS (98 % without it on this team)
     const shares = [...r.members, ...(r.notMembers ?? [])].reduce((n: number, m: any) => n + m.dpsSharePct, 0);
     expect(shares).toBeCloseTo(100, 0);
-    expect(r.path).toMatch(/^\/rotation#team=t\d+-/);
+    expect(r.path).toBe("/rotation#chars=Aemeath,Mornye,Lynae"); // the page runs the three on the gear worn, as the card
     // who the loop starts over with, also where the fight closes on the last Outro (Riley's 211d7d0)
     expect(r.then).toMatch(/^(Aemeath|Mornye|Lynae) again: the loop starts over$/);
-    // the page's own address names a row of his list: the tools read it as that composition
-    const byKey = await call("team_rotation", { team: r.path.replace(/^\/rotation#team=/, "") });
+    // a row of his list by its key: the tools read it as that composition
+    const byKey = await call("team_rotation", { team: r.wuwaCalcTeam });
     expect(byKey.wuwaCalcTeam).toBe(r.wuwaCalcTeam);
     expect(byKey.team).toBe(r.team);
     const solo = await runTool("team_rotation", { team: "Aemeath" }, { ...ctx, riley: null });
@@ -250,6 +251,7 @@ describe("refusals, on a fake engine", () => {
       teams: async () => [],
       teamKeysFor: async () => [],
       solveMine: async () => [],
+      wornOf: wornAsSolved,
       tracedRun: async () => Promise.reject(new Error("no run")),
       curves: async () => [],
       ...over,
@@ -289,6 +291,7 @@ describe("wuwa_calc's warning reaches the assistant", () => {
         tracedRun: async (k: string, p: Parameters<RileyToolEngine["tracedRun"]>[1]) => ({ ...(await r.tracedRun(k, p)), warning: said, warningFloor: floor }),
         solveMine: async (keys: string[], o?: Parameters<RileyToolEngine["solveMine"]>[1]) =>
           (await r.solveMine(keys, o)).map((s) => (s.best ? { ...s, best: { ...s.best, warning: said, warningFloor: floor } } : s)),
+        wornOf: async (solves: Parameters<RileyToolEngine["wornOf"]>[0]) => (await r.wornOf(solves)).map((s) => (s.worn ? { ...s, worn: { ...s.worn, warning: said, warningFloor: floor } } : s)),
       } as RileyToolEngine;
     },
   });

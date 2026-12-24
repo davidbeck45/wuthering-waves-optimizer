@@ -3,14 +3,15 @@
 // team + picks) → the extracted model and the cue plan. Every loadout variant of the composition is solved too (the
 // variant picker); a row whose picks went stale (an engine update, echoes changed since the link was made) falls back
 // to the team's best row at the account, with a notice.
-import { computed, onBeforeUnmount, ref, shallowRef, watch, type Ref } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
 import { rileyClient, type RileyClient } from "../engine/rileyClient";
-import { UNRELEASED_MESSAGE, bestOf, warningLine, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
+import { UNRELEASED_MESSAGE, bestOf, warningLine, wornAccountKey, wornBestOf, type MineSolve, type RileyAccount, type RileyPick, type RileyTeamInfo, type RunError, type RunLite, type SubsMode } from "../engine/rileyRun";
 import { cuePlan, type CuePlan } from "./cueModel";
 import { extractRotation, type RotationModel } from "./extract";
 import { staleRowKey, type RotationTarget } from "./hash";
 import { membersOfCode, teamOfCode } from "./teamCode";
 import { sonataText } from "../echoPlan/catalog";
+import type { WornOff } from "../engine/wornPicks";
 
 export type RunPhase = "idle" | "engine" | "solving" | "tracing" | "ready" | "error";
 
@@ -38,19 +39,21 @@ const isAbort = (e: unknown): boolean => (e as { name?: string })?.name === "Abo
 
 /** Labels for a composition's variants: the first member whose echo or weapon differs between them. */
 export function variantLabels(solves: MineSolve[]): Variant[] {
-  const ok = solves.filter((s) => s.best);
-  const n = ok[0]?.best?.members.length ?? 0;
+  // what each variant plays: the gear worn where the solve has it, the solver's own pick under another spread
+  const rowOf = (s: MineSolve) => s.worn ?? s.best;
+  const ok = solves.filter(rowOf);
+  const n = (ok[0] && rowOf(ok[0]))?.members.length ?? 0;
   let differs = -1;
   for (let i = 0; i < n && differs < 0; i++) {
-    const seen = new Set(ok.map((s) => `${s.best!.members[i]!.echo}|${s.best!.members[i]!.weapon}`));
+    const seen = new Set(ok.map((s) => `${rowOf(s)!.members[i]!.echo}|${rowOf(s)!.members[i]!.weapon}`));
     if (seen.size > 1) differs = i;
   }
   return solves.map((s) => {
-    const m = differs >= 0 ? s.best?.members[differs] : null;
+    const m = differs >= 0 ? rowOf(s)?.members[differs] : null;
     return {
       teamKey: s.teamKey,
       status: s.status,
-      total: s.best?.total ?? null,
+      total: rowOf(s)?.total ?? null,
       label: m ? `${m.name}: ${sonataText(m.echo)}` : s.teamKey,
       ...(s.reason ? { reason: s.reason } : {}),
     };
@@ -73,6 +76,8 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
   const notice = ref<string | null>(null);
   const variants = shallowRef<Variant[]>([]);
   const teams = shallowRef<RileyTeamInfo[]>([]);
+  /** per member of the run, the worn gear the engine has no entry for; empty for a run that is not on the gear worn */
+  const off = shallowRef<WornOff[][]>([]);
   const progress = ref<{ done: number; total: number }>({ done: 0, total: 0 });
   /** the team key the run is of (a variant pick changes it) */
   const teamKey = ref<string | null>(null);
@@ -183,9 +188,13 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
       const asked = key && !keys.includes(key) ? [key, ...keys] : keys;
       phase.value = "solving";
       progress.value = { done: 0, total: asked.length };
-      const solves = await client.solveMine(asked, { ...opts, onProgress: (done, total) => (progress.value = { done, total }) });
+      const solved = await client.solveMine(asked, { ...opts, onProgress: (done, total) => (progress.value = { done, total }) });
+      // "My echoes" is the gear worn, as Energy check and Teams run it; the other spreads are the solver's best row
+      const own = opts.subs === "mine";
+      const solves = own ? await client.wornOf(solved, opts) : solved;
       variants.value = variantLabels(solves);
-      const chosen = key ? solves.find((s) => s.teamKey === key) : bestOf(solves) ?? undefined;
+      const chosen = key ? solves.find((s) => s.teamKey === key) : (own ? wornBestOf(solves) : bestOf(solves)) ?? undefined;
+      const exact = !!picks;
       if (!picks) {
         if (!chosen?.best) {
           run.value = null;
@@ -193,7 +202,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
           const why = chosen ?? solves.find((s) => s.reason === "notInApp") ?? solves.find((s) => s.reason === "noBuild") ?? solves[0];
           return fail(skipped(why));
         }
-        picks = chosen.best.picks;
+        picks = (chosen.worn ?? chosen.best).picks;
       }
       key = chosen?.teamKey ?? key!;
       teamKey.value = key;
@@ -208,6 +217,7 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
         traced = await client.tracedRun(key, chosen.best.picks, opts);
       }
       if (signal.aborted) return;
+      off.value = exact ? [] : (chosen?.worn?.off ?? []);
       run.value = traced;
       phase.value = "ready";
     } catch (e) {
@@ -226,15 +236,15 @@ export function useRotationRun(target: Ref<RotationTarget | null>, subs: Ref<Sub
 
   // one string, so a hash change that leaves the team alone (the tab) does not run it again
   watch(
-    () => `${target.value ? JSON.stringify(target.value) : ""}|${subs.value}|${account.value.key}|${account.value.buildsKey}|${teamAccounts?.key.value ?? ""}`,
+    () => `${target.value ? JSON.stringify(target.value) : ""}|${subs.value}|${wornAccountKey(account.value)}|${teamAccounts?.key.value ?? ""}`,
     () => void load(),
     { immediate: true },
   );
-  onBeforeUnmount(() => controller?.abort());
+  onScopeDispose(() => controller?.abort());
 
   // wuwa_calc's own warning on the run it traced (his 20c7af0), worded as Build a team, the Tower check and the Matrix
   // plan word it: the cue card plays the rotation as listed, so the player reads it before following the card
   const warning = computed(() => (run.value?.warning ? warningLine(run.value.warning, run.value.warningFloor) : null));
 
-  return { phase, run, model, plan, problem, notice, warning, variants, teams, hues, progress, teamKey, reload: () => load() };
+  return { phase, run, off, model, plan, problem, notice, warning, variants, teams, hues, progress, teamKey, reload: () => load() };
 }

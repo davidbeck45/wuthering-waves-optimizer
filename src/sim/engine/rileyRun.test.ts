@@ -482,6 +482,7 @@ describe("a run his engine stops (since his f63d70a a press not valid at its sta
       commit: E.commit,
       teamKeysFor: async () => [best.teamKey],
       solveMine: async () => [best],
+      wornOf: (solves) => client.wornOf(solves, { account: SYNTHETIC_ACCOUNT }),
       tracedRun: (key, picks) => client.tracedRun(key, picks, { account: SYNTHETIC_ACCOUNT }),
     };
     expect(await measureKeys(engine, [best.teamKey])).toEqual({ status: "notMeasured", reason: "error", message: refused!.message });

@@ -13,6 +13,7 @@ import { rileyClient } from "../engine/rileyClient";
 import { buildTeamAccount, type DraftOnSlot } from "./buildTeamAccount";
 import { buildMyTeam, currentEchoesOf, teamFigureOf, teamSpecOf, wornByMap, type BuildTeamResult, type TeamFigure, type TeamRequest, type TeamSpec } from "./buildTeam";
 import { OPTIONS_KEY, readBuildOptions, type BuildOptions } from "./options";
+import { wornBestOf } from "../engine/rileyRun";
 import { plansForTeam, type RileySource, type TeamPlans } from "./plans";
 import { priorityOrder, type MemberPlan } from "./rileyPlan";
 import { workerBackend } from "./workerBackend";
@@ -190,6 +191,7 @@ export function useBuildTeam() {
     return {
       teamKeysFor: (ids) => client.teamKeysFor(ids, signal),
       solveMine: (keys, subs) => client.solveMine(keys, { account: acc, subs: subs ?? "mine", signal }),
+      wornOf: (solves) => client.wornOf(solves, { account: acc, signal }),
       tracedRun: (key, picks) => client.tracedRun(key, picks, { account: acc, signal }),
     };
   }
@@ -428,8 +430,8 @@ export function useBuildTeam() {
 
   /** Riley's DPS for the team at the account with the ticked builds worn (his "My build" spread reads the echoes). */
   async function computeRileyAfter(out: BuildTeamResult): Promise<void> {
-    const key = plans.value?.riley?.teamKey;
-    if (!key) return;
+    const keys = plans.value?.riley ? plans.value.teamKeys : [];
+    if (!keys.length) return;
     const ask = ++rileyAsk;
     const saving = out.members.filter((m) => m.draft && saveSlots.value[m.slot]);
     if (!saving.length) {
@@ -443,8 +445,9 @@ export function useBuildTeam() {
     try {
       // the ticked builds in their slots, every other member on the build the team runs: what the Save leaves
       const acc = account(saving.map((m) => ({ slot: m.slot, characterId: m.characterId, draft: m.draft! })));
-      const [solve] = await rileyClient().solveMine([key], { account: acc, subs: "mine" });
-      total = solve?.best?.total ?? null;
+      const client = rileyClient();
+      const after = wornBestOf(await client.wornOf(await client.solveMine(keys, { account: acc, subs: "mine" }), { account: acc }));
+      total = after?.worn.total ?? null;
     } catch {
       // no figure: the tile says so
     }

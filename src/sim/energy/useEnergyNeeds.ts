@@ -153,6 +153,7 @@ export function engineOfClient(client: RileyClient, account: RileyAccount, signa
     commit: client.commit,
     teamKeysFor: (ids) => client.teamKeysFor(ids, signal),
     solveMine: (keys) => client.solveMine(keys, { account, signal }),
+    wornOf: (solves) => client.wornOf(solves, { account, signal }),
     tracedRun: (key, picks) => client.tracedRun(key, picks, { account, signal }),
   };
 }
@@ -327,7 +328,7 @@ function createEnergyNeeds(scope: EffectScope): EnergyNeeds {
     // the watchers belong to the shared scope, not to the component that happened to activate first
     stopWatching = scope.run(() => {
       const a = watch([characters, () => inventoryStore.echoes, teams, autoTeamBuffs], onDataChange, { deep: true });
-      const b = watch(() => `${account.value.key}|${account.value.buildsKey}|${accounts.key.value}`, onDataChange);
+      const b = watch(accounts.key, onDataChange);
       return () => (a(), b());
     })!;
     refresh();

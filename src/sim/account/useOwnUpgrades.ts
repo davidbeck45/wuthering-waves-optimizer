@@ -120,6 +120,7 @@ export function useOwnUpgrades(data: ReturnType<typeof useAccountData>) {
     return {
       teamKeysFor: (ids) => client.teamKeysFor(ids, signal),
       solveMine: (keys, subs) => client.solveMine(keys, { account, subs: subs ?? "mine", signal }),
+      wornOf: (solves) => client.wornOf(solves, { account, signal }),
       tracedRun: (key, picks) => client.tracedRun(key, picks, { account, signal }),
     };
   }

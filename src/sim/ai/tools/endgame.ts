@@ -10,7 +10,7 @@ import { planVigor } from "../../endgame/vigorPlan";
 import { floorOdds } from "../../critLuck/floorOdds";
 import { characterName, compactJson, defineTool, MAX_RESULT_CHARS, int, nullableString, type ToolContext, type ToolStorage } from "./shared";
 import { rileyForTeam, rileyOf, type RileyToolEngine } from "./riley";
-import { warningLine } from "../../engine/rileyRun";
+import { warningLine, wornAccountKey, type RileyAccount } from "../../engine/rileyRun";
 
 /** The page's own keys and breadth (useToa.ts), so a check either side computed serves the other. */
 export const TOA_CHECK_KEY = "wtplus:endgame:check";
@@ -116,15 +116,14 @@ export async function seasonCheck(ctx: ToolContext, floor: string | null) {
   // A saved team is solved and timed at the builds it runs (its pins), as the /endgame page does (useToa.ts): it gets
   // the engine at its own account, and the check's key names that account, so the page's stored check still serves here.
   // Timed at the active builds, a pinned team read another DPS than /endgame and the stored check was never reused.
-  const accountSig = (a: { key?: string; buildsKey?: string } | null | undefined): string => `${a?.key ?? "-"}.${a?.buildsKey ?? "-"}`;
   const engines = new Map<string, RileyToolEngine>();
   const savedTeams: SavedToaTeam[] = [];
   for (const t of (ctx.exp.teams ?? []) as any[]) {
     const own = await rileyForTeam(ctx, { saved: t }, riley);
-    if (own !== riley) engines.set(accountSig(own.account), own);
+    if (own !== riley) engines.set(wornAccountKey(own.account), own);
     savedTeams.push({ name: String(t.name ?? ""), characterIds: ((t.characterIds ?? []) as Array<string | null>).map((x) => (x ? String(x) : null)), account: own.account });
   }
-  const engineAt = (a: { key?: string; buildsKey?: string } | null | undefined): RileyToolEngine => engines.get(accountSig(a)) ?? riley;
+  const engineAt = (a: RileyAccount | null | undefined): RileyToolEngine => engines.get(wornAccountKey(a)) ?? riley;
   const signatures = savedTeams.map((t) => t.characterIds.filter((x): x is string => !!x)).filter((ids) => ids.length === 3).map(teamSignature);
   const key = checkKey(riley.commit, account, season, [...new Set(signatures)], CANDIDATES, pinnedAccounts(savedTeams, account));
   const stored = storedCheck(ctx.storage);
@@ -133,6 +132,7 @@ export async function seasonCheck(ctx: ToolContext, floor: string | null) {
     commit: riley.commit,
     teams: () => riley.teams(),
     solveMine: (keys, o) => engineAt(o?.account).solveMine(keys),
+    wornOf: (solves, o) => engineAt(o?.account).wornOf(solves),
     curves: (teamKey, picks, profiles, o) => engineAt(o?.account).curves(teamKey, picks, profiles, { spread: o?.spread }),
   };
   const check = await runToaCheck(runner, season, { account, savedTeams, limit: CANDIDATES });

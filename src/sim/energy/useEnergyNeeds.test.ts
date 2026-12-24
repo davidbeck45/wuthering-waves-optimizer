@@ -1,6 +1,7 @@
 // Wuthering Tools+: /energy measures a saved team at the builds it pins. It asked wuwa_calc at the active builds while
 // the ER column beside the DPS read the pinned ones, so a plan saved without "Also make active" showed 367,567 DPS next
 // to "has 116.0 %" — two builds on one card (2026-11-09 hunt 2, item 2). The page's shared state over a fake client.
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { computed } from "vue";
 import { createPinia, setActivePinia } from "pinia";
@@ -17,6 +18,7 @@ vi.mock("../engine/rileyClient", () => {
   const client = {
     commit: "test",
     teamKeysFor: async () => ["t404"],
+    wornOf: wornAsSolved,
     solveMine: async (keys: string[], o: { account?: RileyAccount | null } = {}) => {
       engine.asked.push(["solve", o.account?.buildsKey ?? "-"]);
       return keys.map((teamKey) => ({ teamKey, names: IDS, appKeys: IDS, status: "ok", fieldable: true, best: { rowKey: `${teamKey}-x`, picks: [], total: totalAt(o.account), bySlot: {}, seconds: 25, members: [] } }) as unknown as MineSolve);

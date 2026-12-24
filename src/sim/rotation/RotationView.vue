@@ -59,6 +59,7 @@
           <div class="rot-run__side">
             <RotationHeader
               :run="run"
+              :off="off"
               :hues="hues"
               :variants="variants"
               :team-key="teamKey"
@@ -124,7 +125,7 @@ const accounts = useRileyTeamAccounts();
 const account = accounts.base;
 const client = rileyClient();
 
-const { phase, run, model, plan, problem, notice, warning, variants, hues, progress, teamKey, reload } = useRotationRun(
+const { phase, run, off, model, plan, problem, notice, warning, variants, hues, progress, teamKey, reload } = useRotationRun(
   computed(() => parsed.value.target),
   computed(() => parsed.value.subs),
   account,
@@ -172,7 +173,7 @@ const heading = computed(() => names.value || "Rotation");
 // the spread the run wore: a /rankings row carries its own (mixed where its members differ)
 const spreadLabel = computed(() => {
   const subs = exactRow.value ? rowSubs.value : parsed.value.subs;
-  const spread = subs === "standard" ? "ChemX32 substats" : subs === "high" ? "High Invest substats" : subs === "mine" ? "my echoes" : "mixed substats";
+  const spread = subs === "standard" ? "ChemX32 substats" : subs === "high" ? "High Invest substats" : subs === "mine" ? (exactRow.value ? "my substats, best set" : "my echoes") : "mixed substats";
   return exactRow.value ? `Team rankings row, ${spread}` : spread;
 });
 /** A problem's message as a sentence (the solver's own messages start lower-case and carry no full stop). */

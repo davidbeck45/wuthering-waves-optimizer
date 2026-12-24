@@ -1,5 +1,6 @@
 // The ToA clear check's pure pieces: season data and its release guard, kill time off a damage curve, crests and
 // calibration, the Vigor plan, the effect DSL, and the candidate pick (released content only).
+import { wornAsSolved } from "../engine/__fixtures__/wornAsSolved";
 import { describe, expect, it } from "vitest";
 import type { MineSolve, RileyAccount, RileyEngine, RileyTeamInfo } from "../engine/rileyRun";
 import { clearSecondsUsed, clockText, crestBoundaries, crestsFor, defaultPace, nextCrest, paceOf, parseClock, readClearLog, teamSignature, type ClearLog } from "./crests";
@@ -819,6 +820,7 @@ describe("candidates", () => {
         { key: "t1", members: ["A", "B", "C"].map((n) => ({ name: n, appKey: n, mainDps: n === "C" })) },
         { key: "t2", members: ["A", "B", "Mortefi"].map((n) => ({ name: n, appKey: n, mainDps: n === "Mortefi", free: n === "Mortefi" })) },
       ],
+      wornOf: wornAsSolved,
       solveMine: async (keys) => keys.map((k) => solve(k, k === "t1" ? ["A", "B", "C"] : ["A", "B", "Mortefi"], dps[k]!)),
       curves: async (k, _p, specs) => specs.map(() => ({ teamKey: k, rowKey: k, commit: "test", total: dps[k]!, ...curve(dps[k]!) })),
     };
@@ -849,6 +851,7 @@ describe("candidates", () => {
     const runner: ToaRunner = {
       commit: "test",
       teams: async () => Object.entries(comp).map(([key, names]) => ({ key, members: names.map((n) => ({ name: n, appKey: n, mainDps: n === names[2], free: n === "Mortefi" })) })),
+      wornOf: wornAsSolved,
       solveMine: async (keys) => {
         solved.push([...keys]);
         return keys.map((k) => solve(k, comp[k]!, dps[k]!));
@@ -890,6 +893,7 @@ describe("candidates", () => {
     const runner: ToaRunner = {
       commit: "test",
       teams: async () => Object.entries(comp).map(([key, names]) => ({ key, members: names.map((n) => ({ name: n, appKey: n, mainDps: n === names[2], free: n === "Mortefi" })) })),
+      wornOf: wornAsSolved,
       solveMine: async (keys, o) => {
         solved.push([[...keys], o?.account?.buildsKey]);
         return keys.map((k) => solve(k, comp[k]!, dpsAt(k, o?.account?.buildsKey)));
@@ -932,6 +936,7 @@ describe("candidates", () => {
       return {
         commit: "test",
         teams: async () => Object.entries(comp).map(([key, names]) => ({ key, members: names.map((n) => ({ name: n, appKey: n, mainDps: n === names[2], free: n === "Mortefi" })) })),
+        wornOf: wornAsSolved,
         solveMine: async (keys) => keys.map((k) => solve(k, comp[k]!, dps[k]!)),
         curves: async (k, _p, specs) => {
           if (k === "t1" && tries++ < fails) throw new Error("The rankings engine worker failed: Uncaught Error: renderer ran out of memory");

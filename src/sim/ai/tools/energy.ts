@@ -10,6 +10,7 @@ const engineOf = (riley: RileyToolEngine): EnergyEngine => ({
   commit: riley.commit,
   teamKeysFor: (ids) => riley.teamKeysFor(ids),
   solveMine: (keys) => riley.solveMine(keys),
+  wornOf: (solves) => riley.wornOf(solves),
   tracedRun: (key, picks) => riley.tracedRun(key, picks),
 });
 
