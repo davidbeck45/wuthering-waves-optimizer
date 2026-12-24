@@ -187,6 +187,9 @@ export function useInventoryQueryState(refs: InventoryQueryRefs, o: InventoryQue
   });
   const restored = parseInventoryQuery(route.query, limits());
   const path = route.path;
+  // the other filters start at their defaults with the page; "New" outlives it, so the address decides it here too:
+  // left on, a link to one set opened on the new echoes of that set, often none
+  refs.fresh.value = false;
   apply(refs, restored);
 
   // the filters' own watcher (Ryan's) sends the page back to 1 when they change; the page is set after it has run,
@@ -224,6 +227,11 @@ export function useInventoryQueryState(refs: InventoryQueryRefs, o: InventoryQue
       }
     });
   }
+
+  // the list can get shorter after the page was set ("New" narrows it once the backup is read): never a page past its end
+  watch(o.totalPages, (total) => {
+    if (ready && total > 0 && refs.page.value > total) refs.page.value = total;
+  });
 
   /** our keys as each replace() still on its way wrote them: their arrival is not a navigation to follow, even when
    *  a keystroke has moved the search on since */

@@ -1,5 +1,9 @@
+// @vitest-environment jsdom
+import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import { INVENTORY_FLAGS, inventoryQueryFor, parseInventoryQuery, type InventoryQueryValues } from "./useInventoryQueryState";
+import { computed, defineComponent, h, ref, type Ref } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
+import { INVENTORY_FLAGS, inventoryQueryFor, parseInventoryQuery, useInventoryQueryState, type InventoryQueryValues } from "./useInventoryQueryState";
 
 const LIMITS = {
   sets: ["FreezingFrost", "MoltenRift"],
@@ -72,5 +76,59 @@ describe("inventory query state", () => {
 
   it("takes the first of a repeated key", () => {
     expect(parseInventoryQuery({ q: ["a", "b"] }, LIMITS)).toEqual({ q: "a" });
+  });
+});
+
+describe("opening the inventory", () => {
+  it("a page the list no longer has becomes its last one, also when the list gets shorter later", async () => {
+    // "New" narrows the list only once the backup is read
+    const page = ref(1);
+    const totalPages = ref(14);
+    const flags = Object.fromEntries(INVENTORY_FLAGS.map((f) => [f, ref(false)])) as Record<(typeof INVENTORY_FLAGS)[number], Ref<boolean>>;
+    const Page = defineComponent({
+      setup() {
+        useInventoryQueryState(
+          { q: ref(""), set: ref(null), cost: ref(null), main: ref(null), sub: ref([]), cvMin: ref(0), cvMax: ref(50), rvMin: ref(0), rvMax: ref(200), page, fresh: ref(false), ...flags },
+          { sets: ref([]), mainStats: ref([]), substats: [], cvMax: 50, rvMax: 200, shown: ref([1]), all: ref([1]), totalPages },
+        );
+        return () => null;
+      },
+    });
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/inventory", component: Page }] });
+    await router.push("/inventory?new=1&page=3");
+    mount(Page, { global: { plugins: [router] } });
+    await flushPromises();
+    expect(page.value).toBe(3);
+    totalPages.value = 1;
+    await flushPromises();
+    expect([page.value, router.currentRoute.value.query]).toEqual([1, { new: "1" }]);
+  });
+
+  it("a link without New turns it off, though it was left on: the link says what is shown", async () => {
+    const fresh = ref(true); // lives longer than the page (useInventoryQuality.ts), the other filters do not
+    const flags = Object.fromEntries(INVENTORY_FLAGS.map((f) => [f, ref(false)])) as Record<(typeof INVENTORY_FLAGS)[number], Ref<boolean>>;
+    const set = ref<string | null>(null);
+    const Page = defineComponent({
+      setup() {
+        const all = ref([{ set: "MoltenRift", isNew: false }, { set: "Other", isNew: true }]);
+        const shown = computed(() => all.value.filter((e) => (!set.value || e.set === set.value) && (!fresh.value || e.isNew)));
+        useInventoryQueryState(
+          { q: ref(""), set, cost: ref(null), main: ref(null), sub: ref([]), cvMin: ref(0), cvMax: ref(50), rvMin: ref(0), rvMax: ref(200), page: ref(1), fresh, ...flags },
+          { sets: ref(["MoltenRift"]), mainStats: ref([]), substats: [], cvMax: 50, rvMax: 200, shown, all, totalPages: ref(1) },
+        );
+        return () => h("p", shown.value.length);
+      },
+    });
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/inventory", component: Page }] });
+    await router.push("/inventory?set=MoltenRift");
+    const page = mount(Page, { global: { plugins: [router] } });
+    await flushPromises();
+    expect([page.text(), fresh.value, router.currentRoute.value.query]).toEqual(["1", false, { set: "MoltenRift" }]);
+    page.unmount();
+    set.value = null;
+    await router.push("/inventory?new=1");
+    mount(Page, { global: { plugins: [router] } });
+    await flushPromises();
+    expect([fresh.value, router.currentRoute.value.query]).toEqual([true, { new: "1" }]);
   });
 });
