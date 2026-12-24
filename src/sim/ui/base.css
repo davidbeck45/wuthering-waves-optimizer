@@ -318,7 +318,8 @@ select.select {
   content: "";
   position: absolute;
   inset-inline-start: 0.2rem;
-  top: calc(0.5lh - 0.26rem);
+  /* beside the first line of text: where a finger's row adds room above it, that room counts (phone.css, section 33) */
+  top: calc(var(--plus-fold-pad, 0px) + 0.5lh - 0.26rem);
   width: 0.45rem;
   height: 0.45rem;
   border: solid currentColor;

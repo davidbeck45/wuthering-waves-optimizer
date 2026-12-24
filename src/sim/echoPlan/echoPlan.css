@@ -149,8 +149,9 @@ html[data-theme-style="light"] .ep-badge--thrown {
   border-color: oklch(var(--su) / 0.4);
 }
 
-/* phones: a finger's 44 px for the chips that open something; the ones inside a sentence stay as high as the text */
-@media (max-width: 639px) {
+/* phones and touch tablets: a finger's 44 px for the chips that open something; the ones inside a sentence stay as high
+   as the text */
+@media (max-width: 639px), (pointer: coarse) {
   button.ep-chip {
     justify-content: center;
     min-width: 44px;

@@ -1539,6 +1539,7 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     vertical-align: -0.2rem;
   }
   html[data-wt-plus] .content details > summary:not(.collapse-title):not(.btn) {
+    --plus-fold-pad: 0.45rem;
     min-height: max(44px, 2rem);
     padding-block: 0.45rem;
   }
@@ -1592,6 +1593,49 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     content: "";
     position: absolute;
     inset: -0.875rem -0.375rem;
+  }
+}
+/* b) A touch tablet (batch 36). The pages kept the sizes for a mouse there: 751 controls on thirty pages gave a finger less
+      than 38 px. Buttons, fields and rows of filters grow as on a phone. Single chips, links and small boxes keep their look,
+      and the box a finger meets grows around them, as `.bf-tap` and `.kit-link` do it (filters that wrap would lie over each
+      other that way). The first pointer decides: a laptop with a touch screen keeps the sizes for its mouse. */
+@media (min-width: 768px) and (pointer: coarse) {
+  html[data-wt-plus] .content .btn:is(.btn-xs, .btn-sm) {
+    height: auto;
+    min-height: 44px;
+  }
+  html[data-wt-plus] .content .btn:is(.btn-square, .btn-circle):is(.btn-xs, .btn-sm) {
+    min-width: 44px;
+  }
+  html[data-wt-plus] .content :is(.select-xs, .select-sm, .input-sm) {
+    height: 44px;
+    min-height: 44px;
+  }
+  html[data-wt-plus] .content :is(.inv-chip, .wv-chipbtn) {
+    min-height: 44px;
+    padding-inline: 0.8rem;
+  }
+  html[data-wt-plus] .content .roster__el {
+    width: 44px;
+    height: 44px;
+  }
+  html[data-wt-plus] .content details > summary:not(.collapse-title):not(.btn) {
+    --plus-fold-pad: 0.75rem;
+    padding-block: 0.75rem;
+  }
+  html[data-wt-plus]
+    .content
+    :is(.en-chip, .acc-seg__btn, .inv__more, .own__more, .own__check, .mr-chev, .plus-table__sort, .toa-chip, .plan-team, .td-link, .td-eg__name--link, .td-ck__box, .td-ck__step, .td-btn, .td-icon-btn) {
+    position: relative;
+  }
+  html[data-wt-plus]
+    .content
+    :is(.en-chip, .acc-seg__btn, .inv__more, .own__more, .own__check, .mr-chev, .plus-table__sort, .toa-chip, .plan-team, .td-link, .td-eg__name--link, .td-ck__box, .td-ck__step, .td-btn, .td-icon-btn)::before {
+    content: "";
+    position: absolute;
+    inset: 50% -0.15rem auto;
+    height: 44px;
+    transform: translateY(-50%);
   }
 }
 

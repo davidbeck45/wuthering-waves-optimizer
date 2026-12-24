@@ -470,9 +470,10 @@
   overflow-wrap: anywhere;
 }
 .kit-more > summary {
+  --plus-fold-pad: 0.25rem; /* for the chevron, ui/base.css */
   cursor: pointer;
   font-size: 0.8rem;
-  padding: 0.25rem 0;
+  padding-block: 0.25rem;
 }
 .kit-more[open] > summary {
   margin-bottom: 0.4rem;
