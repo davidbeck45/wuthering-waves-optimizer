@@ -68,14 +68,22 @@ export function prefsIn(value: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(value).filter(([k, v]) => known.includes(k) && typeof v === "string" && v && v.length <= MAX_LENGTH)) as Record<string, string>;
 }
 
-/** Sets the ones this browser does not have, and returns them. `setTheme` goes through the live settings store, whose
+/** The theme the site gives a browser that never chose one (Ryan's ThemeOptions.vue): the system's. It is written into
+ *  `settings` on the first page opened, so a new browser is never without a theme. */
+export function siteTheme(): string {
+  return globalThis.window?.matchMedia?.("(prefers-color-scheme:dark)")?.matches ? "dark" : "light";
+}
+
+/** Sets the ones this browser does not have, and returns them. `unchosen`: a theme that counts as none here (a browser
+ *  without an account, on the theme the site gave it). `setTheme` goes through the live settings store, whose
  *  next write would otherwise put the old record back. One that is refused is skipped: the site starts on its default. */
-export function restorePrefs(prefs: Record<string, string>, storage: Pick<Storage, "getItem" | "setItem">, setTheme: (theme: string) => void): string[] {
+export function restorePrefs(prefs: Record<string, string>, storage: Pick<Storage, "getItem" | "setItem">, setTheme: (theme: string) => void, unchosen: string | null = null): string[] {
   const set: string[] = [];
   for (const [key, value] of Object.entries(prefsIn(prefs))) {
     try {
       if (key === THEME_PREF) {
-        if (themeOf(storage) !== null) continue;
+        const now = themeOf(storage);
+        if (now === value || (now !== null && now !== unchosen)) continue;
         setTheme(value);
       } else {
         if (storage.getItem(key) !== null) continue;

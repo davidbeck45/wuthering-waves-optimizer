@@ -54,4 +54,14 @@ describe("preferences in a backup", () => {
     restorePrefs({ theme: "nord" }, box({ settings: JSON.stringify({ config: { theme: "dark" } }) }), setTheme);
     expect(setTheme).not.toHaveBeenCalled();
   });
+
+  it("the theme the site itself gave a new browser counts as none; a chosen one stays", () => {
+    const setTheme = vi.fn();
+    const on = (theme: string) => box({ settings: JSON.stringify({ config: { theme } }) });
+    expect(restorePrefs({ theme: "nord" }, on("light"), setTheme, "light")).toEqual(["theme"]);
+    expect(setTheme).toHaveBeenCalledWith("nord");
+    expect(restorePrefs({ theme: "nord" }, on("dracula"), setTheme, "light")).toEqual([]);
+    expect(restorePrefs({ theme: "light" }, on("light"), setTheme, "light")).toEqual([]); // nothing taken over, nothing said
+    expect(setTheme).toHaveBeenCalledTimes(1);
+  });
 });

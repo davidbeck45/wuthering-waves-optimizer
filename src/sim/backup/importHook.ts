@@ -14,8 +14,9 @@ import { useTheme } from "../../composables/useTheme";
 import { useToast } from "../../composables/useToast";
 import { backups, type Backups } from "./autoBackup";
 import { captureAccount, type RyanExport } from "./backupFile";
+import { captureCounts, isEmptyAccount } from "./counts";
 import { backupAllowed } from "./install";
-import { restorePrefs } from "./prefs";
+import { restorePrefs, siteTheme } from "./prefs";
 import { plusFailureText, plusKeysOf, plusPrefsOf, restorePlusKeys, type PlusRestoreResult } from "./plusRestore";
 
 const NOTHING: PlusRestoreResult = { plus: false, pullsAdded: 0, written: [], failed: [] };
@@ -57,6 +58,13 @@ export function beforeAccountReplaced(raw: string, exportNow: () => RyanExport):
   } catch {
     keys = null;
   }
+  let unchosen: string | null = null;
+  try {
+    // a browser without an account is new: the theme it has is the site's own first pick, until it is another one
+    if (prefs.theme && isEmptyAccount(captureCounts(captureAccount(exportNow)))) unchosen = siteTheme();
+  } catch {
+    /* unreadable: its theme stays */
+  }
   return {
     restore(): void {
       const wanted = keys;
@@ -67,7 +75,7 @@ export function beforeAccountReplaced(raw: string, exportNow: () => RyanExport):
       lastPlusRestore = nextTick().then(() => {
         const storage = localArea();
         const result = storage ? restorePlusKeys(wanted, storage) : { ...NOTHING, plus: true, failed: Object.keys(wanted).filter((k) => wanted[k] !== null) };
-        if (storage && Object.keys(prefs).length) result.prefs = restorePrefs(prefs, storage, hookEnv.setTheme);
+        if (storage && Object.keys(prefs).length) result.prefs = restorePrefs(prefs, storage, hookEnv.setTheme, unchosen);
         if (result.failed.length) {
           try {
             useToast().showToast(plusFailureText(result.failed), "error", 12000);

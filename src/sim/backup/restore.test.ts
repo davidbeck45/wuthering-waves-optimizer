@@ -18,6 +18,7 @@ import { backupFile, captureAccount, type Capture, type RyanExport } from "./bac
 import { memoryBackupStore } from "./backupStore";
 import { pullCount } from "./counts";
 import { hookEnv, settledPlusRestore } from "./importHook";
+import { siteTheme } from "./prefs";
 import { mergedPulls, plusFailureText, restorePlusKeys } from "./plusRestore";
 import { DAMAGED_BACKUP_TEXT, inspectBackupText, NEWER_BACKUP_TEXT, NO_ACCOUNT_BACKUP_TEXT, NOT_A_BACKUP_TEXT, NOT_SAVED_FIRST_TEXT, restoreBackupText, RestoreRefused, type RestoreEnv } from "./restore";
 import { pull, pullsRaw, testCapture, testStores, THREE_PULLS } from "./__fixtures__/testAccount";
@@ -219,6 +220,23 @@ describe("Ryan's import, given one of our files", () => {
     const plus = await settledPlusRestore();
     expect(plus).toMatchObject({ plus: true, failed: [] });
     expect(localStorage.getItem(PLAN)).toBe(monday().keys[PLAN]);
+  });
+
+  it("a new browser takes the backup's theme over the one the site gave it; a browser with an account keeps its own", async () => {
+    const file = fileOf({ ...monday(), prefs: { theme: "nord" } });
+    const setTheme = vi.spyOn(hookEnv, "setTheme").mockImplementation(() => undefined);
+    const empty: Capture = { ...testCapture(), data: { character: JSON.stringify({ characters: {} }), inventory: JSON.stringify({ echoes: [], equipped: {} }), teamRotations: JSON.stringify({ teams: [] }) }, keys: {} };
+    localStorage.clear();
+    seedAccount(empty);
+    localStorage.setItem("settings", JSON.stringify({ config: { theme: siteTheme() } })); // ThemeOptions.vue writes it on the first page
+    applyImportedDatabase(file);
+    expect((await settledPlusRestore()).prefs).toEqual(["theme"]);
+    expect(setTheme).toHaveBeenCalledWith("nord");
+    // the same theme beside an account: that one was looked at for a while and stays
+    applyImportedDatabase(file);
+    expect((await settledPlusRestore()).prefs).toEqual([]);
+    expect(setTheme).toHaveBeenCalledTimes(1);
+    setTheme.mockRestore();
   });
 
   it("his own plain export touches no plus record", async () => {
