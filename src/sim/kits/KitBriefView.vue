@@ -67,7 +67,9 @@
           <p class="kit-muted mt-1">{{ unmet.tail }}</p>
         </Fold>
 
-        <KitGlance v-if="build" v-model="picked" :builds="builds" :build="build" :rows="glance" :age="age" :compare-to="compareTo" />
+        <KitGlance v-if="build" v-model="picked" :builds="builds" :build="build" :rows="glance" :age="age" :compare-to="compareTo">
+          <KitSkills :input="skillInput" :stamp="`${key}|${account.owned || build.id}`" :owned="hasBuild" :levels-to="`/account?focus=${encodeURIComponent(key)}&section=levels`" />
+        </KitGlance>
 
         <!-- ---------------------------------------------------------------------------- On your account -->
         <section id="kit-account" class="kit-card kit-card--mine kit-section" aria-labelledby="kit-account-h" data-test-kit-account>
@@ -405,6 +407,7 @@ import KitBarChart from "./KitBarChart.vue";
 import KitCostCard from "./KitCostCard.vue";
 import KitGlance from "./KitGlance.vue";
 import KitLoop from "./KitLoop.vue";
+import KitSkills from "./KitSkills.vue";
 import KitTeamRow from "./KitTeamRow.vue";
 import { energyNeed, glanceLines, shortTitle, substatLines, substatName, versionOn } from "./glance";
 import { loopSteps, type LoopSteps } from "./loopSteps";
@@ -454,6 +457,7 @@ import briefsUrl from "./data/kits.json?url"; // the file's address, not its con
 import { BriefsError, KIT_INDEX_ENTRIES, loadKits } from "./load";
 import { reloadOnce } from "../perf/chunkReload";
 import { leadLoadout, missingText, nextText, onAccountOf, ownedText, pulledText, teamBasisText, type AccountSide, type RankedTeam } from "./onAccount";
+import type { SkillInput } from "./skillOrder";
 import "./kits.css";
 
 const route = useRoute();
@@ -506,6 +510,7 @@ const kit = computed(() => (file.value && entry.value ? file.value.kits[entry.va
 
 // ---- the roster ranking, only if this browser already has one for the account as it is now (never scored here)
 const rankedTeams = shallowRef<RankedTeam[] | null>(null);
+const ranking = shallowRef<SkillInput["ranking"]>(null);
 async function readRanking(): Promise<void> {
   try {
     for (const investment of [true, false]) {
@@ -519,6 +524,7 @@ async function readRanking(): Promise<void> {
       const hit = readCachedRanking(fp) ?? (await readSavedRanking(fp))?.ranking ?? null;
       if (hit && !hit.incomplete) {
         rankedTeams.value = hit.teams;
+        ranking.value = hit;
         return;
       }
     }
@@ -703,6 +709,38 @@ watch(
   },
   { immediate: true },
 );
+/** the calculator can score them on the player's own build */
+const hasBuild = computed(() => Boolean(headSide.value?.owned && characters.value?.[key.value]?.weapon));
+const skillInput = () => ({
+  appKey: kit.value!.appKey,
+  name: name.value,
+  build: chosen.value!.l,
+  characters: toRaw(characters.value ?? {}),
+  echoes: toRaw(inventoryStore.echoes ?? []),
+  teams: toRaw(teams.value ?? []),
+  autoTeamBuffs: autoTeamBuffs.value,
+  ranking: ranking.value,
+});
+const wearsFive = computed(() => worn.value?.gear?.stats.length === 5);
+/** the stats to aim for on the resonator screen (standardBuild.ts): stats only as well, after the brief stands */
+const aim = shallowRef<{ id: string; line: { value: string; have: string } | null } | null>(null);
+watch(
+  [chosen, state, characters],
+  async ([c, s]) => {
+    if (!c || s !== "ready" || !kit.value) return;
+    const id = `${key.value}|${c.l.id}`;
+    if (aim.value?.id !== id) aim.value = null;
+    const mine = headSide.value?.owned ? { characters: toRaw(characters.value ?? {}), echoes: toRaw(inventoryStore.echoes ?? []) } : null;
+    const line = await import("./standardBuild")
+      .then(async ({ aimStats, aimText, aimHave }) => {
+        const r = await aimStats(key.value, c.l, mine);
+        return r?.stats.length ? { value: aimText(r.stats), have: aimHave(r.stats) } : null;
+      })
+      .catch(() => null);
+    if (id === `${key.value}|${chosen.value?.l.id}`) aim.value = { id, line };
+  },
+  { immediate: true },
+);
 /** the team line: the account's own (its ranking's, else Riley's best it can field) for the build that team uses, else
  *  the best team of the build on show */
 const bestTeam = computed(() => {
@@ -736,6 +774,19 @@ const glance = computed(() => {
       short: need != null && have != null && have < need,
     },
     ...bestTeam.value,
+    // while the figures are worked out the row holds its place with a line as long, unseen: nothing under it moves
+    ...(aim.value && !aim.value.line
+      ? []
+      : [
+          {
+            id: "aim",
+            label: "Stats to aim for",
+            value: aim.value?.line?.value ?? "ATK 2,000 to 2,000 · Crit Rate 70 to 80% · Crit DMG 200 to 200%",
+            worn: (aim.value ? aim.value.line!.have : wearsFive.value) ? { ok: false, text: aim.value?.line?.have || "2,000 · 70% · 200%" } : null,
+            note: `On the resonator screen, ${wearsFive.value ? "your gear " : ""}with good to perfect substats`,
+            pending: !aim.value,
+          },
+        ]),
   ];
 });
 const build = computed(() => {

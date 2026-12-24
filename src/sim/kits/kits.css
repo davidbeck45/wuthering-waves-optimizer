@@ -798,6 +798,50 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+/* a row whose figures are being worked out: its place, not its words */
+.kit-glance__pending > * {
+  visibility: hidden;
+}
+.kit-skills > li,
+.kit-instead li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.35rem;
+  border-top: 1px solid oklch(var(--bc) / 0.08);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.kit-skills > li:first-child,
+.kit-instead li:first-child {
+  border-top: 0;
+}
+.kit-skills__name,
+.kit-instead__text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.kit-instead__text > .kit-sub {
+  display: block;
+}
+.kit-instead__name > .kit-sub,
+.kit-skills__name > .kit-sub {
+  display: inline;
+  font-weight: 400;
+}
+.kit-instead__name,
+.kit-skills__gain,
+.kit-instead__vs {
+  font-weight: 650;
+}
+.kit-skills__gain,
+.kit-instead__vs {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.kit-instead {
+  margin-top: 0.7rem;
+}
 .kit-glance__value {
   font-weight: 650;
 }

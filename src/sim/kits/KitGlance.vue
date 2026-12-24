@@ -12,7 +12,7 @@
     <dl class="kit-glance__rows">
       <template v-for="r in rows" :key="r.id">
         <dt>{{ r.label }}</dt>
-        <dd :data-test-kit-glance="r.id">
+        <dd :data-test-kit-glance="r.id" :class="{ 'kit-glance__pending': r.pending }" :aria-hidden="r.pending || undefined">
           <span class="kit-glance__value">{{ allButLastWord(r.value) }}</span>
           <!-- the tick stays on the line of the last word -->
           <span class="kit-glance__last"><span class="kit-glance__value">{{ lastWord(r.value) }}</span>
@@ -27,7 +27,8 @@
       </template>
     </dl>
 
-    <Fold title="More on this build" class="mt-2" data-test-kit-build-more>
+    <slot />
+    <Fold title="More on this build" data-test-kit-build-more>
       <p v-if="build.mode" class="kit-muted mb-2">{{ build.mode }}.</p>
       <dl class="kit-dl">
         <template v-for="r in build.more" :key="r.label">
@@ -44,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-// Wuthering Tools+ — the first block of a brief: one build in six lines beside what the account wears (glance.ts), a
+// Wuthering Tools+ — the first block of a brief: one build in eight lines beside what the account wears (glance.ts), a
 // switch where Riley's table holds more than one, and everything else about the build behind one line.
 import { computed } from "vue";
 import Fold from "../ui/Fold.vue";
@@ -55,7 +56,7 @@ const picked = defineModel<string>({ required: true });
 const props = defineProps<{
   builds: ReadonlyArray<{ id: string; short: string }>;
   build: { id: string; mode: string | null; more: Array<{ label: string; text: string }> };
-  rows: ReadonlyArray<{ id: string; label: string; value: string; worn: Worn | null; note?: string; /** what is worn falls short of a need */ short?: boolean }>;
+  rows: ReadonlyArray<{ id: string; label: string; value: string; worn: Worn | null; note?: string; /** what is worn falls short of a need */ short?: boolean; /** worked out right now: the words only hold the place */ pending?: boolean }>;
   /** "From version 4.0, Dec 22" */
   age: string;
   compareTo: string;
