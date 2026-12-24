@@ -154,7 +154,8 @@ describe("one team, one number", () => {
     expectNoHorizontalScroll("/rankings 412");
     cy.viewport(1440, 900);
     cy.visit("/rankings#tc=mine", seed());
-    cy.get("[data-test-rankings-subs]", LAZY).should("have.value", "m").select("");
+    // the standard spread picked on the phone is still picked
+    cy.get("[data-test-rankings-subs]", LAZY).should("have.value", "");
     cy.get("[data-test-rankings-basis]", LAZY).should("contain.text", "with standard substats instead of your echoes");
     // one press runs the rows on the player's echoes, and the reason another page differs is in How to read
     cy.get("[data-test-rankings-own-echoes]").click();

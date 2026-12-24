@@ -1259,10 +1259,9 @@ function weaponPass(): void {
   // of the page's width. His fitSide() measures the table with that class off, so it still finds the room beside it
   const tracks = grid.style.gridTemplateColumns.split(" ");
   const heads = [...(grid.querySelector(".trow.thead")?.children ?? [])];
-  if (tracks.length === heads.length) {
-    const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? "minmax(max-content,1fr)" : t)).join(" ");
-    css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
-  }
+  if (tracks.length !== heads.length) return; // a table half drawn
+  const wide = tracks.map((t, i) => (heads[i]!.classList.contains("slothead") ? "minmax(max-content,1fr)" : t)).join(" ");
+  css += `@media (min-width:768px){.skittle-root:not(.wt-riley-pages) .tclayout.stack .tgrid{grid-template-columns:${wide} !important}}`;
   foldStyle ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "wt-table-columns" }));
   if (foldStyle.textContent === css) return;
   foldStyle.textContent = css;
@@ -2085,8 +2084,9 @@ export async function mountRankings(host: HTMLElement, r: Router, builds: BuildR
     for (const type of ["pointerdown", "touchmove", "wheel"]) root.addEventListener(type, onHands, { passive: true });
   }
   host.appendChild(root);
-  document.addEventListener("keydown", onKeydown);
+  // in this order: `onTableKey` forgets the row to go back to at any key but a press, and an Escape names one
   document.addEventListener("keydown", onTableKey);
+  document.addEventListener("keydown", onKeydown);
   document.addEventListener("pointerdown", dropKeyRefocus, true);
   document.addEventListener("keydown", onAnyKey, true);
   document.addEventListener("keydown", onTabEscape, true);
