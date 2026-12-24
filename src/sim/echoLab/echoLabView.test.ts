@@ -32,6 +32,7 @@ import {
   characterNames,
   progressName,
   verdictWord,
+  showsVerdict,
   withoutBlanks,
   worthwhilePlan,
 } from "./echoLabView";
@@ -84,6 +85,10 @@ describe("withoutBlanks", () => {
     const whole = result(["Cruisewing"]);
     expect(withoutBlanks(whole)).toBe(whole);
   });
+  it("keeps an echo that only lacks its name: a set, a main stat or a substat makes it a real one", () => {
+    const rows = [{ echoId: "blank", echo: null, set: null, main: null, lines: 0 }, { echoId: "lines", echo: null, set: null, main: null, lines: 5 }, { echoId: "set", echo: null, set: "MoltenRift", main: null, lines: 0 }, { echoId: "main", echo: null, set: null, main: "ATK", lines: 0 }];
+    expect(withoutBlanks({ echoes: rows } as unknown as BestOwnerResult).echoes.map((e) => e.echoId)).toEqual(["lines", "set", "main"]);
+  });
 });
 
 describe("verdictWord", () => {
@@ -92,6 +97,11 @@ describe("verdictWord", () => {
     expect(verdictWord({ verdict: "keep", reason: "worn" })).toBe("Keep");
     expect(verdictWord({ verdict: "spare", reason: "close" })).toBe("Spare");
     expect(verdictWord({ verdict: "feed", reason: "no-gain" })).toBe("Feed");
+  });
+  it("the filter goes by the word on the echo: Keep lists none that says Equip", () => {
+    const equip = { verdict: "keep", reason: "upgrade" } as const;
+    expect([showsVerdict(equip, "upgrade"), showsVerdict(equip, "keep"), showsVerdict(equip, "all")]).toEqual([true, false, true]);
+    expect(showsVerdict({ verdict: "keep", reason: "worn" }, "keep")).toBe(true);
   });
 });
 
@@ -177,7 +187,7 @@ describe("the inventory verdict view model", () => {
     for (const verdict of ["keep", "spare", "feed"] as const) {
       const rows = applyFilters(echoes, { ...DEFAULT_FILTERS, verdict });
       expect(rows.every((r) => r.verdict === verdict)).toBe(true);
-      expect(rows).toHaveLength(echoes.filter((r) => r.verdict === verdict).length);
+      expect(rows).toHaveLength(echoes.filter((r) => r.verdict === verdict && r.reason !== "upgrade").length);
     }
     const worn = applyFilters(echoes, { ...DEFAULT_FILTERS, worn: "worn" });
     const free = applyFilters(echoes, { ...DEFAULT_FILTERS, worn: "free" });
@@ -318,11 +328,11 @@ describe("the verdict list's order and its lists", () => {
     expect(sortRows(rows, "newest").map((r) => r.echoId)).toEqual(["new", "mid", "old"]);
     expect(sortRows([rows[0]!, rows[2]!], "newest").map((r) => r.echoId)).toEqual(["new", "old"]);
   });
-  it("To equip shows upgrades only, a part of Keep", () => {
+  it("Equip and Keep each list the echoes that say so", () => {
     const rows = [row("a", 0.1, { reason: "upgrade" }), row("b", 0), row("c", -0.1, { verdict: "feed", reason: "no-gain" })];
     const show = (verdict: any): string[] => applyFilters(rows, { ...DEFAULT_FILTERS, verdict }).map((r) => r.echoId);
     expect(show("upgrade")).toEqual(["a"]);
-    expect(show("keep")).toEqual(["a", "b"]);
+    expect(show("keep")).toEqual(["b"]);
     expect(show("feed")).toEqual(["c"]);
   });
 });

@@ -176,9 +176,11 @@ export function lineTier(perPoint: Partial<Record<string, number>> | null | unde
   return { tier, worth, share };
 }
 
-/** The pass without the inventory's empty entries (a record with no echo in it): nothing in the game answers to them. */
+/** An inventory's empty entry: no echo, no set, no main stat and no substat. A record that only lacks its echo is a real one. */
+export const isBlank = (e: { echo: string | null; lines: number; set?: string | null; main?: string | null }): boolean => !e.echo && !e.set && !e.main && !e.lines;
+/** The pass without the inventory's empty entries: nothing in the game answers to them. */
 export function withoutBlanks(result: BestOwnerResult): BestOwnerResult {
-  const echoes = result.echoes.filter((e) => e.echo);
+  const echoes = result.echoes.filter((e) => !isBlank(e));
   return echoes.length === result.echoes.length ? result : { ...result, echoes };
 }
 
@@ -196,10 +198,10 @@ export function errorWords(raw: string): string {
 export type VerdictShow = "all" | "upgrade" | EchoVerdictKind;
 /** `/echo-lab?show=feed`: the list a tile links to */
 export const VERDICT_SHOWS: readonly VerdictShow[] = ["all", "upgrade", "keep", "spare", "feed"];
-export const showsVerdict = (row: Pick<EchoVerdict, "verdict" | "reason">, show: VerdictShow): boolean => (show === "all" ? true : show === "upgrade" ? row.reason === "upgrade" : row.verdict === show);
+export const showsVerdict = (row: Pick<EchoVerdict, "verdict" | "reason">, show: VerdictShow): boolean => (show === "all" ? true : show === "upgrade" ? row.reason === "upgrade" : row.verdict === show && row.reason !== "upgrade");
 
 export interface VerdictFilters {
-  /** "upgrade": the echoes that make a build stronger than what it wears, all of them inside "keep" */
+  /** the echoes under one verdict word: "keep" leaves out the ones that say Equip */
   verdict: VerdictShow;
   cost: "all" | number;
   set: string;

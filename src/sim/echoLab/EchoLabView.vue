@@ -99,7 +99,7 @@
         <div class="echo-lab__method" data-test-echo-lab-method>
           <p>Every echo is tried in every slot it can take on every resonator you have built: same cost, and each echo once per build. A main-echo slot only takes another copy of the echo that is there. The gain is the damage of the resonator's best rotation against a level 100 enemy with 20% resistance, set bonuses and main-echo buff included.</p>
           <p>A swap keeps every set bonus the build has and any Healing Bonus, and loses at most one Energy Regen roll (12.4%), because damage alone counts none of them.</p>
-          <p><b>Keep:</b> a build gains from it, someone wears it, a saved build holds it, or it is worth levelling. <b>Spare:</b> nobody needs it now, but it is close to what a build wears, a gamble to level, or has good substats. <b>Feed:</b> no build you have gains from it.</p>
+          <p><b>Equip:</b> a build gains from it. <b>Keep:</b> someone wears it, a saved build holds it, or it is worth levelling. <b>Spare:</b> nobody needs it now, but it is close to what a build wears, a gamble to level, or has good substats. <b>Feed:</b> no build you have gains from it.</p>
           <p v-if="judged">{{ echoCountText(judged.echoes.length) }} on {{ judged.characters.length }} built resonator{{ judged.characters.length === 1 ? "" : "s" }}, {{ fmtInt(judged.scorings) }} swaps scored.</p>
         </div>
       </Fold>
@@ -139,7 +139,7 @@ import EchoLabTabs from "./EchoLabTabs.vue";
 import EchoLabTransducers from "./EchoLabTransducers.vue";
 import EchoLabTune from "./EchoLabTune.vue";
 import EchoLabVerdicts from "./EchoLabVerdicts.vue";
-import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, leftOutNote, phaseLabel, showsVerdict, withoutBlanks, type VerdictFilters, type VerdictShow } from "./echoLabView";
+import { DEFAULT_FILTERS, VERDICT_SHOWS, activeFilterCount, characterName, echoCountText, isBlank, leftOutNote, phaseLabel, showsVerdict, withoutBlanks, type VerdictFilters, type VerdictShow } from "./echoLabView";
 import { useEchoLab } from "./useEchoLab";
 import { viewFromQuery, viewToQuery, type TransducerView } from "./transducerView";
 import { onAccountAdopted } from "../storage/crossTabSync";
@@ -299,7 +299,7 @@ watch(autoTeamBuffs, () => {
 });
 
 /** the list to level without the inventory's empty entries */
-const levelPlan = computed(() => (tunerPlan.value ? { ...tunerPlan.value, leftOut: tunerPlan.value.leftOut.filter((e) => e.echo) } : null));
+const levelPlan = computed(() => (tunerPlan.value ? { ...tunerPlan.value, leftOut: tunerPlan.value.leftOut.filter((e) => !isBlank(e)) } : null));
 /** the echoes with substats still to open, and the odds on each: folded under the plan, open on an older `?tab=tune` link */
 const unfinished = computed(() => judged.value?.echoes.filter((e) => e.lines < 5).length ?? 0);
 const oddsOpen = ref(tab.value === "tune");
