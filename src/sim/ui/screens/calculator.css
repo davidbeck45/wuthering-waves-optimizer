@@ -773,6 +773,92 @@ html[data-theme-style="light"] .command-bar .text-amber-400 {
   display: none; /* first of one */
 }
 
+/* 29. Team Buffs on a phone (batch 36, calc-04): nine screens, every buff two cut lines of its text and "Show all". A buff is one
+      row: switch, name, figure, and an arrow that opens the text (clampTexts.ts puts data-plus-clamp="fold" and the arrow there,
+      below 768 px only). Stacks and refinement stay in sight. Over the first buff: the header's second "Team Buffs" goes, its
+      buttons share a row. Matches on `/?screen=party`: one per buff; 0 elsewhere. */
+.calculations__screens [data-plus-clamp="fold"] {
+  display: none;
+}
+.calculations__screens [data-test-team-buffs-buff-row]:has(.plus-clamp__more--row) {
+  position: relative;
+  padding-right: 2.5rem;
+}
+.calculations__screens .plus-clamp__more--row {
+  position: absolute;
+  top: 0;
+  right: 0;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.calculations__screens .plus-clamp__more--row::before {
+  inset: 0;
+}
+.calculations__screens .plus-clamp__more--row::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid oklch(var(--bc) / 0.75);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-25%) rotate(45deg);
+}
+.calculations__screens .plus-clamp__more--row[aria-expanded="true"]::after {
+  transform: translateY(25%) rotate(225deg);
+}
+@media (max-width: 767px) {
+  .calculations__screens [data-test-team-buffs-buff-row] {
+    padding-block: 0.5rem;
+  }
+  /* the stacks may run on under the figure and the arrow */
+  .calculations__screens [data-test-team-buffs-buff-row] .leading-relaxed > :is(:has(> [data-test-team-buffs-buff-stacks]), :has(> [data-test-team-buffs-buff-refinement]), :has(> [data-test-team-buffs-buff-input-base])) {
+    gap: 0.375rem;
+    margin-right: -3.5rem;
+  }
+  .calculations__screens [data-test-team-buffs-buff-row] .btn-xs {
+    padding-inline: 0.35rem;
+  }
+  .calculations__screens [data-test-team-buffs-buff-input-base].input {
+    width: 3.25rem;
+  }
+  /* picture, name, count, Clear and the arrow in one line; a long name still pushes the last two under it */
+  .calculations__screens .team-buffs-workspace :has(> [data-test-team-buffs-slot-name]) {
+    gap: 0.25rem 0.375rem;
+    padding-inline: 0.625rem;
+  }
+  .calculations__screens .team-buffs-workspace [data-test-team-buffs-slot-name] {
+    flex-basis: auto;
+  }
+  .calculations__screens .team-buffs-workspace [data-test-team-buffs-slot-name] ~ .btn-xs:not(.btn-square) {
+    padding-inline: 0.25rem;
+  }
+  .calculations__screens .team-buffs-workspace__header {
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.625rem;
+  }
+  .calculations__screens .team-buffs-workspace__header > h3,
+  .calculations__screens .team-buffs-workspace__header > h3 + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .calculations__screens .team-buffs-workspace__header > :has(> [data-test-current-team-new]) {
+    width: 100%;
+    margin-left: 0;
+  }
+  .calculations__screens .team-buffs-workspace__header > :has(> [data-test-current-team-new]) > .btn {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
+
 /* 33. An echo's five actions on a phone (batch 36): two rows on each of five cards. Without their little pictures they are one. */
 @media (max-width: 767px) {
   .calculations__screens .echo__tile .flex-col:has(> [data-test-echo-item-browse]) {

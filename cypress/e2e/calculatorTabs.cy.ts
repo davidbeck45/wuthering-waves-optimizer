@@ -80,4 +80,22 @@ describe("The calculator's tabs", { viewportWidth: 412, viewportHeight: 915 }, (
     cy.get(`${summary} button .font-semibold`, { timeout: 30000 }).should(($names) => expect($names[0]!.offsetWidth).to.be.greaterThan(100));
     cy.get(`${summary} input[value="name"]`).should("be.visible");
   });
+
+  it("folds a buff to one row, and its arrow opens the text without switching the buff", () => {
+    open("party", { change: { teamBuffs: { character1: "Ciaccona", character2: "Chisa" } } });
+    const row = "[data-test-team-buffs-buff-row]:has([data-plus-clamp])";
+    cy.get(row, { timeout: 60000 }).first().as("row").scrollIntoView();
+    cy.get("@row").find("[data-plus-clamp]").should("not.be.visible");
+    cy.get("@row").find("input[type=checkbox]").invoke("prop", "checked").then((was) => {
+      cy.get("@row").find(".plus-clamp__more").should("have.attr", "aria-expanded", "false").click();
+      cy.get("@row").find("[data-plus-clamp]").should("be.visible");
+      cy.get("@row").find(".plus-clamp__more").should("have.attr", "aria-expanded", "true").and("have.attr", "aria-label").and("match", /^Hide the text: ./);
+      cy.get("@row").find("input[type=checkbox]").invoke("prop", "checked").should("equal", was);
+      cy.get("@row").find(".plus-clamp__more").click();
+      cy.get("@row").find("[data-plus-clamp]").should("not.be.visible");
+    });
+    cy.viewport(1440, 900);
+    cy.get("[data-test-team-buffs-buff-row] .plus-clamp__more").should("not.exist");
+    cy.get("[data-test-team-buffs-buff-row] .leading-relaxed > .opacity-70").first().should("be.visible");
+  });
 });

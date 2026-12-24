@@ -126,6 +126,29 @@ describe("skill texts on a phone", () => {
   });
 });
 
+describe("a buff's text on Team Buffs on a phone", () => {
+  it("is put away at once, and its arrow opens it without pressing the row", () => {
+    document.body.innerHTML = `<div data-test-team-buffs-buff-row="x"><div class="leading-relaxed"><span class="font-semibold">Pack Hunt</span><div class="opacity-70">short</div></div></div>`;
+    const row = vi.fn();
+    document.querySelector("[data-test-team-buffs-buff-row]")!.addEventListener("click", row);
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    const clamp = clampTexts(document);
+    clamp.scan();
+    const text = document.querySelector(".opacity-70")!;
+    const more = document.querySelectorAll<HTMLButtonElement>(`.${MORE}`);
+    expect(more).toHaveLength(1);
+    expect([text.getAttribute(CLAMP), more[0].getAttribute("aria-label"), more[0].getAttribute("aria-expanded")]).toEqual(["fold", "Show the text: Pack Hunt", "false"]);
+    more[0].click();
+    expect([text.getAttribute(CLAMP), more[0].getAttribute("aria-label"), more[0].getAttribute("aria-expanded")]).toEqual(["open", "Hide the text: Pack Hunt", "true"]);
+    more[0].click();
+    expect(text.getAttribute(CLAMP)).toBe("fold");
+    expect(row).not.toHaveBeenCalled();
+    clamp.stop();
+    expect(document.querySelector(`[${CLAMP}], .${MORE}`)).toBeNull();
+  });
+});
+
 describe("the build card's name", () => {
   it("shrinks a name wider than its row, and leaves one that fits", () => {
     document.body.innerHTML = `<div><h2 data-test-build-card-name style="font-size:56px">Yangyang: Xuanling</h2></div>`;
