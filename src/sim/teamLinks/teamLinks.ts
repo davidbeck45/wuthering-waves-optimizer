@@ -9,6 +9,7 @@
 // on Team rankings (`rankingsLinkOf`), the same logic MatrixTeamCard builds inline.
 import { rankingsMineHash } from "../account/accountState";
 import { characterShortName } from "../display/names";
+import { savedTeamFor } from "./teamRef";
 import { rotationPath, type RotationTarget } from "../rotation/hash";
 
 export type TeamLinkId = "cue" | "build" | "energy" | "rankings" | "timeline" | "buffs" | "endgame";
@@ -114,29 +115,8 @@ export const rankingsLinkOf = (rowKey: string): { path: string; hash: string } =
 
 /** The saved team these three are, when the id given names a team with exactly these members (any order): an id read
  *  from elsewhere (the Teams page's open team in sessionStorage) is used only when it still names this team. */
-export function savedTeamIdFor(
-  chars: ReadonlyArray<string>,
-  id: string | null | undefined,
-  teams: ReadonlyArray<{ id: string; characterIds: ReadonlyArray<string | null> }>,
-): string | null {
-  if (!id) return null;
-  const team = teams.find((t) => t.id === id);
-  const ids = team ? teamCharsOf(team.characterIds) : null;
-  if (!ids) return null;
-  const a = [...ids].sort().join("+");
-  const b = [...chars].sort().join("+");
-  return a === b ? id : null;
-}
-
-/** The one saved team that is these three (any order), for a page that names a team by its members (/rotation): null
- *  when none is, or when two saved teams are (nothing tells which). */
-export function savedTeamOf(chars: ReadonlyArray<string>, teams: ReadonlyArray<{ id: string; characterIds: ReadonlyArray<string | null> }>): string | null {
-  const want = [...chars].sort().join("+");
-  const hits = teams.filter((t) => {
-    const ids = teamCharsOf(t.characterIds);
-    return ids != null && [...ids].sort().join("+") === want;
-  });
-  return hits.length === 1 ? hits[0]!.id : null;
+export function savedTeamIdFor(chars: ReadonlyArray<string>, id: string | null | undefined, teams: ReadonlyArray<{ id: string; characterIds: ReadonlyArray<string | null> }>): string | null {
+  return id && savedTeamFor(teams, chars, { id })?.id === id ? id : null;
 }
 
 /** The members wuwa_calc ran without the account's build (not set up in the calculator), said the way /rotation says

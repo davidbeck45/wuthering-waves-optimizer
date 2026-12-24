@@ -36,7 +36,7 @@ vi.mock("../engine/useRileyAccount", () => ({
     const b = computed(() => base);
     // the saved team's own account: the base one unless the test pins it (`engine.pin` = its builds key)
     const own = (): RileyAccount => (engine.pin ? { ...base, buildsKey: engine.pin } : base);
-    return { base: b, ofTeam: own, ofComposition: own, key: computed(() => engine.pin) };
+    return { base: b, ofTeam: (t: { id?: string } | null) => (t?.id === "second" ? { ...base, buildsKey: "second" } : own()), ofComposition: own, key: computed(() => engine.pin) };
   },
 }));
 
@@ -88,5 +88,14 @@ describe("/energy on a saved team", () => {
     await after.ready();
     expect(engine.asked).toEqual([["solve", "plan"], ["trace", "plan"]]);
     expect(after.savedTeams.value[0]!.energy?.total).toBe(362_854);
+  });
+
+  it("one trio saved twice: the team named by id is the one measured and shown (batch 36)", async () => {
+    useTeamRotationsStore().teams = [{ id: "mine", name: "first", characterIds: IDS }, { id: "second", name: "second", characterIds: [...IDS].reverse() }] as never;
+    const needs = await needsOf();
+    await needs.measure(IDS, { teamId: "second" });
+    expect(engine.asked).toEqual([["solve", "second"], ["trace", "second"]]);
+    expect(needs.viewOf(IDS, undefined, { teamId: "second" })).toMatchObject({ id: "second", state: { status: "ok" } });
+    expect(needs.viewOf(IDS)).toMatchObject({ id: "mine" });
   });
 });

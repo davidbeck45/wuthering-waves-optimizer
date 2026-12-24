@@ -12,7 +12,8 @@ import { candidateAccount } from "../weaponValue/selector";
 import { rileyHeadless } from "./rileyNode";
 import { rileyNameOf } from "../rankings/castMapper";
 import { resolveTeamBuilds } from "../teamContext/resolveTeam";
-import { rileyAccountForTeam, rileyAccountOf, savedTeamOf } from "./rileyAccount";
+import { rileyAccountForTeam, rileyAccountOf } from "./rileyAccount";
+import { savedTeamFor } from "../teamLinks/teamRef";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -93,9 +94,9 @@ describe("the wuwa_calc account of a saved team (rileyAccountForTeam)", () => {
 
   it("finds the saved team of a composition in any order, and none for three nobody saved", () => {
     const [a, b, c] = team.characterIds as string[];
-    expect(savedTeamOf([pinned], [c!, a!, b!])).toBe(pinned);
-    expect(savedTeamOf([pinned], [a!, b!, "Verina"])).toBeNull();
-    expect(savedTeamOf([pinned], [])).toBeNull();
+    expect(savedTeamFor([pinned], [c!, a!, b!])).toBe(pinned);
+    expect(savedTeamFor([pinned], [a!, b!, "Verina"])).toBeNull();
+    expect(savedTeamFor([pinned], [])).toBeNull();
   });
 });
 
@@ -144,4 +145,16 @@ describe("who counts as owned without being set up: the app's copies of his acco
     expect([members.get("Taoqi"), isFreeCharacter("Taoqi")]).toEqual([true, true]);
     expect([members.get("Calcharo"), isFreeCharacter("Calcharo")]).toEqual([false, false]);
   }, 60_000);
+});
+
+describe("teamHaves on a team saved with the other Rover", () => {
+  it("reads the form the account plays, the build wuwa_calc runs for it", async () => {
+    const build = { ...exp.characters.Lynae };
+    const have = async (characters: Record<string, unknown>, id: string) => (await teamHaves({ characterIds: [id, "Mornye", "Aemeath"] }, characters as never, exp.inventory.echoes as never))[0];
+    const rover = { ...build, weapon: exp.characters.Lynae.weapon };
+    const own = await have({ ...exp.characters, RoverAeroMale: rover }, "RoverAeroMale");
+    expect(own!.have).toBeGreaterThan(100);
+    expect(await have({ ...exp.characters, RoverAeroMale: rover }, "RoverAeroFemale")).toMatchObject({ characterId: "RoverAeroFemale", have: own!.have });
+    expect((await have({ ...exp.characters }, "RoverAeroFemale"))!.have).toBeNull();
+  });
 });

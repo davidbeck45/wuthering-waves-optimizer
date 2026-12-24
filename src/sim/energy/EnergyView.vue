@@ -63,7 +63,7 @@
       <!-- a visit whose measurements are kept draws the list once, in its order (perf-10: the cards changed places) -->
       <SkelRows v-if="!settled && !order.length && opening" :rows="Math.min(teams.length, 4)" height="16rem" />
       <div v-else class="en-grid">
-        <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" :expanded="t.id === focusTeam" :page-failed="!!failure" @retry="energy.measure(t.characterIds, { force: true })" />
+        <EnergyTeamCard v-for="t in shownTeams" :key="t.id" :view="t" :expanded="t.id === focusTeam" :page-failed="!!failure" @retry="energy.measure(t.characterIds, { force: true, teamId: t.id })" />
       </div>
       <button v-if="filteredTeams.length > TEAM_LIMIT" type="button" class="plus-btn self-start" data-test-energy-teams-more @click="showAllTeams = !showAllTeams">
         {{ showAllTeams ? `Show the first ${TEAM_LIMIT}` : `Show all ${filteredTeams.length} teams` }}

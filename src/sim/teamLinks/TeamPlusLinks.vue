@@ -60,7 +60,6 @@ import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { intText } from "../energy/energyFormat";
 import { useEnergyNeeds } from "../energy/useEnergyNeeds";
-import { wornAccountKey } from "../engine/rileyRun";
 import type { RotationTarget } from "../rotation/hash";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { notSetUpText, savedTeamIdFor, TEAM_LINKS_FIRST, teamCharsOf, teamPlusLinks, type TeamLinkId } from "./teamLinks";
@@ -109,7 +108,7 @@ const links = computed(() =>
 
 /* ---- the Teams editor's measurement (not in links-only) ---- */
 const energy = props.linksOnly ? null : useEnergyNeeds();
-const view = computed(() => (energy && chars.value ? energy.viewOf(chars.value) : null));
+const view = computed(() => (energy && chars.value ? energy.viewOf(chars.value, undefined, { teamId: savedTeamId.value }) : null));
 const state = computed<"loading" | "ok" | "none">(() => {
   const s = view.value?.state;
   if (!s || s.status === "loading") return "loading";
@@ -127,15 +126,15 @@ function measureSoon(): void {
   // the account key moves on every build edit in the calculator: settle first
   timer = setTimeout(() => {
     timer = null;
-    if (chars.value) void energy.measure(chars.value);
+    if (chars.value) void energy.measure(chars.value, { teamId: savedTeamId.value });
   }, 400);
 }
 onMounted(() => {
   readOpenTeam();
-  if (energy && chars.value) void energy.measure(chars.value);
+  if (energy && chars.value) void energy.measure(chars.value, { teamId: savedTeamId.value });
 });
 watch(() => chars.value?.join("+") ?? "", readOpenTeam);
-if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${wornAccountKey(energy.account.value)}`, measureSoon);
+if (energy) watch(() => `${chars.value?.join("+") ?? ""}|${savedTeamId.value ?? ""}|${energy.accountKey.value}`, measureSoon);
 </script>
 
 <style scoped>

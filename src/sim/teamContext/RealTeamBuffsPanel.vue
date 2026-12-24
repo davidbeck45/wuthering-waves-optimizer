@@ -112,6 +112,7 @@ import { resolveCharacterEchoes } from "../../calculator/buildCharacterContext";
 import { deriveRealPanel, panelDifferences, realPanelWrite, type RealPanel } from "./realPanel";
 import { markTypicalPanel, typicalPanelSource } from "./typicalPanel";
 import { snapshotCharacters } from "../buildHistory/history";
+import { savedTeamFor } from "../teamLinks/teamRef";
 import { otherSavedPairs, savedPairsLine, savedTeamPairs, type SavedPair } from "./savedTeamPairs";
 
 const props = defineProps<{ character: string }>();
@@ -154,11 +155,8 @@ const inputs = computed(() => {
 });
 
 let run = 0;
-/** The first saved team of exactly these three: its rotation and pins are how the Teams page reads them. */
-function savedTeamOf(characterId: string, mates: readonly [string, string]): any | null {
-  const trio = [characterId, ...mates].sort().join("+");
-  return ((teamStore.teams ?? []) as any[]).find((t) => (t.characterIds ?? []).filter(Boolean).sort().join("+") === trio) ?? null;
-}
+/** The saved team of these three: its rotation and pins are how the Teams page reads them. */
+const savedTeamOf = (characterId: string, mates: readonly [string, string]): any | null => savedTeamFor((teamStore.teams ?? []) as any[], [characterId, ...mates]);
 async function derive(mates: [string, string], characterId = props.character): Promise<RealPanel> {
   return deriveRealPanel(characterId, mates, characterStore.characters as Record<string, any>, inventoryStore.echoes as any[], undefined, savedTeamOf(characterId, mates));
 }

@@ -4,7 +4,8 @@
 // was not taken for the team the player had saved, so its pinned builds were not read. Every Rover element, both genders.
 import { describe, expect, it } from "vitest";
 import type { TeamRotationPreset } from "../../teamRotations/presets";
-import { rileyAccountForTeam, rileyAccountOf, savedTeamOf } from "../engine/rileyAccount";
+import { rileyAccountForTeam, rileyAccountOf } from "../engine/rileyAccount";
+import { savedTeamFor } from "../teamLinks/teamRef";
 import { loadWuwaCalcTeamPresets } from "../presets";
 import { memberKeysOf, rileyTeamTarget, type RileyToolEngine } from "../ai/tools/riley";
 import type { ExportFile } from "../cli/exportShape";
@@ -79,18 +80,18 @@ describe("a male Rover's saved team, named by wuwa_calc's (female) key", () => {
   const saved = { id: "t-rover", name: "My Rover team", characterIds: [f.male, "Mornye", "Lynae"], buildIds: ["plan", null, null] };
 
   it("is found from the composition in either gender, any order", () => {
-    expect(savedTeamOf([saved], [f.female, "Mornye", "Lynae"])).toBe(saved);
-    expect(savedTeamOf([saved], ["Lynae", f.male, "Mornye"])).toBe(saved);
-    expect(savedTeamOf([saved], [f.female, "Mornye", "Verina"])).toBeNull();
+    expect(savedTeamFor([saved], [f.female, "Mornye", "Lynae"])).toBe(saved);
+    expect(savedTeamFor([saved], ["Lynae", f.male, "Mornye"])).toBe(saved);
+    expect(savedTeamFor([saved], [f.female, "Mornye", "Verina"])).toBeNull();
     // another element's Rover is another resonator build: not this team
-    expect(savedTeamOf([saved], ["RoverSpectroFemale", "Mornye", "Lynae"])).toBeNull();
+    expect(savedTeamFor([saved], ["RoverSpectroFemale", "Mornye", "Lynae"])).toBeNull();
   });
 
   it("runs at its own account from his key: the pinned build, not the active one", () => {
     const inventory = { echoes: [], equipped: {} };
     const base = rileyAccountOf(characters, inventory, [saved]);
     // /rotation#team=t… reads the members off his list (the female key) and asks for the saved team of those three
-    const own = rileyAccountForTeam(savedTeamOf([saved], [f.female, "Mornye", "Lynae"]), characters, inventory, [saved], { base });
+    const own = rileyAccountForTeam(savedTeamFor([saved], [f.female, "Mornye", "Lynae"]), characters, inventory, [saved], { base });
     expect(own).not.toBe(base);
     expect(own.entries["Electro Rover"]!.refine).toBe(5);
     expect(base.entries["Electro Rover"]!.refine).toBe(1);

@@ -108,7 +108,7 @@ import SkelRows from "../ui/SkelRows.vue";
 import { TRY_AGAIN } from "../display/terms";
 import SegControl from "../ui/SegControl.vue";
 import TeamPlusLinks from "../teamLinks/TeamPlusLinks.vue";
-import { savedTeamOf } from "../teamLinks/teamLinks";
+import { savedTeamFor } from "../teamLinks/teamRef";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import "./rotation.css";
 
@@ -136,7 +136,7 @@ const { phase, run, off, model, plan, problem, notice, warning, variants, hues, 
 // the team's three as the other team pages name them, and the saved team they are (when exactly one is)
 const memberKeys = computed(() => run.value?.members.map((m) => m.appKey) ?? []);
 const teamsStore = useTeamRotationsStore();
-const savedId = computed(() => (memberKeys.value.length === 3 ? savedTeamOf(memberKeys.value, (teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>) : null));
+const savedId = computed(() => (memberKeys.value.length === 3 ? (savedTeamFor((teamsStore.teams ?? []) as Array<{ id: string; characterIds: Array<string | null> }>, memberKeys.value)?.id ?? null) : null));
 const toolsTarget = computed(() => guardedTarget(parsed.value.target, memberKeys.value));
 const exactRow = computed(() => parsed.value.target?.kind === "team" && !!parsed.value.target.rowKey);
 // what the loop asks of the hands: inputs a minute off the cue card's own chips (effort.ts)

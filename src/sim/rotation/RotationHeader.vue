@@ -85,7 +85,7 @@ const hueOf = (name: string): string => props.hues.get(name) ?? "";
 /** report slots beyond the members ("Tune Break") and their share of the team DPS */
 const rest = computed(() => shareRest(props.run));
 const int = (n: number): string => fmtInt(n);
-const origin = computed(() => (props.exactRow ? "As in the Team rankings row you opened, not at your account." : "wuwa_calc's figures at your sequences and weapons."));
+const origin = computed(() => (props.exactRow ? "As in the Team rankings row you opened, not at your account." : props.subs === "mine" ? "wuwa_calc's figures at your sequences and weapons, on the echoes you wear." : "wuwa_calc's figures at your sequences and weapons."));
 /** one run's DPS, crit by crit: "8 runs in 10 land between 82,412 and 91,230 DPS" (null for a run without crit data) */
 const range = computed(() => runRange(props.run));
 const rangeLine = computed(() => (range.value ? rangeSentence(range.value, int, "DPS") : null));

@@ -7,7 +7,8 @@ import { useCharacterStore } from "../../stores/character";
 import { useInventoryStore } from "../../stores/inventory";
 import { useTeamRotationsStore } from "../../stores/teamRotations";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
-import { rileyAccountForTeam, rileyAccountOf, savedTeamOf, type PinnedTeam } from "./rileyAccount";
+import { rileyAccountForTeam, rileyAccountOf, type PinnedTeam } from "./rileyAccount";
+import { savedTeamFor } from "../teamLinks/teamRef";
 import { wornAccountKey, type RileyAccount } from "./rileyRun";
 
 export function useRileyAccount(): ComputedRef<RileyAccount> {
@@ -61,7 +62,7 @@ export function useRileyTeamAccounts(): RileyTeamAccounts {
     base,
     ofTeam,
     ofComposition: (characterIds) => {
-      const team = savedTeamOf(teams.value ?? [], characterIds);
+      const team = savedTeamFor(teams.value, characterIds);
       return team ? ofTeam(team) : base.value;
     },
     key: computed(() => [base.value, ...accounts.value].map(wornAccountKey).join(",")),
