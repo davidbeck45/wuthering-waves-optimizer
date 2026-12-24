@@ -133,6 +133,11 @@ describe("Team rankings on a page the table is too wide for", () => {
       personal(0);
       onScreen();
       nothingEmpty();
+      // the column folded away, the name says the weapon in it: Riley's row leaves the rank off such a name
+      cy.get(`${row} .c.option:not(:empty)`).first().should(($c) => {
+        expect($c.width(), "the Weapon column is shut").to.equal(0);
+        expect($c.prevAll(".name").first().attr("title"), "the name over it").to.equal(`With ${$c.text().trim()}`);
+      });
       // a reload draws the list from what was solved before: the whole of it at once, where a first visit fills it
       cy.reload();
       cy.get(row, { timeout: 180000 }).should("have.length.greaterThan", 3);

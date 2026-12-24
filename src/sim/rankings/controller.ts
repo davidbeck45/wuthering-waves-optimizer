@@ -1226,6 +1226,16 @@ function weaponPass(): void {
   unasked = new Set(gear.filter((_, n) => open(n) && !asked.has(n)));
   const empty = gear.filter((_, n) => !open(n));
   root.classList.toggle("wt-noweapons", empty.length === gear.length);
+  // his row leaves the rank off a name whose weapon stands in that column: with the column shut, "Lily" was all the row said
+  for (const at of empty) {
+    for (const row of drawn) {
+      const worn = row.children[at]?.textContent?.trim();
+      if (!worn) continue;
+      let name = at;
+      while (name > 0 && !row.children[name]!.classList.contains("name")) name -= 1;
+      (row.children[name] as HTMLElement).title = `With ${worn}`;
+    }
+  }
   let css = empty.length
     ? `.skittle-root:not(.wt-riley-pages):not(.wt-detail) .tgrid .trow>.c:is(${empty.map((i) => `:nth-child(${i + 1})`).join(",")}){width:0;min-width:0;padding-inline:0;overflow:hidden;font-size:0}`
     : "";
