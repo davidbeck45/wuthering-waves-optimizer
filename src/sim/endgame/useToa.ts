@@ -32,7 +32,7 @@ import { toaProgress } from "./toaProgress";
 import { onSavedResultsCleared } from "../persist/savedResults";
 import { followStorage } from "../storage/followStorage";
 import { backgroundRun } from "../perf/backgroundRun";
-import { nearMisses, planAlternatives, planOwnFirst, type Plan, type PlanAlternative } from "./vigorPlan";
+import { nearMisses, planAlternatives, planOwnFirst, type Plan, type PlanAlternative, type PlanInput } from "./vigorPlan";
 
 export const PREFS_KEY = "wtplus:endgame:prefs";
 export const CHECK_KEY = "wtplus:endgame:check";
@@ -294,12 +294,15 @@ export function useToa() {
     check.value && season.value ? planInputOf(season.value, check.value, { owned: owned.value, paceOf: prefs.usePace ? paceFor : undefined }) : null,
   );
   // no plan while a floor's HP is unpublished: it would seat teams around stages nobody could be timed on
+  const planOf = (input: PlanInput): Plan => {
+    const mine = new Set(check.value!.candidates.filter((c) => c.saved !== null).map((c) => c.id));
+    return planOwnFirst(input, (id) => mine.has(id));
+  };
   const plan = computed<Plan | null>(() => {
     if (!planInput.value || pending.value.length) return null;
-    const mine = new Set(check.value!.candidates.filter((c) => c.saved !== null).map((c) => c.id));
-    return planOwnFirst(planInput.value, (id) => mine.has(id));
+    return planOf(planInput.value);
   });
-  const alternatives = computed<PlanAlternative[]>(() => (planInput.value && plan.value ? planAlternatives(planInput.value, plan.value) : []));
+  const alternatives = computed<PlanAlternative[]>(() => (planInput.value && plan.value ? planAlternatives(planInput.value, plan.value, planOf) : []));
   const misses = computed(() => {
     if (!plan.value || !season.value) return [];
     const goals = new Map(season.value.towers.flatMap((t) => t.floors.map((f) => [f.id, f.goals] as const)));

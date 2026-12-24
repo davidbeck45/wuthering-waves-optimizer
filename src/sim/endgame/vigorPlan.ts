@@ -208,7 +208,8 @@ export function planOwnFirst(input: PlanInput, mine: (optionId: string) => boole
   return plan;
 }
 
-/** What the plan gives up if one timed stage can't have its team: the best plan without that option there. */
+/** What the plan gives up if one timed stage can't have its team: the best plan without that option there, by the rule
+ *  the plan itself was made with (`planOf`): beside a plan of the player's own teams, one by time alone read "−8.3s". */
 export interface PlanAlternative {
   stageId: string;
   /** the team the plan uses there now */
@@ -218,12 +219,13 @@ export interface PlanAlternative {
   secondsDelta: number;
 }
 
-export function planAlternatives(input: PlanInput, plan: Plan): PlanAlternative[] {
+// eslint-disable-next-line no-unused-vars -- the parameter of a function type
+export function planAlternatives(input: PlanInput, plan: Plan, planOf: (input: PlanInput) => Plan = planVigor): PlanAlternative[] {
   const out: PlanAlternative[] = [];
   for (const a of plan.assignments) {
     if (!a.timed || !a.option) continue;
     const drop = a.option.id;
-    const alt = planVigor({
+    const alt = planOf({
       ...input,
       stages: input.stages.map((s) => (s.id === a.stageId ? { ...s, options: s.options.filter((o) => o.id !== drop) } : s)),
     });

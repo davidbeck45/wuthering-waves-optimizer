@@ -204,7 +204,7 @@
         </p>
         <Fold>
           <div class="toa-rules">
-            <p>Every team you can field fights every floor's real HP and effects at your sequences, weapons and echoes. The time it takes gives the crests; the plan then picks one team per stage so that no resonator spends more than {{ VIGOR_PER_RESONATOR }} Vigor.</p>
+            <p>Every team you can field fights every floor's real HP and effects at your sequences, weapons and echoes. The time it takes gives the crests; the plan then picks one team per stage so that no resonator spends more than {{ VIGOR_PER_RESONATOR }} Vigor. Your saved teams go first wherever they earn as many crests.</p>
             <p>Vigor per resonator: side floors 1 to 4 cost 1, 2, 3 and 4, Hazard Tower floors 5. Check in game. The low side floors take any spare team and are counted as three crests.</p>
             <p>The fights are played perfectly against one target: no dodging, boss phases or invulnerable windows, and waves are added up as one HP pool. A kill time past the end of the simulated fight (the opener and 3 loops) carries on at the last loop's damage. Real clears take longer; log one under Calibrate to plan at your own pace.</p>
             <p>Crit luck: each hit crits on its own at that moment's Crit Rate, and the chances come from how far a run's damage spreads around the average. Nothing else varies in them.</p>
