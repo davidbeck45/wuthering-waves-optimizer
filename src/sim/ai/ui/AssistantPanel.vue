@@ -302,6 +302,7 @@ function measure(): void {
   topPx.value = Math.max(0, Math.round(nav ? bottom : 80));
 }
 const onPhoneChange = (): void => measure();
+let navSize: ResizeObserver | null = null;
 
 const scrollRef = ref<HTMLElement | null>(null);
 const inputRef = ref<HTMLTextAreaElement | null>(null);
@@ -521,10 +522,18 @@ onMounted(() => {
     scrollToBottom(true);
     if (state.open) focusPanel();
   });
+  // a page with a row of sections (the calculator, Inventory) is taller at the top than one without: opened on Teams, the
+  // panel lay over the last two sections of the calculator's row
+  const nav = document.getElementById("navbar-container");
+  if (nav && typeof ResizeObserver !== "undefined") {
+    navSize = new ResizeObserver(measure);
+    navSize.observe(nav);
+  }
 });
 onBeforeUnmount(() => {
   document.documentElement.classList.remove(ASK_SHEET_CLASS);
   window.removeEventListener("resize", measure);
+  navSize?.disconnect();
   phoneQuery?.removeEventListener?.("change", onPhoneChange);
 });
 </script>

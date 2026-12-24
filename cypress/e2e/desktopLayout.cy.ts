@@ -249,6 +249,21 @@ describe("desktop and tablet layouts", () => {
     });
   });
 
+  it("the assistant opened on a page without a section row leaves the calculator's whole row free", () => {
+    cy.viewport(1440, 900);
+    cy.visit("/share", seedAccount);
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.get('.nav-rail a[href="/"]').filter(":visible").last().click();
+    cy.get("[data-test-calculator-nav]", RUN).should("have.length.at.least", 5);
+    cy.get("[data-test-ai-panel]").should(($panel) => {
+      const sections = [...$panel[0]!.ownerDocument.querySelectorAll("[data-test-calculator-nav]")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+      const p = $panel[0]!.getBoundingClientRect();
+      expect(sections.length).to.be.greaterThan(4);
+      for (const s of sections) expect(s.bottom <= p.top + 1 || s.right <= p.left + 1, "a section under the panel").to.equal(true);
+    });
+  });
+
   it("Teams, Echoes and Updates name themselves once on a tablet, in the header", () => {
     cy.viewport(768, 1024);
     for (const [path, header, title] of [
