@@ -59,7 +59,7 @@ describe("the phone's bars", () => {
       const r = $logo[0].getBoundingClientRect();
       const at = $logo[0].ownerDocument.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)!;
       expect(at.hasAttribute("data-test-nav-plus-dim"), "the dim lies over the page and the header").to.eq(true);
-      cy.wrap(at).click(r.left + r.width / 2, r.top + r.height / 2);
+      cy.wrap(at).click(r.left + r.width / 2, r.top + r.height / 2, { force: true }); // force: its middle is under the sheet
     });
     cy.get("details.plus-nav--bottom").should("not.have.attr", "open");
     cy.location("pathname").should("eq", "/today");
