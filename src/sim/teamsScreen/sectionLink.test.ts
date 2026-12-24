@@ -62,4 +62,14 @@ describe("useSectionLink", () => {
     await settle();
     expect(router.currentRoute.value.fullPath).toBe("/");
   });
+
+  it("keeps the open tab in the address when the page corrects another key in the same moment", async () => {
+    const { router, tab } = await open("/inventory?page=99&tab=presets");
+    tab.value = "echoes";
+    await nextTick();
+    void router.replace({ query: { page: "14", tab: "presets" } }); // built from the address before the tab's own entry
+    await settle();
+    expect(router.currentRoute.value.fullPath).toBe("/inventory?page=14");
+    expect(tab.value).toBe("echoes");
+  });
 });
