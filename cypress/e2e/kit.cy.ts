@@ -196,6 +196,13 @@ describe("resonator briefs", () => {
     cy.get("[data-test-kit-other-costs] > summary").should("contain.text", "At the other 8 Team Costs");
     cy.get("[data-test-kit-other-costs] [data-test-kit-cost]").should("have.length", 8);
     cy.get('[data-test-kit-other-costs] [data-test-kit-cost="s2r1mdps"]').should("not.exist");
+    // and as wide in the fold as out of it (the fold's reading width cut them short on a desktop)
+    cy.get("[data-test-kit-other-costs]").invoke("attr", "open", "open");
+    cy.get("[data-test-kit-teams]").should(($teams) => {
+      const width = (selector: string) => $teams.find(selector)[0]!.getBoundingClientRect().width;
+      expect(width("[data-test-kit-other-costs] [data-test-kit-cost]"), "a card in the fold").to.be.greaterThan(width(".kit-list > [data-test-kit-cost]") - 40);
+    });
+    cy.get("[data-test-kit-other-costs]").invoke("removeAttr", "open");
     // the card that stands open is the Team Cost the account's team is read at. With no top team it can field (Riley's
     // 4745416), that is Riley's best team at the Team Cost nearest to S2 (one main DPS at S2), the one marked "nearest to
     // yours", and only that one; the rest are one line each (on c37c7f4 it was S6R1 DPS, where Buling · Aero Rover stood)

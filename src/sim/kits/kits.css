@@ -283,6 +283,11 @@
   display: grid;
   gap: 0.5rem;
 }
+/* these folds hold cards, not a text: as wide as the ones outside them, not the shared fold's reading width */
+.kit-fold > .plus-fold__body {
+  max-width: none;
+  padding-inline-start: 0;
+}
 .kit-dl {
   display: grid;
   gap: 0.45rem 0.9rem;

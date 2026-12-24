@@ -229,7 +229,7 @@
           </p>
           <div class="kit-list">
             <KitCostCard v-for="c in costsOut" :key="c.cost" v-bind="costProps(c)" />
-            <Fold v-if="costsIn.length" card :title="`At the other ${costsIn.length} Team Costs`" data-test-kit-other-costs>
+            <Fold v-if="costsIn.length" card :title="`At the other ${costsIn.length} Team Costs`" class="kit-fold" data-test-kit-other-costs>
               <div class="kit-list">
                 <KitCostCard v-for="c in costsIn" :key="c.cost" v-bind="costProps(c)" />
               </div>
@@ -284,7 +284,7 @@
           </ul>
           <p v-for="l in late" :key="l.title" class="kit-text mt-2">{{ l.title }} has no loop below S{{ l.minSequence }}.</p>
 
-          <Fold title="Every sequence, with Riley's notes" class="mt-3" data-test-kit-every-sequence>
+          <Fold title="Every sequence, with Riley's notes" class="kit-fold mt-3" data-test-kit-every-sequence>
           <p class="kit-muted">
             What each level adds to team DPS over the level below, in {{ name }}'s best {{ ladderCost }} team, and Riley's own note on how wuwa_calc
             models it.
