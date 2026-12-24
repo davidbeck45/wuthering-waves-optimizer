@@ -2,6 +2,7 @@
 // that nothing at all is written with the switch off.
 import { effectScope, nextTick, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useSettingsStore } from "../../stores/settings";
 import { isBetaOn, setBeta } from "../beta/useBeta";
 import { WUWA_CALC_COMMIT } from "../engine/engineCommit";
 import { useConfirm } from "../../composables/useConfirm";
@@ -84,6 +85,7 @@ describe("with the switch turned off in another tab", () => {
     expect(await followNow({ client: fakeClient(() => stored(false)) })).toEqual([]);
     expect([keyOf("a"), localStorage.getItem(HISTORY_KEY)]).toEqual(["Old", null]);
     expect(isBetaOn("followTeams"), "and the page says so").toBe(false);
+    expect((useSettingsStore() as any).labs["plus:followTeams"].isEnabled, "this tab's next stored setting keeps it off").toBe(false);
     setBeta("followTeams", true);
     const client = fakeClient();
     expect(await followNow({ client })).toEqual([]);

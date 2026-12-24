@@ -8,7 +8,8 @@
 import { computed, ref, type ComputedRef } from "vue";
 import { useSettingsStore } from "../../stores/settings";
 import { isLabEnabled } from "../../utils/labs";
-import { betaKey, type BetaId } from "./betaFeatures";
+import { withoutPersisting } from "../storage/persistGuard";
+import { BETA_FEATURES, betaKey, type BetaId } from "./betaFeatures";
 
 /** Read off the address the page was LOADED with: this file comes with the first page that needs it, and by then a click or
  *  two on the site's own links have taken the query off the address bar. */
@@ -21,32 +22,46 @@ export function asksForOff(): boolean {
 /** every beta feature is off for this visit, by the address */
 export const betaPaused = ref(asksForOff());
 
-/** turned off in another tab, found out right before a write (`isBetaStillOn`) */
-const offElsewhere = ref<ReadonlySet<string>>(new Set());
+/** Takes the beta switches over from what another tab stored, without a write. The settings are written whole, so a tab that
+ *  kept its own copy would turn a switch back on with the next thing it stores. */
+function takeOver(raw: string | null): void {
+  if (!raw) return;
+  let stored: object | null = null;
+  try {
+    stored = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (!stored || typeof stored !== "object") return;
+  const now = stored;
+  const settings = useSettingsStore();
+  const moved = BETA_FEATURES.map((f) => betaKey(f.id)).filter((k) => isLabEnabled(now, k) !== isLabEnabled(settings, k));
+  if (!moved.length) return;
+  const labs = Object.fromEntries(moved.map((k) => [k, { isEnabled: isLabEnabled(now, k) }]));
+  withoutPersisting(() => settings.$patch((state: { labs?: object }) => void (state.labs = { ...state.labs, ...labs })));
+}
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => e.key === "settings" && takeOver(e.newValue));
 
 export function isBetaOn(id: BetaId): boolean {
-  return !betaPaused.value && !offElsewhere.value.has(id) && isLabEnabled(useSettingsStore(), betaKey(id));
+  return !betaPaused.value && isLabEnabled(useSettingsStore(), betaKey(id));
 }
 
 export function useBeta(id: BetaId): ComputedRef<boolean> {
   return computed(() => isBetaOn(id));
 }
 
-/** Is it still on in what the browser holds? The settings of two tabs do not follow each other, so a feature that writes by
- *  itself asks this right before it writes: turned off in another tab, it is off here too, until this tab turns it on. */
+/** Is it still on in what the browser holds? A feature that writes by itself asks this right before it writes: turned off in
+ *  another tab, it is off here too, also when this tab has not heard of it yet. */
 export function isBetaStillOn(id: BetaId): boolean {
   if (!isBetaOn(id)) return false;
   try {
-    const raw = localStorage.getItem("settings");
-    if (!raw || isLabEnabled(JSON.parse(raw), betaKey(id))) return true;
+    takeOver(localStorage.getItem("settings"));
   } catch {
-    return true; // nothing to read: this tab's own switch counts
+    // nothing to read: this tab's own switch counts
   }
-  offElsewhere.value = new Set([...offElsewhere.value, id]);
-  return false;
+  return isBetaOn(id);
 }
 
 export function setBeta(id: BetaId, isEnabled: boolean): void {
-  offElsewhere.value = new Set([...offElsewhere.value].filter((x) => x !== id));
   useSettingsStore().upsertLab({ [betaKey(id)]: { isEnabled } });
 }

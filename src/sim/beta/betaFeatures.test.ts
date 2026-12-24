@@ -73,6 +73,24 @@ describe("the switches", () => {
     window.history.replaceState(null, "", "/");
     vi.restoreAllMocks();
   });
+  it("follow another tab, so that this one's next stored setting does not turn a switch back on", () => {
+    const { id } = BETA_FEATURES[0];
+    const other = (isEnabled: boolean): string => JSON.stringify({ labs: { [betaKey(id)]: { isEnabled } }, config: { theme: "nord" } });
+    const theme = useSettingsStore().config?.theme;
+    setBeta(id, true);
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    window.dispatchEvent(new StorageEvent("storage", { key: "settings", newValue: other(false) }));
+    expect(useSettingsStore().labs).toMatchObject({ [betaKey(id)]: { isEnabled: false } });
+    expect(isBetaOn(id)).toBe(false);
+    window.dispatchEvent(new StorageEvent("storage", { key: "settings", newValue: other(true) }));
+    expect(isBetaOn(id)).toBe(true);
+    // the switches only, and nothing is written back
+    for (const newValue of [null, "{", "3"]) window.dispatchEvent(new StorageEvent("storage", { key: "settings", newValue }));
+    expect(isBetaOn(id)).toBe(true);
+    expect(useSettingsStore().config?.theme).toBe(theme);
+    expect(write).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
   it("stand in Settings, Labs with a name, and offer the page once they are on", async () => {
     const page = mount(PlusBetaLabs, { global: { stubs } });
     const { id, title } = BETA_FEATURES[0];
