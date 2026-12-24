@@ -134,7 +134,7 @@ export function accountStateOf(
   return {
     characters: out,
     teams: accountTeams,
-    echoes: { total: (inventory.echoes ?? []).length, equipped: wornEchoCount(inventory.equipped) },
+    echoes: { total: ownedEchoCount(inventory.echoes), equipped: wornEchoCount(inventory.equipped) },
     summary: {
       characters: list.length,
       owned: list.filter((c) => c.owned).length,
@@ -144,6 +144,15 @@ export function accountStateOf(
       rotations: list.reduce((n, c) => n + c.rotations, 0),
     },
   };
+}
+
+/** The inventory's echoes without its empty entries (a card added by hand and never filled in), counted as on Echo Lab (`isBlank`) and in
+ *  the inventory's own verdict line: My account said 267 beside their 265. */
+export function ownedEchoCount(echoes: readonly unknown[] | null | undefined): number {
+  return (echoes ?? []).filter((raw) => {
+    const e = raw as Record<string, unknown> | null;
+    return !!e && !!(e.echo || e.echoSet || e.stat || [1, 2, 3, 4, 5].some((n) => e[`echoSubStatsType${n}`]));
+  }).length;
 }
 
 /** Echoes someone wears. Taking an echo off leaves its key behind with no wearer, so the map's size is not the count. */

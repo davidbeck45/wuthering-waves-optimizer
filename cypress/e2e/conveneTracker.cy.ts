@@ -384,7 +384,7 @@ describe("released content only", () => {
     cy.get('[data-test-convene-live-banner="Lily"] a').should("have.attr", "href", "https://wutheringwaves.kurogames.com/en/main/news/detail/5736");
     cy.get('[data-test-convene-live-banner="Sigrika"] a').should("have.attr", "href", "https://wutheringwaves.kurogames.com/en/main/news/detail/5754");
     for (const name of ["Lily", "Lullaby", "Sigrika", "Qiuyuan", "Solsworn Ciphers", "Emerald Sentence"]) {
-      cy.get(`[data-test-convene-live-banner="${name}"]`).should("contain.text", "Nov 12, 10:00 (version update) – Dec 3, 09:59");
+      cy.get(`[data-test-convene-live-banner="${name}"]`).should("contain.text", "Nov 12, 10:00 AM (version update) – Dec 3, 9:59 AM");
       cy.get(`[data-test-convene-live-banner="${name}"] [data-test-convene-countdown]`).should("have.text", "15d 22h left");
     }
     cy.get("[data-test-convene-live-chip]").should("contain.text", "3.8 Phase I");

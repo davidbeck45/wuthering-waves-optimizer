@@ -8423,6 +8423,7 @@ The eight `?tab=` ids stay as addresses; `EchoLabTabs.vue` maps them to six view
 - An echo's word comes from `verdictWord(row)`, never from `VERDICT_LABEL`: an echo to equip says Equip. The Keep filter goes by the word too, so it
   leaves those out (`showsVerdict` is the one line to turn that back), and the inventory's bar counts the same way.
 - The lab's results still hold an inventory's empty entries. The page takes them out with `withoutBlanks()`, so results kept from before stay valid.
+  My account counts without them too (`ownedEchoCount`, `account/accountState.ts`).
 - The Tuner fields are one module-level form (`useTunerBudget.ts`) under the old storage key; it follows a save in another tab.
 - `gainPct` writes a gain: one decimal, two under 0.095%. The lock plan tables keep two (`signedPct(x, 2)`): figures side by side to choose between.
 - The list's filters, its order and the open card are kept in the browser's history entry (`entryState.ts`), so Back from the calculator and a reload
