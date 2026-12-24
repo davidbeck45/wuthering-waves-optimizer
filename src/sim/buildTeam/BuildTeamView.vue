@@ -30,13 +30,15 @@
     <EmptyState
       v-if="noEchoes && (mode === 'account' || phase === 'pick')"
       title="Import your echoes first"
-      text="Build my team re-gears a team from the echoes you own, and this browser has none yet. Then pick a team below."
+      :text="`Build my team re-gears ${mode === 'account' ? 'your teams' : 'a team'} from the echoes you own, and this browser has none yet.`"
       account
       compact
       class="mb-4"
       data-test-build-team-no-echoes
     />
-    <BuildAccountPanel v-if="mode === 'account'" />
+    <!-- echoes, and fewer than three to give them to: the way on, not three lists with nothing in them -->
+    <EmptyState v-else-if="few && (mode === 'account' || phase === 'pick')" :title="setUpTitle" text="A team needs three resonators with a weapon in the calculator. They may be without echoes: this page picks those." :ways="setUpWays" compact class="mb-4" data-test-build-team-few />
+    <BuildAccountPanel v-if="mode === 'account' && !noEchoes && !few" />
 
     <Notice v-if="mode === 'team' && error && phase !== 'error'" tone="warn" :summary="error" role="alert" class="mb-4" data-test-build-team-error />
     <div v-if="mode === 'team' && only && team && phase !== 'pick'" role="status" class="bt-only" data-test-build-team-only>
@@ -47,8 +49,8 @@
     </div>
 
     <div v-if="mode === 'team' && phase === 'pick'" class="plus-stack">
-      <BuildTeamPicker />
-      <BuildTeamChooser v-if="!noEchoes" :teams="teamStore.teams" :characters="characterStore.characters" />
+      <BuildTeamPicker v-if="teamStore.teams.length || !(noEchoes || few)" />
+      <BuildTeamChooser v-if="!noEchoes && !few" :teams="teamStore.teams" :characters="characterStore.characters" />
     </div>
 
     <template v-else-if="mode === 'team' && team">
@@ -241,7 +243,7 @@ import BuildTeamPlanCard from "./BuildTeamPlanCard.vue";
 import BuildTeamResultCard from "./BuildTeamResultCard.vue";
 import BuildTeamSwitch from "./BuildTeamSwitch.vue";
 import PlusPageHeader from "../ui/PlusPageHeader.vue";
-import EmptyState from "../ui/EmptyState.vue";
+import EmptyState, { ACCOUNT_WAYS } from "../ui/EmptyState.vue";
 import WorkStatus from "../display/WorkStatus.vue";
 import Fold from "../ui/Fold.vue";
 import Notice from "../ui/Notice.vue";
@@ -341,6 +343,11 @@ function barValue(slot: number): number {
 
 /** the inventory holds no echo: nothing for either mode to build with */
 const noEchoes = computed(() => !(inventoryStore.echoes?.length ?? 0));
+/** resonators with a weapon: what a team is made of */
+const setUpCount = computed(() => Object.values((characterStore.characters ?? {}) as Record<string, { weapon?: string } | undefined>).filter((c) => c?.weapon).length);
+const setUpTitle = computed(() => (setUpCount.value ? `${setUpCount.value} of 3 resonators set up` : "No resonator set up yet"));
+const few = computed(() => setUpCount.value < 3);
+const setUpWays = computed(() => ACCOUNT_WAYS.filter((w) => w.id !== "echoes").map((w) => (w.id === "build" && setUpCount.value ? { ...w, title: "Set up another resonator" } : w)));
 const tickNote = computed(() => (result.value ? teamTickNote(result.value, saveSlots.value, saveWhy.value, teamFigure.value?.after ?? null) : null));
 /** same echoes and a set bonus switched on, or new echoes plus a buff: said before the figure, and on the Save button */
 const changeNote = computed(() =>
