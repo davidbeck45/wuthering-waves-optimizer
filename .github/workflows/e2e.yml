@@ -24,6 +24,14 @@ jobs:
           - optimizer
           - team-rotations
           - app
+          - plus-dev-1
+          - plus-dev-2
+          - plus-dev-3
+          - plus-1
+          - plus-2
+          - plus-3
+          - plus-4
+          - plus-5
           - calculator-1
           - calculator-2
           - rest
@@ -32,7 +40,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
         with:
-          submodules: true # vendor/wuwa_calc backs /rankings (plus shard)
+          submodules: true # vendor/wuwa_calc backs /rankings
 
       - name: Setup Node.js
         uses: actions/setup-node@v3
@@ -47,9 +55,9 @@ jobs:
         run: |
           # The built app, not the dev server: it loads in a fraction of the time,
           # and dev page loads sometimes hung past Cypress's 60s limit.
-          # Wuthering Tools+: the app shard holds the Tools+ specs, and about thirty of their tests reach into a dev
-          # server's own files (/src/...), which a build does not have; that shard keeps the dev server.
-          if [ "${{ matrix.shard }}" = "app" ]; then
+          # Wuthering Tools+: the plus-dev shards keep the dev server. Their specs reach into its own files (/src/...),
+          # which a build does not have (scripts/e2ePlusShards.ts).
+          if [[ "${{ matrix.shard }}" == plus-dev-* ]]; then
             npx vite dev &
           else
             ROLLDOWN_WORKER_THREADS=4 ROLLDOWN_MAX_BLOCKING_THREADS=32 npx vite build

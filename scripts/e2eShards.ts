@@ -15,6 +15,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PLUS_SHARDS } from "./e2ePlusShards";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const specsDir = "cypress/e2e";
@@ -26,6 +27,7 @@ export const SHARDS: Record<string, string[]> = {
   "team-rotations": ["cypress/e2e/teamRotations/**/*.cy.ts"],
   // Pages, navigation, sign-in and inventory.
   app: ["cypress/e2e/*.cy.ts", "cypress/e2e/auth/**/*.cy.ts", "cypress/e2e/inventory/**/*.cy.ts"],
+  ...PLUS_SHARDS, // Wuthering Tools+
   // The calculator's slowest specs, about 6.5 minutes each on CI (December 2026).
   "calculator-1": [
     "cypress/e2e/calculator/buildCard.cy.ts",
@@ -61,7 +63,8 @@ export function shardSpecs(name: string, cwd = root): string[] {
   }
   const patterns = SHARDS[name];
   if (!patterns) throw new Error(`Unknown shard "${name}". Shards: ${shardNames().join(", ")}`);
-  return sorted(patterns.flatMap((pattern) => fs.globSync(pattern, { cwd })));
+  const plus = name === "app" ? new Set(Object.values(PLUS_SHARDS).flat()) : null; // Wuthering Tools+: these have shards of their own
+  return sorted(patterns.flatMap((pattern) => fs.globSync(pattern, { cwd }))).filter((spec) => !plus?.has(spec));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
