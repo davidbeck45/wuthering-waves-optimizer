@@ -11,6 +11,7 @@ import { calcTeamRotationDamage, type TeamRotationAction } from "../../calculato
 import { resolveTeamEnemyConfig, type TeamEnemyConfig } from "../../calculator/buildCharacterContext";
 import { teamRotationPresets } from "../../teamRotations/presets";
 import { loadWuwaCalcRotationPresets, loadWuwaCalcTeamPresets, teamPresetForAccount } from "../presets";
+import { teamForAccount } from "../buildTeam/teamForAccount";
 import { resolveTeamCharacters } from "../teamContext/resolveTeam";
 import { characterDisplayName, isRosterCharacter, weaponDisplayName } from "../display/names";
 import { parsePresetName } from "../presets/presetName";
@@ -266,7 +267,9 @@ export async function teamCandidatesOf(characters: Record<string, any>, teams: a
   const candidates: TeamCandidate[] = [];
   let skipped = 0;
   const owned = (cids: Array<string | null>): cids is string[] => cids.length === 3 && cids.every((c) => !!c && !!characters[c]);
-  for (const t of teams ?? []) {
+  for (const stored of teams ?? []) {
+    // a team saved under the Rover form the account does not play counts with the account's own (batch 36)
+    const t = stored ? teamForAccount(stored, characters) : stored;
     if (!t?.actions?.length || !owned(t.characterIds ?? [])) { skipped += 1; continue; }
     candidates.push({ id: t.id, name: t.name, source: "yours", team: { name: t.name, characterIds: t.characterIds, buildIds: t.buildIds, actions: t.actions, duration: t.duration ?? null, handoffs: t.handoffs ?? null } });
   }
