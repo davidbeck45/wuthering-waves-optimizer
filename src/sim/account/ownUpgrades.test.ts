@@ -12,7 +12,7 @@ import { drawerOwnOf, echoRows, energyRows, ownUpgradeRows, sortOwnRows, tunerRo
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const armed = { weapon: "StaticMistW" };
+const armed = { weapon: "StaticMistW", echoes: { 0: { echoId: "worn" } } };
 const characters: Record<string, any> = { Carlotta: armed, Zhezhi: armed, Shorekeeper: armed, Verina: armed };
 
 function upgrade(over: Partial<EchoUpgrade> = {}): EchoUpgrade {
@@ -153,7 +153,7 @@ describe("Tuner plan rows", () => {
   it("ask for the Tuners when none are entered: one row, no figure", () => {
     const rows = tunerRows({ budget: { ...EMPTY_BUDGET }, result: tunerResult([candidate("e1", 20, 30_000)]) });
     expect(rows).toHaveLength(1);
-    expect(rows[0]!.title).toBe("Enter your Tuners in Echo Lab › Tuner plan");
+    expect(rows[0]!.title).toBe("Enter your Tuners in Echo Lab › Level next");
     expect(rows[0]!.own).toBeNull();
     expect(rows[0]!.figure).toBeNull();
     expect(rows[0]!.characterId).toBeNull();
@@ -177,7 +177,7 @@ describe("Tuner plan rows", () => {
     expect(rows[0]!.team).toBeNull();
     expect(rows[0]!.teamNote).toMatch(/expectation/);
     expect(rows[0]!.todo).toBe("Level Verina's Impermanence Heron (Main echo) from +10 to +25 where it sits: 20 Tuners, 20K Echo EXP.");
-    expect(rows[0]!.note).toBe("Step 2 of the Tuner plan.");
+    expect(rows[0]!.note).toBe("Step 2 of Level next.");
   });
 
   it("say what the budget is short of when the next step does not fit", () => {
@@ -234,6 +234,18 @@ describe("Energy Regen rows", () => {
   it("title a synced wuwa_calc team the way the other lists do", () => {
     const synced = { ...view("t9", ["Carlotta", "Zhezhi", "Shorekeeper"], [short]), name: "wuwa_calc Carlotta S6R5 DPS · S1R1/S6R1 team · Zhezhi + Shorekeeper" };
     expect(energyRows([synced], characters)[0]!.title).toBe(`Needs ${short.short.toFixed(1)}% more Energy Regen in Carlotta · Zhezhi + Shorekeeper`);
+  });
+
+  it("someone who wears no echo at all is told so, before the other shortfalls, never counted in rolls; the figure stays", () => {
+    const bare = check("Shorekeeper", 140, 139);
+    const without = { ...characters, Shorekeeper: { ...characters.Shorekeeper, echoes: {} } };
+    const rows = energyRows([view("t1", ["Carlotta", "Zhezhi", "Shorekeeper"], [short, bare])], without);
+    const row = rows.find((r) => r.characterId === "Shorekeeper")!;
+    expect(row).toMatchObject({ title: "Wears no echoes yet", noEchoes: true, teamTitle: "Team t1", figure: { text: `${bare.short.toFixed(1)}%` }, alsoLink: { label: "Gear Shorekeeper" } });
+    expect(row.todo).toBe(`Any set with Energy Regen helps: ${showHave(139).toFixed(1)}% now, Team t1 needs ${showNeed(140).toFixed(1)}%.`);
+    expect(sortOwnRows(rows)[0]!.row).toBe(row);
+    // a team that pins another build of theirs is not judged by the active one
+    expect(energyRows([view("t1", ["Carlotta", "Zhezhi", "Shorekeeper"], [check("Shorekeeper", 140, 139, { buildName: "Healer" })])], without)[0]!.noEchoes).toBe(false);
   });
 
   it("name the build the team runs and the kit floor, and point at the echoes row when its re-gear covers the need", () => {

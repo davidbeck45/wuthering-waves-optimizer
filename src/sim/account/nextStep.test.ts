@@ -7,7 +7,7 @@ import type { InvestItem } from "./investPlan";
 const echoes = (id: string, own: number, team: number | null): OwnRow =>
   ({ id: `${id}:echoes`, kind: "echoes", characterId: id, title: "", todo: "", own, ownLabel: "own", ownDetail: null, team: team === null ? null : { teamName: "A · B + C", gain: team }, teamNote: null, figure: null, note: null, link: { label: "Open Build my team", to: `/build-team?only=${id}` } }) as unknown as OwnRow;
 const energy = (id: string, short: string): OwnRow =>
-  ({ id: `energy:${id}`, kind: "energy", characterId: id, title: `Needs ${short} more Energy Regen in A · B + C`, todo: "", own: null, ownLabel: "", ownDetail: null, team: null, teamNote: null, figure: { text: short, caption: "ER short" }, note: null, link: { label: "Open Energy check", to: "/energy" }, alsoLink: { label: "x", to: `/build-team?er=${id}` } }) as unknown as OwnRow;
+  ({ id: `energy:${id}`, kind: "energy", characterId: id, title: `Needs ${short} more Energy Regen in A · B + C`, todo: "", own: null, ownLabel: "", ownDetail: null, team: null, teamNote: null, figure: { text: short, caption: "ER short" }, teamTitle: "A · B + C", note: null, link: { label: "Open Energy check", to: "/energy" }, alsoLink: { label: `Re-gear ${id}`, to: `/build-team?er=${id}` } }) as unknown as OwnRow;
 const seq = (id: string, gain: number, team: number | null) => ({ id: `${id}:sequence:3`, characterId: id, kind: "sequence", from: "S2", to: "S3", label: "S3", gain, team: team === null ? null : { teamName: "A · B + C", gain: team } }) as unknown as InvestItem;
 const base: NextStepInput = { rows: [], check: { state: "idle", done: 0, total: 0, label: "" }, items: null, rankingReady: true, planRunning: false, investBy: "team" };
 
@@ -24,6 +24,19 @@ describe("nextStepOf", () => {
   it("then the largest Energy Regen shortfall, one press from the re-gear for that team", () => {
     const step = nextStepOf({ ...base, rows: [energy("Mornye", "8.0%"), energy("Suisui", "12.5%")] });
     expect(step).toMatchObject({ kind: "energy", characterId: "Suisui", text: "12.5% short for A · B + C", to: "/build-team?er=Suisui", gain: null });
+  });
+
+  it("someone who wears no echoes comes before a larger shortfall, in those words", () => {
+    const bare: OwnRow = { ...energy("Mornye", "8.0%"), title: "Wears no echoes yet", noEchoes: true, alsoLink: { label: "Gear Mornye", to: "/build-team?er=Mornye" } };
+    expect(nextStepOf({ ...base, rows: [energy("Suisui", "12.5%"), bare] })).toMatchObject({ kind: "energy", characterId: "Mornye", title: "Mornye wears no echoes yet", text: "8.0% Energy Regen short for A · B + C", button: "Gear Mornye" });
+  });
+
+  it("holds one waiting step while the teams' Energy Regen is measured, and never a button that changes under the finger", () => {
+    const busy = { ...base, energyBusy: true };
+    expect(nextStepOf({ ...busy, rows: [energy("Mornye", "8.0%")] })).toMatchObject({ kind: "wait", button: null });
+    expect(nextStepOf(busy)).toMatchObject({ kind: "wait", button: null });
+    // a free re-gear is first whatever the energy check says
+    expect(nextStepOf({ ...busy, check: { ...base.check, state: "done" }, rows: [echoes("Lynae", 0.05, 0.042)] }).kind).toBe("echoes");
   });
 
   it("then the echo check nobody has run, and the best paid step once it has", () => {

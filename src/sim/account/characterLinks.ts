@@ -39,7 +39,7 @@ export function characterLinks(key: string, owned: boolean, opts: CharacterLinkO
   if (owned) {
     all.push({ id: "cost", label: "Cost to max", why: "Every material left for the resonator, the weapon and the skills", to: `/account?focus=${enc(key)}&section=cost` });
     all.push({ id: "weapons", label: "Weapon value", why: "What the signature and each refinement add on your build", to: `/weapons?focus=${enc(key)}` });
-    all.push({ id: "echo-lab", label: "Re-roll advisor", why: "Which of their echoes to tune further, from Echo Lab", to: `/echo-lab?tab=reroll&character=${enc(key)}` });
+    all.push({ id: "echo-lab", label: "Re-roll", why: "Which of their echoes to tune further, from Echo Lab", to: `/echo-lab?tab=reroll&character=${enc(key)}` });
   }
   all.push({ id: "buffs", label: "Buff finder", why: "Every buff they can receive, and who in the game gives it", to: buffsLinkOf(key) });
   const omit = new Set(opts.omit ?? []);

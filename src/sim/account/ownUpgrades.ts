@@ -20,6 +20,7 @@ import { isSetUp } from "../myRankings/rankRoster";
 import { buildTeamLinkOf } from "../teamLinks/teamLinks";
 import { compact as compactNum, pct } from "../myRankings/format";
 import { parsePresetName } from "../presets/presetName";
+import { equippedEchoCount } from "./buildScore";
 import { echoName, slotLabel } from "../echoLab/echoLabView";
 import { planTuners, type TunerBudget } from "../echoLab/tunerBudget";
 import type { TunerCandidate, TunerCandidatesResult } from "../echoLab/tunerPlan";
@@ -62,6 +63,10 @@ export interface OwnRow {
   /** a second line: the ER floor a re-gear meets, buffs it switches on, the chance a spare echo is kept */
   note: string | null;
   link: OwnLink;
+  /** an Energy Regen row: the team it is about, as the other lists title it */
+  teamTitle?: string;
+  /** an Energy Regen row of someone who wears no echo at all: the echoes are the point, not a roll count */
+  noEchoes?: boolean;
   /** a second way to act on it, beside `link`: an Energy Regen row's "Re-gear <name>" (Build my team on
    *  that team, that member alone; batch 21, ideas-02) */
   alsoLink?: { label: string; to: string };
@@ -78,7 +83,7 @@ export const TUNER_STEPS = 3;
 
 /** a gain this small reads as "+0.0 %": not a direction */
 const MIN_SHOWN = 0.0005;
-const TUNER_LINK: OwnLink = { label: "Open Tuner plan", to: { path: "/echo-lab", query: { tab: "plan" } } };
+const TUNER_LINK: OwnLink = { label: "Open Level next", to: { path: "/echo-lab", query: { tab: "plan" } } };
 const TUNER_NO_TEAM = "a Tuner's gain is an expectation over the lines still to roll, not one build the team can be scored on";
 const ER_NO_TEAM = "team damage doesn't count Energy Regen";
 const pct1 = (n: number): string => `${n.toFixed(1)}%`;
@@ -173,7 +178,7 @@ export function tunerRows(state: TunerState): OwnRow[] {
         ...base,
         id: "tuner:enter",
         characterId: null,
-        title: "Enter your Tuners in Echo Lab › Tuner plan",
+        title: "Enter your Tuners in Echo Lab › Level next",
         todo: "Type how many Tuners (and Echo EXP) you have there, and this list shows the echoes they add the most damage to.",
         own: null,
         ownLabel: "",
@@ -190,7 +195,7 @@ export function tunerRows(state: TunerState): OwnRow[] {
         id: "tuner:pending",
         characterId: null,
         title: `What your ${int(state.budget.tuners)} Tuners buy`,
-        todo: "Check my echoes works out the Tuner plan too (or open it in Echo Lab).",
+        todo: "Check my echoes works out Level next too (or open it in Echo Lab).",
         own: null,
         ownLabel: "",
         ownDetail: null,
@@ -214,7 +219,7 @@ export function tunerRows(state: TunerState): OwnRow[] {
         ownLabel: "expected own",
         ownDetail: `About +${compactNum(c.expectedDamage)} avg damage per rotation on ${characterShortName(c.characterId)}'s best rotation, on average over the rolls`,
         figure: null,
-        note: c.pKeep == null ? `Step ${s.order} of the Tuner plan.` : `Step ${s.order} of the Tuner plan · ${Math.round(c.pKeep * 100)}% chance it ends up better than the echo there.`,
+        note: c.pKeep == null ? `Step ${s.order} of Level next.` : `Step ${s.order} of Level next · ${Math.round(c.pKeep * 100)}% chance it ends up better than the echo there.`,
       };
     });
   }
@@ -242,7 +247,7 @@ export function tunerRows(state: TunerState): OwnRow[] {
       id: "tuner:none",
       characterId: null,
       title: "No unfinished echo is worth a Tuner",
-      todo: "Every echo you could tune adds next to nothing. The Tuner plan's “Then farm” list says where a new echo pays most.",
+      todo: "Every echo you could tune adds next to nothing. Level next's “Then farm” list says where a new echo pays most.",
       own: null,
       ownLabel: "",
       ownDetail: null,
@@ -271,12 +276,16 @@ export function energyRows(views: readonly TeamView[], characters: Record<string
       const regear = echoesBy.get(c.characterId);
       // the re-gear's new character-screen ER covers this team's need too: say so (the fix is already on the list)
       const reach = regear?.er?.after != null && regear.er.after + 1e-6 >= c.need ? `The better echoes from your inventory (the Echoes row) bring ${characterShortName(c.characterId)} to ${pct1(showHave(regear.er.after))}.` : null;
+      // the count is of the active build: a team that pins another one is not judged by it
+      const noEchoes = !c.buildName && !!characters[c.characterId] && equippedEchoCount(characters[c.characterId]) === 0;
       out.push({
         id: `energy:${view.id}:${c.characterId}`,
         kind: "energy",
         characterId: c.characterId,
-        title: `Needs ${pct1(c.short)} more Energy Regen in ${teamTitle(view.name)}`,
-        todo: `${who} has ${pct1(showHave(c.have))}; the team's wuwa_calc loop ${word === "kit floor" ? "keeps a kit floor of" : "needs"} ${pct1(showNeed(c.need))}: about ${plural(c.rolls, "Energy Regen roll")} (${pct1(roll)} each) closes it.`,
+        title: noEchoes ? "Wears no echoes yet" : `Needs ${pct1(c.short)} more Energy Regen in ${teamTitle(view.name)}`,
+        todo: noEchoes
+          ? `Any set with Energy Regen helps: ${pct1(showHave(c.have))} now, ${teamTitle(view.name)} needs ${pct1(showNeed(c.need))}.`
+          : `${who} has ${pct1(showHave(c.have))}; the team's wuwa_calc loop ${word === "kit floor" ? "keeps a kit floor of" : "needs"} ${pct1(showNeed(c.need))}: about ${plural(c.rolls, "Energy Regen roll")} (${pct1(roll)} each) closes it.`,
         own: null,
         ownLabel: "",
         ownDetail: null,
@@ -284,9 +293,11 @@ export function energyRows(views: readonly TeamView[], characters: Record<string
         teamNote: ER_NO_TEAM,
         figure: { text: pct1(c.short), caption: "ER short" },
         note: reach,
+        teamTitle: teamTitle(view.name),
+        noEchoes,
         link: { label: "Open Energy check", to: view.source === "saved" ? { path: "/energy", query: { team: view.id } } : { path: "/energy" } },
         alsoLink: {
-          label: `Re-gear ${characterShortName(c.characterId)}`,
+          label: `${noEchoes ? "Gear" : "Re-gear"} ${characterShortName(c.characterId)}`,
           to: buildTeamLinkOf(view.characterIds, { savedTeamId: view.source === "saved" ? view.id : null, only: c.characterId }),
         },
       });
@@ -324,7 +335,7 @@ export function sortOwnRows(rows: readonly OwnRow[], by: "own" | "team" = "team"
     const oa = a.own ?? -Infinity;
     const ob = b.own ?? -Infinity;
     if (oa !== ob) return ob - oa;
-    return shortOf(b) - shortOf(a) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.id.localeCompare(b.id);
+    return Number(!!b.noEchoes) - Number(!!a.noEchoes) || shortOf(b) - shortOf(a) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.id.localeCompare(b.id);
   });
   const anyFigure = sorted.some((r) => figure(r) != null);
   let seen = false;

@@ -23,7 +23,7 @@
 
     <div v-if="status.state === 'running'" class="own__progress" aria-live="polite" data-test-account-own-progress>
       <span class="own__track"><span :style="{ width: `${status.total ? Math.max(4, (status.done / status.total) * 100) : 4}%` }"></span></span>
-      <span class="own__progress-text"><template v-if="status.label">Checking {{ status.label }}'s echoes · {{ status.done }} / {{ status.total || "…" }} resonators</template><template v-else>Getting the check ready (your teams and the plans)…</template><template v-if="tunerRunning"> · Tuner plan</template></span>
+      <span class="own__progress-text"><template v-if="status.label">Checking {{ status.label }}'s echoes · {{ status.done }} / {{ status.total || "…" }} resonators</template><template v-else>Getting the check ready (your teams and the plans)…</template><template v-if="tunerRunning"> · Level next</template></span>
       <span v-if="status.moved" class="own__moved" data-test-account-own-moved>Your data changed after this check started (in another tab, perhaps), so these rows are from before the change. Check again when it ends.</span>
     </div>
     <p v-else-if="status.state === 'idle'" class="own__hint" data-test-account-own-idle>
