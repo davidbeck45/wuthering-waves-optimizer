@@ -268,8 +268,15 @@ html[data-theme-style="light"] .team-bar__mark > .plus-info__btn {
 .team-bar__more > .plus-info__btn[aria-expanded="true"] > .plus-seg__item {
   color: oklch(var(--bc));
 }
-.team-bar__more .plus-seg__item--on {
-  color: oklch(var(--pc)) !important;
+/* the place you are in, in the quiet tint the menus show it in: the one filled button of an open team is what the page
+   does with it ("Import team"), and "Damage" stood beside it in the same colour */
+@media not (forced-colors: active) {
+  .team-bar__places .plus-seg__item[aria-current="page"],
+  .team-bar__places .plus-seg__item--on {
+    color: oklch(var(--bc)) !important;
+    background: oklch(var(--p) / 0.12);
+    box-shadow: inset 0 0 0 1px oklch(var(--p) / 0.45);
+  }
 }
 .team-bar__menu {
   display: grid;
