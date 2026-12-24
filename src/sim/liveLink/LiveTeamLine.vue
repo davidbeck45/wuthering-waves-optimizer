@@ -13,7 +13,6 @@
       </template>
       <template v-else>
         <RouterLink :to="teamLink" class="live-team__open" :title="openTitle" :aria-label="openTitle" data-test-live-team-open></RouterLink>
-        <TeamFaces :ids="ids" :size="22" :dots="false" class="live-team__faces" aria-hidden="true" />
         <div class="live-team__text" :aria-busy="line.busy">
           <p v-if="line.text" class="live-team__off" data-test-live-team-off>{{ line.text }}</p>
           <p v-else class="live-team__figures">
@@ -22,6 +21,7 @@
           </p>
           <p class="live-team__small">
             <span v-if="!line.text" class="live-team__was">was <span data-test-live-team-before>{{ fmtInt(line.before) }}</span></span>
+            <TeamFaces :ids="ids" :size="22" :dots="false" class="live-team__faces" aria-hidden="true" />
             <span class="live-team__with">{{ mates }}</span>
             <BetaTag feature="liveLink" class="live-team__beta" />
             <span v-if="shortNote" class="live-team__warn" :title="line.warning || undefined" data-test-live-team-warning>{{ shortNote }}</span>

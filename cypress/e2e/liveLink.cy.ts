@@ -35,10 +35,15 @@ function open(screen: string, options: { on?: boolean; teams?: boolean; noEngine
       if (fontScale) win.addEventListener("DOMContentLoaded", () => (win.document.documentElement.style.fontSize = `${16 * fontScale}px`));
     },
   });
-  cy.get(".command-bar__hero-value", LAZY).should("not.be.empty");
+  cy.get(".command-bar__hero-value", LAZY).invoke("text").should("match", /\d/);
+  if (on) cy.get("[data-test-live-team-said]", LAZY).should("exist"); // the line's code is there: it compares with what stood then
 }
 const setSequence = (level: number) => cy.get(`[data-test-workspace-rc-node="${level}"]`, LAZY).click();
-const answered = () => cy.get("[data-test-live-team-change]", ENGINE).should("be.visible");
+/** the link that lies over the words makes them "covered" to Cypress: the line itself is what has to be visible */
+const answered = () => {
+  cy.get(LINE, ENGINE).should("be.visible");
+  return cy.get("[data-test-live-team-change]", ENGINE).should("exist");
+};
 
 describe("live team damage in the calculator", () => {
   it("switched off: an edit draws no line, fetches none of its code and starts no wuwa_calc", () => {
@@ -57,7 +62,6 @@ describe("live team damage in the calculator", () => {
   it("says what an edit does to the team, takes it back with Undo, and opens the team", () => {
     cy.viewport(1280, 900);
     open("character");
-    cy.get("[data-test-live-team-said]", LAZY).should("exist");
     cy.wrap(null).should(() => expect(workers.filter((url) => ENGINE_WORKER.test(url)), "not started before an edit").to.deep.eq([]));
     cy.get(LINE).should("not.exist");
     cy.get(".command-bar__hero-value").invoke("text").then((hero) => {

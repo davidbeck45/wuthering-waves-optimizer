@@ -2724,9 +2724,9 @@ html.wt-ai-docked #wt-app .contain {
 }
 
 /* § 54. The live team line in the calculator on a phone (batch 36, a beta feature: src/sim/liveLink/). As wide as the
-   screen and in two rows: the change and the new DPS, under them what it was. The teammates' names have no room beside
-   them: the portraits say who, and at 360 px, where those would push the figures out, the line's own name does. The
-   selectors carry the line's root because its own stylesheet loads after this one. */
+   screen and in two rows: the change and the new DPS, under them what it was and the team's faces. The teammates'
+   names have no room beside them: the portraits say who, and at 360 px, where there is no room for those either, the
+   line's own name does. The selectors carry the line's root because its own stylesheet loads after this one. */
 @media (max-width: 767px) {
   .live-team .live-team__bar {
     inset-inline: 0.5rem;
