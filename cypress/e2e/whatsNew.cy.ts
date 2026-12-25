@@ -55,9 +55,9 @@ describe("what's new on Tools+", () => {
     cy.get("[data-test-whats-new-entry]").should("have.length.at.least", 20).each(($li) => {
       expect($li.find("h3").text().trim(), "a title").to.have.length.greaterThan(3);
       expect($li.find("[data-test-whats-new-where]").text(), "where it is").to.contain("Where");
-      // two kinds have no Open link: a thing no longer on the site (Optimize team, gone with Ryan's #749) is history, and Ask
-      // is a button on every page, not an address
-      if (/^Where(?:No longer on the site|Ask, the star)/.test($li.find("[data-test-whats-new-where]").text().trim())) expect($li.find("[data-test-whats-new-open]"), "no Open link").to.have.length(0);
+      // three kinds have no Open link: a thing no longer on the site (Optimize team, gone with Ryan's #749) is history, Ask is
+      // a button on every page, not an address, and the welcome card is gone for whoever has an account
+      if (/^Where(?:No longer on the site|Ask, the star|The welcome card)/.test($li.find("[data-test-whats-new-where]").text().trim())) expect($li.find("[data-test-whats-new-open]"), "no Open link").to.have.length(0);
       else expect($li.find("[data-test-whats-new-open]").attr("href"), "an Open link").to.match(/^\//);
     });
     // Ryan's own page is linked, not copied
