@@ -8639,6 +8639,9 @@ quarter of this desktop's speed, middle of three, before this batch and now:
 - **One rule with `[class…]` inside `:has()` makes every class change ask again.** DaisyUI has one, for tabs no page uses; the build and the dev server
   take it out (`perf/liftedTabs.ts`). `hasStyle.test.ts` refuses new ones of ours, and a `:has()` on a page's box or a nameless one.
 - **Measure with a changed build.** Rules taken out of a page that is already open prove nothing: the marks stay.
+- **Pin a timing run to one half of the processor.** This desktop's sixteen cores are two groups, and at rest one runs at half the other's clock: the same
+  edit took 0.24 s or 0.55 s by where the browser landed. `taskset -c 0-7,16-23` (read `scaling_cur_freq` first). So measured on the last build, a button
+  in or out costs 247 → 13 ms on `/rankings`, 60 → 3 on `/inventory`, 19 → 4 on `/`, 30 → 3 on `/account`; a class 242 → 0.6, 59 → 0.4, 18 → 0.8, 29 → 0.1.
 - Looks are unchanged. For the first half 145 views (29 pages at phone, tablet and desktop width, at phone and tablet width in the classic layout too) were
   compared box by box; for the second 48 states of the pages concerned (dialogs open, a team open, no team yet), every element's place and 45 of its styles.
 
@@ -8674,7 +8677,7 @@ comparison is with the gear that stood when the calculator opened the resonator.
 
 - **Not for everyone yet:** the line adds a solve to every edit. The page under it had a cost of its own that the first measurements put down to
   the line (0.94 to 1.16 s against 0.61 to 0.77 s at a CPU slowed four times): rules hung on boxes around the page, see "What a page costs while it
-  works". With those rules gone an edit takes 0.28 to 0.29 s there with the line and without a second's difference to feel.
+  works". With those rules gone an edit takes 0.20 to 0.28 s there, with the line on or off (the last build, on the processor's fast half; before this batch 0.31 to 0.39).
 
 ### The three repositories as one — `engine/contract.test.ts`, `presets/data/checked.json`, `scripts/e2ePlusShards.ts`, wuwa-tools `scripts/repos.py`
 

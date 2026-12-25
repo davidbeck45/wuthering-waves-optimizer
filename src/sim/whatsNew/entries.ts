@@ -63,7 +63,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "pages-answer-sooner",
     date: "2026-12-24",
     title: "Every page answers sooner",
-    text: "Each time a row, a menu or a message came or went, the browser had to lay out the whole page again. It no longer does, on a phone and on a computer. In a test at a quarter of a computer's speed, the calculator's damage followed a change to an echo in 0.3 seconds instead of 0.5.",
+    text: "Each time a row, a menu or a message came or went, the browser had to lay out the whole page again. It no longer does, on a phone and on a computer. In a test at a quarter of a computer's speed, the calculator's damage followed a change to an echo about 40% sooner.",
     where: "Every page",
     link: "/",
     tag: "faster",
