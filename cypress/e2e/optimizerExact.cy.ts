@@ -305,7 +305,7 @@ describe("the optimizer pressed too early, twice, or left running", { defaultCom
     it(`pressed while the picked one's file is still on its way, it runs that one on its own settings (${where})`, () => {
       const release = holdModule("/src/characters/Lingyang/index.ts");
       const account = JSON.parse(zani.data.character);
-      // opened again without a target that is there, the panel reads the kit before it takes the first attack: its button is off until then
+      // opened again without a target or a rotation, the panel reads the kit before it takes an attack of it: its button is off until then
       const saved = away ? "Rotation:gone" : "Attack:forteCircuitAttacks|GloriousPlungeDMG";
       account.characters.Lingyang = { ...account.characters.Zani, rotations: [], weapon: "AbyssSurges", weaponPassives: {}, optimizer: { ...account.characters.Zani.optimizer, optimizationTarget: saved, damageType: "Crit" } };
       cy.visit("/?screen=optimizer", {

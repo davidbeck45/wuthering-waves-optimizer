@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, defineStore } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, onMounted, ref, watch, type Ref } from "vue";
+import { defineComponent, h, nextTick, onMounted, ref, watch, type Ref } from "vue";
 import { useToast } from "../../composables/useToast";
 import { optimizerPress, pressForPicked } from "../optimizer/optimizerPress";
 import { failedPage } from "../perf/pageLoad";
@@ -125,14 +125,14 @@ describe("a resonator picked in the calculator", () => {
   });
 
   /** The calculator's Optimize on top of a pick, with the panel that is there while the Optimizer is open and hands over the settings
-   *  on the page. One without a target of its own (`reads`) takes the first attack of the kit: its button is off until it has read it. */
+   *  on the page. One without a target or a rotation (`reads`) takes an attack of the kit: its button is off until it has read it. */
   function optimizer(reads = false) {
     const c = anna();
     const state = { weapon: true };
     const section = ref("optimizer");
     const [run, pressed] = [vi.fn(), vi.fn()];
-    const kitOf = async (): Promise<unknown> => ({ kit: c.shown.value });
-    const kitRead = vi.fn(kitOf);
+    const kitOf = vi.fn(async (): Promise<unknown> => ({ kit: c.shown.value }));
+    const kitRead = vi.fn(() => kitOf());
     const gate = optimizerPress<[string]>({ characterIn: () => true, weaponIn: () => state.weapon, weaponCanLoad: async () => true, run });
     let press!: (settings: string) => void; // eslint-disable-line no-unused-vars -- the parameter of a function type
     const Panel = defineComponent({
@@ -156,7 +156,7 @@ describe("a resonator picked in the calculator", () => {
       state.weapon = true;
       gate.settle();
     };
-    return { ...c, section, run, pressed, kitRead, press: (settings: string) => press(settings), goesOver, weaponIn, end: () => scope.unmount() };
+    return { ...c, section, run, pressed, kitOf, kitRead, press: (settings: string) => press(settings), goesOver, weaponIn, end: () => scope.unmount() };
   }
 
   it("Optimize pressed for one, and another picked before the first one's weapon is in: nothing runs, on neither", async () => {
@@ -190,6 +190,51 @@ describe("a resonator picked in the calculator", () => {
     for (const section of ["optimizer", "echoes", "optimizer"]) await open(section);
     expect(o.run.mock.calls).toEqual([[`${who}'s settings`]]);
     expect(o.kitRead, "asked for while a press is held, not at every change of section").toHaveBeenCalledTimes(2);
+    o.end();
+  });
+
+  it("back at the Optimizer and the weapon comes in while the panel still reads the kit: the press waits for the button", async () => {
+    const o = optimizer(true);
+    o.kit.pick("Sigrika");
+    o.press("Anna's settings");
+    o.section.value = "echoes";
+    await o.goesOver("Sigrika");
+    o.section.value = "optimizer";
+    await nextTick();
+    o.weaponIn();
+    expect(o.pressed).not.toHaveBeenCalled();
+    await flushPromises();
+    expect(o.run.mock.calls).toEqual([["Sigrika's settings"]]);
+    o.end();
+  });
+
+  it("the Optimizer left and opened again before the kit has answered: the press waits for the panel that is there now", async () => {
+    const o = optimizer(true);
+    o.kit.pick("LuukHerssen");
+    o.press("Anna's settings");
+    o.section.value = "echoes";
+    await o.goesOver("LuukHerssen");
+    o.weaponIn();
+    const answers: (() => void)[] = []; // each panel and each reading of the kit asks on its own, and they are answered in turn
+    o.kitOf.mockImplementation(() => new Promise((done) => answers.push(() => done({}))));
+    for (const section of ["optimizer", "echoes", "optimizer"]) (o.section.value = section), await flushPromises();
+    for (const answer of answers) answer(), await flushPromises();
+    expect(o.run.mock.calls).toEqual([["LuukHerssen's settings"]]);
+    o.end();
+  });
+
+  it("a kit that never answers holds a press of its own only, not the one made in the wait for another", async () => {
+    const o = optimizer();
+    o.kitRead.mockReturnValue(new Promise(() => {}));
+    o.kit.pick("Hiyuki");
+    await o.goesOver("Hiyuki");
+    o.press("Hiyuki's settings"); // held: the weapon is not in
+    for (const section of ["echoes", "optimizer"]) (o.section.value = section), await flushPromises();
+    o.kit.pick("Aemeath");
+    o.press("Hiyuki's settings");
+    await o.goesOver("Aemeath");
+    o.weaponIn();
+    expect(o.run.mock.calls).toEqual([["Aemeath's settings"]]);
     o.end();
   });
 

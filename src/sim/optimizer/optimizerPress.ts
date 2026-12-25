@@ -89,11 +89,26 @@ export function pressForPicked<Args extends unknown[]>(
   section: Ref<string>,
   kitRead: () => Promise<unknown>,
 ): OptimizerPress<Args>["press"] {
-  const again = (): void => (section.value === "optimizer" ? pressOptimize() : gate.hold(again));
-  watch(kit.waits, () => gate.drop(), { flush: "sync" });
-  // The panel is there one step later. Without a target of its own it reads the kit first and takes the first attack: its button is
-  // off until then, and a press on that says nothing. Asked for behind the panel, the kit answers behind it (last/press9.md).
-  watch(section, () => void (gate.holds() && nextTick(kitRead).then(() => nextTick(gate.settle))), { flush: "post" });
+  /** the panel has just come and reads the kit: this time, and no earlier one or one of the resonator before */
+  let reading: object | null = null;
+  const again = (): void => (section.value === "optimizer" && !reading ? pressOptimize() : gate.hold(again));
+  watch(kit.waits, () => {
+    reading = null;
+    gate.drop();
+  }, { flush: "sync" });
+  // The panel is there one step later. Without a target or a rotation that is there it reads the kit first and takes an attack of
+  // it: its button is off until then, and a press on that says nothing. Asked for behind the panel, the kit answers behind it. The
+  // weapon may come in meanwhile, and its call to settle finds the press held.
+  watch(section, () => {
+    if (!gate.holds()) return;
+    const mine = (reading = {});
+    const read = (): void => {
+      if (reading !== mine) return;
+      reading = null;
+      gate.settle();
+    };
+    void nextTick(kitRead).then(() => nextTick(read));
+  }, { flush: "post" });
   return (...args) => {
     if (!kit.afterwards(() => gate.hold(again))) gate.press(...args);
   };

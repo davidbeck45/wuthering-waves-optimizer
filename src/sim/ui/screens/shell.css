@@ -71,12 +71,16 @@ html[data-theme="pastel"] :is(.nav-rail .nav-rail__item--active .nav-rail__pill,
 
 /* Ask open beside the page (from 768 px, 420 px wide at the window's right edge): a message lay on the panel's head and its ✕,
    and the one about a resonator on its way stays as long as the wait (last/line9.md, batch 36). It stands to the left of the
-   panel now, and wraps in the room that is left there. */
-html.wt-ask-side .toast-layer .toast.toast-end {
-  right: min(420px, 100vw);
+   panel now, folded of its tab, and wraps in the room that is left there. */
+html:is(.wt-ask-side, .wt-ask-tab) .toast-layer .toast.toast-end {
+  --wt-ask-room: 420px;
+  right: var(--wt-ask-room);
   min-width: 0;
-  max-width: calc(100vw - 420px);
+  max-width: calc(100vw - var(--wt-ask-room));
   white-space: normal;
+}
+html.wt-ask-tab .toast-layer .toast.toast-end {
+  --wt-ask-room: 2.5rem;
 }
 
 /* Escape on one of Ryan's focus dropdowns in the chrome (a11y-04): shell/dropdownEscape.ts marks it shut and puts focus
