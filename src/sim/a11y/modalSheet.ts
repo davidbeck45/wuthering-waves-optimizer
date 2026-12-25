@@ -18,7 +18,9 @@
 // other) form a stack: only the top one is live, and closing it brings the one below back with its focus. The
 // screen-reader announcer's two regions (a11y/announcer.ts) are never made inert, so announcements still speak. A sheet
 // that the window's new width hides (the calculator's, on a phone turned on its side) is closed: it was gone from view,
-// and the page behind it answered no press (2026-12-24).
+// and the page behind it answered no press (2026-12-24). A native modal <dialog> that was open before the sheet lies over
+// it all the same and stays live: Ask is a side panel on a phone held sideways and a sheet again once it is turned back,
+// and its settings, open meanwhile, took no press.
 //
 // The DOM part is framework-free (`openModalSheet`) and unit tested on jsdom; `useModalSheet` is its Vue wiring.
 import { getCurrentInstance, onBeforeUnmount, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
@@ -62,7 +64,7 @@ interface Entry {
   close: () => void;
   opts: ModalSheetOptions;
   opener: HTMLElement | null;
-  /** top-layer things already open when this sheet opened: they are under it, not on top of it */
+  /** top-layer things already open when this sheet opened and under it, not on top of it (`openUnder`) */
   before: Set<Element>;
   /** we gave the panel tabindex=-1 so it could take focus */
   addedTabindex: boolean;
@@ -90,6 +92,15 @@ function safeAll(root: ParentNode, selector: string): Element[] {
 /** Open things in the top layer: native dialogs and shown popovers. */
 function openTopLayer(doc: Document): Element[] {
   return [...safeAll(doc, "dialog[open]"), ...safeAll(doc, ":popover-open")];
+}
+
+/** What lies under a sheet that opens now. Not a dialog opened with showModal(): the browser draws it over everything
+ *  outside the top layer, whichever came first. */
+function openUnder(panel: HTMLElement): Set<Element> {
+  const doc = docOf(panel);
+  const open = openTopLayer(doc);
+  const over = open.some((el) => el.contains(panel)) ? [] : safeAll(doc, "dialog:modal");
+  return new Set(open.filter((el) => !over.includes(el)));
 }
 
 /** The open dialogs and popovers that are on top of the top sheet: opened after it, and not inside it. */
@@ -262,7 +273,7 @@ export function openModalSheet(panel: HTMLElement, close: () => void, opts: Moda
     close,
     opts,
     opener: active && active !== doc.body && !panel.contains(active) ? active : null,
-    before: new Set(openTopLayer(doc)),
+    before: openUnder(panel),
     addedTabindex: false,
     unwatch: closeUnseen(panel, close),
   };

@@ -233,6 +233,37 @@ describe("openModalSheet", () => {
     handle.release();
   });
 
+  it("a modal dialog open before the sheet lies over it and stays live (Ask's settings, the phone turned and turned back)", () => {
+    const { sheet } = page();
+    const [modal, plain] = ["settings", "plain"].map((id) => {
+      const dialog = document.createElement("dialog");
+      dialog.id = id;
+      dialog.innerHTML = `<button id="${id}-x">x</button>`;
+      dialog.setAttribute("open", "");
+      document.getElementById("toasts")!.appendChild(dialog);
+      return dialog;
+    });
+    // jsdom knows neither showModal() nor :modal
+    const all = document.querySelectorAll.bind(document);
+    const asked = vi.spyOn(document, "querySelectorAll").mockImplementation(((s: string) => (s === "dialog:modal" ? [modal] : all(s))) as never);
+    const close = vi.fn();
+    const handle = openModalSheet(sheet, close);
+    expect([modal.closest("[inert]"), plain.closest("[inert]") === plain]).toEqual([null, true]);
+    document.getElementById("settings-x")!.focus();
+    key("Escape");
+    expect(close, "its Escape is its own").not.toHaveBeenCalled();
+    handle.release();
+
+    // a sheet inside a dialog: the dialog under that one stays under
+    const inner = document.createElement("div");
+    inner.innerHTML = "<button>in</button>";
+    plain.appendChild(inner);
+    const second = openModalSheet(inner, close);
+    expect(modal.closest("[inert]")).toBe(modal);
+    second.release();
+    asked.mockRestore();
+  });
+
   it("a sheet the window's new width hides is closed: it was gone from view and the page behind it answered no press", () => {
     const win = document.defaultView as unknown as { ResizeObserver?: unknown };
     const had = win.ResizeObserver;

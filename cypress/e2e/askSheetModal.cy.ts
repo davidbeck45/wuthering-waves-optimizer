@@ -39,6 +39,23 @@ describe("the Ask sheet on a phone", () => {
     cy.get("[data-test-nav-bottom-bar]").should((bar) => expect(bar[0].closest("[inert]")).to.eq(null));
   });
 
+  it("its settings still answer after the phone was turned and turned back", () => {
+    cy.viewport(412, 915);
+    cy.visit("/today", v3());
+    cy.get("[data-test-ai-open]", { timeout: 60000 }).should("be.visible").click();
+    cy.get("[data-test-ai-settings]", { timeout: 30000 }).should("be.visible").click();
+    cy.get("[data-test-ai-settings-dialog]", { timeout: 30000 }).should("have.attr", "open");
+    cy.viewport(915, 412); // Ask is a side panel now
+    cy.get("[inert]").should("not.exist");
+    cy.viewport(412, 915); // and a sheet again, under its settings
+    cy.get("[data-test-nav-bottom-bar]").should((bar) => expect(bar[0].closest("[inert]"), "the page is inert").to.not.eq(null));
+    cy.get("[data-test-ai-settings-dialog]").should((d) => expect(d[0].closest("[inert]"), "the settings are not").to.eq(null));
+    cy.get("[data-test-ai-settings-close]").click();
+    cy.get("[data-test-ai-settings-dialog]").should("not.exist"); // closed, it leaves the page
+    cy.get("[data-test-ai-close]").click();
+    cy.get("[data-test-ai-panel]").should("not.be.visible");
+  });
+
   it("is not modal beside the page on a desktop", () => {
     cy.viewport(1440, 900);
     cy.visit("/today", v3());
