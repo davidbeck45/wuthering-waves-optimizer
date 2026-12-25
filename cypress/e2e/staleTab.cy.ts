@@ -41,6 +41,11 @@ function pick(key: string): void {
   cy.get("dialog[open]").find(`[data-test-character-browse-select="${key}"]`, { timeout: 20000 }).click();
 }
 const shows = (name: string): void => void cy.get("[data-test-live-result-bar-name]", { timeout: 20000 }).should("have.text", name);
+/** The first one is in, its figures too: the name stands there before its file has come, and a pick then replaces it at once. */
+const isIn = (name: string): void => {
+  shows(name);
+  cy.get("[data-test-live-result-bar-stat]", { timeout: 20000 }).first().should("not.contain.text", "–");
+};
 const levels = (win: Window): Record<string, unknown> => {
   const saved = JSON.parse(win.localStorage.getItem("character") ?? "{}").characters ?? {};
   return Object.fromEntries(["Chisa", "Lupa"].map((key) => [key, String(saved[key]?.characterLevel ?? "90")]));
@@ -113,7 +118,7 @@ describe("a tab from before a deploy", () => {
 
   it("opens the calculator on the resonator that was picked", () => {
     visit("/", { active: "Chisa" });
-    shows("Chisa");
+    isIn("Chisa");
     gone("Mornye");
     pick("Mornye");
     shows("Mornye");
@@ -127,7 +132,7 @@ describe("a tab from before a deploy", () => {
 describe("a resonator picked on a weak signal", () => {
   it("the page is the old one's until the file is here, and so is what is changed on it", () => {
     visit("/", { active: "Chisa" });
-    shows("Chisa");
+    isIn("Chisa");
     cy.intercept("GET", "**/assets/Lupa-*.js", (req) => req.continue((res) => void res.setDelay(4000)));
     pick("Lupa");
     cy.get("[data-test-route-progress]").should("exist"); // it lets presses through, which Cypress calls not visible
@@ -142,7 +147,7 @@ describe("a resonator picked on a weak signal", () => {
 
   it("when the file does not come the page stays, and says why; a calculator opened on one that is missing opens it later", () => {
     visit("/", { active: "Chisa", justReloaded: true });
-    shows("Chisa");
+    isIn("Chisa");
     cy.intercept("GET", "**/assets/Phoebe-*.js", { forceNetworkError: true });
     pick("Phoebe");
     cy.contains("Phoebe could not load. Check your connection, then pick Phoebe again.", { timeout: 20000 }).should("be.visible");

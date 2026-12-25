@@ -179,7 +179,7 @@ describe("Riley's Tier List and Value pages inside the app", () => {
     cy.get(".wt-riley-tierlist .tgrid").should("be.visible");
     cy.get("[data-test-tier-board]").should("not.exist");
     // the figure and tag under each portrait are said in words with the table, and each card has its name for a screen reader
-    cy.get("[data-test-riley-table-key]").should("be.visible").and("contain.text", "their best team's damage per rotation")
+    cy.get("[data-test-riley-table-key]").should("be.visible").and("contain.text", "the best team's damage per rotation")
       .and("contain.text", "S2R1");
     cy.get(".wt-riley-tierlist .tcard").first().should("have.attr", "aria-label").and("match", /^\S.*, R1: [\d,]+ damage per rotation of the best team$/);
     cy.get("[data-test-riley-switch-to=board]").click();

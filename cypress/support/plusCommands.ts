@@ -1,5 +1,5 @@
 // Wuthering Tools+: plus-side test commands. Ryan's own commands (commands.ts) stay as they are upstream; this file
-// only adds new ones.
+// adds new ones, and lets Ryan's two that pick a resonator wait until the calculator is on that one.
 
 // `/my-rankings` scores the roster progressively: each character's row lands as it is scored, and the status tile
 // reads "live" when the whole run is done. Wait for the row, or for a run that ended without it, and say which.
@@ -19,6 +19,25 @@ Cypress.Commands.add("myRankingsRow", (id: string) => {
     expect($page.find(row).length, `the ${id} row on /my-rankings — ${why.join("; ")}`).to.be.greaterThan(0);
   });
   return cy.get(row);
+});
+
+// The calculator stays on the resonator it shows until the picked one's file is here (src/sim/calculator/pickedKit.ts). A
+// person sees whose page it is before the next press; a spec presses within milliseconds, on the page of the one before,
+// whenever the file takes a moment (a busy machine, a cold dev server). The store names the new one as the page goes over.
+export function calculatorIsOn(key: string): void {
+  type App = { __vue_app__?: { config: { globalProperties: { $pinia: { _s: Map<string, { activeCharacter: string }> } } } } };
+  cy.window({ log: false }).should((win) => {
+    const app = (win.document.querySelector("#wt-app") as unknown as App | null)?.__vue_app__;
+    expect(app?.config.globalProperties.$pinia._s.get("character")?.activeCharacter, "the calculator's resonator").to.eq(key);
+  });
+}
+Cypress.Commands.overwrite("selectWorkspaceCharacter", (pick, key) => {
+  pick(key);
+  calculatorIsOn(key);
+});
+Cypress.Commands.overwrite("richSelect", (pick, selector, value, options) => {
+  pick(selector, value, options);
+  if (selector === "[data-test-character-select]") calculatorIsOn(value);
 });
 
 // Saved results (src/sim/persist): the heavy pages keep their last result in IndexedDB, which Cypress's test isolation
