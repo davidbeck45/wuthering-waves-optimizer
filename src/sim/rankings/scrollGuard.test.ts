@@ -26,6 +26,8 @@ globalThis.IntersectionObserver ??= Unobserved as unknown as typeof Intersection
 
 /** his module from the pinned submodule; a fresh copy after `vi.resetModules()` */
 const load = async (): Promise<Cellpick> => (await import("@skittle/page/cellpick")) as Cellpick;
+/** … with all it imports: 3 s on this machine alone, and more than the 5 s a test has when it is busy. So it loads before the tests. */
+const LOADS_MS = 30_000;
 
 /** a cell of his log: 142 × 33, the width of a Time column at 130 % text */
 function cell(): Element {
@@ -49,8 +51,11 @@ afterEach(() => {
 });
 
 describe("without the guard, his watcher reads a slow scroll as a long press", () => {
-  it("a finger the browser scrolls with, still inside its cell at half a second, picks the cell", async () => {
-    const { watchTouch, HOLD } = await load();
+  let cellpick: Cellpick;
+  beforeAll(async () => void (cellpick = await load()), LOADS_MS);
+
+  it("a finger the browser scrolls with, still inside its cell at half a second, picks the cell", () => {
+    const { watchTouch, HOLD } = cellpick;
     vi.useFakeTimers();
     const tap = vi.fn();
     const long = vi.fn();
@@ -78,7 +83,7 @@ describe("with the guard, installed before his page loads as the app does", () =
       if ((e as TouchEvent).touches?.[0]?.clientX === -1e7) farMoves++;
     });
     his = await load();
-  });
+  }, LOADS_MS);
 
   it("a finger the browser scrolls with picks nothing, and its lift is no tap", () => {
     vi.useFakeTimers();
