@@ -108,7 +108,9 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     failed = { key: "", times: 0 };
     if (failedPage.value?.again) failedPage.value = null;
   };
-  waitsForFile(true); // for the first one, until `came` or `firstMissing`
+  // for the first one, until `came` or `firstMissing`; not for one that is here: building the page takes longer than the
+  // bar's own wait, and it flashed at every return to the calculator
+  if (!come.has(store.activeCharacter)) waitsForFile(true);
   onBeforeUnmount(() => {
     left = true;
     if (!onPage) waitsForFile(false);
@@ -141,7 +143,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     const mineIs = ++question;
     if (!onPage) {
       nothingMissing(); // another one in the place of the first: that one is not asked for any more
-      waitsForFile(true);
+      waitsForFile(!come.has(key));
     }
     if (!onPage || key === onPage || come.has(key)) {
       shown.value = key;

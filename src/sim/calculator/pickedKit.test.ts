@@ -316,6 +316,17 @@ describe("a resonator picked in the calculator", () => {
     expect(fileBusy.value, "left").toBe(false);
   });
 
+  it("the calculator opened again on a resonator whose file came before shows no bar (it flashed while the page was built)", () => {
+    calculator("Zhezhi").kit.came("Zhezhi");
+    page!.unmount();
+    const again = calculator("Zhezhi");
+    vi.advanceTimersByTime(1000);
+    expect(fileBusy.value).toBe(false);
+    again.kit.pick("Anna"); // opened from another page on Anna meanwhile, and that file is here as well
+    vi.advanceTimersByTime(1000);
+    expect(fileBusy.value).toBe(false);
+  });
+
   it("the first one picked again asks again", async () => {
     const { kit, files, at, load } = calculator("Yinlin");
     const run = calculatorRun.value;
