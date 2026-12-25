@@ -21,6 +21,10 @@ export default defineConfig({
   test: {
     globals: true, // Enable jest-like globals (optional)
     environment: "jsdom", // Use JSDOM for lightweight DOM testing
+    // Wuthering Tools+: some of plus's tests load every resonator's file or run a whole engine. Vitest's own 5 s for a test and
+    // 10 s for what runs before one were too close on GitHub's machine with its two cores. One that hangs is still ended.
+    testTimeout: 20_000,
+    hookTimeout: 30_000,
     exclude: [
       '**/node_modules/**',
       '**/dist/**',
