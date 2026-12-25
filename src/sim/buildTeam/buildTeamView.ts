@@ -63,10 +63,11 @@ const andList = (names: readonly string[]): string => (names.length > 1 ? `${nam
 const namesOf = (ids: readonly string[]): string => andList(ids.map((id) => characterShortName(id) || characterDisplayName(id)));
 
 /** The words of the two "Make active" boxes: whose new build opens everywhere with the save. `bare`: those with nothing
- *  to lose (apply.ts `freeToOpen`), on from the start; `rest`: everyone else in the save, off. */
-export function makeActiveLabels(bare: readonly string[], rest: readonly string[]): { bare: string; rest: string } {
+ *  to lose (apply.ts `freeToOpen`), on from the start; `rest`: everyone else in the save, off. `savedTeam`: the one Rover
+ *  whose team is saved under the other form (buildTeam.ts `savedAsOtherForm`), on. */
+export function makeActiveLabels(bare: readonly string[], rest: readonly string[], savedTeam = false): { bare: string; rest: string } {
   const list = (ids: readonly string[]): string => (ids.length > 2 ? `the ${ids.length} without echoes` : namesOf(ids));
-  return { bare: `Make active: ${list(bare)}`, rest: !bare.length ? "Also make active" : rest.length === 1 ? `Make active: ${namesOf(rest)}` : `Make active: the other ${rest.length}` };
+  return { bare: `Make active: ${list(bare)}`, rest: !bare.length ? (savedTeam ? "Also make active, for your saved team" : "Also make active") : rest.length === 1 ? `Make active: ${namesOf(rest)}` : `Make active: the other ${rest.length}` };
 }
 
 /** What the save question says about the builds open today: Team rankings and the calculator read those, so a build that

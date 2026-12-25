@@ -18,7 +18,7 @@ import { echoSetLabelMap } from "../../echoes/stats";
 import { constraintsOf, DEFAULT_OPTIONS, filterPool, legalInSlot, mainEchoCandidates, meetsSetPieces, relaxLevels, shortfallOf } from "./constraints";
 import { emptyPlan, echoKeysOf, erNeedOf, parseMainStats, planFromPreset, priorityOrder, setKeyOf, type MemberPlan } from "./rileyPlan";
 import { inlineBackend, menuErOf, prepareMemberJob, type Objective } from "./headlessOptimizer";
-import { buildMyTeam, draftBuildFields, teamFigureOf, teamSpecOf } from "./buildTeam";
+import { buildMyTeam, draftBuildFields, savedAsOtherForm, teamFigureOf, teamSpecOf } from "./buildTeam";
 import { applyBuildTeam, buildNameFor, readUndo, undoBuildTeam, undoIsLive, UNDO_KEY, type BuildTeamStores } from "./apply";
 import { serializeOptimizerEchoes } from "./workerBackend";
 import { buildEchoLoadoutFromIds } from "../../echoes/echoLoadout";
@@ -470,6 +470,19 @@ describe("the team a request stands for", () => {
     // the three by name find it too, and an account with neither form reads it as it is
     expect(teamSpecOf({ members: ["RoverAeroFemale", "Cartethyia", "Ciaccona"] }, [saved], mine)!.id).toBe("t1");
     expect(teamSpecOf({ teamId: "t1" }, [saved], { Cartethyia: { weapon: "w" } })!.characterIds[2]).toBe("RoverAeroFemale");
+  });
+
+  it("knows a team saved under the other form of the Rover that counts: it plays the open build, and holds no other", () => {
+    const [counts, weaker] = [{ weapon: "w", sequence: 6 }, { weapon: "w", sequence: 0 }];
+    const both = { RoverAeroFemale: weaker, RoverAeroMale: counts, Ciaccona: { weapon: "w" }, Cartethyia: { weapon: "w" } };
+    const saved = { id: "t1", characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"] };
+    const plan = { id: null, characterIds: ["Cartethyia", "Ciaccona", "RoverAeroMale"] };
+    expect(savedAsOtherForm(plan, "RoverAeroMale", [saved], both)).toBe(true);
+    expect(savedAsOtherForm({ ...plan, id: "t1" }, "RoverAeroMale", [saved], both), "a slot of the saved team holds it").toBe(false);
+    expect(savedAsOtherForm({ ...plan, characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"] }, "RoverAeroFemale", [{ ...saved, characterIds: plan.characterIds }], both), "the form that plays no team").toBe(false);
+    expect(savedAsOtherForm({ ...plan, characterIds: ["Cartethyia", "Chisa", "RoverAeroMale"] }, "RoverAeroMale", [saved], both), "another three").toBe(false);
+    expect(savedAsOtherForm(plan, "Ciaccona", [saved], both)).toBe(false);
+    expect(savedAsOtherForm(plan, null, [saved], both), "the whole team").toBe(false);
   });
 
   // 2026-11-16, second check of the male Rover fix. Team rankings names a Rover by wuwa_calc's one form, the female key,

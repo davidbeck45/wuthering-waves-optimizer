@@ -11,7 +11,7 @@ import { applyBuildFields } from "../../characters/buildFields";
 import { autoTeamBuffs } from "../teamContext/autoTeamBuffs";
 import { rileyClient } from "../engine/rileyClient";
 import { buildTeamAccount, type DraftOnSlot } from "./buildTeamAccount";
-import { buildMyTeam, currentEchoesOf, teamFigureOf, teamSpecOf, wornByMap, type BuildTeamResult, type TeamFigure, type TeamRequest, type TeamSpec } from "./buildTeam";
+import { buildMyTeam, currentEchoesOf, savedAsOtherForm, teamFigureOf, teamSpecOf, wornByMap, type BuildTeamResult, type TeamFigure, type TeamRequest, type TeamSpec } from "./buildTeam";
 import { OPTIONS_KEY, readBuildOptions, type BuildOptions } from "./options";
 import { wornBestOf } from "../engine/rileyRun";
 import { plansForTeam, type RileySource, type TeamPlans } from "./plans";
@@ -278,6 +278,7 @@ export function useBuildTeam() {
     loadedOn = accountFingerprint(stores());
     const onlyKey = request.only ? ownKeyOf(request.only, characterStore.characters as Record<string, any>) : null;
     only.value = onlyKey && spec.characterIds.includes(onlyKey) ? onlyKey : null;
+    makeActive.value = forOtherForm.value;
     phase.value = "loading";
     const ctrl = new AbortController();
     controller = ctrl;
@@ -538,6 +539,8 @@ export function useBuildTeam() {
   watch(result, (out) => (bareMembers.value = freeToOpen(out?.members ?? [], characterStore.characters as Record<string, any>)), { flush: "sync" });
   const makeBareActive = ref(true);
   const makeActive = ref(false);
+  /** the team is saved under the Rover's other form: the save makes the new build the open one, or that team never plays it */
+  const forOtherForm = computed(() => !!team.value && savedAsOtherForm(team.value, only.value, teamStore.teams as any[], characterStore.characters as Record<string, any>));
   const savingBare = computed(() => toSave.value.map((m) => m.characterId).filter((id) => bareMembers.value.includes(id)));
   const savingRest = computed(() => toSave.value.map((m) => m.characterId).filter((id) => !bareMembers.value.includes(id)));
   watch([makeBareActive, makeActive], () => phase.value === "result" && rememberReview());
@@ -678,6 +681,7 @@ export function useBuildTeam() {
     conflicts,
     makeBareActive,
     makeActive,
+    forOtherForm,
     savingBare,
     savingRest,
     opening,

@@ -24,7 +24,7 @@ import { bakedRecords, deliveredRecords, providerStat, teamBuffNeedsFor, type Sh
 import { bestLoadoutOf, erMinStat, mainEchoRecordOf, menuErOf, prepareMemberJob, type BuffConfig, type MemberJob, type Objective, type OptimizeRequest, type OptimizerBackend, type OptimizeProgress, type ScoredLoadout } from "./headlessOptimizer";
 import type { MemberPlan } from "./rileyPlan";
 import { characterShortName } from "../display/names";
-import { accountKeyOf, sameKit } from "../rankings/rileyNames";
+import { accountKeyOf, roverTwinOf, sameKit, standsForKit } from "../rankings/rileyNames";
 import { ownKeyOf, teamForAccount } from "./teamForAccount";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -77,6 +77,18 @@ export function teamSpecOf(request: TeamRequest, teams: readonly any[], characte
   const saved = (teams ?? []).find((t) => (t?.actions ?? []).length && (t.characterIds ?? []).length === ids.length && ids.every((id) => teamForAccount(t, characters).characterIds.includes(id)));
   if (saved) return teamSpecOf({ teamId: saved.id }, teams, characters);
   return { id: null, name: ids.map((id) => characterShortName(id)).join(" + "), characterIds: [...ids, null, null].slice(0, 3) };
+}
+
+/**
+ * Whether a saved team of these three names `id`, the Rover that counts, by the other form (teamLinks.ts `regearLinkOf`
+ * sends such a plan here without the team). No slot of that team can hold the new build, it plays the one that is open:
+ * saved and not made active, "142K → 150K" left the team at 142K (2026-12-24).
+ */
+export function savedAsOtherForm(spec: Pick<TeamSpec, "id" | "characterIds">, id: string | null, teams: readonly any[], characters?: Record<string, any> | null): boolean {
+  const twin = id && !spec.id ? roverTwinOf(id) : null;
+  if (!twin || !standsForKit(id!, characters)) return false;
+  const three = spec.characterIds.filter(Boolean).map((x) => (x === id ? twin : x));
+  return (teams ?? []).some((t) => (t?.characterIds ?? []).filter(Boolean).length === three.length && three.every((x) => t.characterIds.includes(x)));
 }
 
 export interface BuildTeamInput {

@@ -388,6 +388,7 @@ describe("whose new build opens with the save, in words", () => {
     expect(makeActiveLabels(["Anna"], ["Mornye"])).toEqual({ bare: "Make active: Anna", rest: "Make active: Mornye" });
     expect(makeActiveLabels(["Anna", "Phoebe", "Lily"], ["Mornye", "Lupa"])).toEqual({ bare: "Make active: the 3 without echoes", rest: "Make active: the other 2" });
     expect(makeActiveLabels([], ["Mornye", "Lupa"]).rest).toBe("Also make active");
+    expect(makeActiveLabels([], ["RoverAeroFemale"], true).rest).toBe("Also make active, for your saved team");
   });
   it("the question says what Team rankings and the calculator go on reading", () => {
     expect(openBuildsText(["Anna", "Mornye", "Lupa"], ["Anna"], ["Anna"])).toBe("Anna's new build also opens in the calculator and on Team rankings. Team rankings and the calculator keep the open builds of Mornye and Lupa. The builds worn now stay saved, and no echo is taken off anyone.");

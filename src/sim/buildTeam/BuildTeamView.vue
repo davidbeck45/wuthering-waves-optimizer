@@ -207,7 +207,7 @@
             <input v-model="makeBareActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-team-make-active-bare />
             <span>{{ activeLabels.bare }}</span>
           </label>
-          <label v-if="!applied && (savingRest.length || !savingBare.length)" class="bt-savebar__active" title="Switch to the new build everywhere (the build worn now stays saved)">
+          <label v-if="!applied && (savingRest.length || !savingBare.length)" class="bt-savebar__active" :title="forOtherForm ? 'Your saved team names the other form of the Rover and plays the build that is open. The build worn now stays saved' : 'Switch to the new build everywhere (the build worn now stays saved)'">
             <input v-model="makeActive" type="checkbox" class="checkbox checkbox-sm" data-test-build-team-make-active />
             <span>{{ activeLabels.rest }}</span>
           </label>
@@ -293,7 +293,7 @@ const teamStore = useTeamRotationsStore();
 const { confirm } = useConfirm();
 const { showToast } = useToast();
 const bt = useBuildTeam();
-const { phase, error, team, plans, order, erFloors, options, progress, result, reviewMembers, teamFigure, teamFigureBusy, rileyAfter, rileyAfterBusy, rankedFigure, saveSlots, saveWhy, applied, undoLive, wornOutsideCount, toSave, conflicts, makeBareActive, makeActive, savingBare, savingRest, opening } = bt;
+const { phase, error, team, plans, order, erFloors, options, progress, result, reviewMembers, teamFigure, teamFigureBusy, rileyAfter, rileyAfterBusy, rankedFigure, saveSlots, saveWhy, applied, undoLive, wornOutsideCount, toSave, conflicts, makeBareActive, makeActive, forOtherForm, savingBare, savingRest, opening } = bt;
 const { move, run, cancel, only } = bt;
 
 const shown = ref(0);
@@ -364,7 +364,7 @@ const switchDeltas = computed(() =>
 );
 /** re-geared members whose DPS "from before" stood on standard echoes, in Energy check's words */
 const standIns = computed(() => (plans.value?.noEchoes ?? []).filter((n) => toSave.value.some((m) => m.characterId === n.characterId)).map((n) => n.text));
-const activeLabels = computed(() => makeActiveLabels(savingBare.value, savingRest.value));
+const activeLabels = computed(() => makeActiveLabels(savingBare.value, savingRest.value, forOtherForm.value));
 const highGap = computed(() => {
   const high = plans.value?.dpsHigh;
   const after = rileyAfter.value ?? plans.value?.dpsMine;
