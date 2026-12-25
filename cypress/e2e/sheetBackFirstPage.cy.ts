@@ -52,6 +52,17 @@ describe("Back with a sheet open on the first page of a visit", () => {
     stillThisPage();
   });
 
+  it("closes Weapon value's Options and stays (it left the page)", () => {
+    cy.visit("/weapons", firstPage());
+    cy.get("[data-test-weapons-options]", { timeout: 60000 }).should("be.visible").click();
+    cy.get("[data-test-weapons-sheet]").should("be.visible");
+    cy.go("back");
+    cy.get("[data-test-weapons-sheet]").should("not.exist");
+    cy.location("pathname").should("eq", "/weapons");
+    stillThisPage();
+    cy.get("[data-test-weapons-options]").should("be.visible");
+  });
+
   it("closes the Ask sheet on the page the site opened on", () => {
     cy.visit("/teams", firstPage());
     cy.get("[data-test-ai-open]").should("be.visible").click();

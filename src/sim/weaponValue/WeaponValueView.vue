@@ -262,7 +262,7 @@
 // fieldable team (weaponValue.ts, this app's engine), as one sortable bar chart; and the selector chooser
 // (SelectorChooser.vue: which standard 5★ / Moonlit Path pick helps this account most). Data: useWeaponValueData.ts;
 // view model: weaponValueView.ts. `?focus=<id>` opens that character's row once scored (the /my-rankings link).
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Nav from "../../components/navigation/Nav.vue";
 import Fold from "../ui/Fold.vue";
@@ -288,6 +288,7 @@ import { sameKit } from "../rankings/rileyNames";
 import { PREFS_KEY, at, axisOf, axisTicks, barModel, emptyKpi, filterCounts, headlines, kpisOf, listBars, pctFine, readPrefs, unscored, type FilterKey, type Scope, type SortKey, type WeaponPrefs } from "./weaponValueView";
 import { scrollBehavior } from "../a11y/shellA11y"; // smooth unless the system asks for less motion
 import { useModalSheet } from "../a11y/modalSheet";
+import { installSheetBackGuard } from "../shell/askBackGuard";
 
 // the selector tab carries the wuwa_calc client (a worker on first use): its own chunk, loaded when the tab opens
 const SelectorChooser = lazyPanel(() => import("./SelectorChooser.vue"));
@@ -441,6 +442,8 @@ watch(
 const sheet = ref(false);
 const sheetPanel = ref<HTMLElement | null>(null);
 useModalSheet(sheetPanel, sheet, () => (sheet.value = false));
+// Back closes it and stays, as on My roster rankings (it left the page)
+if (router) onBeforeUnmount(installSheetBackGuard(router, { sheetOpen: () => sheet.value, close: () => (sheet.value = false) }));
 
 onAccountAdopted(() => void refresh());
 onMounted(() => {
