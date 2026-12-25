@@ -328,6 +328,42 @@ describe("desktop and tablet layouts", () => {
     });
   });
 
+  it("the echo editor on Inventory stands beside the open assistant, not under it, whichever was opened first", () => {
+    const beside = (label: string): void => {
+      cy.get("[data-test-echo-edit-panel]").should(($editor) => {
+        const e = $editor[0]!.getBoundingClientRect();
+        const doc = $editor[0]!.ownerDocument;
+        const p = doc.querySelector("[data-test-ai-panel]")!.getBoundingClientRect();
+        expect(p.width, `${label}: the assistant is open`).to.be.greaterThan(300);
+        expect(e.right, `${label}: right edge of the editor`).to.be.at.most(p.left + 1);
+        expect(e.left, `${label}: left edge of the editor`).to.be.at.least(0);
+        expect(e.width, `${label}: width of the editor`).to.be.at.least(340);
+        const close = doc.querySelector("[data-test-echo-edit-panel-close]")!;
+        const c = close.getBoundingClientRect();
+        expect(close.contains(doc.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2)), `${label}: its close button is on top`).to.equal(true);
+      });
+    };
+    cy.viewport(1440, 900);
+    cy.visit("/inventory", seedLab);
+    cy.get("[data-test-inventory-echo-tile]", RUN).should("have.length.at.least", 1);
+    // the assistant first
+    cy.get("[data-test-ai-open-rail]").click();
+    cy.get("html").should("have.class", "wt-ai-docked");
+    cy.contains("button", "Add echo").click();
+    beside("1440, the assistant first");
+    for (const [w, h] of [[1280, 800], [820, 1180], [768, 1024]] as const) {
+      cy.viewport(w, h);
+      beside(`${w}`);
+    }
+    // put away, the editor has the window's edge again
+    cy.viewport(1280, 800);
+    cy.get("[data-test-ai-close]").click();
+    cy.get("[data-test-echo-edit-panel]").should(($e) => expect($e[0]!.getBoundingClientRect().right).to.equal($e[0]!.ownerDocument.documentElement.clientWidth));
+    // the editor first
+    cy.get("[data-test-ai-open-rail]").click();
+    beside("1280, the editor first");
+  });
+
   it("Teams, Echoes and Updates name themselves once on a tablet, in the header", () => {
     cy.viewport(768, 1024);
     for (const [path, header, title] of [

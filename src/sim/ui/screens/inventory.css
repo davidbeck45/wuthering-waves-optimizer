@@ -338,3 +338,11 @@
     white-space: nowrap;
   }
 }
+
+/* Ryan's echo editor is fixed to the window's right edge, where the open Ask panel stands from 768 px (420 px wide, over it; AssistantPanel.vue
+   says so on <html>): "Edit" and "Add echo" opened it underneath, nothing moved on screen, and the wheel stood still. It stands beside
+   Ask now, whichever of the two was opened first: 380 px as ever, 348 px on a window of 768. */
+html.wt-ask-side .echo-edit-panel.echo-edit-panel--inventory {
+  right: min(420px, 100vw);
+  width: min(380px, calc(100vw - 420px));
+}

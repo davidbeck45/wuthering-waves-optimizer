@@ -521,6 +521,14 @@ watch(
   (sheet) => void document.documentElement.classList.toggle(ASK_SHEET_CLASS, sheet),
   { immediate: true },
 );
+// wider, the open panel stands at the window's right edge: Ryan's echo editor on Inventory is fixed to that same edge and
+// opened underneath it, so "Edit" and "Add echo" seemed to do nothing (ui/screens/inventory.css puts it beside the panel)
+const ASK_SIDE_CLASS = "wt-ask-side";
+watch(
+  () => state.open && !state.collapsed && !isPhone.value,
+  (side) => void document.documentElement.classList.toggle(ASK_SIDE_CLASS, side),
+  { immediate: true },
+);
 
 onMounted(() => {
   measure();
@@ -540,7 +548,7 @@ onMounted(() => {
   }
 });
 onBeforeUnmount(() => {
-  document.documentElement.classList.remove(ASK_SHEET_CLASS);
+  document.documentElement.classList.remove(ASK_SHEET_CLASS, ASK_SIDE_CLASS);
   window.removeEventListener("resize", measure);
   navSize?.disconnect();
   phoneQuery?.removeEventListener?.("change", onPhoneChange);
