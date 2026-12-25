@@ -1,6 +1,6 @@
 <template>
   <component :is="inline ? 'span' : 'div'" v-if="floor" class="en-ui en-floor" :class="{ 'en-floor--inline': inline }" :data-test-energy-floor-of="characterId">
-    <EnergyChip :check="check" :character-id="characterId" label="ER" mini :clickable="!!inTeam" :note="tooltip" @open="open = true" />
+    <EnergyChip :check="check" :character-id="characterId" label="ER" mini :clickable="!!inTeam" :class="{ 'en-chip--told': !inTeam }" :note="tooltip" @open="open = true" />
     <!-- the need and the team that sets it ("needs X % (team Y)"), wrapping inside the row's name cell rather than
          widening it: the pill carries the verdict, the numbers are in its label and one tap away in the sheet -->
     <span v-if="!inline" class="en-floor__team" :title="`Highest need among your saved teams: ${floor.team.name}`" data-test-energy-floor-need>

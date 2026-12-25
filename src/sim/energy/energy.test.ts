@@ -178,6 +178,15 @@ describe("the synthetic run (engine fixture)", () => {
     const rover = characterFloors([{ id: "r", name: "Rover", characterIds: ["RoverAeroFemale"], energy: { ...energy, members: [{ ...energy.members[0]!, name: "Aero Rover", appKey: "RoverAeroFemale", need: 126.8 }] } }]);
     expect(floorOfKit(rover, "RoverAeroMale")).toMatchObject({ characterId: "RoverAeroFemale", need: 126.8 });
     expect(floorOfKit(rover, "RoverSpectroMale")).toBeNull();
+    // a saved team under each form: one resonator, one need, the higher (each row read the team that names its own form:
+    // "close" at 126.4 % over a build that was 1.7 short of the 132.1 % of the other team)
+    const asks = (id: string, form: string, need: number) => ({ id, name: id, characterIds: [form], energy: { ...energy, members: [{ ...energy.members[0]!, name: "Aero Rover", appKey: "RoverAeroFemale", need }] } });
+    for (const teams of [[asks("low", "RoverAeroFemale", 126.4), asks("high", "RoverAeroMale", 132.1)], [asks("high", "RoverAeroMale", 132.1), asks("low", "RoverAeroFemale", 126.4)]]) {
+      const both = characterFloors(teams);
+      expect([...both.keys()]).toEqual(["RoverAeroMale"]);
+      for (const form of ["RoverAeroFemale", "RoverAeroMale"]) expect(floorOfKit(both, form)).toMatchObject({ need: 132.1, team: { id: "high" } });
+      expect(both.get("RoverAeroMale")!.all.map((a) => a.id)).toEqual(["high", "low"]);
+    }
     const s = energySummary([{ checks: memberChecks(energy, { Lynae: 105, Iuno: 99.5, Shorekeeper: 243 }) }, { checks: null }]);
     expect(s).toMatchObject({ teams: 2, measured: 1, members: 3, short: 1, tight: 2, shortCharacters: ["Lynae"] });
     expect(s.overcapCharacters).toEqual(overcapWeight(energy.members.find((m) => m.name === "Iuno")!) >= 0.02 ? ["Iuno"] : []);
@@ -194,6 +203,10 @@ describe("the synthetic run (engine fixture)", () => {
     // a second team that does ask it of Lynae: the need wins, whatever the order
     expect(membersWithoutNeed([{ characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy: gateless }, { characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy }])).toEqual([]);
     expect(membersWithoutNeed([{ characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy }, { characterIds: ["Shorekeeper", "Lynae", "Iuno"], energy: gateless }])).toEqual([]);
+    // a Rover asked for it under one form has a need, whichever form the other team names
+    const rover = (form: string, need: number | null) => ({ characterIds: [form], energy: { ...energy, members: [{ ...energy.members[0]!, name: "Aero Rover", appKey: "RoverAeroFemale", need }] } });
+    expect(membersWithoutNeed([rover("RoverAeroFemale", null), rover("RoverAeroMale", 132.1)])).toEqual([]);
+    expect(membersWithoutNeed([rover("RoverAeroFemale", null)])).toEqual(["RoverAeroFemale"]);
     // a team not measured yet answers nothing: its members are not in the list (their lines stay kept)
     expect(membersWithoutNeed([{ characterIds: ["Galbrena", "Lynae"], energy: null }])).toEqual([]);
     expect(everyone).toContain("Lynae");
@@ -586,6 +599,9 @@ describe("energySummary", () => {
     const check = (characterId: string) => ({ characterId, status: "ok", have: null, need: 100 }) as unknown as Parameters<typeof energySummary>[0][number]["checks"] extends Array<infer C> | null ? C : never;
     const s = energySummary([{ checks: ["Aemeath", "Mornye", "Lynae"].map(check) }, { checks: ["Aemeath", "Chisa", "Denia"].map(check) }, { checks: null }]);
     expect(s).toMatchObject({ teams: 3, measured: 2, members: 6, resonators: 5 });
+    const short = (characterId: string) => ({ ...check(characterId), status: "short", have: 100, member: {} }) as ReturnType<typeof check>;
+    const rover = energySummary([{ checks: [short("RoverAeroFemale"), check("Cartethyia")] }, { checks: [short("RoverAeroMale"), check("Sigrika")] }]);
+    expect(rover, "a Rover under both forms is one resonator").toMatchObject({ members: 4, resonators: 3, short: 2, shortCharacters: ["RoverAeroFemale"] });
   });
 });
 

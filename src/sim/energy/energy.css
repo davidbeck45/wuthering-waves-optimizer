@@ -141,6 +141,10 @@ button.en-chip:focus-visible {
   .en-chip--mini .en-chip__word {
     display: none;
   }
+  /* no sheet to open: what is missing stands in the pill */
+  .en-chip--mini.en-chip--told.en-chip--short .en-chip__word {
+    display: inline;
+  }
   .en-chip--mini .en-chip__who {
     overflow: visible;
   }

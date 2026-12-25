@@ -39,9 +39,9 @@ export async function erNeedsOf(energy: Pick<EnergyNeeds, "ready" | "floors"> & 
   for (const [id, floor] of [...energy.floors.value].sort((a, b) => a[0].localeCompare(b[0]))) {
     const need = Math.round(floor.need * 100) / 100;
     out[id] = need;
-    // a Rover's need is the kit's: with the other form set up as well, its builds are scored on it too
+    // a Rover's need is the kit's (one floor, energyCheck.ts): with the other form set up as well, its builds are scored on it too
     const twin = roverTwinOf(id);
-    if (twin && energy.haves?.[twin] != null && !energy.floors.value.has(twin)) out[twin] = need;
+    if (twin && energy.haves?.[twin] != null) out[twin] = need;
   }
   return out;
 }

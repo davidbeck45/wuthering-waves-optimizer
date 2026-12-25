@@ -180,7 +180,11 @@ const SAME_NEED = 0.05;
  *  `haveIn(teamId, characterId)`: the Energy Regen that member's build has in that team (%), null when not read yet. A
  *  saved team runs the builds it pins, so one character can have two figures, and several teams can share the highest
  *  need (a kit's own floor is the same in each). The floor then names the team whose build has the least: its row is
- *  that team's check, and read off whichever team came first it said "ok" over a team that was short (2026-11-16). */
+ *  that team's check, and read off whichever team came first it said "ok" over a team that was short (2026-11-16).
+ *
+ *  A Rover's two forms are one resonator: with a saved team under each there is one floor, the higher need, under the form
+ *  the team that sets it names. Two of them were told apart by nobody: the row of the form that plays both teams said
+ *  "close" beside the lower one (2026-12-24). Ask with `floorOfKit`. */
 export function characterFloors(
   teams: Array<{ id: string; name: string; characterIds: Array<string | null>; energy: TeamEnergy | null; source?: FloorSource }>,
   // eslint-disable-next-line no-unused-vars -- the parameters of a function type
@@ -191,26 +195,27 @@ export function characterFloors(
   for (const t of teams) {
     for (const m of t.energy?.members ?? []) {
       const id = memberIdOf(m, t.characterIds);
-      const list = all.get(id) ?? [];
+      const kit = rileyNameOf(id);
+      const list = all.get(kit) ?? [];
       list.push({ id: t.id, name: t.name, need: m.need });
-      all.set(id, list);
-      const held = best.get(id);
+      all.set(kit, list);
+      const held = best.get(kit);
       if (m.need == null) continue;
       // the highest need sets the floor, the first team on a tie: as it always was
       let takes = !held || m.need > held.need;
       if (held && Math.abs(m.need - held.need) <= SAME_NEED) {
         // the same floor in both: where the two teams' builds differ, the one with less
         const mine = haveIn(t.id, id);
-        const theirs = haveIn(held.team.id, id);
+        const theirs = haveIn(held.team.id, held.characterId);
         if (mine != null && theirs != null && Math.abs(mine - theirs) > 1e-9) takes = mine < theirs;
       }
       const need = Math.max(m.need, held?.need ?? m.need);
-      if (takes) best.set(id, { characterId: id, need, setBy: m.setBy, team: { id: t.id, name: t.name, characterIds: t.characterIds.filter((id): id is string => Boolean(id)), source: t.source ?? "saved" } });
-      else if (held && need > held.need) best.set(id, { ...held, need });
+      if (takes) best.set(kit, { characterId: id, need, setBy: m.setBy, team: { id: t.id, name: t.name, characterIds: t.characterIds.filter((id): id is string => Boolean(id)), source: t.source ?? "saved" } });
+      else if (held && need > held.need) best.set(kit, { ...held, need });
     }
   }
   const out = new Map<string, CharacterFloor>();
-  for (const [key, floor] of best) out.set(key, { ...floor, all: (all.get(key) ?? []).sort((a, b) => (b.need ?? -1) - (a.need ?? -1)) });
+  for (const [kit, floor] of best) out.set(floor.characterId, { ...floor, all: (all.get(kit) ?? []).sort((a, b) => (b.need ?? -1) - (a.need ?? -1)) });
   return out;
 }
 
@@ -231,10 +236,10 @@ export function membersWithoutNeed(teams: ReadonlyArray<{ characterIds: Array<st
     for (const m of t.energy?.members ?? []) {
       const id = memberIdOf(m, t.characterIds);
       fielded.add(id);
-      if (m.need != null) asked.add(id);
+      if (m.need != null) asked.add(rileyNameOf(id)); // the kit: a team may ask it of a Rover's other form
     }
   }
-  return [...fielded].filter((id) => !asked.has(id)).sort();
+  return [...fielded].filter((id) => !asked.has(rileyNameOf(id))).sort();
 }
 
 export interface EnergySummary {
@@ -260,7 +265,7 @@ export interface EnergySummary {
 /** The account-wide count the /account tile and the page header read: "2 characters short on ER · 1 overcapping crit". */
 export function energySummary(teams: Array<{ checks: MemberCheck[] | null }>): EnergySummary {
   const s: EnergySummary = { teams: teams.length, measured: 0, members: 0, resonators: 0, built: 0, short: 0, tight: 0, ok: 0, noGate: 0, shortCharacters: [], overcapCharacters: [] };
-  const who = new Set<string>();
+  const who = new Map<string, string>(); // by kit: a Rover under both forms is one resonator
   const short = new Set<string>();
   const over = new Set<string>();
   for (const t of teams) {
@@ -268,13 +273,15 @@ export function energySummary(teams: Array<{ checks: MemberCheck[] | null }>): E
     s.measured += 1;
     for (const c of t.checks) {
       s.members += 1;
-      who.add(c.characterId);
+      const kit = rileyNameOf(c.characterId);
+      if (!who.has(kit)) who.set(kit, c.characterId);
+      const id = who.get(kit)!;
       if (c.have != null) s.built += 1;
-      if (c.status === "short") (s.short += 1, short.add(c.characterId));
+      if (c.status === "short") (s.short += 1, short.add(id));
       else if (c.status === "tight") s.tight += 1;
       else if (c.status === "ok") s.ok += 1;
       else if (c.status === "noGate") s.noGate += 1;
-      if (c.have != null && overcapWeight(c.member) >= OVERCAP_FLAG) over.add(c.characterId);
+      if (c.have != null && overcapWeight(c.member) >= OVERCAP_FLAG) over.add(id);
     }
   }
   s.resonators = who.size;

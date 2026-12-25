@@ -290,6 +290,7 @@ import { echoBasisText } from "./echoBasis";
 import { haveText, intText, kpiReading, needText, pctText } from "./energyFormat";
 import { needsRaisedBy, type RaisedNeed } from "../echoLab/EchoLabTransducersNeedsPick";
 import { characterShortName } from "../display/names";
+import { rileyNameOf } from "../rankings/rileyNames";
 import { teamTitle } from "../display/teamName";
 import { WHY_ENGINES_DIFFER } from "../display/numberBasis";
 import WorkStatus from "../display/WorkStatus.vue";
@@ -411,10 +412,12 @@ const shownTeams = computed(() => (showAllTeams.value ? filteredTeams.value : fi
 const summary = computed(() => energy.summary.value);
 /** characters tight in some saved team and short in none (the "Short on ER" tile has those) */
 const tightCharacters = computed(() => {
-  const short = new Set(summary.value.shortCharacters);
-  const tight = new Set<string>();
-  for (const t of teams.value) for (const c of t.checks ?? []) if (c.status === "tight" && !short.has(c.characterId)) tight.add(c.characterId);
-  return [...tight].sort();
+  const seen = new Set(summary.value.shortCharacters.map(rileyNameOf)); // each once, a Rover under both forms too
+  const tight: string[] = [];
+  for (const t of teams.value) {
+    for (const c of t.checks ?? []) if (c.status === "tight" && !seen.has(rileyNameOf(c.characterId))) (seen.add(rileyNameOf(c.characterId)), tight.push(c.characterId));
+  }
+  return tight.sort();
 });
 const kpiShort = computed(() => kpiReading(summary.value.shortCharacters, "every Liberation paid", summary.value, energy.busy.value, shortName));
 const kpiTight = computed(() => kpiReading(tightCharacters.value, "nobody one bad loop from late", summary.value, energy.busy.value, shortName));
@@ -475,7 +478,7 @@ function togglePlayed(ids: string[]): void {
 }
 /** whose Energy Regen need a whole-team mark of this team would raise, from what to what: a resonator's need is the most
  *  any saved or played team asks of them, so a whole team speaks for every member */
-const floorOf = (id: string): number | null => energy.floors.value.get(id)?.need ?? null;
+const floorOf = (id: string): number | null => energy.floorFor(id)?.need ?? null;
 const raisedBy = (t: TeamView): RaisedNeed[] => needsRaisedBy([{ team: t }], floorOf);
 const raisesText = (list: readonly RaisedNeed[]): string =>
   `Marking it raises the Energy Regen need of ${list
