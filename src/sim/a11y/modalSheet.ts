@@ -16,7 +16,9 @@
 // closing the sheet; a native <dialog> or a popover that opens after the sheet, outside it, is lifted out of the
 // inert part of the page while it is open, and its Escape is its own. Two sheets open at once (one opened from the
 // other) form a stack: only the top one is live, and closing it brings the one below back with its focus. The
-// screen-reader announcer's two regions (a11y/announcer.ts) are never made inert, so announcements still speak.
+// screen-reader announcer's two regions (a11y/announcer.ts) are never made inert, so announcements still speak. A sheet
+// that the window's new width hides (the calculator's, on a phone turned on its side) is closed: it was gone from view,
+// and the page behind it answered no press (2026-12-24).
 //
 // The DOM part is framework-free (`openModalSheet`) and unit tested on jsdom; `useModalSheet` is its Vue wiring.
 import { getCurrentInstance, onBeforeUnmount, toValue, watch, type MaybeRefOrGetter, type Ref } from "vue";
@@ -64,6 +66,8 @@ interface Entry {
   before: Set<Element>;
   /** we gave the panel tabindex=-1 so it could take focus */
   addedTabindex: boolean;
+  /** stops looking whether the panel is still there to see */
+  unwatch: () => void;
 }
 
 const stack: Entry[] = [];
@@ -234,6 +238,19 @@ function firstFocus(entry: Entry): HTMLElement {
   return tabbables(entry.panel)[0] ?? entry.panel;
 }
 
+/** Closes the sheet once it has been seen and is no more: a media query took it off the page. */
+function closeUnseen(panel: HTMLElement, close: () => void): () => void {
+  const Observer = docOf(panel).defaultView?.ResizeObserver;
+  if (!Observer) return () => {};
+  let seen = false;
+  const observer = new Observer(() => {
+    if (panel.getClientRects().length) seen = true;
+    else if (seen && panel.isConnected) close();
+  });
+  observer.observe(panel);
+  return () => observer.disconnect();
+}
+
 /** Open a modal sheet on `panel`. `close` is what Escape calls (it should end with `handle.release()`). */
 export function openModalSheet(panel: HTMLElement, close: () => void, opts: ModalSheetOptions = {}): ModalSheetHandle {
   const doc = docOf(panel);
@@ -247,6 +264,7 @@ export function openModalSheet(panel: HTMLElement, close: () => void, opts: Moda
     opener: active && active !== doc.body && !panel.contains(active) ? active : null,
     before: new Set(openTopLayer(doc)),
     addedTabindex: false,
+    unwatch: closeUnseen(panel, close),
   };
   if (!stack.length) teardown = install(doc);
   stack.push(entry);
@@ -271,6 +289,7 @@ function release(entry: Entry): void {
   const at = stack.indexOf(entry);
   if (at < 0) return;
   stack.splice(at, 1);
+  entry.unwatch();
   apply();
   if (!stack.length) {
     teardown?.();

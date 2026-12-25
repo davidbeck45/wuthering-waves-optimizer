@@ -295,6 +295,27 @@ describe("a resonator picked in the calculator", () => {
     expect([failedPage.value, calculatorRun.value - run]).toEqual([null, 1]);
   });
 
+  it("the first one's file on its way has the bar too, until it is here, missing, or the page is left", () => {
+    const one = calculator("Youhu");
+    vi.advanceTimersByTime(150);
+    expect(fileBusy.value, "half a page, and no word that the rest is coming").toBe(true);
+    one.kit.came("Youhu");
+    vi.advanceTimersByTime(1000);
+    expect(fileBusy.value).toBe(false);
+    page!.unmount();
+
+    const two = calculator("Cantarella");
+    vi.advanceTimersByTime(150);
+    two.kit.missing("Cantarella");
+    vi.advanceTimersByTime(1000);
+    expect(fileBusy.value, "the line says it").toBe(false);
+    two.kit.pick("Carlotta");
+    vi.advanceTimersByTime(150);
+    expect(fileBusy.value, "another one in its place").toBe(true);
+    page!.unmount();
+    expect(fileBusy.value, "left").toBe(false);
+  });
+
   it("the first one picked again asks again", async () => {
     const { kit, files, at, load } = calculator("Yinlin");
     const run = calculatorRun.value;

@@ -233,6 +233,41 @@ describe("openModalSheet", () => {
     handle.release();
   });
 
+  it("a sheet the window's new width hides is closed: it was gone from view and the page behind it answered no press", () => {
+    const win = document.defaultView as unknown as { ResizeObserver?: unknown };
+    const had = win.ResizeObserver;
+    let look: () => void = () => {};
+    win.ResizeObserver = class {
+      constructor(changed: () => void) {
+        look = changed;
+      }
+      observe(): void {}
+      disconnect(): void {
+        look = () => {};
+      }
+    };
+    document.body.innerHTML = `<main><button>page</button></main><div id="p"><button>in</button></div>`;
+    const panel = document.getElementById("p")!;
+    let shown = false;
+    panel.getClientRects = () => (shown ? [{}] : []) as unknown as DOMRectList;
+    let closed = 0;
+    const handle = openModalSheet(panel, () => {
+      closed++;
+      handle.release();
+    });
+    look(); // not laid out yet
+    expect(closed).toBe(0);
+    shown = true;
+    look();
+    expect([closed, document.querySelector("main")!.hasAttribute("inert")]).toEqual([0, true]);
+    shown = false;
+    look();
+    expect([closed, document.querySelector("main")!.hasAttribute("inert")]).toEqual([1, false]);
+    look(); // let go of: nobody looks any more
+    expect(closed).toBe(1);
+    win.ResizeObserver = had;
+  });
+
   it("outside() keeps every ancestor of what it keeps", () => {
     const { sheet } = page();
     const names = outside(document, [sheet]).map((el) => el.id || el.tagName.toLowerCase());

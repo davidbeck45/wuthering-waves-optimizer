@@ -13,8 +13,9 @@
 // - A page that goes during the wait opens on the resonator picked: a file gone since a deploy brings the guarded reload
 //   (perf/chunkReload.ts), and a player who sees nothing happen reloads by hand. It is stored as the page goes and not
 //   before: until then the page is still the old one's. The same when another page of the app is opened meanwhile.
-// - The first resonator of a visit has no other to stay on. The page says what is missing until it is there
-//   (perf/PageLoadError.vue); then the calculator is built afresh, for its parts asked for the same file and gave up.
+// - The first resonator of a visit has no other to stay on. The same bar says that the file is on its way. When it does not
+//   come the page says what is missing until it is there (perf/PageLoadError.vue); then the calculator is built afresh, for
+//   its parts asked for the same file and gave up.
 // - A dialog opened during the wait (the builds, a weapon, an echo, the phone's sheet with the level) is about the one
 //   shown: the page goes over once it is closed. A build saved there went into the new one's record.
 // - A calculator the player has left moves nothing any more. It used to pull them off the resonator they opened since.
@@ -107,8 +108,10 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     failed = { key: "", times: 0 };
     if (failedPage.value?.again) failedPage.value = null;
   };
+  waitsForFile(true); // for the first one, until `came` or `firstMissing`
   onBeforeUnmount(() => {
     left = true;
+    if (!onPage) waitsForFile(false);
     if (!waiting) return;
     wait(false);
     if (store.activeCharacter === onPage) name(wanted); // unless another was named since
@@ -136,7 +139,10 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
       return;
     }
     const mineIs = ++question;
-    if (!onPage) nothingMissing(); // another one in the place of the first: that one is not asked for any more
+    if (!onPage) {
+      nothingMissing(); // another one in the place of the first: that one is not asked for any more
+      waitsForFile(true);
+    }
     if (!onPage || key === onPage || come.has(key)) {
       shown.value = key;
       return;
@@ -183,6 +189,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
 
   /** Nothing to stay on: a line says so. It tries again by itself once there is a connection; closed, this does. */
   function firstMissing(key: string, times: number): void {
+    waitsForFile(false);
     const offline = !isOnline();
     failedPage.value = { path: `${location.pathname}${location.search}`, title: characterShortName(key), first: false, offline, times, again: () => again(key) };
     if (!offline) return;
@@ -200,6 +207,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     came(key: string): void {
       come.add(key);
       onPage = wanted = key;
+      waitsForFile(false);
       nothingMissing();
     },
     /** the player has left this calculator */
