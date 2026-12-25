@@ -12,11 +12,11 @@
 //   wait: the calculator reads that one's buffs.
 // - A page that goes during the wait opens on the resonator picked: a file gone since a deploy brings the guarded reload
 //   (perf/chunkReload.ts), and a player who sees nothing happen reloads by hand. It is stored as the page goes and not
-//   before: until then the page is still the old one's.
+//   before: until then the page is still the old one's. The same when another page of the app is opened meanwhile.
 // - The first resonator of a visit has no other to stay on. The page says what is missing until it is there
 //   (perf/PageLoadError.vue); then the calculator is built afresh, for its parts asked for the same file and gave up.
-// - A dialog opened during the wait (the builds, a weapon, an echo) is about the one shown: the page goes over once it is
-//   closed. A build saved there went into the new one's record.
+// - A dialog opened during the wait (the builds, a weapon, an echo, the phone's sheet with the level) is about the one
+//   shown: the page goes over once it is closed. A build saved there went into the new one's record.
 // - A calculator the player has left moves nothing any more. It used to pull them off the resonator they opened since.
 import { onBeforeUnmount, ref, type Ref } from "vue";
 import { getCharByName } from "../../characters/characters";
@@ -34,7 +34,7 @@ const come = new Set<string>();
 
 /** how often an open dialog is looked at while a pick waits for it */
 const LOOK_MS = 150;
-const dialogOpen = (): boolean => !!document.querySelector("dialog[open]");
+const dialogOpen = (): boolean => !!document.querySelector("dialog[open], [data-test-command-sheet]");
 
 /** What the player reads when a pick did not come and the page stays as it is. `times`: the failures in a row; Firefox and
  *  Safari keep a file that failed as failed until the page is reloaded. */
@@ -109,7 +109,9 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   };
   onBeforeUnmount(() => {
     left = true;
-    if (waiting) wait(false);
+    if (!waiting) return;
+    wait(false);
+    if (store.activeCharacter === onPage) name(wanted); // unless another was named since
   });
 
   /** The first resonator once more; its file is here when the calculator is built again. */

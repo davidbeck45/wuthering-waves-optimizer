@@ -164,18 +164,21 @@ describe("a resonator picked in the calculator", () => {
     expect(at()).toEqual(["Anna", "Anna"]);
   });
 
-  it("a dialog opened during the wait keeps its resonator: the page goes over once it is closed", async () => {
+  it.each([
+    ["the builds", "Taoqi", "dialog", "open"],
+    ["the phone's sheet with the level", "Mortefi", "div", "data-test-command-sheet"],
+  ])("a dialog opened during the wait keeps its resonator (%s): the page goes over once it is closed", async (_, who, tag, mark) => {
     const { kit, files, at } = anna();
-    kit.pick("Taoqi");
-    const builds = document.body.appendChild(document.createElement("dialog"));
-    builds.setAttribute("open", "");
-    await files.get("Taoqi")!.come();
+    kit.pick(who);
+    const builds = document.body.appendChild(document.createElement(tag));
+    builds.setAttribute(mark, "");
+    await files.get(who)!.come();
     vi.advanceTimersByTime(3000);
     expect(at(), "what is saved in it goes into the record of the one it was opened for").toEqual(["Anna", "Anna"]);
     expect(fileBusy.value, "the file is here").toBe(false);
     builds.remove();
     vi.advanceTimersByTime(150);
-    expect(at()[0]).toBe("Taoqi");
+    expect(at()[0]).toBe(who);
   });
 
   it("a page that goes during the wait opens on the one picked: reloaded by hand, or after a deploy with a second pick on its way", async () => {
@@ -251,13 +254,27 @@ describe("a resonator picked in the calculator", () => {
       await files.get(who)![end]();
       expect([at(), said(), kit.left()]).toEqual([["Anna", "Chisa"], [], true]);
     }
-    const { kit, files, at, stored } = anna();
-    kit.pick("Lynae");
-    reload.coming = true;
-    await files.get("Lynae")!.fail();
+  });
+
+  it("another page opened during the wait keeps the pick: the calculator opens on it next, and not over one named since", async () => {
+    const one = anna();
+    one.kit.pick("Jianxin");
     page!.unmount();
-    goes();
-    expect([at(), stored], "given up with the page, before the reload").toEqual([["Anna", "Anna"], []]);
+    expect(one.at(), "as on a reload").toEqual(["Anna", "Jianxin"]);
+
+    const two = anna();
+    two.kit.pick("Lynae");
+    reload.coming = true;
+    await two.files.get("Lynae")!.fail(); // gone since a deploy, the reload is on its way
+    page!.unmount();
+    expect(two.at()).toEqual(["Anna", "Lynae"]);
+    reload.coming = false;
+
+    const three = anna();
+    three.kit.pick("Lumi");
+    three.store.setActiveCharacter("Zani"); // by the link that opens the other page
+    page!.unmount();
+    expect(three.at()[1]).toBe("Zani");
   });
 
   it("the first one of a visit has nobody to stay on: the page says so, and is built afresh once the file is here", async () => {
