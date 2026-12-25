@@ -51,7 +51,7 @@
       <!-- the stage the season is about, open; the others wait behind their name and score -->
       <WastesStage v-if="lead" :stage="lead" :group="leadGroup" :teams="teams" lead class="mb-5" data-test-wastes-lead />
       <Notice v-if="teams.note" :summary="teams.note" class="mb-5" data-test-wastes-teams-note>
-        <template v-if="teams.link" #actions><RouterLink :to="teams.link.to" class="plus-btn" :class="{ 'plus-btn--ghost': teams.teams.length }">{{ teams.link.label }}</RouterLink></template>
+        <template v-if="teams.link" #actions><RouterLink :to="teams.link.to" class="plus-btn">{{ teams.link.label }}</RouterLink></template>
       </Notice>
 
       <section v-for="group in others" :key="group.id" class="mb-5" data-test-wastes-group>
