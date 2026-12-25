@@ -339,10 +339,15 @@
   }
 }
 
-/* Ryan's echo editor is fixed to the window's right edge, where the open Ask panel stands from 768 px (420 px wide, over it; AssistantPanel.vue
-   says so on <html>): "Edit" and "Add echo" opened it underneath, nothing moved on screen, and the wheel stood still. It stands beside
-   Ask now, whichever of the two was opened first: 380 px as ever, 348 px on a window of 768. */
+/* Ryan's echo editor is fixed to the window's right edge, where the open Ask panel stands from 768 px (420 px wide, over it), and folded up
+   its slim tab (AssistantPanel.vue says which on <html>). "Edit" and "Add echo" opened it underneath the panel: nothing moved on screen,
+   and the wheel stood still. The tab lay over its ×. It stands to the left of either now, whichever was opened first: 380 px wide as
+   ever, 348 px beside the panel in a window of 768, where it is a sheet at the bottom. */
 html.wt-ask-side .echo-edit-panel.echo-edit-panel--inventory {
   right: min(420px, 100vw);
-  width: min(380px, calc(100vw - 420px));
+  max-width: calc(100vw - 420px);
+}
+html.wt-ask-tab .echo-edit-panel.echo-edit-panel--inventory {
+  right: 2.5rem;
+  max-width: calc(100vw - 2.5rem);
 }

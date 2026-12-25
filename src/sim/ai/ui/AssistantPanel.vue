@@ -521,12 +521,16 @@ watch(
   (sheet) => void document.documentElement.classList.toggle(ASK_SHEET_CLASS, sheet),
   { immediate: true },
 );
-// wider, the open panel stands at the window's right edge: Ryan's echo editor on Inventory is fixed to that same edge and
-// opened underneath it, so "Edit" and "Add echo" seemed to do nothing (ui/screens/inventory.css puts it beside the panel)
+// wider, the open panel stands at the window's right edge, and folded up it is a slim tab there. Ryan's echo editor on
+// Inventory is fixed to that same edge: it opened underneath the panel, so "Edit" and "Add echo" seemed to do nothing, and
+// the tab lay over its × (ui/screens/inventory.css puts it to the left of either)
 const ASK_SIDE_CLASS = "wt-ask-side";
+const ASK_TAB_CLASS = "wt-ask-tab";
 watch(
-  () => state.open && !state.collapsed && !isPhone.value,
-  (side) => void document.documentElement.classList.toggle(ASK_SIDE_CLASS, side),
+  () => (!state.open || isPhone.value ? "" : state.collapsed ? ASK_TAB_CLASS : ASK_SIDE_CLASS),
+  (now) => {
+    for (const c of [ASK_SIDE_CLASS, ASK_TAB_CLASS]) document.documentElement.classList.toggle(c, c === now);
+  },
   { immediate: true },
 );
 
@@ -548,7 +552,7 @@ onMounted(() => {
   }
 });
 onBeforeUnmount(() => {
-  document.documentElement.classList.remove(ASK_SHEET_CLASS, ASK_SIDE_CLASS);
+  document.documentElement.classList.remove(ASK_SHEET_CLASS, ASK_SIDE_CLASS, ASK_TAB_CLASS);
   window.removeEventListener("resize", measure);
   navSize?.disconnect();
   phoneQuery?.removeEventListener?.("change", onPhoneChange);

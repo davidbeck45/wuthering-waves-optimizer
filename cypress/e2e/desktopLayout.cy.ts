@@ -338,9 +338,13 @@ describe("desktop and tablet layouts", () => {
         expect(e.right, `${label}: right edge of the editor`).to.be.at.most(p.left + 1);
         expect(e.left, `${label}: left edge of the editor`).to.be.at.least(0);
         expect(e.width, `${label}: width of the editor`).to.be.at.least(340);
-        const close = doc.querySelector("[data-test-echo-edit-panel-close]")!;
-        const c = close.getBoundingClientRect();
-        expect(close.contains(doc.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2)), `${label}: its close button is on top`).to.equal(true);
+      });
+      closeOnTop(label);
+    };
+    const closeOnTop = (label: string): void => {
+      cy.get("[data-test-echo-edit-panel-close]").should(($x) => {
+        const c = $x[0]!.getBoundingClientRect();
+        for (const x of [c.left + 2, c.left + c.width / 2, c.right - 2]) expect($x[0]!.contains($x[0]!.ownerDocument.elementFromPoint(x, c.top + c.height / 2)), `${label}: its close button is free at ${Math.round(x)}`).to.equal(true);
       });
     };
     cy.viewport(1440, 900);
@@ -355,6 +359,14 @@ describe("desktop and tablet layouts", () => {
       cy.viewport(w, h);
       beside(`${w}`);
     }
+    // folded up, the assistant is a slim tab at the edge: it lay over the editor's close button
+    cy.get("[data-test-ai-collapse]").click();
+    for (const [w, h] of [[768, 1024], [820, 1180], [1280, 800], [1440, 900]] as const) {
+      cy.viewport(w, h);
+      cy.get("[data-test-ai-expand]").should("be.visible");
+      closeOnTop(`${w}, folded up`);
+    }
+    cy.get("[data-test-ai-expand]").click();
     // put away, the editor has the window's edge again
     cy.viewport(1280, 800);
     cy.get("[data-test-ai-close]").click();
