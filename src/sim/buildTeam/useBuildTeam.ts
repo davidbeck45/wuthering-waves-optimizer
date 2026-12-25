@@ -62,7 +62,7 @@ interface KeptReview {
   saveSlots: Ref<boolean[]>;
   /** the two "Make active" boxes: a box taken off is an answer, and it came back on with the review */
   makeBareActive: Ref<boolean>;
-  makeActive: Ref<boolean>;
+  ticked: Ref<boolean | null>;
   /** why the ticks opened as they did (`bestSaveTicks`); null without a team total */
   saveWhy: SaveWhy | null;
   teamFigure: ShallowRef<TeamFigure | null>;
@@ -81,7 +81,7 @@ export const REVIEW_PLAN_KEY = "wtplus:buildTeam:review";
 interface ReviewPlan extends Pick<KeptReview, "request" | "on" | "auto" | "options" | "order" | "erFloors"> {
   ticks: boolean[];
   /** the two "Make active" boxes (absent in one kept by an older version) */
-  open?: { bare: boolean; rest: boolean };
+  open?: { bare: boolean; rest: boolean | null };
 }
 function readReviewPlan(): ReviewPlan | null {
   try {
@@ -217,7 +217,7 @@ export function useBuildTeam() {
     saveSlots.value = [...kept.saveSlots.value];
     saveWhy.value = kept.saveWhy;
     makeBareActive.value = kept.makeBareActive.value;
-    makeActive.value = kept.makeActive.value;
+    ticked.value = kept.ticked.value;
     teamFigure.value = kept.teamFigure.value;
     rileyAfter.value = kept.rileyAfter.value;
     rankedFigure.value = kept.rankedFigure.value;
@@ -228,7 +228,7 @@ export function useBuildTeam() {
     Object.assign(options, kept.options);
     loadedOn = kept.on;
     figuredTicks = ticksKey(saveSlots.value);
-    keptReview = { ...kept, saveSlots, makeBareActive, makeActive, teamFigure, rileyAfter, rankedFigure };
+    keptReview = { ...kept, saveSlots, makeBareActive, ticked, teamFigure, rileyAfter, rankedFigure };
     phase.value = "result";
     // a figure still on its way when the page was left lands on the old page's refs
     if (!teamFigure.value) void computeTeamFigure(kept.result);
@@ -238,7 +238,6 @@ export function useBuildTeam() {
 
   async function load(request: TeamRequest): Promise<void> {
     controller?.abort();
-    const before = requested;
     requested = requestKey(request);
     lastRequest = request;
     rankedTeam = request.only ? request.rankedTeam ?? null : null;
@@ -279,8 +278,6 @@ export function useBuildTeam() {
     loadedOn = accountFingerprint(stores());
     const onlyKey = request.only ? ownKeyOf(request.only, characterStore.characters as Record<string, any>) : null;
     only.value = onlyKey && spec.characterIds.includes(onlyKey) ? onlyKey : null;
-    // on from the start where the saved team plays the open build; the player's own tick stays as it is
-    if (requested !== before && (forOtherForm.value || tickedHere)) makeActive.value = tickedHere = forOtherForm.value;
     phase.value = "loading";
     const ctrl = new AbortController();
     controller = ctrl;
@@ -319,7 +316,7 @@ export function useBuildTeam() {
     await run();
     if (phase.value !== "result") return;
     if (was.ticks.length === saveSlots.value.length) saveSlots.value = [...was.ticks];
-    if (was.open) [makeBareActive.value, makeActive.value] = [was.open.bare, was.open.rest];
+    if (was.open) [makeBareActive.value, ticked.value] = [was.open.bare, was.open.rest];
   }
 
   function move(slot: number, delta: number): void {
@@ -421,7 +418,7 @@ export function useBuildTeam() {
         if (result.value === out) result.value = null;
         return;
       }
-      keptReview = { request: requested, on: fingerprint, auto, options: { ...options }, team: team.value, only: only.value, plans: plans.value, order: [...order.value], erFloors: [...erFloors.value], result: out, saveSlots, makeBareActive, makeActive, saveWhy: saveWhy.value, teamFigure, rileyAfter, rankedFigure };
+      keptReview = { request: requested, on: fingerprint, auto, options: { ...options }, team: team.value, only: only.value, plans: plans.value, order: [...order.value], erFloors: [...erFloors.value], result: out, saveSlots, makeBareActive, ticked, saveWhy: saveWhy.value, teamFigure, rileyAfter, rankedFigure };
       phase.value = "result";
       rememberReview();
       void computeRileyAfter(out);
@@ -443,7 +440,7 @@ export function useBuildTeam() {
   function rememberReview(): void {
     if (!keptReview || !plannedOn) return;
     const { request, on, auto, options: ran, order: slots, erFloors: floors } = keptReview;
-    keepReviewPlan({ request, on, auto, options: ran, order: slots, erFloors: floors, ticks: [...saveSlots.value], open: { bare: makeBareActive.value, rest: makeActive.value } });
+    keepReviewPlan({ request, on, auto, options: ran, order: slots, erFloors: floors, ticks: [...saveSlots.value], open: { bare: makeBareActive.value, rest: ticked.value } });
   }
 
   function cancel(): void {
@@ -540,13 +537,15 @@ export function useBuildTeam() {
   const bareMembers = shallowRef<string[]>([]);
   watch(result, (out) => (bareMembers.value = freeToOpen(out?.members ?? [], characterStore.characters as Record<string, any>)), { flush: "sync" });
   const makeBareActive = ref(true);
-  const makeActive = ref(false);
-  /** the team is saved under the Rover's other form: the save makes the new build the open one, or that team never plays it */
-  let tickedHere = false; // by `load`, not by the player
-  const forOtherForm = computed(() => !!team.value && savedAsOtherForm(team.value, only.value, teamStore.teams as any[], characterStore.characters as Record<string, any>));
+  /** the Rover whose saved team names the other form: the save makes the new build the open one, or that team never plays it */
+  const forOtherForm = computed(() => (team.value ? savedAsOtherForm(team.value, teamStore.teams as any[], characterStore.characters as Record<string, any>) : null));
+  /** "Also make active" as the player left it, for the teams opened after it too. Null: nobody touched it, and it is on
+   *  for that one Rover alone, else off. One value for both went along to the next team, or was gone after Back. */
+  const ticked = ref<boolean | null>(null);
+  const makeActive = computed<boolean>({ get: () => ticked.value ?? (!!only.value && forOtherForm.value === only.value), set: (on) => (ticked.value = on) });
   const savingBare = computed(() => toSave.value.map((m) => m.characterId).filter((id) => bareMembers.value.includes(id)));
   const savingRest = computed(() => toSave.value.map((m) => m.characterId).filter((id) => !bareMembers.value.includes(id)));
-  watch([makeBareActive, makeActive], () => phase.value === "result" && rememberReview());
+  watch([makeBareActive, ticked], () => phase.value === "result" && rememberReview());
   /** whose build the save also makes active */
   const opening = computed(() => [...(makeBareActive.value ? savingBare.value : []), ...(makeActive.value ? savingRest.value : [])]);
   /** Echoes a build being saved takes from a teammate whose build here is not being replaced (the team would wear

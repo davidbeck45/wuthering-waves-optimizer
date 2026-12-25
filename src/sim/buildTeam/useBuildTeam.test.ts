@@ -136,26 +136,73 @@ describe("One team's review and save", () => {
     expect(JSON.stringify([useCharacterStore().characters, useTeamRotationsStore().teams])).toBe(before);
   });
 
-  it("a team saved under the Rover's other form plays the open build: the box is on from the start, and a tick of the player's own stays (2026-12-24)", async () => {
-    const chars = { Cartethyia: { weapon: "c" }, Ciaccona: { weapon: "i" }, RoverAeroFemale: { weapon: "f" }, RoverAeroMale: { weapon: "m", sequence: 6 } };
-    useCharacterStore().characters = { ...useCharacterStore().characters, ...chars };
-    useTeamRotationsStore().teams = [...useTeamRotationsStore().teams, { id: "t2", name: "Rover", characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"], buildIds: [null, null, null], actions: [] }];
-    const rover = { teamId: null, members: ["Cartethyia", "Ciaccona", "RoverAeroMale"], only: "RoverAeroMale" };
-    const bt = useBuildTeam();
-    await bt.load({ teamId: "t1", members: [] });
-    expect([bt.forOtherForm.value, bt.makeActive.value]).toEqual([false, false]);
-    await bt.load(rover);
-    expect([bt.forOtherForm.value, bt.makeActive.value]).toEqual([true, true]);
-    bt.makeActive.value = false;
-    await bt.load(rover); // read again, the account has moved
-    expect(bt.makeActive.value, "taken off by the player").toBe(false);
-    await bt.load({ teamId: "t1", members: [] });
-    await bt.load(rover);
-    await bt.load({ teamId: "t1", members: [] });
-    expect(bt.makeActive.value, "the page's own tick goes with its team").toBe(false);
-    bt.makeActive.value = true;
-    await bt.load({ teamId: "t1", members: [], only: "A" });
-    expect(bt.makeActive.value, "a tick of the player's own").toBe(true);
+  describe("a team saved under the Rover's other form plays the open build (2026-12-24)", () => {
+    const plain = { teamId: "t1", members: [] };
+    const whole = { teamId: null, members: ["Cartethyia", "Ciaccona", "RoverAeroMale"] };
+    const rover = { ...whole, only: "RoverAeroMale" };
+    beforeEach(() => {
+      const chars = { Cartethyia: { weapon: "c" }, Ciaccona: { weapon: "i" }, RoverAeroFemale: { weapon: "f" }, RoverAeroMale: { weapon: "m", sequence: 6, echoes: { 0: { echoId: "e1" } } } };
+      useCharacterStore().characters = { ...useCharacterStore().characters, ...chars };
+      useTeamRotationsStore().teams = [...useTeamRotationsStore().teams, { id: "t2", name: "Rover", characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"], buildIds: [null, null, null], actions: [] }];
+    });
+    const roverReview = async () => {
+      vi.mocked(buildMyTeam).mockImplementation(async () => ({ ...run(), members: [member(2, "RoverAeroMale")], order: [2] }) as never);
+      const bt = useBuildTeam();
+      await bt.load(rover);
+      await bt.run();
+      expect([bt.phase.value, bt.makeActive.value]).toEqual(["result", true]);
+      return bt;
+    };
+
+    it("the box is on from the start for the Rover alone, and off for the next team", async () => {
+      const bt = useBuildTeam();
+      await bt.load(plain);
+      expect([bt.forOtherForm.value, bt.makeActive.value]).toEqual([null, false]);
+      await bt.load(rover);
+      expect([bt.forOtherForm.value, bt.makeActive.value]).toEqual(["RoverAeroMale", true]);
+      await bt.load(plain);
+      expect(bt.makeActive.value).toBe(false);
+      await bt.load(whole);
+      expect([bt.forOtherForm.value, bt.makeActive.value], "all three: the label says what it is for, the player decides").toEqual(["RoverAeroMale", false]);
+    });
+
+    it("a tick of the player's own stays, whatever is opened after it", async () => {
+      const bt = useBuildTeam();
+      await bt.load(rover);
+      bt.makeActive.value = false;
+      await bt.load(rover); // read again, the account has moved
+      expect(bt.makeActive.value).toBe(false);
+      bt.makeActive.value = true;
+      await bt.load({ ...plain, only: "A" });
+      expect(bt.makeActive.value).toBe(true);
+    });
+
+    it("another page and Back: the review has its box on, and the team opened next has not (it opened that team's build everywhere)", async () => {
+      (await roverReview()).cancel(); // what the page does when it is left
+      const back = useBuildTeam();
+      await back.load(rover);
+      expect([back.phase.value, back.makeActive.value]).toEqual(["result", true]);
+      await back.load(plain);
+      expect(back.makeActive.value).toBe(false);
+    });
+
+    it("another team looked at and Back: the review has its box on (saved without it, the team stayed where it was)", async () => {
+      const bt = await roverReview();
+      await bt.load(plain);
+      await bt.load(rover);
+      expect([bt.phase.value, bt.makeActive.value]).toEqual(["result", true]);
+      expect((await bt.save())!.activated).toEqual(["RoverAeroMale"]);
+    });
+
+    it("a reload: the review made again has its box on, and the team opened next has not", async () => {
+      await roverReview();
+      reload();
+      const again = useBuildTeam();
+      await again.load(rover);
+      expect([again.phase.value, again.makeActive.value]).toEqual(["result", true]);
+      await again.load(plain);
+      expect(again.makeActive.value).toBe(false);
+    });
   });
 
   it("its box off: the save goes to the team alone", async () => {

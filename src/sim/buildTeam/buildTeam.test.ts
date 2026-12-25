@@ -477,12 +477,11 @@ describe("the team a request stands for", () => {
     const both = { RoverAeroFemale: weaker, RoverAeroMale: counts, Ciaccona: { weapon: "w" }, Cartethyia: { weapon: "w" } };
     const saved = { id: "t1", characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"] };
     const plan = { id: null, characterIds: ["Cartethyia", "Ciaccona", "RoverAeroMale"] };
-    expect(savedAsOtherForm(plan, "RoverAeroMale", [saved], both)).toBe(true);
-    expect(savedAsOtherForm({ ...plan, id: "t1" }, "RoverAeroMale", [saved], both), "a slot of the saved team holds it").toBe(false);
-    expect(savedAsOtherForm({ ...plan, characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"] }, "RoverAeroFemale", [{ ...saved, characterIds: plan.characterIds }], both), "the form that plays no team").toBe(false);
-    expect(savedAsOtherForm({ ...plan, characterIds: ["Cartethyia", "Chisa", "RoverAeroMale"] }, "RoverAeroMale", [saved], both), "another three").toBe(false);
-    expect(savedAsOtherForm(plan, "Ciaccona", [saved], both)).toBe(false);
-    expect(savedAsOtherForm(plan, null, [saved], both), "the whole team").toBe(false);
+    expect(savedAsOtherForm(plan, [saved], both)).toBe("RoverAeroMale");
+    expect(savedAsOtherForm({ ...plan, id: "t1" }, [saved], both), "a slot of the saved team holds it").toBeNull();
+    expect(savedAsOtherForm({ ...plan, characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"] }, [{ ...saved, characterIds: plan.characterIds }], both), "the form that plays no team").toBeNull();
+    expect(savedAsOtherForm({ ...plan, characterIds: ["Cartethyia", "Chisa", "RoverAeroMale"] }, [saved], both), "another three").toBeNull();
+    expect(savedAsOtherForm({ ...plan, characterIds: ["Cartethyia", "Ciaccona", null] }, [saved], both), "no Rover").toBeNull();
   });
 
   // 2026-11-16, second check of the male Rover fix. Team rankings names a Rover by wuwa_calc's one form, the female key,

@@ -80,15 +80,15 @@ export function teamSpecOf(request: TeamRequest, teams: readonly any[], characte
 }
 
 /**
- * Whether a saved team of these three names `id`, the Rover that counts, by the other form (teamLinks.ts `regearLinkOf`
- * sends such a plan here without the team). No slot of that team can hold the new build, it plays the one that is open:
- * saved and not made active, "142K → 150K" left the team at 142K (2026-12-24).
+ * The Rover of these three, the one that counts, when a saved team of the same three names the other form (teamLinks.ts
+ * `regearLinkOf` sends such a plan here without the team); null when there is none. No slot of that team can hold the new
+ * build, it plays the one that is open: saved and not made active, "142K → 150K" left the team at 142K (2026-12-24).
  */
-export function savedAsOtherForm(spec: Pick<TeamSpec, "id" | "characterIds">, id: string | null, teams: readonly any[], characters?: Record<string, any> | null): boolean {
-  const twin = id && !spec.id ? roverTwinOf(id) : null;
-  if (!twin || !standsForKit(id!, characters)) return false;
-  const three = spec.characterIds.filter(Boolean).map((x) => (x === id ? twin : x));
-  return (teams ?? []).some((t) => (t?.characterIds ?? []).filter(Boolean).length === three.length && three.every((x) => t.characterIds.includes(x)));
+export function savedAsOtherForm(spec: Pick<TeamSpec, "id" | "characterIds">, teams: readonly any[], characters?: Record<string, any> | null): string | null {
+  const id = spec.id ? null : spec.characterIds.find((x) => !!x && !!roverTwinOf(x));
+  if (!id || !standsForKit(id, characters)) return null;
+  const three = spec.characterIds.filter(Boolean).map((x) => (x === id ? roverTwinOf(id) : x));
+  return (teams ?? []).some((t) => (t?.characterIds ?? []).filter(Boolean).length === three.length && three.every((x) => t.characterIds.includes(x))) ? id : null;
 }
 
 export interface BuildTeamInput {

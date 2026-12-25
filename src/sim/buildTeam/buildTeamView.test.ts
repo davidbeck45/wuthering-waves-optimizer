@@ -394,6 +394,7 @@ describe("whose new build opens with the save, in words", () => {
     expect(openBuildsText(["Anna", "Mornye", "Lupa"], ["Anna"], ["Anna"])).toBe("Anna's new build also opens in the calculator and on Team rankings. Team rankings and the calculator keep the open builds of Mornye and Lupa. The builds worn now stay saved, and no echo is taken off anyone.");
     expect(openBuildsText(["Mornye"], [], [])).toBe("Team rankings and the calculator keep Mornye's open build. The builds worn now stay saved, and no echo is taken off anyone.");
     // opened over a worn build: another's echo can be in it, so nothing is promised about echoes
-    expect(openBuildsText(["Mornye", "Lupa"], ["Mornye", "Lupa"], [])).toBe("The new builds of Mornye and Lupa also open in the calculator and on Team rankings. The builds worn now stay saved.");
+    expect(openBuildsText(["Mornye", "Lupa"], ["Mornye", "Lupa"], [])).toBe("The new builds of Mornye and Lupa also open in the calculator and on Team rankings. Saved teams without pinned builds for them play them too. The builds worn now stay saved.");
+    expect(openBuildsText(["RoverAeroFemale"], ["RoverAeroFemale"], [])).toBe("Aero Rover's new build also opens in the calculator and on Team rankings. Saved teams without a pinned build for Aero Rover play it too. The builds worn now stay saved.");
   });
 });
