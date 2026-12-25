@@ -11,6 +11,10 @@
 // panel's latest settings win, and one press is one run). A weapon that can never come (none chosen, or one this build
 // does not have) holds nothing back: the run then matches the page, which reads that character with no weapon too. Pure:
 // Calculator.vue hands in what these mean and calls `settle` when one of them may have changed.
+//
+// While a picked resonator's file is on its way the page still shows the one before (calculator/pickedKit.ts, batch 36). A
+// press then is for the one picked, and the settings in the panel are not: `hold` keeps the press, and once that one and its
+// weapon are in, the panel's own button is pressed (`pressOptimize`), which hands over the settings of the one on the page.
 
 export interface OptimizerPressHooks<Args extends unknown[]> {
   /** the character's module is in, and the page has read it */
@@ -27,6 +31,9 @@ export interface OptimizerPress<Args extends unknown[]> {
   /** Optimize was pressed: run now, or hold until the page has what a run reads. */
   // eslint-disable-next-line no-unused-vars -- the parameters of a function type
   press: (...args: Args) => void;
+  /** Optimize was pressed before the page had gone over to the resonator picked: `again` presses once everything is in. */
+  // eslint-disable-next-line no-unused-vars -- the parameter of a function type
+  hold: (again: () => void) => void;
   /** Something a held press waits on may have arrived. */
   settle: () => void;
   /** Forget a held press: the player cancelled, or picked another character (those settings were for the old one). */
@@ -34,11 +41,11 @@ export interface OptimizerPress<Args extends unknown[]> {
 }
 
 export function optimizerPress<Args extends unknown[]>(hooks: OptimizerPressHooks<Args>): OptimizerPress<Args> {
-  let held: Args | null = null;
+  let held: (() => void) | null = null;
   const start = (): void => {
-    const args = held!;
+    const go = held!;
     held = null;
-    hooks.run(...args);
+    go();
   };
   const settle = (): void => {
     if (!held || !hooks.characterIn()) return;
@@ -54,12 +61,20 @@ export function optimizerPress<Args extends unknown[]>(hooks: OptimizerPressHook
   };
   return {
     press: (...args) => {
-      held = args;
+      held = () => hooks.run(...args);
       settle();
+    },
+    hold: (again) => {
+      held = again;
     },
     settle,
     drop: () => {
       held = null;
     },
   };
+}
+
+/** Presses the panel's own Optimize, in either interface. A disabled one stays silent: the panel says what is missing. */
+export function pressOptimize(): void {
+  document.querySelector<HTMLButtonElement>("[data-test-optimizer-workspace-optimize-btn], [data-test-optimizer-optimize-btn]")?.click();
 }

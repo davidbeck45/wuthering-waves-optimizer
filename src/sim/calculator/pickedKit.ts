@@ -18,6 +18,8 @@
 //   its parts asked for the same file and gave up.
 // - A dialog opened during the wait (the builds, a weapon, an echo, the phone's sheet with the level) is about the one
 //   shown: the page goes over once it is closed. A build saved there went into the new one's record.
+// - Optimize pressed during the wait is for the one picked, as it always was: the press waits, and is made on the page that
+//   one is on (`afterwards`, optimizer/optimizerPress.ts). It ran the one shown, and the run was dropped as the page went over.
 // - A calculator the player has left moves nothing any more. It used to pull them off the resonator they opened since.
 import { onBeforeUnmount, ref, type Ref } from "vue";
 import { getCharByName } from "../../characters/characters";
@@ -63,6 +65,8 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   let wanted = "";
   let question = 0;
   let waiting = false;
+  /** what was pressed during the wait and is meant for the one picked */
+  let later: (() => void) | null = null;
   let left = false;
   /** the reload has begun, and the store names the one it opens on */
   let going = false;
@@ -74,6 +78,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   const asked = (key: string): Promise<boolean> => load(key).then(Boolean, () => false);
   const wait = (on: boolean): void => {
     waiting = on;
+    later = null; // one taken back, a file that did not come
     waitsForFile(on);
     if (on) addEventListener("pagehide", opensOnIt);
     else removeEventListener("pagehide", opensOnIt);
@@ -135,6 +140,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     if (going) return;
     if (waiting && key === wanted) return stay();
     wanted = key;
+    later = null;
     if (waiting) wait(false);
     if (!onPage && key === shown.value) {
       if (failed.key === key) void again(key); // else its file is still on its way
@@ -168,7 +174,9 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
       setTimeout(() => goOver(key, mineIs), LOOK_MS);
       return;
     }
+    const act = later;
     wait(false);
+    later = act; // `came` hands it over
     shown.value = key;
   }
 
@@ -205,12 +213,20 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     pick,
     missing,
     waits,
+    /** For a press that means the one picked: `act` once the page goes over to it. False when nothing is on its way. */
+    afterwards(act: () => void): boolean {
+      if (waiting) later = act;
+      return waiting;
+    },
     /** the kit is here, and the page goes over to it now */
     came(key: string): void {
       come.add(key);
       onPage = wanted = key;
       waitsForFile(false);
       nothingMissing();
+      const act = later;
+      later = null;
+      act?.();
     },
     /** the player has left this calculator */
     left: (): boolean => left,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { optimizerPress } from "./optimizerPress";
+import { optimizerPress, pressOptimize } from "./optimizerPress";
 
 function setup(start: Partial<{ character: boolean; weapon: boolean; canLoad: boolean }> = {}) {
   const state = { character: true, weapon: true, canLoad: true, ...start };
@@ -132,5 +132,46 @@ describe("optimizerPress", () => {
     third(false);
     await answered();
     expect(run, "another character started loading").not.toHaveBeenCalled();
+  });
+
+  it("a press for the resonator picked waits until that one and its weapon are in, and is then made again", async () => {
+    const { gate, run, state } = setup();
+    const again = vi.fn(() => gate.press("its own settings"));
+    gate.hold(again);
+    expect(again, "the page still shows the one before").not.toHaveBeenCalled();
+    state.weapon = false;
+    gate.settle();
+    await answered();
+    expect(again, "its weapon is on its way").not.toHaveBeenCalled();
+    state.weapon = true;
+    gate.settle();
+    gate.settle();
+    expect(again).toHaveBeenCalledTimes(1);
+    expect(run.mock.calls).toEqual([["its own settings"]]);
+  });
+
+  it("another one picked meanwhile drops it too", () => {
+    const { gate } = setup();
+    const again = vi.fn();
+    gate.hold(again);
+    gate.drop();
+    gate.settle();
+    expect(again).not.toHaveBeenCalled();
+  });
+});
+
+describe("pressOptimize", () => {
+  it.each(["data-test-optimizer-workspace-optimize-btn", "data-test-optimizer-optimize-btn"])("presses the panel's own button (%s), and a disabled one stays silent", (mark) => {
+    const button = document.body.appendChild(document.createElement("button"));
+    button.setAttribute(mark, "");
+    const pressed = vi.fn();
+    button.addEventListener("click", pressed);
+    pressOptimize();
+    expect(pressed).toHaveBeenCalledTimes(1);
+    button.disabled = true;
+    pressOptimize();
+    button.remove();
+    pressOptimize();
+    expect(pressed).toHaveBeenCalledTimes(1);
   });
 });

@@ -94,6 +94,34 @@ describe("a resonator picked in the calculator", () => {
     expect(at()[0]).toBe("Lupa");
   });
 
+  it("Optimize pressed during the wait is for the one picked: handed over once, as the page goes over", async () => {
+    const { kit, files, at } = anna();
+    const press = vi.fn();
+    expect(kit.afterwards(press), "nothing is on its way: the press is made at once").toBe(false);
+    kit.pick("Ciaccona");
+    expect([kit.afterwards(vi.fn()), kit.afterwards(press)], "two presses are one").toEqual([true, true]);
+    kit.pick("Ciaccona"); // picked once more: the same wait
+    await files.get("Ciaccona")!.come();
+    expect([at()[0], press.mock.calls.length], "its page is not read yet").toEqual(["Ciaccona", 0]);
+    kit.came("Ciaccona");
+    kit.came("Ciaccona");
+    expect(press).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["taken back", async (c: ReturnType<typeof anna>) => c.kit.pick("Anna")],
+    ["left for another", async (c: ReturnType<typeof anna>) => (c.kit.pick("Shorekeeper"), c.files.get("Shorekeeper")!.come())],
+    ["whose file does not come", async (c: ReturnType<typeof anna>) => c.files.get("Cartethyia")!.fail()],
+  ])("a press meant for a pick %s is not made on another page", async (_, end) => {
+    const c = anna();
+    const press = vi.fn();
+    c.kit.pick("Cartethyia");
+    c.kit.afterwards(press);
+    await end(c);
+    c.kit.came(c.shown.value);
+    expect(press).not.toHaveBeenCalled();
+  });
+
   it("one whose file came before is there at the press", async () => {
     const { kit, files, at, load } = anna();
     kit.pick("Mornye");

@@ -265,7 +265,7 @@ describe("the optimizer pressed too early, twice, or left running", { defaultCom
 
   it("on the v3 screens a character just picked runs with its own weapon, not the last one's still in hand", () => {
     // same kind of weapon, and Zani's has no passive rows to report their going: v3's panel says nothing until the new one
-    // is in, and until then the page still holds hers
+    // is in, and until then the page still holds Zani's
     const release = holdModule("/src/weapons/Gauntlets/AbyssSurges.ts");
     const account = JSON.parse(zani.data.character);
     account.characters.Zani.weapon = "GauntletsOfVoyager";
@@ -285,7 +285,7 @@ describe("the optimizer pressed too early, twice, or left running", { defaultCom
       cy.spy(win.Worker.prototype, "postMessage").as("post");
       characterStore(win).setActiveCharacter("Lingyang");
     });
-    cy.wait(300); // the page has moved over (nothing on the v3 optimizer screen names the character)
+    cy.wait(300); // the page has moved over, or Lingyang's file is still on its way: the press is Lingyang's either way
     cy.get("[data-test-optimizer-workspace-optimize-btn]").should("exist").click({ force: true });
     cy.wait(1500);
     const runs = (post: sinon.SinonSpy): Array<{ data: { context: { character: string; weaponData: { weaponPassiveDefs: Array<{ key: string }> } } } }> =>
@@ -299,6 +299,44 @@ describe("the optimizer pressed too early, twice, or left running", { defaultCom
       expect(init!.data.context.weaponData.weaponPassiveDefs.map((def) => def.key).join()).to.contain("AbyssSurges");
     });
   });
+
+  for (const useClassicUi of [false, true]) {
+    it(`pressed while the picked one's file is still on its way, it runs that one on its own settings (${useClassicUi ? "classic" : "v3"} screens)`, () => {
+      const release = holdModule("/src/characters/Lingyang/index.ts");
+      const account = JSON.parse(zani.data.character);
+      account.characters.Lingyang = { ...account.characters.Zani, weapon: "AbyssSurges", weaponPassives: {}, optimizer: { ...account.characters.Zani.optimizer, optimizationTarget: "Attack:forteCircuitAttacks|GloriousPlungeDMG", damageType: "Crit" } };
+      cy.visit("/?screen=optimizer", {
+        onBeforeLoad(win) {
+          win.localStorage.setItem("character", JSON.stringify(account));
+          win.localStorage.setItem("inventory", zani.data.inventory);
+          const settings = JSON.parse(win.localStorage.getItem("settings") ?? "{}");
+          settings.config = { ...settings.config, useClassicUi };
+          win.localStorage.setItem("settings", JSON.stringify(settings));
+        },
+      });
+      const button = useClassicUi ? "[data-test-optimizer-optimize-btn]" : "[data-test-optimizer-workspace-optimize-btn]";
+      cy.get(button).should("exist");
+      cy.wait(1500); // Zani and the weapon in
+      cy.window().then((win) => {
+        cy.spy(win.Worker.prototype, "postMessage").as("post");
+        characterStore(win).setActiveCharacter("Lingyang");
+      });
+      cy.wait(300);
+      cy.window().then((win) => expect(characterStore(win).activeCharacter, "the page is still Zani's").to.eq("Zani"));
+      cy.get(button).click({ force: true });
+      cy.wait(1000);
+      const runs = (post: sinon.SinonSpy): Array<{ data: { context: { character: string }; target: string; damageType: string } }> =>
+        post.getCalls().map((call) => call.args[0]).filter((message) => message?.type === "init" && message?.data?.context);
+      cy.get<sinon.SinonSpy>("@post").then((post) => expect(runs(post), "runs of the one before").to.have.length(0));
+      cy.then(release);
+      cy.get<sinon.SinonSpy>("@post").should((post) => expect(runs(post)[0], "the run").to.exist);
+      cy.get(useClassicUi ? '[data-test-optimizer-results-index="0"]' : "[data-test-optimizer-workspace-results]", { timeout: 60000 }).should("exist");
+      cy.get<sinon.SinonSpy>("@post").then((post) => {
+        expect([...new Set(runs(post).map(({ data }) => `${data.context.character} ${data.target} ${data.damageType}`))]).to.deep.eq(["Lingyang Attack:forteCircuitAttacks|GloriousPlungeDMG Crit"]);
+        expect(post.getCalls().filter((call) => call.args[0]?.type === "start"), "runs started").to.have.length(1);
+      });
+    });
+  }
 
   it("a character still loading when another is picked does not pull the page back to it", () => {
     openOptimizer("Zani", zani);
