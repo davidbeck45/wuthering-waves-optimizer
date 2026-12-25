@@ -205,6 +205,7 @@
    phone): a second line, not a cut end */
 .page-team-rotations li[data-test-team-rotations-item] > .flex-row > .flex-1 .font-semibold.truncate {
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* home-04 (batch 36), an open team from 1024 px: the header stood in its folded form with the page at its very top, and the full one

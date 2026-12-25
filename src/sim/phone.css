@@ -1619,7 +1619,7 @@ html[data-theme-style="light"] [data-test-team-rotation-slot-stat] > img {
     width: 44px;
     height: 44px;
   }
-  html[data-wt-plus] .content details > summary:not(.collapse-title):not(.btn) {
+  html[data-wt-plus] .content details > summary:not(.collapse-title):not(.btn, .wn-entry__sum) {
     --plus-fold-pad: 0.75rem;
     padding-block: 0.75rem;
   }
