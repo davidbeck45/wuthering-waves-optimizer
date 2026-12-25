@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, defineStore } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, ref, watch, type Ref } from "vue";
+import { defineComponent, h, onMounted, ref, watch, type Ref } from "vue";
 import { useToast } from "../../composables/useToast";
 import { optimizerPress, pressForPicked } from "../optimizer/optimizerPress";
 import { failedPage } from "../perf/pageLoad";
@@ -124,16 +124,26 @@ describe("a resonator picked in the calculator", () => {
     expect(press).not.toHaveBeenCalled();
   });
 
-  /** The calculator's Optimize on top of a pick: `button` is the panel's own, which hands over the settings on the page. */
-  function optimizer() {
+  /** The calculator's Optimize on top of a pick, with the panel that is there while the Optimizer is open and hands over the settings
+   *  on the page. One without a target of its own (`reads`) takes the first attack of the kit: its button is off until it has read it. */
+  function optimizer(reads = false) {
     const c = anna();
     const state = { weapon: true };
     const section = ref("optimizer");
-    const run = vi.fn();
+    const [run, pressed] = [vi.fn(), vi.fn()];
+    const kitOf = async (): Promise<unknown> => ({ kit: c.shown.value });
+    const kitRead = vi.fn(kitOf);
     const gate = optimizerPress<[string]>({ characterIn: () => true, weaponIn: () => state.weapon, weaponCanLoad: async () => true, run });
-    const button = vi.fn(() => press(`${c.shown.value}'s settings`));
     let press!: (settings: string) => void; // eslint-disable-line no-unused-vars -- the parameter of a function type
-    const scope = mount(defineComponent({ setup: () => ((press = pressForPicked(gate, c.kit, section, button)), () => null) }));
+    const Panel = defineComponent({
+      setup() {
+        const target = ref(!reads);
+        onMounted(async () => void (target.value = !!(await kitOf())));
+        return () => h("button", { "data-test-optimizer-optimize-btn": "", disabled: !target.value, onClick: () => (pressed(), press(`${c.shown.value}'s settings`)) });
+      },
+    });
+    const Page = defineComponent({ setup: () => ((press = pressForPicked(gate, c.kit, section, kitRead)), () => (section.value === "optimizer" ? h(Panel) : null)) });
+    const scope = mount(Page, { attachTo: document.body });
     /** its file is here and its page is read; the weapon's comes later */
     const goesOver = async (key: string): Promise<void> => {
       gate.drop(); // Calculator.vue: another one on the page stops the run and the press of the one before
@@ -146,7 +156,7 @@ describe("a resonator picked in the calculator", () => {
       state.weapon = true;
       gate.settle();
     };
-    return { ...c, section, run, button, press, goesOver, weaponIn, end: () => scope.unmount() };
+    return { ...c, section, run, pressed, kitRead, press: (settings: string) => press(settings), goesOver, weaponIn, end: () => scope.unmount() };
   }
 
   it("Optimize pressed for one, and another picked before the first one's weapon is in: nothing runs, on neither", async () => {
@@ -158,30 +168,28 @@ describe("a resonator picked in the calculator", () => {
     o.weaponIn();
     await o.goesOver("Galbrena");
     o.weaponIn();
-    expect([o.run.mock.calls, o.button.mock.calls]).toEqual([[], []]);
+    expect([o.run.mock.calls, o.pressed.mock.calls]).toEqual([[], []]);
     o.press("Galbrena's settings");
     expect(o.run.mock.calls, "a press of its own runs").toEqual([["Galbrena's settings"]]);
     o.end();
   });
 
-  it("Optimize pressed during the wait and another section opened: made when the Optimizer is open again, once", async () => {
-    const o = optimizer();
-    o.kit.pick("Zhezhi");
+  it.each([
+    ["with a target of its own", "Zhezhi", false],
+    ["without one: the button is off until the panel has read the kit", "Phrolova", true],
+  ])("Optimize pressed during the wait and another section opened: made when the Optimizer is open again, once (%s)", async (_, who, reads) => {
+    const o = optimizer(reads);
+    const open = (section: string): Promise<unknown> => ((o.section.value = section), flushPromises());
+    o.kit.pick(who);
     o.press("Anna's settings");
-    o.section.value = "echoes";
-    await o.goesOver("Zhezhi");
+    await open("echoes");
+    await o.goesOver(who);
     o.weaponIn();
-    await flushPromises();
-    expect(o.button, "its panel is not there").not.toHaveBeenCalled();
-    o.section.value = "party";
-    await flushPromises();
-    o.section.value = "optimizer";
-    await flushPromises();
-    o.section.value = "echoes";
-    await flushPromises();
-    o.section.value = "optimizer";
-    await flushPromises();
-    expect(o.run.mock.calls).toEqual([["Zhezhi's settings"]]);
+    await open("party");
+    expect(o.run, "its panel is not there").not.toHaveBeenCalled();
+    for (const section of ["optimizer", "echoes", "optimizer"]) await open(section);
+    expect(o.run.mock.calls).toEqual([[`${who}'s settings`]]);
+    expect(o.kitRead, "asked for while a press is held, not at every change of section").toHaveBeenCalledTimes(2);
     o.end();
   });
 
@@ -192,8 +200,9 @@ describe("a resonator picked in the calculator", () => {
     expect(said()).toEqual([]);
     vi.advanceTimersByTime(1);
     expect(said()).toEqual(["Loading Carlotta. You are still on Anna."]);
+    const [{ id }] = useToast().toasts.value;
     vi.advanceTimersByTime(5000);
-    expect(said(), "it stays as long as the wait, and is one line").toHaveLength(1);
+    expect(useToast().toasts.value.map((toast) => toast.id), "it stays as long as the wait: one message, read out once").toEqual([id]);
     kit.pick("Cantarella");
     vi.advanceTimersByTime(SAY_MS - 1);
     expect(said(), "another one: a new wait").toEqual([]);
@@ -211,8 +220,11 @@ describe("a resonator picked in the calculator", () => {
     vi.advanceTimersByTime(SAY_MS);
     const { toasts, dismissToast } = useToast();
     dismissToast(toasts.value[0].id);
+    const builds = dialog();
     vi.advanceTimersByTime(5000);
-    expect(said()).toEqual([]);
+    builds.close();
+    vi.advanceTimersByTime(5000);
+    expect(said(), "a dialog opened and closed does not bring it back either").toEqual([]);
     await files.get("Verina")!.fail();
     kit.pick("Verina");
     vi.advanceTimersByTime(SAY_MS);
@@ -222,9 +234,9 @@ describe("a resonator picked in the calculator", () => {
   });
 
   /** An open dialog of Ryan's, and what stands in front of its title. */
-  function dialog(html = "<h3>Browse weapons</h3><h3>5 stars</h3>") {
+  function dialog(html = "<h3>Browse weapons</h3><h3>5 stars</h3>", id = "") {
     const el = document.body.appendChild(document.createElement("dialog"));
-    el.className = "modal app-modal";
+    Object.assign(el, { className: "modal app-modal", id });
     el.setAttribute("open", "");
     el.innerHTML = html;
     return { whose: (): Array<string | null> => [...el.querySelectorAll("h3")].map((h) => h.getAttribute("data-wt-whose")), close: (): void => el.removeAttribute("open") };
@@ -254,13 +266,14 @@ describe("a resonator picked in the calculator", () => {
     expect(said(), "the next wait starts afresh").toEqual(["Loading Denia. You are still on Lucilla."]);
   });
 
-  it("the list of resonators is about none, and a pick taken back takes the name away", () => {
+  it("the list of resonators is about none, the weights have a name in their title, and a pick taken back takes the name away", () => {
     const { kit } = anna();
     kit.pick("Yangyang");
-    const list = dialog("<h3>Browse characters</h3><button data-test-character-browse-select=\"Yangyang\"></button>");
+    const list = dialog("<h3>Choose character</h3><button data-test-character-browser-close>✕</button>");
+    const weights = dialog("<h3>Substat Priorities — Rover Aero (Male)</h3>", "modal-echo-rating-weights-editor");
     const builds = dialog();
     vi.advanceTimersByTime(150);
-    expect([list.whose(), builds.whose()]).toEqual([[null], ["Anna", null]]);
+    expect([list.whose(), weights.whose(), builds.whose()]).toEqual([[null], [null], ["Anna", null]]);
     kit.pick("Anna");
     expect(builds.whose()).toEqual([null, null]);
     vi.advanceTimersByTime(5000);
@@ -321,6 +334,11 @@ describe("a resonator picked in the calculator", () => {
     kit.pick("Danjin");
     await files.get("Danjin")!.come();
     expect([at()[0], said()], "nothing says any more that it could not").toEqual(["Danjin", []]);
+    kit.came("Danjin");
+    kit.pick("Youhu");
+    await files.get("Youhu")!.fail();
+    kit.pick("Anna");
+    expect([at()[0], said()], "nor beside the page of one that was here before").toEqual(["Anna", []]);
     expect(kitMissingText("RoverAeroMale", false)).toBe("Aero Rover needs a connection the first time, and you are offline.");
   });
 

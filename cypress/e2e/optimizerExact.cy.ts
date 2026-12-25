@@ -300,11 +300,14 @@ describe("the optimizer pressed too early, twice, or left running", { defaultCom
     });
   });
 
-  for (const [where, useClassicUi, away] of [["v3 screens", false, false], ["classic screens", true, false], ["v3 screens, another section open when it comes", false, true]] as const) {
+  const PLACES = [["v3 screens", false, false], ["classic screens", true, false], ["v3 screens, another section open when it comes", false, true], ["classic screens, another section", true, true]] as const;
+  for (const [where, useClassicUi, away] of PLACES) {
     it(`pressed while the picked one's file is still on its way, it runs that one on its own settings (${where})`, () => {
       const release = holdModule("/src/characters/Lingyang/index.ts");
       const account = JSON.parse(zani.data.character);
-      account.characters.Lingyang = { ...account.characters.Zani, weapon: "AbyssSurges", weaponPassives: {}, optimizer: { ...account.characters.Zani.optimizer, optimizationTarget: "Attack:forteCircuitAttacks|GloriousPlungeDMG", damageType: "Crit" } };
+      // opened again without a target that is there, the panel reads the kit before it takes the first attack: its button is off until then
+      const saved = away ? "Rotation:gone" : "Attack:forteCircuitAttacks|GloriousPlungeDMG";
+      account.characters.Lingyang = { ...account.characters.Zani, rotations: [], weapon: "AbyssSurges", weaponPassives: {}, optimizer: { ...account.characters.Zani.optimizer, optimizationTarget: saved, damageType: "Crit" } };
       cy.visit("/?screen=optimizer", {
         onBeforeLoad(win) {
           win.localStorage.setItem("character", JSON.stringify(account));
@@ -340,7 +343,7 @@ describe("the optimizer pressed too early, twice, or left running", { defaultCom
       cy.get<sinon.SinonSpy>("@post").should((post) => expect(runs(post)[0], "the run").to.exist);
       cy.get(useClassicUi ? '[data-test-optimizer-results-index="0"]' : "[data-test-optimizer-workspace-results]", { timeout: 60000 }).should("exist");
       cy.get<sinon.SinonSpy>("@post").then((post) => {
-        expect([...new Set(runs(post).map(({ data }) => `${data.context.character} ${data.target} ${data.damageType}`))]).to.deep.eq(["Lingyang Attack:forteCircuitAttacks|GloriousPlungeDMG Crit"]);
+        expect([...new Set(runs(post).map(({ data }) => `${data.context.character} ${data.target} ${data.damageType}`))]).to.deep.eq([`Lingyang ${away ? "Attack:liberationAttacks|LionsVigorDMG" : saved} Crit`]);
         expect(post.getCalls().filter((call) => call.args[0]?.type === "start"), "runs started").to.have.length(1);
       });
     });

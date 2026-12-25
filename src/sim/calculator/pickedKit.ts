@@ -48,10 +48,12 @@ export const SAY_MS = LONG * LOOK_MS;
 export const onItsWayText = (picked: string, shown: string): string => `Loading ${characterShortName(picked)}. You are still on ${characterShortName(shown)}.`;
 
 const WHOSE = "data-wt-whose";
-/** The open dialogs of Ryan's (AppModal) carry the name of the one they are about; the list of resonators is about none. */
+/** The open dialogs of Ryan's (AppModal) carry the name of the one they are about. Not the substats' weights, whose title has the
+ *  name (for a Rover written another way), and not the list of resonators, which is about none: known by its ✕, for a search that
+ *  finds nothing leaves no card in it. */
 function nameDialogs(name: string): void {
-  for (const dialog of document.querySelectorAll("dialog.app-modal[open]")) {
-    if (!dialog.querySelector("[data-test-character-browse-select]")) dialog.querySelector("h3")?.setAttribute(WHOSE, name);
+  for (const dialog of document.querySelectorAll("dialog.app-modal[open]:not(#modal-echo-rating-weights-editor)")) {
+    if (!dialog.querySelector("[data-test-character-browser-close]")) dialog.querySelector("h3")?.setAttribute(WHOSE, name);
   }
 }
 const unnameDialogs = (): void => document.querySelectorAll(`[${WHOSE}]`).forEach((title) => title.removeAttribute(WHOSE));
@@ -94,8 +96,10 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   /** one more with every wait: the classic picker names the resonator pressed, and is built afresh on the one that stays */
   const waits = ref(0);
 
-  /** the one message about a pick: a long wait, or a file that did not come. Closed by the player, the next look does not put it back */
+  /** the one message about a pick: a long wait, or a file that did not come */
   let line = { text: "", id: -1 };
+  /** closed by the player: nothing puts it back before the next wait, and a dialog opened and closed did */
+  let shut = false;
   let looks = 0;
   let looking: ReturnType<typeof setTimeout> | undefined;
   const say = (text: string, variant: "info" | "error" = "info"): void => {
@@ -109,15 +113,16 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   const look = (): void => {
     looks++;
     nameDialogs(characterShortName(onPage));
+    shut ||= line.id >= 0 && !useToast().toasts.value.some((toast) => toast.id === line.id);
     // not over a dialog or the phone's sheet, which say whose they are; and with the file here the page goes over now
-    say(looks < LONG || here || dialogOpen() ? "" : onItsWayText(wanted, onPage));
+    say(shut || looks < LONG || here || dialogOpen() ? "" : onItsWayText(wanted, onPage));
     looking = setTimeout(look, LOOK_MS);
   };
 
   const asked = (key: string): Promise<boolean> => load(key).then(Boolean, () => false);
   const wait = (on: boolean): void => {
     waiting = on;
-    here = false;
+    here = shut = false;
     looks = 0;
     clearTimeout(looking);
     say("");
@@ -186,6 +191,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     if (waiting && key === wanted) return stay();
     wanted = key;
     later = null;
+    say(""); // that another one did not come: one whose file is here goes over without a wait
     if (waiting) wait(false);
     if (!onPage && key === shown.value) {
       if (failed.key === key) void again(key); // else its file is still on its way

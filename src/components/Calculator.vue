@@ -1772,7 +1772,7 @@ export default defineComponent({
       },
       run: runOptimizer,
     });
-    const handleOptimize = pressForPicked(optimizerPressGate, kit, curScreen); // the picked one's file is on its way: the press is for that one
+    const handleOptimize = pressForPicked(optimizerPressGate, kit, curScreen, () => getCharByName(character.value).catch(() => null)); // the picked one's file is on its way: the press is for that one
     watch([isLoading, optimizerWeaponIn], () => optimizerPressGate.settle(), { flush: "post" });
     watch(characterBuildKey, () => { optimizerWeaponIn.value = false; }); // its panel reports again
     const stopOptimizerRun = () => {

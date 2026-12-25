@@ -39,6 +39,8 @@ export interface OptimizerPress<Args extends unknown[]> {
   hold: (again: () => void) => void;
   /** Something a held press waits on may have arrived. */
   settle: () => void;
+  /** A press is held. */
+  holds: () => boolean;
   /** Forget a held press: the player cancelled, or picked another character (those settings were for the old one). */
   drop: () => void;
 }
@@ -71,6 +73,7 @@ export function optimizerPress<Args extends unknown[]>(hooks: OptimizerPressHook
       held = again;
     },
     settle,
+    holds: () => !!held,
     drop: () => {
       held = null;
     },
@@ -79,16 +82,18 @@ export function optimizerPress<Args extends unknown[]>(hooks: OptimizerPressHook
 
 /** The calculator's Optimize: a press while a picked resonator's file is on its way is for that one. It is made on that one's
  *  page, with that one's settings, once the weapon is in and the Optimizer is open. Another pick drops it: made then, it went
- *  through this function again and was handed on to the one picked last. */
+ *  through this function again and was handed on to the one picked last. `kitRead` answers once the kit on the page has been read. */
 export function pressForPicked<Args extends unknown[]>(
   gate: OptimizerPress<Args>,
   kit: { waits: Ref<number>; afterwards: (act: () => void) => boolean }, // eslint-disable-line no-unused-vars -- the parameter of a function type
   section: Ref<string>,
-  pressButton: () => void = pressOptimize,
+  kitRead: () => Promise<unknown>,
 ): OptimizerPress<Args>["press"] {
-  const again = (): void => (section.value === "optimizer" ? pressButton() : gate.hold(again));
+  const again = (): void => (section.value === "optimizer" ? pressOptimize() : gate.hold(again));
   watch(kit.waits, () => gate.drop(), { flush: "sync" });
-  watch(section, () => void nextTick(gate.settle), { flush: "post" }); // the panel and its settings are there one step later
+  // The panel is there one step later. Without a target of its own it reads the kit first and takes the first attack: its button is
+  // off until then, and a press on that says nothing. Asked for behind the panel, the kit answers behind it (last/press9.md).
+  watch(section, () => void (gate.holds() && nextTick(kitRead).then(() => nextTick(gate.settle))), { flush: "post" });
   return (...args) => {
     if (!kit.afterwards(() => gate.hold(again))) gate.press(...args);
   };

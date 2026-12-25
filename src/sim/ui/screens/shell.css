@@ -69,6 +69,16 @@ html[data-theme="pastel"] :is(.nav-rail .nav-rail__item--active .nav-rail__pill,
   }
 }
 
+/* Ask open beside the page (from 768 px, 420 px wide at the window's right edge): a message lay on the panel's head and its ✕,
+   and the one about a resonator on its way stays as long as the wait (last/line9.md, batch 36). It stands to the left of the
+   panel now, and wraps in the room that is left there. */
+html.wt-ask-side .toast-layer .toast.toast-end {
+  right: min(420px, 100vw);
+  min-width: 0;
+  max-width: calc(100vw - 420px);
+  white-space: normal;
+}
+
 /* Escape on one of Ryan's focus dropdowns in the chrome (a11y-04): shell/dropdownEscape.ts marks it shut and puts focus
    on its trigger, which on its own would keep a focus dropdown open. Hidden for every reader: visibility takes its
    rows out of the Tab order too. The mark goes once focus leaves, or the trigger is pressed or keyed again. */
