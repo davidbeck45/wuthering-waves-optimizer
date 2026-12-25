@@ -15,6 +15,9 @@
 // While a picked resonator's file is on its way the page still shows the one before (calculator/pickedKit.ts, batch 36). A
 // press then is for the one picked, and the settings in the panel are not: `hold` keeps the press, and once that one and its
 // weapon are in, the panel's own button is pressed (`pressOptimize`), which hands over the settings of the one on the page.
+// The panel is there only while the Optimizer is open: with another section open the press waits for the way back
+// (`pressForPicked`, the calculator's Optimize).
+import { nextTick, watch, type Ref } from "vue";
 
 export interface OptimizerPressHooks<Args extends unknown[]> {
   /** the character's module is in, and the page has read it */
@@ -71,6 +74,23 @@ export function optimizerPress<Args extends unknown[]>(hooks: OptimizerPressHook
     drop: () => {
       held = null;
     },
+  };
+}
+
+/** The calculator's Optimize: a press while a picked resonator's file is on its way is for that one. It is made on that one's
+ *  page, with that one's settings, once the weapon is in and the Optimizer is open. Another pick drops it: made then, it went
+ *  through this function again and was handed on to the one picked last. */
+export function pressForPicked<Args extends unknown[]>(
+  gate: OptimizerPress<Args>,
+  kit: { waits: Ref<number>; afterwards: (act: () => void) => boolean }, // eslint-disable-line no-unused-vars -- the parameter of a function type
+  section: Ref<string>,
+  pressButton: () => void = pressOptimize,
+): OptimizerPress<Args>["press"] {
+  const again = (): void => (section.value === "optimizer" ? pressButton() : gate.hold(again));
+  watch(kit.waits, () => gate.drop(), { flush: "sync" });
+  watch(section, () => void nextTick(gate.settle), { flush: "post" }); // the panel and its settings are there one step later
+  return (...args) => {
+    if (!kit.afterwards(() => gate.hold(again))) gate.press(...args);
   };
 }
 

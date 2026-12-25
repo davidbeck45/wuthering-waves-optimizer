@@ -300,8 +300,8 @@ describe("the optimizer pressed too early, twice, or left running", { defaultCom
     });
   });
 
-  for (const useClassicUi of [false, true]) {
-    it(`pressed while the picked one's file is still on its way, it runs that one on its own settings (${useClassicUi ? "classic" : "v3"} screens)`, () => {
+  for (const [where, useClassicUi, away] of [["v3 screens", false, false], ["classic screens", true, false], ["v3 screens, another section open when it comes", false, true]] as const) {
+    it(`pressed while the picked one's file is still on its way, it runs that one on its own settings (${where})`, () => {
       const release = holdModule("/src/characters/Lingyang/index.ts");
       const account = JSON.parse(zani.data.character);
       account.characters.Lingyang = { ...account.characters.Zani, weapon: "AbyssSurges", weaponPassives: {}, optimizer: { ...account.characters.Zani.optimizer, optimizationTarget: "Attack:forteCircuitAttacks|GloriousPlungeDMG", damageType: "Crit" } };
@@ -328,7 +328,15 @@ describe("the optimizer pressed too early, twice, or left running", { defaultCom
       const runs = (post: sinon.SinonSpy): Array<{ data: { context: { character: string }; target: string; damageType: string } }> =>
         post.getCalls().map((call) => call.args[0]).filter((message) => message?.type === "init" && message?.data?.context);
       cy.get<sinon.SinonSpy>("@post").then((post) => expect(runs(post), "runs of the one before").to.have.length(0));
+      const section = (name: string): void => void cy.get(`[data-test-calculator-nav="${name}"]:visible`).first().click();
+      if (away) section("echoes");
       cy.then(release);
+      if (away) {
+        cy.window().should((win) => expect(characterStore(win).activeCharacter).to.eq("Lingyang"));
+        cy.wait(1500); // the weapon in too
+        cy.get<sinon.SinonSpy>("@post").then((post) => expect(runs(post), "the settings are on the panel, which is not open").to.have.length(0));
+        section("optimizer");
+      }
       cy.get<sinon.SinonSpy>("@post").should((post) => expect(runs(post)[0], "the run").to.exist);
       cy.get(useClassicUi ? '[data-test-optimizer-results-index="0"]' : "[data-test-optimizer-workspace-results]", { timeout: 60000 }).should("exist");
       cy.get<sinon.SinonSpy>("@post").then((post) => {

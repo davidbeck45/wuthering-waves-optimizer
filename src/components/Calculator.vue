@@ -575,7 +575,7 @@ import {
 } from "../calculator/optimizer";
 import { KEPT_LOADOUTS } from "../sim/optimizer/moreLoadouts"; // Wuthering Tools+
 import { mainEchoesInPool, mainEchoReason } from "../sim/optimizer/mainEchoSkins"; // Wuthering Tools+: a Phantom skin is its base echo
-import { optimizerPress, pressOptimize } from "../sim/optimizer/optimizerPress"; // Wuthering Tools+: a run never starts on a half-loaded character
+import { optimizerPress, pressForPicked } from "../sim/optimizer/optimizerPress"; // Wuthering Tools+: a run never starts on a half-loaded character
 import LiveLinkHook from "../sim/liveLink/LiveLinkHook.vue"; // Wuthering Tools+
 import { reloadOnce, workerWouldNotLoad } from "../sim/perf/chunkReload"; // Wuthering Tools+: a tab older than the site reloads, as for a lost chunk
 import { getWeaponByName } from "../weapons/weapons";
@@ -1772,10 +1772,7 @@ export default defineComponent({
       },
       run: runOptimizer,
     });
-    const handleOptimize: typeof optimizerPressGate.press = (...args) => {
-      if (kit.afterwards(() => optimizerPressGate.hold(pressOptimize))) return; // the picked one's file is on its way: the press is for that one
-      optimizerPressGate.press(...args);
-    };
+    const handleOptimize = pressForPicked(optimizerPressGate, kit, curScreen); // the picked one's file is on its way: the press is for that one
     watch([isLoading, optimizerWeaponIn], () => optimizerPressGate.settle(), { flush: "post" });
     watch(characterBuildKey, () => { optimizerWeaponIn.value = false; }); // its panel reports again
     const stopOptimizerRun = () => {
