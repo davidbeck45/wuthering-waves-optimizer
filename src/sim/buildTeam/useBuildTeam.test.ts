@@ -136,6 +136,28 @@ describe("One team's review and save", () => {
     expect(JSON.stringify([useCharacterStore().characters, useTeamRotationsStore().teams])).toBe(before);
   });
 
+  it("a team saved under the Rover's other form plays the open build: the box is on from the start, and a tick of the player's own stays (2026-12-24)", async () => {
+    const chars = { Cartethyia: { weapon: "c" }, Ciaccona: { weapon: "i" }, RoverAeroFemale: { weapon: "f" }, RoverAeroMale: { weapon: "m", sequence: 6 } };
+    useCharacterStore().characters = { ...useCharacterStore().characters, ...chars };
+    useTeamRotationsStore().teams = [...useTeamRotationsStore().teams, { id: "t2", name: "Rover", characterIds: ["Cartethyia", "Ciaccona", "RoverAeroFemale"], buildIds: [null, null, null], actions: [] }];
+    const rover = { teamId: null, members: ["Cartethyia", "Ciaccona", "RoverAeroMale"], only: "RoverAeroMale" };
+    const bt = useBuildTeam();
+    await bt.load({ teamId: "t1", members: [] });
+    expect([bt.forOtherForm.value, bt.makeActive.value]).toEqual([false, false]);
+    await bt.load(rover);
+    expect([bt.forOtherForm.value, bt.makeActive.value]).toEqual([true, true]);
+    bt.makeActive.value = false;
+    await bt.load(rover); // read again, the account has moved
+    expect(bt.makeActive.value, "taken off by the player").toBe(false);
+    await bt.load({ teamId: "t1", members: [] });
+    await bt.load(rover);
+    await bt.load({ teamId: "t1", members: [] });
+    expect(bt.makeActive.value, "the page's own tick goes with its team").toBe(false);
+    bt.makeActive.value = true;
+    await bt.load({ teamId: "t1", members: [], only: "A" });
+    expect(bt.makeActive.value, "a tick of the player's own").toBe(true);
+  });
+
   it("its box off: the save goes to the team alone", async () => {
     const bt = await review();
     expect(bt.opening.value).toEqual(["A", "B"]);

@@ -238,6 +238,7 @@ export function useBuildTeam() {
 
   async function load(request: TeamRequest): Promise<void> {
     controller?.abort();
+    const before = requested;
     requested = requestKey(request);
     lastRequest = request;
     rankedTeam = request.only ? request.rankedTeam ?? null : null;
@@ -278,7 +279,8 @@ export function useBuildTeam() {
     loadedOn = accountFingerprint(stores());
     const onlyKey = request.only ? ownKeyOf(request.only, characterStore.characters as Record<string, any>) : null;
     only.value = onlyKey && spec.characterIds.includes(onlyKey) ? onlyKey : null;
-    makeActive.value = forOtherForm.value;
+    // on from the start where the saved team plays the open build; the player's own tick stays as it is
+    if (requested !== before && (forOtherForm.value || tickedHere)) makeActive.value = tickedHere = forOtherForm.value;
     phase.value = "loading";
     const ctrl = new AbortController();
     controller = ctrl;
@@ -540,6 +542,7 @@ export function useBuildTeam() {
   const makeBareActive = ref(true);
   const makeActive = ref(false);
   /** the team is saved under the Rover's other form: the save makes the new build the open one, or that team never plays it */
+  let tickedHere = false; // by `load`, not by the player
   const forOtherForm = computed(() => !!team.value && savedAsOtherForm(team.value, only.value, teamStore.teams as any[], characterStore.characters as Record<string, any>));
   const savingBare = computed(() => toSave.value.map((m) => m.characterId).filter((id) => bareMembers.value.includes(id)));
   const savingRest = computed(() => toSave.value.map((m) => m.characterId).filter((id) => !bareMembers.value.includes(id)));
