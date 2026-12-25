@@ -125,7 +125,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
     id: "ask-stays-open",
     date: "2026-12-24",
     title: "On a wide screen, Ask stays open beside the page",
-    text: "After a reload it is still there. It no longer covers the calculator's last sections, and the cards on Teams show whole names beside it. On a phone, its settings still answer after you turn the phone and turn it back.",
+    text: "After a reload it is still there. It no longer covers the calculator's last sections, the cards on Teams show whole names beside it, and an echo you edit in Inventory opens beside it, not underneath. On a phone, its settings still answer after you turn the phone and turn it back.",
     where: "Ask, the star in the left bar",
     tag: "better",
   },
