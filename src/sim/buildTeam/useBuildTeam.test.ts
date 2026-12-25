@@ -177,6 +177,16 @@ describe("One team's review and save", () => {
       expect(bt.makeActive.value).toBe(true);
     });
 
+    it("a tick set and taken off again on another team is no answer: the Rover's review has its box on", async () => {
+      const bt = useBuildTeam();
+      await bt.load(plain);
+      bt.makeActive.value = true;
+      bt.makeActive.value = false;
+      expect(bt.makeActive.value).toBe(false);
+      await bt.load(rover);
+      expect(bt.makeActive.value).toBe(true);
+    });
+
     it("another page and Back: the review has its box on, and the team opened next has not (it opened that team's build everywhere)", async () => {
       (await roverReview()).cancel(); // what the page does when it is left
       const back = useBuildTeam();

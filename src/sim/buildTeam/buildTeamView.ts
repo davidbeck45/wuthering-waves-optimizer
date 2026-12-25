@@ -64,10 +64,12 @@ const namesOf = (ids: readonly string[]): string => andList(ids.map((id) => char
 
 /** The words of the two "Make active" boxes: whose new build opens everywhere with the save. `bare`: those with nothing
  *  to lose (apply.ts `freeToOpen`), on from the start; `rest`: everyone else in the save, off. `savedTeam`: these three are
- *  saved under the Rover's other form (buildTeam.ts `savedAsOtherForm`), and that team plays the open builds. */
+ *  saved under the Rover's other form (buildTeam.ts `savedAsOtherForm`), and that team plays the open builds: the box that
+ *  starts off says so, alone or as the second one. */
 export function makeActiveLabels(bare: readonly string[], rest: readonly string[], savedTeam = false): { bare: string; rest: string } {
   const list = (ids: readonly string[]): string => (ids.length > 2 ? `the ${ids.length} without echoes` : namesOf(ids));
-  return { bare: `Make active: ${list(bare)}`, rest: !bare.length ? (savedTeam ? "Also make active, for your saved team" : "Also make active") : rest.length === 1 ? `Make active: ${namesOf(rest)}` : `Make active: the other ${rest.length}` };
+  const others = !bare.length ? "Also make active" : rest.length === 1 ? `Make active: ${namesOf(rest)}` : `Make active: the other ${rest.length}`;
+  return { bare: `Make active: ${list(bare)}`, rest: savedTeam ? `${others}, for your saved team` : others };
 }
 
 /** What the save question says about the builds open today: Team rankings and the calculator read those, so a build that
@@ -80,8 +82,9 @@ export function openBuildsText(saving: readonly string[], opening: readonly stri
   const over = open.filter((id) => !bare.includes(id)); // opened over a worn build
   return [
     open.length ? `${cap(whose(open, "new build"))} also open${open.length === 1 ? "s" : ""} in the calculator and on Team rankings.` : "",
-    // a slot with nothing pinned reads the open build: a Rover's other saved team went from 224,673 to 220,089 DPS unsaid
-    over.length ? (open.length === 1 ? `Saved teams without a pinned build for ${namesOf(open)} play it too.` : "Saved teams without pinned builds for them play them too.") : "",
+    // a slot with no build of its own (pinned, or named after the two teammates: resolveTeam.ts `pickBuild`) reads the
+    // open one: a Rover's other saved team went from 224,673 to 220,089 DPS unsaid
+    over.length ? (open.length === 1 ? `Saved teams without a build of their own for ${namesOf(open)} play it too.` : "Saved teams without builds of their own for these resonators play the new ones too.") : "",
     keep.length ? `Team rankings and the calculator keep ${whose(keep, "open build")}.` : "",
     // a build opened over a worn one can wear an echo somebody else's open build has: no promise then
     `The builds worn now stay saved${open.every((id) => bare.includes(id)) ? ", and no echo is taken off anyone" : ""}.`,

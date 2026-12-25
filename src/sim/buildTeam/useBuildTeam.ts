@@ -539,10 +539,12 @@ export function useBuildTeam() {
   const makeBareActive = ref(true);
   /** the Rover whose saved team names the other form: the save makes the new build the open one, or that team never plays it */
   const forOtherForm = computed(() => (team.value ? savedAsOtherForm(team.value, teamStore.teams as any[], characterStore.characters as Record<string, any>) : null));
-  /** "Also make active" as the player left it, for the teams opened after it too. Null: nobody touched it, and it is on
-   *  for that one Rover alone, else off. One value for both went along to the next team, or was gone after Back. */
+  /** "Also make active" as the player left it, for the teams opened after it too. Null: nobody touched it, and the page
+   *  has it on for that one Rover alone. One value for both went along to the next team, or was gone after Back. A tick
+   *  taken off again where the page has it off is no answer either: it left the Rover's box off. */
   const ticked = ref<boolean | null>(null);
-  const makeActive = computed<boolean>({ get: () => ticked.value ?? (!!only.value && forOtherForm.value === only.value), set: (on) => (ticked.value = on) });
+  const pagesOwn = computed(() => !!only.value && forOtherForm.value === only.value);
+  const makeActive = computed<boolean>({ get: () => ticked.value ?? pagesOwn.value, set: (on) => (ticked.value = on || pagesOwn.value ? on : null) });
   const savingBare = computed(() => toSave.value.map((m) => m.characterId).filter((id) => bareMembers.value.includes(id)));
   const savingRest = computed(() => toSave.value.map((m) => m.characterId).filter((id) => !bareMembers.value.includes(id)));
   watch([makeBareActive, ticked], () => phase.value === "result" && rememberReview());

@@ -389,12 +389,15 @@ describe("whose new build opens with the save, in words", () => {
     expect(makeActiveLabels(["Anna", "Phoebe", "Lily"], ["Mornye", "Lupa"])).toEqual({ bare: "Make active: the 3 without echoes", rest: "Make active: the other 2" });
     expect(makeActiveLabels([], ["Mornye", "Lupa"]).rest).toBe("Also make active");
     expect(makeActiveLabels([], ["RoverAeroFemale"], true).rest).toBe("Also make active, for your saved team");
+    // beside a teammate without echoes the Rover's box is the second one, and it is the one that starts off
+    expect(makeActiveLabels(["Ciaccona"], ["RoverAeroFemale"], true)).toEqual({ bare: "Make active: Ciaccona", rest: "Make active: Aero Rover, for your saved team" });
+    expect(makeActiveLabels(["Ciaccona"], ["Cartethyia", "RoverAeroFemale"], true).rest).toBe("Make active: the other 2, for your saved team");
   });
   it("the question says what Team rankings and the calculator go on reading", () => {
     expect(openBuildsText(["Anna", "Mornye", "Lupa"], ["Anna"], ["Anna"])).toBe("Anna's new build also opens in the calculator and on Team rankings. Team rankings and the calculator keep the open builds of Mornye and Lupa. The builds worn now stay saved, and no echo is taken off anyone.");
     expect(openBuildsText(["Mornye"], [], [])).toBe("Team rankings and the calculator keep Mornye's open build. The builds worn now stay saved, and no echo is taken off anyone.");
     // opened over a worn build: another's echo can be in it, so nothing is promised about echoes
-    expect(openBuildsText(["Mornye", "Lupa"], ["Mornye", "Lupa"], [])).toBe("The new builds of Mornye and Lupa also open in the calculator and on Team rankings. Saved teams without pinned builds for them play them too. The builds worn now stay saved.");
-    expect(openBuildsText(["RoverAeroFemale"], ["RoverAeroFemale"], [])).toBe("Aero Rover's new build also opens in the calculator and on Team rankings. Saved teams without a pinned build for Aero Rover play it too. The builds worn now stay saved.");
+    expect(openBuildsText(["Mornye", "Lupa"], ["Mornye", "Lupa"], [])).toBe("The new builds of Mornye and Lupa also open in the calculator and on Team rankings. Saved teams without builds of their own for these resonators play the new ones too. The builds worn now stay saved.");
+    expect(openBuildsText(["RoverAeroFemale"], ["RoverAeroFemale"], [])).toBe("Aero Rover's new build also opens in the calculator and on Team rankings. Saved teams without a build of their own for Aero Rover play it too. The builds worn now stay saved.");
   });
 });
