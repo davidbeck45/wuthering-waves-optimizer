@@ -18,6 +18,9 @@
 //   its parts asked for the same file and gave up.
 // - A dialog opened during the wait (the builds, a weapon, an echo, the phone's sheet with the level) is about the one
 //   shown: the page goes over once it is closed. A build saved there went into the new one's record.
+// - A wait that lasts is said in words, with whose page it still is: only the thin bar moved. A dialog opened on the page
+//   carries the name in front of its title for that time, "Anna · Browse weapons" (ui/screens/dialogs.css): it did not say
+//   whom it dresses, and on a phone it covers every name there is. The line keeps off it: it lay over the dialog's own ✕.
 // - Optimize pressed during the wait is for the one picked, as it always was: the press waits, and is made on the page that
 //   one is on (`afterwards`, optimizer/optimizerPress.ts). It ran the one shown, and the run was dropped as the page went over.
 // - A calculator the player has left moves nothing any more. It used to pull them off the resonator they opened since.
@@ -38,6 +41,20 @@ const come = new Set<string>();
 /** how often an open dialog is looked at while a pick waits for it */
 const LOOK_MS = 150;
 const dialogOpen = (): boolean => !!document.querySelector("dialog[open], [data-test-command-sheet]");
+
+/** A wait of so many looks is said in words. A file takes 70 to 410 ms on a phone's 4G or 3G: a line for those would only flash. */
+const LONG = 6;
+export const SAY_MS = LONG * LOOK_MS;
+export const onItsWayText = (picked: string, shown: string): string => `Loading ${characterShortName(picked)}. You are still on ${characterShortName(shown)}.`;
+
+const WHOSE = "data-wt-whose";
+/** The open dialogs of Ryan's (AppModal) carry the name of the one they are about; the list of resonators is about none. */
+function nameDialogs(name: string): void {
+  for (const dialog of document.querySelectorAll("dialog.app-modal[open]")) {
+    if (!dialog.querySelector("[data-test-character-browse-select]")) dialog.querySelector("h3")?.setAttribute(WHOSE, name);
+  }
+}
+const unnameDialogs = (): void => document.querySelectorAll(`[${WHOSE}]`).forEach((title) => title.removeAttribute(WHOSE));
 
 /** What the player reads when a pick did not come and the page stays as it is. `times`: the failures in a row; Firefox and
  *  Safari keep a file that failed as failed until the page is reloaded. */
@@ -65,6 +82,8 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   let wanted = "";
   let question = 0;
   let waiting = false;
+  /** its file has come, and a dialog on the one shown is still open */
+  let here = false;
   /** what was pressed during the wait and is meant for the one picked */
   let later: (() => void) | null = null;
   let left = false;
@@ -75,9 +94,35 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   /** one more with every wait: the classic picker names the resonator pressed, and is built afresh on the one that stays */
   const waits = ref(0);
 
+  /** the one message about a pick: a long wait, or a file that did not come. Closed by the player, the next look does not put it back */
+  let line = { text: "", id: -1 };
+  let looks = 0;
+  let looking: ReturnType<typeof setTimeout> | undefined;
+  const say = (text: string, variant: "info" | "error" = "info"): void => {
+    if (text === line.text) return;
+    const { toasts, showToast, dismissToast } = useToast();
+    dismissToast(line.id);
+    if (text) showToast(text, variant, variant === "error" ? 8000 : 0);
+    line = { text, id: text ? toasts.value[toasts.value.length - 1].id : -1 };
+  };
+  /** every LOOK_MS of a wait */
+  const look = (): void => {
+    looks++;
+    nameDialogs(characterShortName(onPage));
+    // not over a dialog or the phone's sheet, which say whose they are; and with the file here the page goes over now
+    say(looks < LONG || here || dialogOpen() ? "" : onItsWayText(wanted, onPage));
+    looking = setTimeout(look, LOOK_MS);
+  };
+
   const asked = (key: string): Promise<boolean> => load(key).then(Boolean, () => false);
   const wait = (on: boolean): void => {
     waiting = on;
+    here = false;
+    looks = 0;
+    clearTimeout(looking);
+    say("");
+    unnameDialogs();
+    if (on && onPage) looking = setTimeout(look, LOOK_MS);
     later = null; // one taken back, a file that did not come
     waitsForFile(on);
     if (on) addEventListener("pagehide", opensOnIt);
@@ -170,6 +215,7 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
   function goOver(key: string, mineIs: number): void {
     if (left || question !== mineIs) return;
     if (dialogOpen()) {
+      here = true;
       waitsForFile(false);
       setTimeout(() => goOver(key, mineIs), LOOK_MS);
       return;
@@ -186,15 +232,15 @@ export function pickedKit(shown: Ref<string>, store: ActiveStore, load: (key: st
     const mineIs = question;
     failed = { key, times: failed.key === key ? failed.times + 1 : 1 };
     const { times } = failed;
-    const say = (): void => {
+    const tell = (): void => {
       if (left || question !== mineIs) return;
-      if (waiting) wait(false);
-      if (onPage) useToast().showToast(kitMissingText(key, isOnline(), times), "error", 8000);
+      wait(false);
+      if (onPage) say(kitMissingText(key, isOnline(), times), "error"); // gone with the next pick: it stood beside the page of the one it named
       else firstMissing(key, times);
     };
-    if (!reloadUnderWay()) return say();
+    if (!reloadUnderWay()) return tell();
     if (!waiting) wait(true);
-    ifCalledOff(say);
+    ifCalledOff(tell);
   }
 
   /** Nothing to stay on: a line says so. It tries again by itself once there is a connection; closed, this does. */

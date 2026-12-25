@@ -46,6 +46,8 @@ const isIn = (name: string): void => {
   shows(name);
   cy.get("[data-test-live-result-bar-stat]", { timeout: 20000 }).first().should("not.contain.text", "–");
 };
+/** What the messages on the page say; the region a screen reader hears keeps the last one. */
+const line = (text: string): Cypress.Chainable => cy.get(".toast-layer").contains(text);
 const levels = (win: Window): Record<string, unknown> => {
   const saved = JSON.parse(win.localStorage.getItem("character") ?? "{}").characters ?? {};
   return Object.fromEntries(["Chisa", "Lupa"].map((key) => [key, String(saved[key]?.characterLevel ?? "90")]));
@@ -137,12 +139,33 @@ describe("a resonator picked on a weak signal", () => {
     pick("Lupa");
     cy.get("[data-test-route-progress]").should("exist"); // it lets presses through, which Cypress calls not visible
     shows("Chisa");
+    line("Loading Lupa. You are still on Chisa.").should("be.visible");
     cy.get("[data-test-workspace-level-dec]:visible").first().click();
     cy.window().should((win) => expect(levels(win)).to.deep.eq({ Chisa: "80+", Lupa: "90" }));
     shows("Chisa");
     shows("Lupa");
     cy.get("[data-test-route-progress]").should("not.exist");
+    line("You are still on").should("not.exist");
     cy.window().should((win) => expect(levels(win)).to.deep.eq({ Chisa: "80+", Lupa: "90" }));
+  });
+
+  it("a dialog opened in that time says whose it is, and the page goes over once it is closed", () => {
+    visit("/?screen=weapon", { active: "Chisa" });
+    isIn("Chisa");
+    cy.intercept("GET", "**/assets/Zhezhi-*.js", (req) => req.continue((res) => void res.setDelay(4000)));
+    pick("Zhezhi");
+    cy.get("[data-test-workspace-weapon-browse]:visible").first().click();
+    const title = (): Cypress.Chainable => cy.get("dialog.app-modal[open] h3").first().should("have.text", "Browse weapons");
+    const inFront = (text: string): void => void title().should(($title) => expect(getComputedStyle($title[0]!, "::before").content).to.eq(text));
+    inFront('"Chisa · "');
+    line("You are still on").should("not.exist"); // it lay over the dialog's ✕
+    cy.get("[data-test-route-progress]").should("not.exist");
+    cy.wait(1000);
+    inFront('"Chisa · "');
+    cy.get("[data-test-workspace-weapon-browser-close]").click();
+    shows("Zhezhi");
+    cy.get("[data-test-workspace-weapon-browse]:visible").first().click();
+    inFront("none");
   });
 
   it("when the file does not come the page stays, and says why; a calculator opened on one that is missing opens it later", () => {
@@ -158,7 +181,13 @@ describe("a resonator picked on a weak signal", () => {
     cy.get("[data-test-page-load-error]", { timeout: 20000 }).should("be.visible").and("contain.text", "Phoebe could not load");
     cy.get("[data-test-live-result-bar-stat]").first().should("contain.text", "–");
     cy.intercept("GET", "**/assets/Phoebe-*.js", (req) => req.continue());
-    cy.get("[data-test-page-load-again]").click(); // by a reload where the browser keeps what failed as failed
+    // The browser of these tests keeps what failed as failed (Chromium 159 asks again), so the press fails at once and the
+    // page is reloaded: by the guard, or by the next press where the guard has had its reload (this visit's first failure
+    // brings it when another file was still on its way).
+    const button = "[data-test-page-load-again]";
+    cy.get(button).click();
+    cy.get("body", { timeout: 20000 }).should(($body) => expect($body.find(button).text(), "the button").to.be.oneOf(["", "Reload the page"]));
+    cy.get("body").then(($body) => void $body.find(button).trigger("click"));
     cy.get("[data-test-page-load-error]", { timeout: 20000 }).should("not.exist");
     cy.get("[data-test-live-result-bar-stat]", { timeout: 20000 }).first().should("not.contain.text", "–");
     shows("Phoebe");

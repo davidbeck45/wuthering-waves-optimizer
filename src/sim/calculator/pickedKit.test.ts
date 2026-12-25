@@ -3,9 +3,10 @@ import { createPinia, defineStore } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, ref, watch, type Ref } from "vue";
 import { useToast } from "../../composables/useToast";
+import { optimizerPress, pressForPicked } from "../optimizer/optimizerPress";
 import { failedPage } from "../perf/pageLoad";
 import { fileBusy } from "../shell/routeProgress";
-import { calculatorRun, kitMissingText, pickedKit } from "./pickedKit";
+import { calculatorRun, kitMissingText, onItsWayText, pickedKit, SAY_MS } from "./pickedKit";
 
 /** the guarded reload (perf/chunkReload.ts): on its way or not, and who is told when it is called off */
 const reload = vi.hoisted(() => ({ coming: false, calledOff: [] as Array<() => void> }));
@@ -63,6 +64,7 @@ describe("a resonator picked in the calculator", () => {
     Object.assign(reload, { coming: false, calledOff: [] });
     useToast().toasts.value = [];
     failedPage.value = null;
+    document.body.innerHTML = "";
     vi.useRealTimers();
   });
 
@@ -122,6 +124,176 @@ describe("a resonator picked in the calculator", () => {
     expect(press).not.toHaveBeenCalled();
   });
 
+  /** The calculator's Optimize on top of a pick: `button` is the panel's own, which hands over the settings on the page. */
+  function optimizer() {
+    const c = anna();
+    const state = { weapon: true };
+    const section = ref("optimizer");
+    const run = vi.fn();
+    const gate = optimizerPress<[string]>({ characterIn: () => true, weaponIn: () => state.weapon, weaponCanLoad: async () => true, run });
+    const button = vi.fn(() => press(`${c.shown.value}'s settings`));
+    let press!: (settings: string) => void; // eslint-disable-line no-unused-vars -- the parameter of a function type
+    const scope = mount(defineComponent({ setup: () => ((press = pressForPicked(gate, c.kit, section, button)), () => null) }));
+    /** its file is here and its page is read; the weapon's comes later */
+    const goesOver = async (key: string): Promise<void> => {
+      gate.drop(); // Calculator.vue: another one on the page stops the run and the press of the one before
+      state.weapon = false;
+      await c.files.get(key)!.come();
+      c.kit.came(key);
+      gate.settle();
+    };
+    const weaponIn = (): void => {
+      state.weapon = true;
+      gate.settle();
+    };
+    return { ...c, section, run, button, press, goesOver, weaponIn, end: () => scope.unmount() };
+  }
+
+  it("Optimize pressed for one, and another picked before the first one's weapon is in: nothing runs, on neither", async () => {
+    const o = optimizer();
+    o.kit.pick("Augusta");
+    o.press("Anna's settings");
+    await o.goesOver("Augusta");
+    o.kit.pick("Galbrena");
+    o.weaponIn();
+    await o.goesOver("Galbrena");
+    o.weaponIn();
+    expect([o.run.mock.calls, o.button.mock.calls]).toEqual([[], []]);
+    o.press("Galbrena's settings");
+    expect(o.run.mock.calls, "a press of its own runs").toEqual([["Galbrena's settings"]]);
+    o.end();
+  });
+
+  it("Optimize pressed during the wait and another section opened: made when the Optimizer is open again, once", async () => {
+    const o = optimizer();
+    o.kit.pick("Zhezhi");
+    o.press("Anna's settings");
+    o.section.value = "echoes";
+    await o.goesOver("Zhezhi");
+    o.weaponIn();
+    await flushPromises();
+    expect(o.button, "its panel is not there").not.toHaveBeenCalled();
+    o.section.value = "party";
+    await flushPromises();
+    o.section.value = "optimizer";
+    await flushPromises();
+    o.section.value = "echoes";
+    await flushPromises();
+    o.section.value = "optimizer";
+    await flushPromises();
+    expect(o.run.mock.calls).toEqual([["Zhezhi's settings"]]);
+    o.end();
+  });
+
+  it("a wait that lasts says whose page it still is, a quick one says nothing", async () => {
+    const { kit, files } = anna();
+    kit.pick("Carlotta");
+    vi.advanceTimersByTime(SAY_MS - 1);
+    expect(said()).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(said()).toEqual(["Loading Carlotta. You are still on Anna."]);
+    vi.advanceTimersByTime(5000);
+    expect(said(), "it stays as long as the wait, and is one line").toHaveLength(1);
+    kit.pick("Cantarella");
+    vi.advanceTimersByTime(SAY_MS - 1);
+    expect(said(), "another one: a new wait").toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(said()).toEqual(["Loading Cantarella. You are still on Anna."]);
+    await files.get("Cantarella")!.come();
+    expect(said()).toEqual([]);
+    vi.advanceTimersByTime(5000);
+    expect(said()).toEqual([]);
+  });
+
+  it("closed by the player, the line does not come back; when the file fails that is said in its place", async () => {
+    const { kit, files } = anna();
+    kit.pick("Verina");
+    vi.advanceTimersByTime(SAY_MS);
+    const { toasts, dismissToast } = useToast();
+    dismissToast(toasts.value[0].id);
+    vi.advanceTimersByTime(5000);
+    expect(said()).toEqual([]);
+    await files.get("Verina")!.fail();
+    kit.pick("Verina");
+    vi.advanceTimersByTime(SAY_MS);
+    expect(said(), "the next try takes the message about the last one away").toEqual([onItsWayText("Verina", "Anna")]);
+    page!.unmount();
+    expect(said(), "the player has left").toEqual([]);
+  });
+
+  /** An open dialog of Ryan's, and what stands in front of its title. */
+  function dialog(html = "<h3>Browse weapons</h3><h3>5 stars</h3>") {
+    const el = document.body.appendChild(document.createElement("dialog"));
+    el.className = "modal app-modal";
+    el.setAttribute("open", "");
+    el.innerHTML = html;
+    return { whose: (): Array<string | null> => [...el.querySelectorAll("h3")].map((h) => h.getAttribute("data-wt-whose")), close: (): void => el.removeAttribute("open") };
+  }
+
+  it("a dialog opened during the wait carries the name of the one it is about, and the line keeps off it", async () => {
+    const { kit, files, at } = anna();
+    const before = dialog();
+    vi.advanceTimersByTime(1000);
+    expect(before.whose(), "nothing is on its way").toEqual([null, null]);
+    before.close();
+    kit.pick("Lucilla");
+    vi.advanceTimersByTime(SAY_MS);
+    expect(said()).toHaveLength(1);
+    const weapons = dialog();
+    vi.advanceTimersByTime(150);
+    expect([weapons.whose(), before.whose(), said()]).toEqual([["Anna", null], [null, null], []]);
+    await files.get("Lucilla")!.come();
+    vi.advanceTimersByTime(3000);
+    expect([weapons.whose(), at()[0], said()]).toEqual([["Anna", null], "Anna", []]);
+    weapons.close();
+    vi.advanceTimersByTime(150);
+    expect([weapons.whose(), at()[0], said()]).toEqual([[null, null], "Lucilla", []]);
+    kit.came("Lucilla");
+    kit.pick("Denia");
+    vi.advanceTimersByTime(SAY_MS);
+    expect(said(), "the next wait starts afresh").toEqual(["Loading Denia. You are still on Lucilla."]);
+  });
+
+  it("the list of resonators is about none, and a pick taken back takes the name away", () => {
+    const { kit } = anna();
+    kit.pick("Yangyang");
+    const list = dialog("<h3>Browse characters</h3><button data-test-character-browse-select=\"Yangyang\"></button>");
+    const builds = dialog();
+    vi.advanceTimersByTime(150);
+    expect([list.whose(), builds.whose()]).toEqual([[null], ["Anna", null]]);
+    kit.pick("Anna");
+    expect(builds.whose()).toEqual([null, null]);
+    vi.advanceTimersByTime(5000);
+    expect([builds.whose(), said()]).toEqual([[null, null], []]);
+  });
+
+  it("not over the phone's sheet, whose title is the name; the first one of a visit has nobody before it", async () => {
+    const { kit, files, at } = anna();
+    kit.pick("Lumi");
+    vi.advanceTimersByTime(SAY_MS);
+    const sheet = document.body.appendChild(document.createElement("div"));
+    sheet.setAttribute("data-test-command-sheet", "");
+    vi.advanceTimersByTime(150);
+    expect(said()).toEqual([]);
+    vi.advanceTimersByTime(70); // the two looks, at the line and at what is open, are not in step
+    await files.get("Lumi")!.come();
+    vi.advanceTimersByTime(3000);
+    sheet.remove();
+    for (let ms = 0; at()[0] === "Anna" && ms < 200; ms++) {
+      vi.advanceTimersByTime(1);
+      expect(said(), "it goes over now: a line would only flash").toEqual([]);
+    }
+    expect(at()[0]).toBe("Lumi");
+    page!.unmount();
+
+    const first = calculator("Yuanwu");
+    first.kit.pick("Yinlin");
+    reload.coming = true;
+    first.kit.missing("Yinlin"); // gone since a deploy, the reload is on its way
+    vi.advanceTimersByTime(3000);
+    expect(said()).toEqual([]);
+  });
+
   it("one whose file came before is there at the press", async () => {
     const { kit, files, at, load } = anna();
     kit.pick("Mornye");
@@ -141,13 +313,14 @@ describe("a resonator picked in the calculator", () => {
     await files.get("Danjin")!.fail();
     expect(at()).toEqual(["Anna", "Anna"]);
     expect(said()).toEqual(["Danjin could not load. Check your connection, then pick Danjin again."]);
+    expect(useToast().toasts.value[0]).toMatchObject({ variant: "error", duration: 8000 });
     expect(fileBusy.value).toBe(false);
     kit.pick("Danjin");
     await files.get("Danjin")!.fail();
-    expect(said()[1], "some browsers keep it as failed until a reload").toBe("Danjin could not load again. Reload the page, then pick Danjin once more.");
+    expect(said(), "some browsers keep it as failed until a reload").toEqual(["Danjin could not load again. Reload the page, then pick Danjin once more."]);
     kit.pick("Danjin");
     await files.get("Danjin")!.come();
-    expect(at()[0]).toBe("Danjin");
+    expect([at()[0], said()], "nothing says any more that it could not").toEqual(["Danjin", []]);
     expect(kitMissingText("RoverAeroMale", false)).toBe("Aero Rover needs a connection the first time, and you are offline.");
   });
 

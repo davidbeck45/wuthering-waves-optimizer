@@ -15,3 +15,9 @@
   font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
+
+/* While the calculator waits for the file of a resonator just picked, a dialog opened on it is about the one it still shows,
+   and none says whose it is (last/wait8.md, batch 36): "Anna · Browse weapons". calculator/pickedKit.ts sets the name. */
+.app-modal h3[data-wt-whose]::before {
+  content: attr(data-wt-whose) " · ";
+}
