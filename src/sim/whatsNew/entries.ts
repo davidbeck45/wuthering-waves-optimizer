@@ -43,7 +43,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   // ---- 2026-12-24 (batch 36: the whole site tuned, one set of figures for one account, beta features, ideas from other tools)
   {
     id: "beta-features",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Beta features: five things to try early",
     text: "Live team damage while you edit in the calculator, saved teams that keep up by themselves, a New filter after an import, the banners' new resonators side by side, and steps to import your pulls without a PC. Each has its own switch, says what is still missing, and is off until you turn it on.",
     where: "Settings › Labs",
@@ -52,7 +52,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "one-figure-worn",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Your teams are counted on the gear you wear",
     text: "Energy check, Rotation, Teams, Build my team, the Tower and My account all work a team out with the sets, main echoes and main stats you really wear. Before, some of them picked better sets for you, so most figures are a little lower now. A team reads the same DPS on Energy check, Rotation, Build my team and the bar over it. Team rankings still puts your substats on the best set, and Teams and My account count with this app's calculator, so those read a little differently. When a team plays another build than the open one, Energy check and My account say which.",
     where: "Tools+ › My account",
@@ -61,7 +61,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "pages-answer-sooner",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Every page answers sooner",
     text: "Each time a row, a menu or a message came or went, the browser had to lay out the whole page again. It no longer does, on a phone and on a computer. In a test at a quarter of a computer's speed, the calculator's damage followed a change to an echo about 40% sooner.",
     where: "Every page",
@@ -70,7 +70,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "team-bar",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "One bar for all tools of a team",
     text: "Play, Energy, Gear and Damage stand in one bar over an open team, on Rotation, Energy check, Build my team, Teams and Team rankings. A team you have not saved keeps its place in Play, Energy and Gear; Damage opens Team rankings on teams like it. Under More you also find who could play instead of a teammate.",
     where: "Teams › a team",
@@ -79,7 +79,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-own-echoes",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Team rankings opens on your own account",
     text: "The list starts with your sequences, weapons and substats, and remembers another choice. Tier list and Roster value follow the choice you press there. Pick another tier or other substats with a team open, and its figures follow.",
     where: "Tools+ › Team rankings",
@@ -88,7 +88,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rankings-fits-tablet",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Team rankings fits a tablet and half a screen",
     text: "The team's damage and the arrow into the team stay in view on a tablet, in a narrow window and beside the assistant. The Personal columns close themselves when there is no room for them. Press a slot's heading to open one, and it stays until you reload the page. Leave the page while it works and the whole list is there when you come back. An open team uses the page's full width and shows its DPS on a tablet too. My roster rankings name the whole team of a best rotation; on a laptop the weapon is in the opened row. On a tablet you touch, the small buttons and links of every Tools+ page are easier to hit.",
     where: "Tools+ › Team rankings",
@@ -97,7 +97,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "roster-value-owned",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Roster value ticks everyone you own",
     text: "Everyone on your account is ticked each time you open it. Tick someone else to try a pull: the tick stays until you clear it.",
     where: "Tools+ › Roster value",
@@ -106,7 +106,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "phone-frame-tools",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "On a phone, Tools+ is in the bar at the bottom",
     text: "One press shows every Tools+ page, a second opens it. The bar steps aside while you scroll down and comes back when you scroll up, and Add your echoes opens the screenshot import directly.",
     where: "Tools+ in the bar at the bottom",
@@ -115,7 +115,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "ask-without-key",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Ask works without a key",
     text: "It lists the questions players ask most, and each opens the page that answers it. The search reads questions too: type \"who should I pull\" or \"how much ER does Cartethyia need\". It also knows more of the words players use: dailies, resin, sync, dupes, abyss end.",
     where: "Ask, the star: top right on a phone, in the left bar on a computer",
@@ -123,7 +123,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "ask-stays-open",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "On a wide screen, Ask stays open beside the page",
     text: "After a reload it is still there. It no longer covers the calculator's last sections, the cards on Teams show whole names beside it, and an echo you edit in Inventory opens beside it, not underneath. On a phone, its settings still answer after you turn the phone and turn it back.",
     where: "Ask, the star in the left bar",
@@ -131,7 +131,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "echo-lab-six-views",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Echo Lab has six views, and says Equip",
     text: "Six views instead of eight: Level next says what to level with your Tuners, Re-roll covers your whole account or one resonator. An echo that would make a build stronger is marked Equip, in Echo Lab and in the inventory, and Open in the calculator goes to its slot with the echo found. Back from there, your list is as you left it. The answers stand on top, the explanations behind the (i).",
     where: "Tools+ › Echo Lab",
@@ -140,7 +140,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "energy-check-half",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Energy check is half as long on a phone",
     text: "Teams with nothing to fix are one line, and a short one says by how much. Build my team asks for the same Energy Regen now. A member's details say how much is to spare and what those rolls would give as Crit Rate.",
     where: "Tools+ › Energy check",
@@ -149,7 +149,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "tower-own-teams-first",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "The Tower plan sends your own teams first",
     text: "Your saved teams go where they earn as many crests, and Whimpering Wastes names a different team for each half. The plan says who in a team it timed wears no echoes yet, and the check goes on after a reload. On Whimpering Wastes, the enemies stay where they are while your teams are being read.",
     where: "Tools+ › Tower of Adversity",
@@ -158,7 +158,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rotation-busiest",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Rotation names the busiest five seconds",
     text: "A cue card says where most presses fall in the loop. Press it, and Play along starts there.",
     where: "Tools+ › Cue cards",
@@ -167,7 +167,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "calculator-tabs-phone",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "The calculator's tabs are shorter on a phone",
     text: "The build card comes first on its page, a team buff is one row with its text behind an arrow, and an empty echo slot shows Browse and Edit. Your weapon's passive marks the figure of your rank, and in the Optimizer the echo sets you picked show their names. Turn the phone with the level sheet open, and the page still answers. Before, nothing on it did until you turned the phone back.",
     where: "Calculator",
@@ -176,7 +176,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "ryan-screens-higher",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Inventory, Teams and Convene start with what you came for",
     text: "Your echoes and teams stand higher on the page. On a phone, Convene keeps the chance to reach your goal in view while you fill in the form, and a team opens at its top. Each section of Settings and the echo presets have their own address, so a reload keeps them. In the list view of Teams, a long name takes a second line instead of losing its end.",
     where: "Inventory",
@@ -185,7 +185,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "account-faster-steady",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "My account answers sooner and keeps what you checked",
     text: "On a computer the first figure stands after about a second, and the next step no longer changes its mind while the page works. Check my echoes is kept for your next visit. When a change to a build moves your best team, the page says which team it is now, and why.",
     where: "Tools+ › My account",
@@ -194,7 +194,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "today-ticks-first",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Today shows what to tick sooner on a phone",
     text: "The clock moved to the foot of the page, and so does the server once you have pressed That's right. After a change to your account, Today keeps showing the upgrades still ahead, marked as from before it.",
     where: "Tools+ › Today",
@@ -203,7 +203,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "backup-carries-setup",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "A backup also carries how you set the site up",
     text: "Theme, server, saved views and Matrix pins travel with your account. A new browser takes them over, one that has its own keeps them.",
     where: "Tools+ › Backups",
@@ -212,7 +212,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "sync-teams-anywhere",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Sync my teams works where your teams are",
     text: "The button on Teams and My account does the work there and lists your teams with a tick each. It reads each team at the builds it plays and keeps a name you typed. A team whose actions you change from now on is not ticked; one you changed before today you untick yourself. Once a team was synced, Teams also says when your account has moved on, for example \"Aemeath is S5 now\".",
     where: "Teams",
@@ -221,7 +221,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "farm-next-where",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Farm next says where to go",
     text: "Cards for Cost 1 and Cost 3 echoes name the Tacet Field or Nightmare Nest that drops them and how often one has the main stat you want. It also names the builds with little left to gain, and what levelling until one helps would cost.",
     where: "Tools+ › Echo Lab › Farm next",
@@ -230,7 +230,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "how-long-a-resonator-takes",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "How long a resonator takes to finish",
     text: "Cost to max opens with the days of Waveplates and the weekly resets it takes, and each step of What each level is worth says about how many Waveplates it needs. Based on yields players logged in 2025.",
     where: "Tools+ › My account › a resonator",
@@ -239,7 +239,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "tuning-one-now",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Tuning an echo right now? Go on, or feed it",
     text: "Level next in Echo Lab has a card for the echo in your hand. Pick the resonator and the slot, enter each line as it opens, and it says Go on or Feed it, with this echo's chance to beat the one worn beside a new echo's. Unfinished echoes are judged by the same rule, so fewer half-tuned ones read Feed.",
     where: "Tools+ › Echo Lab › Level next",
@@ -248,7 +248,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "sequence-read-right",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "A lowered sequence is read right",
     text: "Set Aemeath or another resonator with two ways to play back to S1, and Energy check, Team rankings and My account could still work with S6. They read what the calculator shows now. A team that plays another saved build keeps the sequence of that build. Mortefi and Danjin at S5 no longer read as S4.",
     where: "Calculator › Character",
@@ -257,7 +257,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "rover-in-saved-teams",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "A saved team counts your Rover, whichever you play",
     text: "A team that was saved with the other Rover left that member out on Teams, on a shared picture and in the calculator's team buffs, and the Tower did not know it as yours. It reads your own Rover now: on one account Cartethyia, Ciaccona and Aero Rover went from 5.9M to 6.9M. Opening the other Rover in the calculator no longer changes your Rover's teams on Team rankings either. With both set up at the same sequence, the one that wears more echoes counts, and My roster rankings reads each on its own Energy Regen.",
     where: "Teams",
@@ -266,7 +266,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "next-sequence-whole",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "The next sequence counts with all of its effects",
     text: "What the next sequence would give is worked out as the calculator does it now, on My roster rankings, My account, Weapon value and the Pull advisor. For some resonators one of two effects was left out: in one build Cantarella's sixth read +10.1% and gives +30.0%.",
     where: "Tools+ › My roster rankings",
@@ -275,7 +275,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "first-steps",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "New here? Each first step goes where it says",
     text: "Build your first resonator opens the resonator picker, My account asks for your echoes before anything else, and Team rankings, set to My account, says that the teams there are not yours yet.",
     where: "The welcome card, or any page that is still empty",
@@ -283,7 +283,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "keyboard-keeps-place",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "By keyboard, you keep your place",
     text: "Tab skips filters that are closed. After Rule out or Pin in Matrix plan, or a team opened in Team rankings, you go on from that place and not from the top of the page. So does Undo beside the live team damage, one of the beta features.",
     where: "Tools+ › Matrix plan",
@@ -292,7 +292,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "build-team-opens-new",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Build my team: a bare resonator opens on the new build",
     text: "When you save, a resonator who wears no echoes opens on the new build in the calculator and on Team rankings. Untick it to leave the open build alone. Teams with Aero Rover can be planned whichever Rover you play.",
     where: "Tools+ › Build my team",
@@ -301,7 +301,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "echo-lab-published-odds",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Echo Lab goes by Kuro's published substat odds",
     text: "Every type of line is equally likely, and a re-rolled line can come back as the stat it was. Echo Lab said the game does not publish this. The switch for it is gone: if you had it off, your re-roll advice uses the published rule now.",
     where: "Tools+ › Echo Lab",
@@ -310,7 +310,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "benchmark-plain-marks",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "How good is this build? In damage, with three marks",
     text: "The benchmark shows your build's damage on a bar with three marks: a solid build, one with every line useful, and a perfect one. Open a resonator to see the five echoes behind each mark.",
     where: "Tools+ › Echo Lab › Build benchmark",
@@ -319,7 +319,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "brief-answers-first",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "A resonator's brief answers first",
     text: "The first card names the weapon, set, main echo, main stats, substats and Energy Regen to aim for, each beside what you wear. Under it: how to play in numbered steps, which skills to raise first, and who fits a slot instead, your own resonators first.",
     where: "Tools+ › Resonator briefs",
@@ -328,7 +328,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "optimizer-says-which-minimum",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "No loadouts found? The Optimizer names the minimum",
     text: "When your minimum stats leave nothing, the Optimizer says which one is out of reach and what your echoes do reach. One button sets it to that and runs again, another runs without it.",
     where: "Calculator › Optimizer",
@@ -337,7 +337,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "pull-plan",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "How many pulls will I have, and is that enough?",
     text: "The Pull advisor says how many pulls your Astrite and the days until a banner's end bring, and where they come from. Put the resonators and weapons you want in order: each shows the chance to have it, and everything above it, before its banner ends. Radiant Tides count there for resonators, Forging Tides for weapons. It counts while you type, and the simulator takes the same Astrite and tides over.",
     where: "Convene › Advisor",
@@ -346,7 +346,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "plays-best-with",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Who a banner's resonator plays with",
     text: "On the Pull advisor, each resonator you could still pull starts with the best partners, ticked where you have them. If you miss one, the best team with those you have stands under it, when Riley's list has one.",
     where: "Convene › Advisor",
@@ -355,7 +355,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "offline-says-so",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Without a signal, the site says what could not load",
     text: "Pick a resonator in the calculator on a weak signal, and the page stays on the one you had until the new one is there. A line says so, and if it cannot come, the page says why. Before, the old name stood over the new resonator's weapon and echoes, and what you changed there was saved to the new one. Share my roster says it too. Convene's tabs and the echo import open by themselves once you are back, and a page opened then has its design again.",
     where: "Calculator",
@@ -364,7 +364,7 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
   },
   {
     id: "matrix-new-in-4",
-    date: "2026-12-24",
+    date: "2026-12-27",
     title: "Matrix plan says what version 4.0 changed",
     text: "Stage rewards count waves now, 56,000 points in Singularity Expansion let you skip Stability Accords in the next phase, and there is Computational Support. The page explains each in a line, with Kuro's notice behind it.",
     where: "Tools+ › Matrix plan",
